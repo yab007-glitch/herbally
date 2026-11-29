@@ -30,6 +30,8 @@ const CORE_MATRIX_ROUTES = [
   "/fr/herb-drug-interactions",
   "/clinical-review?intent=signoff&targetType=interaction&slug=st-johns-wort&drug=Rivaroxaban",
   "/trust",
+  "/open-data",
+  "/fr/open-data",
 ] as const;
 
 const CLINICAL_AND_QUARANTINE_ROUTES = [
@@ -57,6 +59,8 @@ const REFLOW_ROUTES: readonly string[] = INCLUDE_CLINICAL_ROUTES
       "/clinical-review?intent=signoff&targetType=interaction&slug=st-johns-wort&drug=Rivaroxaban",
       "/clinical-review?intent=advisory",
       "/trust",
+      "/open-data",
+      "/fr/open-data",
       ...CLINICAL_AND_QUARANTINE_ROUTES,
     ]
   : [
@@ -71,6 +75,8 @@ const REFLOW_ROUTES: readonly string[] = INCLUDE_CLINICAL_ROUTES
       "/clinical-review?intent=signoff&targetType=interaction&slug=st-johns-wort&drug=Rivaroxaban",
       "/clinical-review?intent=advisory",
       "/trust",
+      "/open-data",
+      "/fr/open-data",
     ];
 
 interface AxeRouteReport {
@@ -99,6 +105,10 @@ interface AxeRouteReport {
     }>;
   };
   unnamedInteractiveControls: number;
+  cspViolations: Array<{
+    violatedDirective: string;
+    blockedURI: string;
+  }>;
 }
 
 interface InteractiveStateReport {
@@ -175,6 +185,10 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
             (sum, r) => sum + r.compositedContrast.failures.length,
             0
           ),
+          totalCspViolations: auditReports.reduce(
+            (sum, r) => sum + r.cspViolations.length,
+            0
+          ),
           interactiveStatesAudited: interactiveStateReports.length,
           printPdfAuditsCount: printPdfAudits.length,
           liveContentVerificationsCount: liveContentVerifications.length,
@@ -193,11 +207,36 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
   test("axe-core WCAG 2.2 AA, uncapped all-element composited contrast, and accessible names pass across all audited routes in light and dark modes", async ({
     page,
   }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(300_000);
     await page.setViewportSize({ width: 1280, height: 800 });
+    await page.addInitScript(() => {
+      const w = window as Window & {
+        __cspViolations?: Array<{
+          violatedDirective: string;
+          blockedURI: string;
+        }>;
+      };
+      w.__cspViolations = [];
+      document.addEventListener("securitypolicyviolation", (event) => {
+        w.__cspViolations?.push({
+          violatedDirective:
+            event.violatedDirective || event.effectiveDirective,
+          blockedURI: event.blockedURI || "",
+        });
+      });
+    });
 
     for (const route of MATRIX_ROUTES) {
       for (const theme of ["light", "dark"] as const) {
+        await page.evaluate(() => {
+          const w = window as Window & {
+            __cspViolations?: Array<{
+              violatedDirective: string;
+              blockedURI: string;
+            }>;
+          };
+          w.__cspViolations = [];
+        });
         await page.emulateMedia({
           colorScheme: theme,
           reducedMotion: "reduce",
@@ -496,6 +535,16 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
           };
         });
 
+        const cspViolations = await page.evaluate(() => {
+          const w = window as Window & {
+            __cspViolations?: Array<{
+              violatedDirective: string;
+              blockedURI: string;
+            }>;
+          };
+          return w.__cspViolations ?? [];
+        });
+
         auditReports.push({
           route,
           theme,
@@ -512,7 +561,13 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
             failures: domAudit.failures,
           },
           unnamedInteractiveControls: domAudit.unnamedInteractiveControls,
+          cspViolations,
         });
+
+        expect(
+          cspViolations,
+          `Runtime CSP violations on ${route} (${theme} mode)`
+        ).toEqual([]);
 
         expect(
           axeResults.violations,
@@ -1470,6 +1525,42 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
             return [
               h1 ? (h1.textContent ?? "").trim() : "",
               sub ? (sub.textContent ?? "").trim() : "",
+            ].filter(Boolean);
+          }),
+      },
+      {
+        route: "/open-data",
+        requiredPatterns: [/Open Data/i, /SHA-256/i, /[0-9a-f]{64}/],
+        forbiddenPatterns: [/404/],
+        extractExcerpts: async () =>
+          page.evaluate(() => {
+            const h1 = document.querySelector("main h1");
+            const sha = document.querySelector("main code");
+            const hasCatalogSchema = Array.from(
+              document.querySelectorAll('script[type="application/ld+json"]')
+            ).some((s) => (s.textContent ?? "").includes("DataCatalog"));
+            return [
+              h1 ? (h1.textContent ?? "").trim() : "",
+              sha ? (sha.textContent ?? "").trim() : "",
+              hasCatalogSchema ? "DataCatalog" : "",
+            ].filter(Boolean);
+          }),
+      },
+      {
+        route: "/fr/open-data",
+        requiredPatterns: [/Open Data/i, /SHA-256/i, /[0-9a-f]{64}/],
+        forbiddenPatterns: [/404/],
+        extractExcerpts: async () =>
+          page.evaluate(() => {
+            const h1 = document.querySelector("main h1");
+            const sha = document.querySelector("main code");
+            const hasCatalogSchema = Array.from(
+              document.querySelectorAll('script[type="application/ld+json"]')
+            ).some((s) => (s.textContent ?? "").includes("DataCatalog"));
+            return [
+              h1 ? (h1.textContent ?? "").trim() : "",
+              sha ? (sha.textContent ?? "").trim() : "",
+              hasCatalogSchema ? "DataCatalog" : "",
             ].filter(Boolean);
           }),
       },

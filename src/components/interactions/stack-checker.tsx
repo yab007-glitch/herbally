@@ -6,6 +6,8 @@ import { useTranslations, useLocale } from "next-intl";
 import {
   AlertOctagon,
   AlertTriangle,
+  Check,
+  Copy,
   Download,
   Eye,
   FileJson,
@@ -43,6 +45,163 @@ import type { InteractionSeverity } from "@/lib/interactions/pairs";
 
 const STORAGE_KEY = "herbally-my-stack-v1";
 const MAX_ITEMS = 10;
+
+interface MedicationSuggestionEntry {
+  canonicalEn: string;
+  canonicalFr: string;
+  aliases: string[];
+}
+
+const MEDICATION_SUGGESTIONS: MedicationSuggestionEntry[] = [
+  {
+    canonicalEn: "Warfarin",
+    canonicalFr: "Warfarine",
+    aliases: ["Coumadin", "Jantoven"],
+  },
+  { canonicalEn: "Apixaban", canonicalFr: "Apixaban", aliases: ["Eliquis"] },
+  {
+    canonicalEn: "Rivaroxaban",
+    canonicalFr: "Rivaroxaban",
+    aliases: ["Xarelto"],
+  },
+  {
+    canonicalEn: "Dabigatran",
+    canonicalFr: "Dabigatran",
+    aliases: ["Pradaxa"],
+  },
+  {
+    canonicalEn: "Clopidogrel",
+    canonicalFr: "Clopidogrel",
+    aliases: ["Plavix"],
+  },
+  {
+    canonicalEn: "Aspirin",
+    canonicalFr: "Aspirine",
+    aliases: ["ASA", "Acide acétylsalicylique"],
+  },
+  {
+    canonicalEn: "Levothyroxine",
+    canonicalFr: "Lévothyroxine",
+    aliases: ["Synthroid", "Eltroxin"],
+  },
+  {
+    canonicalEn: "Atorvastatin",
+    canonicalFr: "Atorvastatine",
+    aliases: ["Lipitor"],
+  },
+  {
+    canonicalEn: "Rosuvastatin",
+    canonicalFr: "Rosuvastatine",
+    aliases: ["Crestor"],
+  },
+  {
+    canonicalEn: "Metformin",
+    canonicalFr: "Metformine",
+    aliases: ["Glucophage"],
+  },
+  { canonicalEn: "Sertraline", canonicalFr: "Sertraline", aliases: ["Zoloft"] },
+  {
+    canonicalEn: "Escitalopram",
+    canonicalFr: "Escitalopram",
+    aliases: ["Cipralex", "Lexapro"],
+  },
+  { canonicalEn: "Fluoxetine", canonicalFr: "Fluoxétine", aliases: ["Prozac"] },
+  { canonicalEn: "Citalopram", canonicalFr: "Citalopram", aliases: ["Celexa"] },
+  {
+    canonicalEn: "Venlafaxine",
+    canonicalFr: "Venlafaxine",
+    aliases: ["Effexor"],
+  },
+  {
+    canonicalEn: "Duloxetine",
+    canonicalFr: "Duloxétine",
+    aliases: ["Cymbalta"],
+  },
+  {
+    canonicalEn: "Ibuprofen",
+    canonicalFr: "Ibuprofène",
+    aliases: ["Advil", "Motrin"],
+  },
+  {
+    canonicalEn: "Acetaminophen",
+    canonicalFr: "Acétaminophène",
+    aliases: ["Tylenol", "Paracétamol"],
+  },
+  { canonicalEn: "Digoxin", canonicalFr: "Digoxine", aliases: ["Lanoxin"] },
+  {
+    canonicalEn: "Cyclosporine",
+    canonicalFr: "Cyclosporine",
+    aliases: ["Neoral", "Sandimmune"],
+  },
+  {
+    canonicalEn: "Tacrolimus",
+    canonicalFr: "Tacrolimus",
+    aliases: ["Prograf"],
+  },
+  { canonicalEn: "Lithium", canonicalFr: "Lithium", aliases: ["Carbolith"] },
+  {
+    canonicalEn: "Semaglutide",
+    canonicalFr: "Sémaglutide",
+    aliases: ["Ozempic", "Wegovy", "Rybelsus"],
+  },
+  {
+    canonicalEn: "Omeprazole",
+    canonicalFr: "Oméprazole",
+    aliases: ["Prilosec", "Losec"],
+  },
+  {
+    canonicalEn: "Amlodipine",
+    canonicalFr: "Amlodipine",
+    aliases: ["Norvasc"],
+  },
+  {
+    canonicalEn: "Lisinopril",
+    canonicalFr: "Lisinopril",
+    aliases: ["Zestril", "Prinivil"],
+  },
+  {
+    canonicalEn: "Metoprolol",
+    canonicalFr: "Métoprolol",
+    aliases: ["Lopressor", "Betaloc"],
+  },
+  {
+    canonicalEn: "Prednisone",
+    canonicalFr: "Prednisone",
+    aliases: ["Deltasone"],
+  },
+  { canonicalEn: "Alprazolam", canonicalFr: "Alprazolam", aliases: ["Xanax"] },
+  { canonicalEn: "Lorazepam", canonicalFr: "Lorazépam", aliases: ["Ativan"] },
+  {
+    canonicalEn: "Zolpidem",
+    canonicalFr: "Zolpidem",
+    aliases: ["Ambien", "Sublinox"],
+  },
+  {
+    canonicalEn: "Amiodarone",
+    canonicalFr: "Amiodarone",
+    aliases: ["Cordarone"],
+  },
+  {
+    canonicalEn: "Carbamazepine",
+    canonicalFr: "Carbamazépine",
+    aliases: ["Tegretol"],
+  },
+  {
+    canonicalEn: "Phenytoin",
+    canonicalFr: "Phénytoïne",
+    aliases: ["Dilantin"],
+  },
+  {
+    canonicalEn: "Methotrexate",
+    canonicalFr: "Méthotrexate",
+    aliases: ["Trexall"],
+  },
+  {
+    canonicalEn: "Tamoxifen",
+    canonicalFr: "Tamoxifène",
+    aliases: ["Nolvadex"],
+  },
+];
 
 interface StackApiResponse {
   checkedAt: string;
@@ -96,6 +255,10 @@ export function StackChecker() {
     "all" | "published" | "quarantined" | "unreviewed"
   >("all");
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const [drugFocused, setDrugFocused] = useState(false);
+  const [activeDrugIndex, setActiveDrugIndex] = useState(-1);
+  const [copiedBrief, setCopiedBrief] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasHydratedRef = useRef(false);
   const requestGenRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -103,6 +266,7 @@ export function StackChecker() {
   useEffect(() => {
     return () => {
       abortControllerRef.current?.abort();
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -173,6 +337,7 @@ export function StackChecker() {
     setResult(null);
     setShowWalletCard(false);
     setShowBriefPreview(false);
+    setCopiedBrief(false);
     setStatusFilter("all");
     setError(null);
   }
@@ -326,6 +491,54 @@ export function StackChecker() {
         : "Tincture / concentrated liquid",
     tea: locale === "fr" ? "Tisane / infusion" : "Herbal tea / infusion",
   } as const;
+
+  const drugQuery = drugDraft.trim().toLowerCase();
+  const filteredDrugSuggestions =
+    drugQuery.length >= 2 && drugs.length < MAX_ITEMS
+      ? MEDICATION_SUGGESTIONS.filter((entry) => {
+          const canonical =
+            locale === "fr" ? entry.canonicalFr : entry.canonicalEn;
+          if (drugs.some((d) => d.toLowerCase() === canonical.toLowerCase())) {
+            return false;
+          }
+          return (
+            entry.canonicalEn.toLowerCase().includes(drugQuery) ||
+            entry.canonicalFr.toLowerCase().includes(drugQuery) ||
+            entry.aliases.some((a) => a.toLowerCase().includes(drugQuery))
+          );
+        }).slice(0, 6)
+      : [];
+  const showDrugSuggestions = drugFocused && filteredDrugSuggestions.length > 0;
+
+  function selectDrugSuggestion(entry: MedicationSuggestionEntry) {
+    const canonical = locale === "fr" ? entry.canonicalFr : entry.canonicalEn;
+    addTerm(canonical, drugs, setDrugs, () => setDrugDraft(""), "drug");
+    setDrugFocused(false);
+    setActiveDrugIndex(-1);
+  }
+
+  async function copyPharmacistSummary() {
+    if (!previewBriefText) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(previewBriefText);
+      }
+      setCopiedBrief(true);
+      setLiveAnnouncement(
+        locale === "fr"
+          ? "Résumé pharmacien copié dans le presse-papiers."
+          : "Pharmacist summary copied to clipboard."
+      );
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedBrief(false), 2500);
+    } catch {
+      setLiveAnnouncement(
+        locale === "fr"
+          ? "Impossible de copier automatiquement ; utilisez l'aperçu ou le téléchargement."
+          : "Could not copy automatically; use Preview or Download instead."
+      );
+    }
+  }
 
   const quickHerbs =
     locale === "fr"
@@ -532,28 +745,122 @@ export function StackChecker() {
             {t("drugsHeading")} ({drugs.length}/{MAX_ITEMS})
           </label>
           <div className="mt-2 flex gap-2">
-            <Input
-              id="stack-drug-input"
-              aria-describedby="stack-keyboard-help"
-              value={drugDraft}
-              onChange={(e) => {
-                setDrugDraft(e.target.value);
-                invalidateResult();
-              }}
-              placeholder={t("drugPlaceholder")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addTerm(
-                    drugDraft,
-                    drugs,
-                    setDrugs,
-                    () => setDrugDraft(""),
-                    "drug"
-                  );
+            <div className="relative flex-1">
+              <Input
+                id="stack-drug-input"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={showDrugSuggestions}
+                aria-controls="stack-drug-listbox"
+                aria-activedescendant={
+                  showDrugSuggestions && activeDrugIndex >= 0
+                    ? `stack-drug-option-${activeDrugIndex}`
+                    : undefined
                 }
-              }}
-            />
+                aria-describedby="stack-keyboard-help"
+                value={drugDraft}
+                onFocus={() => setDrugFocused(true)}
+                onBlur={() => {
+                  setDrugFocused(false);
+                  setActiveDrugIndex(-1);
+                }}
+                onChange={(e) => {
+                  setDrugDraft(e.target.value);
+                  setDrugFocused(true);
+                  setActiveDrugIndex(-1);
+                  invalidateResult();
+                }}
+                placeholder={t("drugPlaceholder")}
+                onKeyDown={(e) => {
+                  if (showDrugSuggestions) {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setActiveDrugIndex((prev) =>
+                        prev + 1 < filteredDrugSuggestions.length ? prev + 1 : 0
+                      );
+                      return;
+                    }
+                    if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setActiveDrugIndex((prev) =>
+                        prev > 0 ? prev - 1 : filteredDrugSuggestions.length - 1
+                      );
+                      return;
+                    }
+                    if (e.key === "Escape") {
+                      e.preventDefault();
+                      setDrugFocused(false);
+                      setActiveDrugIndex(-1);
+                      return;
+                    }
+                    if (
+                      e.key === "Enter" &&
+                      activeDrugIndex >= 0 &&
+                      filteredDrugSuggestions[activeDrugIndex]
+                    ) {
+                      e.preventDefault();
+                      selectDrugSuggestion(
+                        filteredDrugSuggestions[activeDrugIndex]
+                      );
+                      return;
+                    }
+                  }
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addTerm(
+                      drugDraft,
+                      drugs,
+                      setDrugs,
+                      () => setDrugDraft(""),
+                      "drug"
+                    );
+                  }
+                }}
+              />
+              {showDrugSuggestions && (
+                <ul
+                  id="stack-drug-listbox"
+                  role="listbox"
+                  aria-label={
+                    locale === "fr"
+                      ? "Suggestions de médicaments"
+                      : "Medication suggestions"
+                  }
+                  className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
+                >
+                  {filteredDrugSuggestions.map((entry, idx) => {
+                    const canonical =
+                      locale === "fr" ? entry.canonicalFr : entry.canonicalEn;
+                    const active = idx === activeDrugIndex;
+                    return (
+                      <li
+                        key={entry.canonicalEn}
+                        id={`stack-drug-option-${idx}`}
+                        role="option"
+                        aria-selected={active}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          selectDrugSuggestion(entry);
+                        }}
+                        className={cn(
+                          "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
+                          active
+                            ? "bg-accent font-medium text-accent-foreground"
+                            : "hover:bg-accent/70"
+                        )}
+                      >
+                        <span className="font-medium text-foreground">
+                          {canonical}
+                        </span>
+                        <span className="text-[11px] text-muted-foreground">
+                          {entry.aliases.join(" / ")}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
             <Button
               type="button"
               variant="secondary"
@@ -692,6 +999,27 @@ export function StackChecker() {
         {result && (
           <div className="flex flex-col items-start gap-1.5 sm:items-end">
             <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={copyPharmacistSummary}
+              >
+                {copiedBrief ? (
+                  <Check
+                    className="mr-1.5 size-4 text-primary"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Copy className="mr-1.5 size-4" aria-hidden="true" />
+                )}
+                {locale === "fr"
+                  ? copiedBrief
+                    ? "Copié"
+                    : "Copier le résumé pharmacien"
+                  : copiedBrief
+                    ? "Copied"
+                    : "Copy pharmacist summary"}
+              </Button>
               <Button
                 type="button"
                 variant="outline"

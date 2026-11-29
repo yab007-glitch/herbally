@@ -18,7 +18,7 @@ import "../globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
 });
 
 const geistMono = Geist_Mono({
@@ -31,13 +31,14 @@ const geistMono = Geist_Mono({
 /**
  * Editorial serif for headings only. Fraunces carries a little old-style
  * character without tipping into novelty, which is what makes the pages
- * read as a printed herbal. Scoped weights keep the initial woff2 lean.
+ * read as a printed herbal. Scoped weights + optional display avoid Slow-4G LCP delay.
  */
 const fraunces = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
-  display: "swap",
+  display: "optional",
+  preload: false,
 });
 
 export const viewport: Viewport = {

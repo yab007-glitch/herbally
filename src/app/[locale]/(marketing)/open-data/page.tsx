@@ -409,7 +409,16 @@ export default async function OpenDataPortalPage() {
                 ? "Vérification locale en ligne de commande"
                 : "Verify Checksums Locally (CLI)"}
             </h3>
-            <pre className="mt-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground">
+            <pre
+              tabIndex={0}
+              role="region"
+              aria-label={
+                fr
+                  ? "Commandes CLI de vérification SHA-256"
+                  : "CLI commands to verify SHA-256 checksums"
+              }
+              className="mt-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
               {`curl -fsSL ${baseUrl}/open-data/manifest.json | jq .files
 curl -fsSL ${baseUrl}/open-data/interactions.json | shasum -a 256`}
             </pre>

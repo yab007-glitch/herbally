@@ -95,6 +95,7 @@ export function UnifiedMobileBar() {
             <Link
               key={tab.labelKey}
               href={tab.href}
+              prefetch={false}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-12 flex-col items-center justify-center gap-0.5 flex-1 h-full px-1",
