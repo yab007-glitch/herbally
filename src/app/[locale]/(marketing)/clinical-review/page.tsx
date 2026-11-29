@@ -66,8 +66,8 @@ export async function generateMetadata({
     ? "Validation clinique & suggestions via LinkedIn SSO"
     : "Licensed Clinician Sign-Off & Edit Portal (LinkedIn SSO)";
   const description = fr
-    ? "Les pharmaciens, médecins, cliniciens et contributeurs peuvent se connecter via LinkedIn SSO pour signer cliniquement ou améliorer nos fiches de plantes et d'interactions."
-    : "Licensed pharmacists (PharmD/RPh), physicians (MD/DO), clinicians, and contributors can sign in via LinkedIn SSO to clinically sign off or suggest cited edits to HerbAlly records.";
+    ? "Pharmaciens, médecins et cliniciens : connectez-vous via LinkedIn SSO pour valider cliniquement ou proposer des corrections sourcées sur HerbAlly."
+    : "Licensed pharmacists, physicians, and clinicians can sign in via LinkedIn SSO to clinically sign off or suggest cited edits to HerbAlly records.";
 
   return {
     title: fitTitle([title]),
@@ -88,6 +88,20 @@ export async function generateMetadata({
       type: "website",
       siteName: "HerbAlly",
       locale: fr ? "fr_FR" : "en_US",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/twitter-image"],
     },
   };
 }

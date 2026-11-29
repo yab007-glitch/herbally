@@ -41,7 +41,6 @@ const nextConfig: NextConfig = {
   cacheMaxMemorySize: 32 * 1024 * 1024,
   experimental: {
     optimizePackageImports: ["lucide-react", "react-markdown"],
-    inlineCss: true,
     // The root layout lives under app/[locale], so unmatched top-level URLs
     // had no layout to render a 404 from. This flag enables
     // src/app/global-not-found.tsx, which Next serves for exactly that case.

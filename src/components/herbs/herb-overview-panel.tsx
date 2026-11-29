@@ -52,7 +52,10 @@ export function HerbOverviewPanel({
                 <h3 className="font-semibold text-foreground">
                   {t("herbDetail.clinicalSummary")}
                 </h3>
-                <p className="measure prose-body mt-2 leading-relaxed text-muted-foreground">
+                <p
+                  lang={copy.monographEnglishNotice ? "en" : undefined}
+                  className="measure prose-body mt-2 leading-relaxed text-muted-foreground"
+                >
                   {monograph.summary}
                 </p>
                 {monograph.mechanism && (
@@ -60,7 +63,10 @@ export function HerbOverviewPanel({
                     <h4 className="mt-4 font-medium text-foreground">
                       {t("herbDetail.mechanismOfAction")}
                     </h4>
-                    <p className="measure prose-body mt-1 leading-relaxed text-muted-foreground">
+                    <p
+                      lang={copy.monographEnglishNotice ? "en" : undefined}
+                      className="measure prose-body mt-1 leading-relaxed text-muted-foreground"
+                    >
                       {monograph.mechanism}
                     </p>
                   </>

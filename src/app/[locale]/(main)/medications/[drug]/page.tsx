@@ -17,6 +17,7 @@ import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
+import { truncateDescription } from "@/lib/seo/truncate-description";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
@@ -178,11 +179,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .map((h) => h.name)
     .join(", ");
 
-  const description = (
+  const description = truncateDescription(
     fr
       ? `${med.totalInteractions} plante${med.totalInteractions > 1 ? "s" : ""} interagissant avec ${med.drugName} (${herbPreview}). Gravité, mécanisme et sources citées.`
-      : `${med.totalInteractions} herb${med.totalInteractions === 1 ? "" : "s"} and supplement${med.totalInteractions === 1 ? "" : "s"} with recorded interaction signals for ${med.drugName} (including ${herbPreview}). Severity, mechanisms & citations.`
-  ).slice(0, 158);
+      : `${med.totalInteractions} herb${med.totalInteractions === 1 ? "" : "s"} and supplement${med.totalInteractions === 1 ? "" : "s"} with recorded interaction signals for ${med.drugName} (including ${herbPreview}). Severity, mechanisms & citations.`,
+    155
+  );
 
   const canonicalUrl =
     med.hasFr && fr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`;

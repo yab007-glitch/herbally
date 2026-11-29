@@ -515,6 +515,27 @@ describe("RegulatoryEvidenceSection", () => {
     );
   });
 
+  it("marks verbatim English LNHPD lists with lang=en on French pages (WCAG 3.1.2) and omits on English pages", () => {
+    const ev = makeEvidence();
+    const { container: frContainer } = render(
+      <RegulatoryEvidenceSection evidence={ev} locale="fr" />
+    );
+    const frLists = frContainer.querySelectorAll("ul");
+    expect(frLists.length).toBeGreaterThan(0);
+    for (const ul of frLists) {
+      expect(ul.getAttribute("lang")).toBe("en");
+    }
+
+    const { container: enContainer } = render(
+      <RegulatoryEvidenceSection evidence={ev} locale="en" />
+    );
+    const enLists = enContainer.querySelectorAll("ul");
+    expect(enLists.length).toBeGreaterThan(0);
+    for (const ul of enLists) {
+      expect(ul.getAttribute("lang")).toBeNull();
+    }
+  });
+
   it("contains zero Safari-incompatible lookbehind regexes across client-reachable herb/chat guards (HERBALLY-1F)", () => {
     const fs = require("node:fs") as typeof import("node:fs");
     const path = require("node:path") as typeof import("node:path");

@@ -1,5 +1,3 @@
-"use client";
-
 import { NccihSummary } from "@/components/herbs/nccih-summary";
 
 export interface RegulatorExcerptItem {

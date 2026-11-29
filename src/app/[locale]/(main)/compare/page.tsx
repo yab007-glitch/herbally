@@ -11,7 +11,6 @@ import {
 } from "@/lib/data/herb-count";
 import { siteUrl } from "@/lib/seo/site-url";
 import { getLocale } from "@/lib/i18n/page-locale";
-import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
 import { getTranslations } from "next-intl/server";
 import { POPULAR_COMPARISONS } from "./[slug1]/vs/[slug2]/page";
 
@@ -138,82 +137,80 @@ export default async function CompareHubPage() {
     : "Two herbs that look interchangeable often are not. These comparisons put uses, dosage, pregnancy safety and known drug interactions side by side, with the evidence grade behind each claim.";
 
   return (
-    <HerbsMessagesProvider locale={locale}>
-      <div className="space-y-8">
-        <WebPageSchema
-          type="CollectionPage"
-          title={heading}
-          description={intro}
-          url={fr ? `${baseUrl}/fr/compare` : `${baseUrl}/compare`}
-        />
-        <BreadcrumbListSchema
-          items={[
-            { name: "Home", url: "/" },
-            { name: heading, url: "/compare" },
-          ]}
-        />
+    <div className="space-y-8">
+      <WebPageSchema
+        type="CollectionPage"
+        title={heading}
+        description={intro}
+        url={fr ? `${baseUrl}/fr/compare` : `${baseUrl}/compare`}
+      />
+      <BreadcrumbListSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: heading, url: "/compare" },
+        ]}
+      />
 
-        <Breadcrumbs
-          items={[
-            { name: t("common.breadcrumbHome"), href: "/" },
-            { name: heading },
-          ]}
-        />
+      <Breadcrumbs
+        items={[
+          { name: t("common.breadcrumbHome"), href: "/" },
+          { name: heading },
+        ]}
+      />
 
-        <header className="space-y-3">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {heading}
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {intro}
-          </p>
-        </header>
+      <header className="space-y-3">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          {heading}
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          {intro}
+        </p>
+      </header>
 
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {pairs.map(({ slug1, slug2, name1, name2 }) => (
-            <li key={`${slug1}-${slug2}`} className="min-w-0">
-              <Link
-                href={`/compare/${slug1}/vs/${slug2}`}
-                className="group block h-full space-y-2 rounded-xl border bg-card p-4 text-card-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-muted/20"
-              >
-                <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
-                  <span className="inline-flex items-center rounded-md border bg-secondary px-2 py-0.5 text-secondary-foreground">
-                    {name1}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {fr ? "contre" : "vs"}
-                  </span>
-                  <span className="inline-flex items-center rounded-md border bg-secondary px-2 py-0.5 text-secondary-foreground">
-                    {name2}
-                  </span>
-                </div>
-                <p className="text-sm font-medium text-foreground group-hover:text-primary">
-                  {fr
-                    ? `${name1} ou ${name2} : quelles différences ?`
-                    : `${name1} vs ${name2}: what's the difference?`}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {pairs.map(({ slug1, slug2, name1, name2 }) => (
+          <li key={`${slug1}-${slug2}`} className="min-w-0">
+            <Link
+              href={`/compare/${slug1}/vs/${slug2}`}
+              className="group block h-full space-y-2 rounded-xl border bg-card p-4 text-card-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-muted/20"
+            >
+              <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+                <span className="inline-flex items-center rounded-md border bg-secondary px-2 py-0.5 text-secondary-foreground">
+                  {name1}
+                </span>
+                <span className="text-muted-foreground">
+                  {fr ? "contre" : "vs"}
+                </span>
+                <span className="inline-flex items-center rounded-md border bg-secondary px-2 py-0.5 text-secondary-foreground">
+                  {name2}
+                </span>
+              </div>
+              <p className="text-sm font-medium text-foreground group-hover:text-primary">
+                {fr
+                  ? `${name1} ou ${name2} : quelles différences ?`
+                  : `${name1} vs ${name2}: what's the difference?`}
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/herb-drug-interactions"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-          >
-            <ArrowLeft className="size-3.5" />
-            {fr ? "Interactions plante-médicament" : "Herb–drug interactions"}
-          </Link>
-          <Link
-            href="/herbs"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-          >
-            <Leaf className="size-3.5" />
-            {browseLabel}
-          </Link>
-        </div>
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href="/herb-drug-interactions"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        >
+          <ArrowLeft className="size-3.5" />
+          {fr ? "Interactions plante-médicament" : "Herb–drug interactions"}
+        </Link>
+        <Link
+          href="/herbs"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        >
+          <Leaf className="size-3.5" />
+          {browseLabel}
+        </Link>
       </div>
-    </HerbsMessagesProvider>
+    </div>
   );
 }

@@ -24,6 +24,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/herb-drug-interactions"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.herbDrugInteractions")}
@@ -32,6 +33,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/herb-drug-interactions#stack-checker"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {fr ? "Bilan multi-plantes" : "Full-Stack Checker"}
@@ -40,6 +42,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/surgery-planner"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.surgeryPlanner")}
@@ -48,6 +51,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/npn-checker"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.npnChecker")}
@@ -56,6 +60,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/calculator"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("nav.calculator")}
@@ -73,6 +78,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/herbs"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("nav.herbs")}
@@ -81,6 +87,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/medications"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.medications")}
@@ -89,6 +96,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/symptoms"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.symptoms")}
@@ -97,6 +105,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/herbalist"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("nav.herbalist")}
@@ -105,6 +114,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/guides"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.guides")}
@@ -113,6 +123,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/faq"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.faq")}
@@ -130,6 +141,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/clinical-review?intent=signoff"
+                  prefetch={false}
                   className="font-medium text-primary hover:underline"
                 >
                   {t("footer.clinicalReview")}
@@ -138,6 +150,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/clinical-review?intent=advisory"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {fr ? "Comité consultatif (0/3)" : "Advisory Board (0/3)"}
@@ -146,6 +159,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/methodology"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.methodology")}
@@ -154,6 +168,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/editorial-policy"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.editorialPolicy")}
@@ -162,6 +177,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/trust"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.trust")}
@@ -169,7 +185,17 @@ export function MarketingFooter() {
               </li>
               <li>
                 <Link
+                  href="/open-data"
+                  prefetch={false}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {fr ? "Données ouvertes (Open Data)" : "Open Data & API"}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/widgets"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.widgets")}
@@ -187,6 +213,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/about"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("nav.about")}
@@ -195,6 +222,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/disclaimer"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.disclaimer")}
@@ -203,6 +231,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/privacy"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.privacy")}
@@ -211,6 +240,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/contact"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.contact")}
@@ -219,6 +249,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/sponsors"
+                  prefetch={false}
                   className="hover:text-foreground transition-colors"
                 >
                   {t("footer.sponsorship")}
@@ -227,6 +258,7 @@ export function MarketingFooter() {
               <li>
                 <Link
                   href="/donate"
+                  prefetch={false}
                   className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary transition-colors"
                 >
                   <Heart className="size-3" aria-hidden="true" />
