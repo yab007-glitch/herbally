@@ -220,7 +220,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title =
     locale === "fr"
       ? "Sécurité, vérification et architecture"
-      : "Security, Engineering & Automated Verification Center";
+      : "Security & Automated Verification Center";
   const description =
     locale === "fr"
       ? "Preuves publiques : code GitHub, CI/CD, instantanés Open Data atomiques, tests Playwright et PostgreSQL 16, pentests OWASP et limites cliniques."
@@ -274,8 +274,8 @@ export default async function TrustCenterPage() {
     medications.length > 0 ? medications.length : stats.totalMedications;
 
   const title = fr
-    ? "Centre de sécurité, vérification automatisée et architecture"
-    : "Security, Engineering & Automated Verification Center";
+    ? "Sécurité, vérification et architecture"
+    : "Security & Automated Verification Center";
   const description = fr
     ? "Dépôt GitHub public, pipelines CI/CD, matrices de tests A1–A8, instantanés Open Data atomiques, en-têtes HTTP, verrous PostgreSQL 16 et limites transparentes."
     : "Public GitHub source, CI/CD & Source Monitor runs, A1–A8 automated safety matrices, atomic Open Data snapshots, HTTP security headers, fail-closed PostgreSQL 16 triggers, encrypted backups, and transparent audit boundaries.";

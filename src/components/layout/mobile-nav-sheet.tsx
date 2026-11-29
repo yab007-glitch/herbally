@@ -1,0 +1,207 @@
+"use client";
+
+import {
+  LocalizedLink as Link,
+  isActivePath,
+} from "@/components/i18n/localized-link";
+import type { ElementType } from "react";
+import { Leaf, Globe, Moon, Sun, Monitor } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { LanguageDrawer } from "@/components/i18n/language-drawer";
+import { AccountMenu } from "@/components/auth/account-menu";
+import { type Theme } from "@/components/theme/use-theme";
+import { useTranslations } from "next-intl";
+import { LANGUAGES } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
+import { stripLocalePrefix } from "@/lib/i18n/routing";
+
+export type MobileNavPrimaryLink = {
+  href: string;
+  labelKey: string;
+  icon: ElementType;
+};
+
+export type MobileNavToolLink = {
+  href: string;
+  labelKey?: string;
+  labelEn?: string;
+  labelFr?: string;
+  icon: ElementType;
+};
+
+function isPrimaryActive(pathname: string, href: string): boolean {
+  const clean = stripLocalePrefix(pathname);
+  if (href === "/herb-drug-interactions") {
+    return (
+      clean === "/herb-drug-interactions" || clean.startsWith("/interactions")
+    );
+  }
+  return isActivePath(pathname, href, false);
+}
+
+function getMobileThemeIcon(theme: Theme) {
+  if (theme === "dark") return Moon;
+  if (theme === "light") return Sun;
+  return Monitor;
+}
+
+export function MobileNavSheet({
+  open,
+  onOpenChange,
+  showLangDrawer,
+  setShowLangDrawer,
+  pathname,
+  locale,
+  mobileTheme,
+  handleMobileThemeChange,
+  primaryNavLinks,
+  toolLinks,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  showLangDrawer: boolean;
+  setShowLangDrawer: (open: boolean) => void;
+  pathname: string;
+  locale: string;
+  mobileTheme: Theme;
+  handleMobileThemeChange: (theme: Theme) => void;
+  primaryNavLinks: readonly MobileNavPrimaryLink[];
+  toolLinks: readonly MobileNavToolLink[];
+}) {
+  const t = useTranslations();
+  const currentLang = LANGUAGES.find((l) => l.code === locale);
+
+  return (
+    <>
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent side="right" className="w-72">
+          <SheetHeader>
+            <SheetTitle className="flex items-center gap-2">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Leaf className="size-3.5" />
+              </div>
+              HerbAlly
+            </SheetTitle>
+          </SheetHeader>
+          <nav
+            className="flex flex-col gap-1 px-2 pt-6"
+            aria-label={t("common.navMobile")}
+          >
+            {primaryNavLinks.map((link) => {
+              const Icon = link.icon;
+              const isActive = isPrimaryActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  prefetch={false}
+                  onClick={() => onOpenChange(false)}
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+                    isActive
+                      ? "bg-accent text-accent-foreground font-medium"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {t(link.labelKey)}
+                </Link>
+              );
+            })}
+
+            <div className="mt-2 border-t pt-2">
+              <p className="px-3 py-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {t("nav.tools")}
+              </p>
+              {toolLinks.map((tool) => {
+                const Icon = tool.icon;
+                const isActive = isActivePath(pathname, tool.href, false);
+                return (
+                  <Link
+                    key={tool.href}
+                    href={tool.href}
+                    prefetch={false}
+                    onClick={() => onOpenChange(false)}
+                    className={cn(
+                      "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+                      isActive
+                        ? "bg-accent text-accent-foreground font-medium"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                    {tool.labelKey
+                      ? t(tool.labelKey)
+                      : locale === "fr"
+                        ? tool.labelFr
+                        : tool.labelEn}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 space-y-2 border-t pt-4">
+              <div className="px-3 py-1">
+                <AccountMenu compact />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenChange(false);
+                  setShowLangDrawer(true);
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Globe className="size-4" />
+                <span className="flex-1 text-left">{t("common.language")}</span>
+                {currentLang && (
+                  <span className="text-xs text-muted-foreground">
+                    {currentLang.flag} {currentLang.code.toUpperCase()}
+                  </span>
+                )}
+              </button>
+
+              <div className="flex items-center gap-2 px-3 py-2">
+                <span className="text-sm text-muted-foreground">
+                  {t("common.theme")}
+                </span>
+                <div className="ml-auto flex items-center gap-1 rounded-md border p-0.5">
+                  {(["light", "dark", "system"] as Theme[]).map((th) => {
+                    const Icon = getMobileThemeIcon(th);
+                    return (
+                      <button
+                        key={th}
+                        type="button"
+                        onClick={() => handleMobileThemeChange(th)}
+                        className={cn(
+                          "inline-flex size-8 items-center justify-center rounded-sm transition-colors",
+                          mobileTheme === th
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground hover:bg-muted"
+                        )}
+                        aria-label={t(`common.${th}`)}
+                      >
+                        <Icon className="size-3.5" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </nav>
+        </SheetContent>
+      </Sheet>
+
+      <LanguageDrawer
+        open={showLangDrawer}
+        onOpenChange={setShowLangDrawer}
+        hideTrigger
+      />
+    </>
+  );
+}

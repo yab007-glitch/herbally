@@ -51,6 +51,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
     return (
       <Link
         href="/login"
+        prefetch={false}
         aria-label={t("submit")}
         className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
       >
@@ -69,6 +70,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
     >
       <Link
         href="/profile"
+        prefetch={false}
         className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
       >
         <User className="size-4" />
@@ -77,6 +79,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
       {user.isAdmin && (
         <Link
           href="/admin"
+          prefetch={false}
           aria-label="Admin"
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
         >

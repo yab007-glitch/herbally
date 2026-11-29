@@ -796,4 +796,71 @@ describe("StackChecker in-flight request generation & ordering", () => {
     expect(screen.getByText(/Warfarin/)).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
+
+  it("supports ARIA combobox brand-name medication autocomplete and one-click Copy pharmacist summary", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => makeStackResponse("Apixaban", "Bleeding risk."),
+      })
+    );
+
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    const drugInput = screen.getByPlaceholderText("drugPlaceholder");
+    expect(drugInput).toHaveAttribute("role", "combobox");
+    fireEvent.focus(drugInput);
+    fireEvent.change(drugInput, { target: { value: "Eliquis" } });
+
+    const listbox = screen.getByRole("listbox", {
+      name: "Medication suggestions",
+    });
+    expect(listbox).toBeInTheDocument();
+    const option = screen.getByRole("option", { name: /Apixaban/i });
+    expect(option).toHaveTextContent("Eliquis");
+
+    // Keyboard ArrowDown + Enter selects the highlighted canonical drug
+    fireEvent.keyDown(drugInput, { key: "ArrowDown" });
+    fireEvent.keyDown(drugInput, { key: "Enter" });
+    expect(screen.getByText("Apixaban")).toBeInTheDocument();
+
+    // Add herb and run check
+    fireEvent.change(screen.getByPlaceholderText("herbPlaceholder"), {
+      target: { value: "Turmeric" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const copyBtn = screen.getByRole("button", {
+      name: /Copy pharmacist summary/i,
+    });
+    await act(async () => {
+      fireEvent.click(copyBtn);
+      await Promise.resolve();
+    });
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText.mock.calls[0]?.[0]).toContain("Apixaban");
+    expect(
+      screen.getByText("Pharmacist summary copied to clipboard.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /^Copied$/i })
+    ).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
 });

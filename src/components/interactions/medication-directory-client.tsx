@@ -136,7 +136,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
     return list;
   }, [medications, query, severityFilter, scopeFilter, sortBy]);
 
-  const INITIAL_VISIBLE = 36;
+  const INITIAL_VISIBLE = 24;
   const visibleMedications =
     showAll || isFiltered ? filtered : filtered.slice(0, INITIAL_VISIBLE);
   const hasMoreUnfiltered =
@@ -271,6 +271,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
                 <li key={med.drugSlug} className="min-w-0">
                   <Link
                     href={`/medications/${med.drugSlug}`}
+                    prefetch={false}
                     className="group flex h-full flex-col justify-between rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/30"
                   >
                     <div className="min-w-0 space-y-2">

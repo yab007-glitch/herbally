@@ -222,22 +222,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? truncateDescription(
         metaLocale === "fr"
           ? `${herb.name}${distinctCommon ? ` (${scientific})` : ""} est une plante toxique en quarantaine permanente — usage humain interdit. En cas d'exposition : Centre antipoison (Canada) 1-844-764-7669, (É.-U.) 1-800-222-1222, Urgence 911.`
-          : `${herb.name}${distinctCommon ? ` (${scientific})` : ""} is a permanently quarantined poisonous botanical — not for human use. If exposed: Poison Control (US) 1-800-222-1222, (Canada) 1-844-764-7669, Emergency 911.`
+          : `${herb.name}${distinctCommon ? ` (${scientific})` : ""} is a permanently quarantined poisonous botanical — not for human use. If exposed: Poison Control (US) 1-800-222-1222, (Canada) 1-844-764-7669, Emergency 911.`,
+        148
       )
     : commonNames
       ? truncateDescription(
           herbT("descWithNames", {
             name: herb.name,
             common: commonNames,
-          })
+          }),
+          148
         )
       : herb.description
-        ? truncateDescription(herb.description)
+        ? truncateDescription(herb.description, 148)
         : truncateDescription(
             herbT("descFallback", {
               name: herb.name,
               scientific: herb.scientific_name,
-            })
+            }),
+            148
           );
 
   // Owner policy 2026-11-23: every published herb page is indexable. The
