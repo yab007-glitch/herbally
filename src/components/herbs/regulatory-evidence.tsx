@@ -172,7 +172,10 @@ export function RegulatoryEvidenceSection({
                 <h3 className="text-sm font-semibold text-foreground">
                   {c.purposes}
                 </h3>
-                <ul className="mt-2 space-y-1.5">
+                <ul
+                  lang={locale === "fr" ? "en" : undefined}
+                  className="mt-2 space-y-1.5"
+                >
                   {evidence.purposes.slice(0, 6).map((p) => (
                     <li
                       key={p}
@@ -190,7 +193,10 @@ export function RegulatoryEvidenceSection({
                 <h3 className="text-sm font-semibold text-foreground">
                   {c.doses}
                 </h3>
-                <ul className="mt-2 flex flex-wrap gap-2">
+                <ul
+                  lang={locale === "fr" ? "en" : undefined}
+                  className="mt-2 flex flex-wrap gap-2"
+                >
                   {adultDoses.slice(0, 6).map((d) => (
                     <li
                       key={`${d.text}-${d.population ?? ""}`}
@@ -212,7 +218,10 @@ export function RegulatoryEvidenceSection({
                 <h3 className="text-sm font-semibold text-foreground">
                   {c.risks}
                 </h3>
-                <ul className="mt-2 space-y-1.5">
+                <ul
+                  lang={locale === "fr" ? "en" : undefined}
+                  className="mt-2 space-y-1.5"
+                >
                   {filteredRisks.slice(0, 5).map((r) => (
                     <li
                       key={r}

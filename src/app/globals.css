@@ -121,12 +121,17 @@ body {
  */
 body {
   background-color: var(--background);
-  background-image: url("/media/paper-grain.webp");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: scroll;
-  background-blend-mode: multiply;
+}
+
+@media (min-width: 768px) {
+  body {
+    background-image: url("/media/paper-grain.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+    background-blend-mode: multiply;
+  }
 }
 
 @media (min-width: 1024px) {

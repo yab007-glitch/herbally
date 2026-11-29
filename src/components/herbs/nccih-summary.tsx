@@ -1,5 +1,3 @@
-"use client";
-
 import { BookOpen, ExternalLink, ShieldAlert } from "lucide-react";
 
 /**
@@ -120,7 +118,10 @@ export function NccihSummary({
                     {claimsHeading}
                   </h3>
                   {renderAs === "prose" ? (
-                    <div className="text-neutral-700 dark:text-neutral-300">
+                    <div
+                      lang={verbatimNote ? "en" : undefined}
+                      className="text-neutral-700 dark:text-neutral-300"
+                    >
                       {background.map((line, i) => {
                         const previous = background[i - 1]?.section;
                         return (
@@ -136,7 +137,10 @@ export function NccihSummary({
                       })}
                     </div>
                   ) : (
-                    <ul className="list-disc space-y-2 pl-5 text-neutral-700 dark:text-neutral-300">
+                    <ul
+                      lang={verbatimNote ? "en" : undefined}
+                      className="list-disc space-y-2 pl-5 text-neutral-700 dark:text-neutral-300"
+                    >
                       {background.map((line, i) => (
                         <li key={i}>{line.text}</li>
                       ))}
@@ -151,7 +155,10 @@ export function NccihSummary({
                     <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                     {safetyHeading}
                   </h3>
-                  <ul className="list-disc space-y-2 pl-5 text-neutral-700 dark:text-neutral-300">
+                  <ul
+                    lang={verbatimNote ? "en" : undefined}
+                    className="list-disc space-y-2 pl-5 text-neutral-700 dark:text-neutral-300"
+                  >
                     {safetyNotes.map((line, i) => (
                       <li key={i}>{line}</li>
                     ))}

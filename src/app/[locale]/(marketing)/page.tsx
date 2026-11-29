@@ -86,6 +86,7 @@ export default async function HomePage() {
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm lg:justify-start">
             <Link
               href="/medications"
+              prefetch={false}
               className="inline-flex min-h-9 items-center gap-1 font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
             >
               {locale === "fr"
@@ -95,6 +96,7 @@ export default async function HomePage() {
             </Link>
             <Link
               href="/herb-drug-interactions#stack-checker"
+              prefetch={false}
               className="inline-flex min-h-9 items-center gap-1 font-medium text-foreground transition-colors hover:text-primary"
             >
               {locale === "fr"
@@ -104,6 +106,7 @@ export default async function HomePage() {
             </Link>
             <Link
               href="/herbs"
+              prefetch={false}
               className="inline-flex min-h-9 items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
             >
               {t("home.heroButton")} →
@@ -203,6 +206,7 @@ export default async function HomePage() {
             <li key={f.href}>
               <Link
                 href={f.href}
+                prefetch={false}
                 className="block h-full rounded-2xl border bg-card p-4 text-left transition-colors hover:border-primary/40"
               >
                 <f.icon className="size-5 text-primary" aria-hidden="true" />
@@ -220,6 +224,7 @@ export default async function HomePage() {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-border/80 bg-muted/30 px-4 py-3 text-xs sm:text-sm">
           <Link
             href="/herb-drug-interactions#stack-checker"
+            prefetch={false}
             className="font-medium text-primary hover:underline"
           >
             {t("home.stackLinkLabel")} →
@@ -229,6 +234,7 @@ export default async function HomePage() {
           </span>
           <Link
             href="/npn-checker"
+            prefetch={false}
             className="font-medium text-primary hover:underline"
           >
             {t("home.npnLinkLabel")} →
@@ -243,6 +249,7 @@ export default async function HomePage() {
             <li key={h.slug}>
               <Link
                 href={`/herbs/${h.slug}`}
+                prefetch={false}
                 className="inline-block rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors"
               >
                 {t(h.nameKey)}

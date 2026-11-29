@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { DeferredToaster } from "@/components/ui/deferred-toaster";
 import { Analytics } from "@vercel/analytics/next";
 import { OrganizationSchema } from "@/components/seo/organization-schema";
 import { SWRegistration } from "@/components/shared/service-worker-registration";
@@ -32,13 +31,13 @@ const geistMono = Geist_Mono({
 /**
  * Editorial serif for headings only. Fraunces carries a little old-style
  * character without tipping into novelty, which is what makes the pages
- * read as a printed herbal. `opsz` lets it thicken at display sizes.
+ * read as a printed herbal. Scoped weights keep the initial woff2 lean.
  */
 const fraunces = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
-  axes: ["opsz"],
 });
 
 export const viewport: Viewport = {
@@ -158,8 +157,8 @@ export default async function RootLayout({
       <body className="bg-background text-foreground">
         <LocaleProvider locale={locale}>
           <SkipToContent />
-          <TooltipProvider>{children}</TooltipProvider>
-          <Toaster />
+          {children}
+          <DeferredToaster />
           {/* Document boundary for ad-bearing pages. Mounted for every
               document so a provider script can never ride a client-side route
               change into a health tool. Inert while the launch gate is off. */}

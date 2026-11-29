@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { pairPath } from "@/lib/interactions/pair-url";
 import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
 import {
@@ -1156,3 +1157,78 @@ export const OPEN_DATA_RESPONSE_HEADERS = {
   "Cache-Control": OPEN_DATA_HTTP_CACHE_POLICY.cacheControl,
   "Access-Control-Allow-Origin": OPEN_DATA_HTTP_CACHE_POLICY.corsAllowOrigin,
 } as const;
+
+function manifestDigestEntry(
+  path: string,
+  payload: unknown,
+  recordCount: number | null
+) {
+  const serialized = serializeOpenDataJson(payload);
+  return {
+    path,
+    sha256: createHash("sha256").update(serialized, "utf8").digest("hex"),
+    bytes: Buffer.byteLength(serialized, "utf8"),
+    recordCount,
+  };
+}
+
+export function buildIntegrityManifestPayload(
+  snapshot: OpenDataAtomicSnapshot,
+  baseUrl: string
+) {
+  const catalog = buildCatalogPayload(snapshot, baseUrl);
+  const medications = buildMedicationsPayload(snapshot, baseUrl);
+  const interactions = buildInteractionsPayload(snapshot, baseUrl);
+  const quarantine = buildQuarantinePayload(snapshot, baseUrl);
+  const privacyManifest = buildPrivacyManifestPayload(snapshot, baseUrl);
+  const reviewQueue = buildReviewQueuePayload(snapshot, baseUrl);
+  const schema = buildOpenApiSchemaPayload(baseUrl);
+
+  return {
+    service: "HerbAlly",
+    dataset: "open_data_integrity_manifest",
+    url: `${baseUrl}/open-data/manifest.json`,
+    datasetVersion: OPEN_DATA_DATASET_VERSION,
+    snapshotId: snapshot.snapshotId,
+    generatedAt: snapshot.generatedAt,
+    httpCachePolicy: OPEN_DATA_HTTP_CACHE_POLICY,
+    algorithm: "sha256" as const,
+    files: {
+      "/open-data/catalog.json": manifestDigestEntry(
+        "/open-data/catalog.json",
+        catalog,
+        null
+      ),
+      "/open-data/medications.json": manifestDigestEntry(
+        "/open-data/medications.json",
+        medications,
+        medications.totalMedications
+      ),
+      "/open-data/interactions.json": manifestDigestEntry(
+        "/open-data/interactions.json",
+        interactions,
+        interactions.totalPairs
+      ),
+      "/open-data/quarantine.json": manifestDigestEntry(
+        "/open-data/quarantine.json",
+        quarantine,
+        quarantine.totalQuarantinedBotanicals
+      ),
+      "/open-data/privacy-manifest.json": manifestDigestEntry(
+        "/open-data/privacy-manifest.json",
+        privacyManifest,
+        privacyManifest.subprocessors.length
+      ),
+      "/open-data/review-queue.json": manifestDigestEntry(
+        "/open-data/review-queue.json",
+        reviewQueue,
+        reviewQueue.summary.priorityQueueCount
+      ),
+      "/open-data/schema.json": manifestDigestEntry(
+        "/open-data/schema.json",
+        schema,
+        Object.keys(schema.paths).length
+      ),
+    },
+  };
+}

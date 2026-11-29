@@ -219,12 +219,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const path = addLocalePrefix("/trust", locale);
   const title =
     locale === "fr"
-      ? "Centre de sécurité, vérification automatisée et architecture"
+      ? "Sécurité, vérification et architecture"
       : "Security, Engineering & Automated Verification Center";
   const description =
     locale === "fr"
-      ? "Preuves vérifiables publiquement : code source GitHub, pipelines CI/CD, instantanés Open Data atomiques, tests comportementaux PostgreSQL 16, Playwright E2E et limites cliniques."
-      : "Publicly verifiable engineering evidence: live GitHub Actions CI/Deploy/Monitor runs, atomic Open Data snapshots, Playwright browser tests, PostgreSQL 16 trigger tests, encrypted backups, and honest clinical review boundaries.";
+      ? "Preuves publiques : code GitHub, CI/CD, instantanés Open Data atomiques, tests Playwright et PostgreSQL 16, pentests OWASP et limites cliniques."
+      : "Public GitHub code, CI/CD, atomic Open Data snapshots, Playwright & PG16 safety tests, OWASP pentests, encrypted backups, and clinical review boundaries.";
 
   return {
     title,
@@ -250,6 +250,12 @@ export async function generateMetadata(): Promise<Metadata> {
           alt: title,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/twitter-image"],
     },
   };
 }
@@ -378,6 +384,15 @@ export default async function TrustCenterPage() {
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-3 break-all text-xs font-medium">
+            <Link
+              href="/open-data"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
+              {fr
+                ? "Portail Open Data (/open-data)"
+                : "Open Data Portal (/open-data)"}{" "}
+              →
+            </Link>
             <a
               href="/open-data/catalog.json"
               className="text-primary underline underline-offset-4"

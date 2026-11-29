@@ -1,0 +1,433 @@
+import type { Metadata } from "next";
+import { LocalizedLink as Link } from "@/components/i18n/localized-link";
+import { getLocale } from "@/lib/i18n/page-locale";
+import { siteUrl } from "@/lib/seo/site-url";
+import { addLocalePrefix } from "@/lib/i18n/routing";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
+import {
+  buildIntegrityManifestPayload,
+  OPEN_DATA_HTTP_CACHE_POLICY,
+} from "@/lib/open-data/builders";
+import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
+
+export const revalidate = 3600;
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = (await getLocale()) === "fr" ? "fr" : "en";
+  const fr = locale === "fr";
+  const baseUrl = siteUrl();
+  const path = addLocalePrefix("/open-data", locale);
+  const title = fr
+    ? "Portail Open Data et intégrité SHA-256"
+    : "Open Data & SHA-256 Integrity Portal";
+  const description = fr
+    ? "Téléchargez les flux JSON Open Data atomiques de HerbAlly, le schéma OpenAPI 3.1 et les empreintes SHA-256 (plantes, interactions, quarantaines)."
+    : "Download HerbAlly's atomic Open Data JSON feeds, OpenAPI 3.1 schema, and SHA-256 checksums covering herbs, interactions, and toxic quarantines.";
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `${baseUrl}${path}`,
+      languages: {
+        en: `${baseUrl}/open-data`,
+        fr: `${baseUrl}/fr/open-data`,
+        "x-default": `${baseUrl}/open-data`,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${baseUrl}${path}`,
+      type: "website",
+      siteName: "HerbAlly",
+      locale: fr ? "fr_FR" : "en_US",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/twitter-image"],
+    },
+  };
+}
+
+const FEED_META: Record<
+  string,
+  { nameEn: string; nameFr: string; descEn: string; descFr: string }
+> = {
+  "/open-data/catalog.json": {
+    nameEn: "Master Catalog Summary",
+    nameFr: "Résumé du catalogue maître",
+    descEn:
+      "Aggregate herb/pair counts, evidence hierarchy, primary regulatory sources, and privacy guarantees.",
+    descFr:
+      "Totaux agrégés plantes/paires, hiérarchie des preuves, sources réglementaires et garanties de confidentialité.",
+  },
+  "/open-data/medications.json": {
+    nameEn: "Medications & Drug Classes Index",
+    nameFr: "Index des médicaments et classes",
+    descEn:
+      "Curated medication classes and active substances mapped against documented herb interaction pairs.",
+    descFr:
+      "Médicaments et classes thérapeutiques associés aux paires d'interactions documentées.",
+  },
+  "/open-data/interactions.json": {
+    nameEn: "Herb–Drug Interaction Registry",
+    nameFr: "Registre des interactions plante–médicament",
+    descEn:
+      "Bilingual herb–drug interaction records with severity, mechanisms, evidence grades, and citations.",
+    descFr:
+      "Fiches d'interactions bilingues avec gravité, mécanismes, niveaux de preuve et citations.",
+  },
+  "/open-data/quarantine.json": {
+    nameEn: "Toxic Botanical Quarantine Registry",
+    nameFr: "Registre de quarantaine toxicologique",
+    descEn:
+      "Permanently quarantined poisonous plants withheld from dosing tools and AI advisories.",
+    descFr:
+      "Plantes toxiques en quarantaine permanente exclues des outils posologiques et publicités.",
+  },
+  "/open-data/privacy-manifest.json": {
+    nameEn: "Privacy & Subprocessor Manifest",
+    nameFr: "Manifeste de confidentialité et sous-traitants",
+    descEn:
+      "Cookie inventory, retention schedules, Quebec Law 25 / PIPEDA alignment, and active subprocessors.",
+    descFr:
+      "Inventaire des témoins, durées de conservation, conformité Loi 25 / LPRPDE et sous-traitants.",
+  },
+  "/open-data/review-queue.json": {
+    nameEn: "Clinical Review Priority Queue",
+    nameFr: "File prioritaire de révision clinique",
+    descEn:
+      "Open queue of high-severity interactions awaiting independent licensed clinician sign-off.",
+    descFr:
+      "File ouverte des interactions graves en attente de validation par un clinicien agréé.",
+  },
+  "/open-data/schema.json": {
+    nameEn: "OpenAPI 3.1 Specification",
+    nameFr: "Spécification OpenAPI 3.1",
+    descEn:
+      "Machine-readable API & Open Data contract for all public HerbAlly endpoints.",
+    descFr:
+      "Contrat OpenAPI 3.1 lisible par machine pour les points d'accès publics HerbAlly.",
+  },
+};
+
+export default async function OpenDataPortalPage() {
+  const locale = (await getLocale()) === "fr" ? "fr" : "en";
+  const fr = locale === "fr";
+  const baseUrl = siteUrl();
+  const pageUrl = `${baseUrl}${fr ? "/fr" : ""}/open-data`;
+
+  const snapshot = await getOpenDataSnapshot();
+  const manifest = buildIntegrityManifestPayload(snapshot, baseUrl);
+  const filesList = Object.values(manifest.files);
+
+  const title = fr
+    ? "Portail Open Data et intégrité SHA-256"
+    : "Open Data & SHA-256 Integrity Portal";
+  const description = fr
+    ? "Flux JSON publics synchronisés sur un instantané atomique partagé, vérifiables par empreinte SHA-256 et contrat OpenAPI 3.1."
+    : "Public JSON feeds synchronized to a single atomic snapshotId, independently verifiable via SHA-256 digests and an OpenAPI 3.1 schema.";
+
+  const dataCatalogSchema = {
+    "@context": "https://schema.org",
+    "@type": "DataCatalog",
+    name: "HerbAlly Open Botanical Safety Data Catalog",
+    description,
+    url: pageUrl,
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    publisher: {
+      "@type": "Organization",
+      name: "HerbAlly",
+      url: baseUrl,
+    },
+    dataset: filesList.map((file) => {
+      const meta = FEED_META[file.path];
+      return {
+        "@type": "Dataset",
+        name: fr ? (meta?.nameFr ?? file.path) : (meta?.nameEn ?? file.path),
+        description: fr
+          ? (meta?.descFr ?? file.path)
+          : (meta?.descEn ?? file.path),
+        url: `${baseUrl}${file.path}`,
+        version: OPEN_DATA_DATASET_VERSION,
+        dateModified: snapshot.generatedAt,
+        distribution: {
+          "@type": "DataDownload",
+          encodingFormat: "application/json",
+          contentUrl: `${baseUrl}${file.path}`,
+          contentSize: `${file.bytes} bytes`,
+        },
+      };
+    }),
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl overflow-x-clip px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <WebPageSchema title={title} description={description} url={pageUrl} />
+      <BreadcrumbListSchema
+        items={[
+          { name: "Home", url: "/" },
+          {
+            name: fr ? "Portail Open Data" : "Open Data Portal",
+            url: "/open-data",
+          },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(dataCatalogSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <Breadcrumbs
+        items={[
+          { name: fr ? "Accueil" : "Home", href: "/" },
+          { name: fr ? "Portail Open Data" : "Open Data Portal" },
+        ]}
+      />
+
+      <header className="space-y-3">
+        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+          {fr
+            ? "Jeux de données ouverts · CC BY 4.0"
+            : "Public Open Data · CC BY 4.0"}
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          {title}
+        </h1>
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          {description}
+        </p>
+      </header>
+
+      <section
+        aria-labelledby="open-data-snapshot-heading"
+        className="mt-8 grid gap-3 sm:grid-cols-3"
+      >
+        <h2 id="open-data-snapshot-heading" className="sr-only">
+          {fr ? "Métadonnées de l'instantané" : "Atomic Snapshot Metadata"}
+        </h2>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-xs text-muted-foreground">snapshotId</p>
+          <p className="mt-1 break-all font-mono text-xs font-semibold text-foreground">
+            {snapshot.snapshotId}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-xs text-muted-foreground">
+            {fr ? "Version / Horodatage" : "Dataset Version / Generated"}
+          </p>
+          <p className="mt-1 font-mono text-xs font-semibold text-foreground">
+            v{OPEN_DATA_DATASET_VERSION} · {snapshot.generatedAt}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-xs text-muted-foreground">
+            {fr ? "Politique de cache HTTP & CORS" : "HTTP Cache & CORS Policy"}
+          </p>
+          <p className="mt-1 break-all font-mono text-xs font-semibold text-foreground">
+            {OPEN_DATA_HTTP_CACHE_POLICY.cacheControl} · ACAO:{" "}
+            {OPEN_DATA_HTTP_CACHE_POLICY.corsAllowOrigin}
+          </p>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="open-data-feeds-heading"
+        className="mt-10 space-y-4"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            id="open-data-feeds-heading"
+            className="text-2xl font-semibold text-foreground"
+          >
+            {fr
+              ? "Flux JSON vérifiés et empreintes SHA-256"
+              : "Verified JSON Feeds & SHA-256 Digests"}
+          </h2>
+          <a
+            href="/open-data/manifest.json"
+            className="text-sm font-medium text-primary underline underline-offset-4"
+          >
+            /open-data/manifest.json
+          </a>
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-border bg-muted/40 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th scope="col" className="px-4 py-3">
+                  {fr ? "Flux / Endpoint" : "Feed / Endpoint"}
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  {fr ? "Entrées" : "Records"}
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  {fr ? "Taille" : "Size"}
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  SHA-256
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {filesList.map((file) => {
+                const meta = FEED_META[file.path];
+                return (
+                  <tr key={file.path} className="align-top">
+                    <td className="px-4 py-3">
+                      <a
+                        href={file.path}
+                        className="font-mono text-xs font-semibold text-primary underline underline-offset-4"
+                      >
+                        {file.path}
+                      </a>
+                      {meta && (
+                        <>
+                          <p className="mt-1 text-xs font-medium text-foreground">
+                            {fr ? meta.nameFr : meta.nameEn}
+                          </p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {fr ? meta.descFr : meta.descEn}
+                          </p>
+                        </>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-foreground">
+                      {file.recordCount !== null
+                        ? file.recordCount.toLocaleString(
+                            fr ? "fr-CA" : "en-US"
+                          )
+                        : "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-muted-foreground">
+                      {formatBytes(file.bytes)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <code className="block max-w-[16rem] break-all font-mono text-[11px] text-foreground">
+                        {file.sha256}
+                      </code>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="grid gap-3 pt-2 sm:grid-cols-2">
+          <div className="rounded-xl border border-border bg-card p-4 text-sm">
+            <h3 className="font-semibold text-foreground">
+              {fr
+                ? "Surveillance & manifests complémentaires"
+                : "Additional Feeds & Machine Indexes"}
+            </h3>
+            <ul className="mt-2 space-y-1.5 text-xs">
+              <li>
+                <a
+                  href="/open-data/manifest.json"
+                  className="font-mono text-primary underline underline-offset-4"
+                >
+                  /open-data/manifest.json
+                </a>{" "}
+                —{" "}
+                {fr
+                  ? "manifeste maître SHA-256"
+                  : "master SHA-256 integrity manifest"}
+              </li>
+              <li>
+                <a
+                  href="/open-data/source-monitor-latest.json"
+                  className="font-mono text-primary underline underline-offset-4"
+                >
+                  /open-data/source-monitor-latest.json
+                </a>{" "}
+                —{" "}
+                {fr
+                  ? "dernier audit PubMed / OpenAPI"
+                  : "latest PubMed retraction & OpenAPI audit"}
+              </li>
+              <li>
+                <a
+                  href="/llms.txt"
+                  className="font-mono text-primary underline underline-offset-4"
+                >
+                  /llms.txt
+                </a>{" "}
+                &amp;{" "}
+                <a
+                  href="/llms-full.txt"
+                  className="font-mono text-primary underline underline-offset-4"
+                >
+                  /llms-full.txt
+                </a>{" "}
+                —{" "}
+                {fr
+                  ? "index texte pour assistants IA"
+                  : "plain-text LLM retrieval index"}
+              </li>
+              <li>
+                <a
+                  href="/rss.xml"
+                  className="font-mono text-primary underline underline-offset-4"
+                >
+                  /rss.xml
+                </a>{" "}
+                —{" "}
+                {fr
+                  ? "flux de syndication des fiches et guides"
+                  : "syndication feed for curated monographs and guides"}
+              </li>
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-4 text-sm">
+            <h3 className="font-semibold text-foreground">
+              {fr
+                ? "Vérification locale en ligne de commande"
+                : "Verify Checksums Locally (CLI)"}
+            </h3>
+            <pre className="mt-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground">
+              {`curl -fsSL ${baseUrl}/open-data/manifest.json | jq .files
+curl -fsSL ${baseUrl}/open-data/interactions.json | shasum -a 256`}
+            </pre>
+            <div className="mt-3 flex flex-wrap gap-3 text-xs font-medium">
+              <Link href="/trust" className="text-primary hover:underline">
+                {fr ? "Centre de sécurité (/trust)" : "Security & Trust Center"}{" "}
+                →
+              </Link>
+              <Link
+                href="/methodology"
+                className="text-primary hover:underline"
+              >
+                {fr ? "Méthodologie des preuves" : "Evidence Methodology"} →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
