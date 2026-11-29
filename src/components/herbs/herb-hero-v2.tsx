@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { HerbImage } from "@/components/herbs/HerbImage";
 import { EvidenceGrade } from "@/components/herbs/evidence-grade";
 import { ProvenanceBadge } from "@/components/herbs/provenance-badge";
-import { SuggestHerbEditSheet } from "@/components/herbs/suggest-herb-edit-sheet";
+import { SuggestHerbEditTrigger } from "@/components/herbs/suggest-herb-edit-trigger";
 import {
   SafetyGlance,
   type GlanceInteraction,
@@ -18,7 +18,7 @@ import {
   verdictToBoolean,
 } from "@/lib/herbs/canonical-safety";
 import { isBucketCategory } from "@/lib/herbs/category";
-import { isDangerousHerb } from "@/lib/data/dangerous-herbs";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import { useSyncExternalStore, useEffect } from "react";
@@ -311,7 +311,7 @@ export function HerbHeroV2({
             </Link>
           )}
           {!dangerous && (
-            <SuggestHerbEditSheet herbSlug={herb.slug} herbName={herb.name} />
+            <SuggestHerbEditTrigger herbSlug={herb.slug} herbName={herb.name} />
           )}
         </div>
       </div>

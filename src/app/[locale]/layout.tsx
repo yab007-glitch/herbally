@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { DeferredToaster } from "@/components/ui/deferred-toaster";
-import { Analytics } from "@vercel/analytics/next";
 import { OrganizationSchema } from "@/components/seo/organization-schema";
 import { SWRegistration } from "@/components/shared/service-worker-registration";
 import { SkipToContent } from "@/components/shared/skip-to-content";
@@ -141,6 +140,10 @@ export default async function RootLayout({
   // value instead of falling back to a request API.
   setRequestLocale(locale);
 
+  const VercelAnalytics = process.env.VERCEL
+    ? (await import("@vercel/analytics/next")).Analytics
+    : null;
+
   return (
     <html
       lang={locale}
@@ -169,7 +172,7 @@ export default async function RootLayout({
         <WebVitals />
         {/* Vercel-only: /_vercel/insights 404s on self-hosted builds and
             logs a failed request on every page view. */}
-        {process.env.VERCEL ? <Analytics /> : null}
+        {VercelAnalytics ? <VercelAnalytics /> : null}
       </body>
     </html>
   );

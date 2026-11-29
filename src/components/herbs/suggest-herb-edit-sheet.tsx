@@ -215,13 +215,15 @@ async function fetchSessionAndHistory(herbSlug: string): Promise<{
 export function SuggestHerbEditSheet({
   herbSlug,
   herbName,
+  initialOpen = false,
 }: {
   herbSlug: string;
   herbName: string;
+  initialOpen?: boolean;
 }) {
   const fr = useLocale() === "fr";
-  const [open, setOpen] = useState(false);
-  const [loadingStatus, setLoadingStatus] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
+  const [loadingStatus, setLoadingStatus] = useState(initialOpen);
   const [linkedinConfigured, setLinkedinConfigured] = useState(true);
   const [session, setSession] = useState<SessionUser | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -254,9 +256,10 @@ export function SuggestHerbEditSheet({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("suggestEdit") !== "1") return;
-    const err = params.get("authError");
-    const fieldParam = params.get("field");
+    const shouldOpenFromUrl = params.get("suggestEdit") === "1";
+    if (!shouldOpenFromUrl && !initialOpen) return;
+    const err = shouldOpenFromUrl ? params.get("authError") : null;
+    const fieldParam = shouldOpenFromUrl ? params.get("field") : null;
     let cancelled = false;
     void (async () => {
       const status = await fetchSessionAndHistory(herbSlug);
@@ -277,7 +280,7 @@ export function SuggestHerbEditSheet({
     return () => {
       cancelled = true;
     };
-  }, [herbSlug]);
+  }, [herbSlug, initialOpen]);
 
   async function handleOpenDrawer() {
     setOpen(true);

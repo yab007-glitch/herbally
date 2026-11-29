@@ -12,6 +12,22 @@
  * Control, FDA, EMA). Slugs verified against the live database.
  */
 
+import {
+  TOPICAL_ONLY_OR_NO_ORAL_CALC_SLUGS,
+  isDangerousHerb,
+  isCalculatorBlockedSlug,
+  shouldSuppressPublicAdultDose,
+  canShowDoseCalculator,
+} from "./dangerous-herb-slugs";
+
+export {
+  TOPICAL_ONLY_OR_NO_ORAL_CALC_SLUGS,
+  isDangerousHerb,
+  isCalculatorBlockedSlug,
+  shouldSuppressPublicAdultDose,
+  canShowDoseCalculator,
+};
+
 export interface DangerousHerb {
   /** Human reason shown in warnings, EN. */
   reason: string;
@@ -835,72 +851,6 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
   },
 };
 
-/**
- * Herbs whose documented use is strictly external/topical, or whose oral safety/adulteration
- * profile lacks a weight-scalable single adult reference dose (never offer Clark/weight math).
- */
-export const TOPICAL_ONLY_OR_NO_ORAL_CALC_SLUGS: ReadonlySet<string> = new Set([
-  "comfrey",
-  "tea-tree",
-  "vetiver",
-  "calendula",
-  "arnica",
-  "gotu-kola",
-  "cayenne",
-  "myrrh",
-  "commiphora-molmol",
-  "kava",
-  "fo-ti-prepared",
-  "guduchi",
-  "nutmeg",
-  "saffron",
-  "boneset",
-  "asafoetida",
-  "ferula-foetida-herb",
-  "ferula-narthex",
-  "black-haw",
-  "turnera-aphrodisiaca",
-  "hyssop-herb",
-  "blue-flag",
-  "stevia",
-  "oregano",
-  "illicium-verum",
-  "pine-needle",
-  "tsuga-canadensis",
-  "citrus-limonum",
-  "euphrasia-officinalis",
-  "iris-pallida",
-  "fabiana-imbricata",
-  "rhus-aromatica",
-  "sumac-bark",
-  "prunus-persica-herb",
-  "prunus-spinosa-herb",
-  "plum-bark",
-  "fagus-sylvatica",
-  "cuscuta-seed",
-  "goat-rue",
-  "red-yeast-rice",
-  "butterbur",
-  "tongkat-ali",
-  "wild-lettuce",
-  "pomegranate-peel",
-  "thuja",
-  "melaleuca-cajuputi",
-  "quassia-wood",
-  "benzoin-resin",
-  "buckthorn",
-  "aloe-vera-leaf",
-  "rhamnus-purshiana",
-  "frangula-purshiana",
-  "senna-leaf",
-  "rheum-officinale",
-  "pasque-flower",
-  "anemone-pulsatilla",
-]);
-
-const NON_DOSABLE_PATTERN =
-  /\bdrops?\(s\)|\b(no safe|do not use|absolutely no use|lethal|medical use only|medical supervision only|not recommended|contraindicated|homeopathic|poisonous|toxic|no modern standardized|no labelled dose|pellet|globule|granule|\bunit\b|spray|tube|under (?:strict |direct |medical |professional )?supervision|professional use only|controlled substance|pharmaceutical .* only|narrow therapeutic|carcinogen|cyanide|topical(?:ly)? only|external use only|for external use|for cutaneous use|not for (?:home|oral|internal) use|extremely limited|very (?:low|small) doses? only|low dose only|rinsing or gargling|no established|not established|reference only|short-term use only)\b/i;
-
 const DANGEROUS_HERB_PARTS_FR: Readonly<Record<string, string>> = {
   "aerial herb (distinct from topical spores)":
     "parties aériennes de la plante (distinctes des spores topiques)",
@@ -1048,28 +998,6 @@ export function getAllDangerousHerbs(): DangerousHerbRecord[] {
   return Object.entries(DANGEROUS_HERBS)
     .map(([slug, info]) => ({ slug, ...info }))
     .sort((a, b) => a.slug.localeCompare(b.slug));
-}
-
-export function isDangerousHerb(slug: string): boolean {
-  return slug in DANGEROUS_HERBS;
-}
-
-/**
- * True when an herb slug must NEVER expose an interactive weight-scaled dosage
- * calculator link (covers both lethally toxic/banned plants and topical-only or
- * unquantified herbs).
- */
-export function isCalculatorBlockedSlug(slug: string): boolean {
-  return isDangerousHerb(slug) || TOPICAL_ONLY_OR_NO_ORAL_CALC_SLUGS.has(slug);
-}
-
-/**
- * True only for plants whose public adult dosing statements must be suppressed
- * (toxic/lethal/banned plants). Non-dangerous calculator-blocked herbs (e.g.
- * senna-leaf, calendula) still display sanitized adult reference doses.
- */
-export function shouldSuppressPublicAdultDose(slug: string): boolean {
-  return isDangerousHerb(slug);
 }
 
 const DANGEROUS_ALIAS_TO_SLUG: ReadonlyArray<readonly [string, string]> = [
@@ -1308,20 +1236,4 @@ export function matchCalculatorBlockedInput(
   }
 
   return null;
-}
-
-/**
- * Gate for offering the interactive dosage calculator on a herb page.
- * Never offer a dosage calculator CTA for toxic/lethal plants, medical-only
- * poisons, topical-only herbs, homeopathic forms, or herbs without a
- * quantitative therapeutic adult dose.
- */
-export function canShowDoseCalculator(
-  slug: string,
-  dosageAdult: string | null | undefined
-): boolean {
-  if (isCalculatorBlockedSlug(slug)) return false;
-  if (!dosageAdult || !dosageAdult.trim()) return false;
-  if (NON_DOSABLE_PATTERN.test(dosageAdult)) return false;
-  return true;
 }

@@ -11,7 +11,7 @@ import { isBucketCategory } from "@/lib/herbs/category";
 import { EvidenceGradeBadge } from "@/components/herbs/evidence-grade";
 import { ProvenanceBadge } from "@/components/herbs/provenance-badge";
 import { parseProvenance, isVerified } from "@/lib/types/provenance";
-import { isDangerousHerb } from "@/lib/data/dangerous-herbs";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import {
   addToGarden,
   removeFromGarden,

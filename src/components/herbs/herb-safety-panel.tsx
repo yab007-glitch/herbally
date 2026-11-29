@@ -23,7 +23,7 @@ import {
 import { useTranslations } from "next-intl";
 import { cleanQuotedText } from "@/lib/herbs/clean-quote";
 import { stripFieldLabels } from "@/lib/herbs/clean-faq";
-import { isDangerousHerb } from "@/lib/data/dangerous-herbs";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import {
   resolvePregnancyNursingStatus,
   verdictToBoolean,
