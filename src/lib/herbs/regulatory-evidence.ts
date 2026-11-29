@@ -204,7 +204,8 @@ export function stripPediatricDosageSentences(
   if (!text) return "";
   const sentences = text
     .trim()
-    .split(/(?<=[.!?])\s+|\n+/)
+    .replace(/([.!?])\s+/g, "$1\u0000")
+    .split(/\u0000|\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
 

@@ -6,7 +6,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { EditTargetType } from "@/lib/governance/clinical-edits";
+import type { EditTargetType } from "@/lib/governance/clinical-edits-constants";
 
 export interface ClinicianSignOffBannerProps {
   locale: "en" | "fr";

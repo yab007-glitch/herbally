@@ -40,8 +40,18 @@ async function readCappedBody(
   request: NextRequest,
   maxBytes: number
 ): Promise<string | null> {
-  const reader = request.body?.getReader();
-  if (!reader) return "";
+  const reader =
+    request.body && typeof request.body.getReader === "function"
+      ? request.body.getReader()
+      : null;
+  if (!reader) {
+    try {
+      const text = await request.text();
+      return Buffer.byteLength(text, "utf8") > maxBytes ? null : text;
+    } catch {
+      return null;
+    }
+  }
   const chunks: Uint8Array[] = [];
   let total = 0;
   try {

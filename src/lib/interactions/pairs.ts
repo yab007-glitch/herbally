@@ -183,21 +183,41 @@ function isMissingSchemaColumnError(
   );
 }
 
+const TRANSIENT_DB_ERROR_RE =
+  /timeout|canceling statement|connection|reset|econnreset|fetch failed|abort/i;
+
 async function runWithGovernanceFallback(
   runQuery: (selectClause: string) => Promise<{
     data: unknown;
     error: { code?: string; message?: string } | null;
   }>
 ) {
-  const primary = await runQuery(PAIR_SELECT_GOVERNED);
-  if (primary.error && isMissingSchemaColumnError(primary.error)) {
-    const publicOnly = await runQuery(PAIR_SELECT_PUBLIC);
-    if (publicOnly.error && isMissingSchemaColumnError(publicOnly.error)) {
-      return await runQuery(PAIR_SELECT);
+  const exec = async () => {
+    const primary = await runQuery(PAIR_SELECT_GOVERNED);
+    if (primary.error && isMissingSchemaColumnError(primary.error)) {
+      const publicOnly = await runQuery(PAIR_SELECT_PUBLIC);
+      if (publicOnly.error && isMissingSchemaColumnError(publicOnly.error)) {
+        return await runQuery(PAIR_SELECT);
+      }
+      return publicOnly;
     }
-    return publicOnly;
+    return primary;
+  };
+
+  try {
+    const first = await exec();
+    if (first.error && TRANSIENT_DB_ERROR_RE.test(first.error.message ?? "")) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return await exec();
+    }
+    return first;
+  } catch (err) {
+    if (TRANSIENT_DB_ERROR_RE.test(String(err))) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return await exec();
+    }
+    throw err;
   }
-  return primary;
 }
 
 // Static generation must never hang the whole build on a slow database —

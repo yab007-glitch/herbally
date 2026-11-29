@@ -26,7 +26,7 @@ import {
   type ProfessionalRole,
   type EditTargetType,
   type EditFieldScope,
-} from "@/lib/governance/clinical-edits";
+} from "@/lib/governance/clinical-edits-constants";
 
 export interface ReviewerSessionSummary {
   name: string;

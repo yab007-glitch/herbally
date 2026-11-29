@@ -29,7 +29,7 @@ import {
   PROFESSIONAL_ROLES,
   type EditFieldScope,
   type ProfessionalRole,
-} from "@/lib/governance/clinical-edits";
+} from "@/lib/governance/clinical-edits-constants";
 
 interface SessionUser {
   name: string;

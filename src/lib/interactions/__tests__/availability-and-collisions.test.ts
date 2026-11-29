@@ -114,6 +114,54 @@ describe("interaction DB availability guarantees", () => {
       getInteractionPair("turmeric", "warfarin")
     ).rejects.toBeInstanceOf(InteractionDataUnavailableError);
   });
+
+  it("getInteractionPair recovers cleanly on a single transient statement timeout (HERBALLY-1E)", async () => {
+    let calls = 0;
+    getAnonClientMock.mockReturnValue(
+      mockHerbQueryClient({
+        onPairs: () => {
+          calls += 1;
+          if (calls === 1) {
+            return {
+              data: null,
+              error: {
+                message: "canceling statement due to statement timeout",
+              },
+            };
+          }
+          return {
+            data: [
+              {
+                id: "row-1",
+                drug_name: "Rivaroxaban",
+                severity: "severe",
+                description: "Reduced exposure",
+                mechanism: "CYP3A4 induction",
+                evidence_level: "well-documented",
+                source: "PubMed",
+                source_url: "https://pubmed.ncbi.nlm.nih.gov/32478963/",
+                evidence_note: null,
+                updated_at: "2026-11-28T00:00:00Z",
+                translations: null,
+                herbs: {
+                  slug: "st-johns-wort",
+                  name: "St. John's Wort",
+                  scientific_name: "Hypericum perforatum",
+                  is_published: true,
+                },
+              },
+            ],
+            error: null,
+          };
+        },
+      })
+    );
+
+    const pair = await getInteractionPair("st-johns-wort", "rivaroxaban");
+    expect(pair).not.toBeNull();
+    expect(pair?.drugSlug).toBe("rivaroxaban");
+    expect(calls).toBe(2);
+  });
 });
 
 describe("interaction URL collision detection and fail-safe resolution", () => {

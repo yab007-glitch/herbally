@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ArrowLeft, Leaf } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { getAnonClient } from "@/lib/supabase/anonymous";
@@ -171,36 +169,30 @@ export default async function CompareHubPage() {
           </p>
         </header>
 
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {pairs.map(({ slug1, slug2, name1, name2 }) => (
-            <li key={`${slug1}-${slug2}`}>
-              <Card className="h-full transition-colors hover:border-primary/40">
-                <CardContent className="p-4">
-                  <Link
-                    href={`/compare/${slug1}/vs/${slug2}`}
-                    className="group block space-y-2"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary" className="gap-1">
-                        <Leaf className="size-3" />
-                        {name1}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {fr ? "contre" : "vs"}
-                      </span>
-                      <Badge variant="secondary" className="gap-1">
-                        <Leaf className="size-3" />
-                        {name2}
-                      </Badge>
-                    </div>
-                    <p className="text-sm font-medium text-foreground group-hover:text-primary">
-                      {fr
-                        ? `${name1} ou ${name2} : quelles différences ?`
-                        : `${name1} vs ${name2}: what's the difference?`}
-                    </p>
-                  </Link>
-                </CardContent>
-              </Card>
+            <li key={`${slug1}-${slug2}`} className="min-w-0">
+              <Link
+                href={`/compare/${slug1}/vs/${slug2}`}
+                className="group block h-full space-y-2 rounded-xl border bg-card p-4 text-card-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-muted/20"
+              >
+                <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+                  <span className="inline-flex items-center rounded-md border bg-secondary px-2 py-0.5 text-secondary-foreground">
+                    {name1}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {fr ? "contre" : "vs"}
+                  </span>
+                  <span className="inline-flex items-center rounded-md border bg-secondary px-2 py-0.5 text-secondary-foreground">
+                    {name2}
+                  </span>
+                </div>
+                <p className="text-sm font-medium text-foreground group-hover:text-primary">
+                  {fr
+                    ? `${name1} ou ${name2} : quelles différences ?`
+                    : `${name1} vs ${name2}: what's the difference?`}
+                </p>
+              </Link>
             </li>
           ))}
         </ul>

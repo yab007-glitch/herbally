@@ -184,9 +184,9 @@ export function StackChecker() {
     clearDraft: () => void,
     category?: "herb" | "drug"
   ) {
-    const clean = draft.trim();
+    const clean = (draft ?? "").trim();
     if (clean.length < 2 || list.length >= MAX_ITEMS) return;
-    if (list.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+    if (list.some((x) => (x ?? "").toLowerCase() === clean.toLowerCase())) {
       clearDraft();
       return;
     }
@@ -242,13 +242,13 @@ export function StackChecker() {
     const nextHerbs =
       pendingHerb.length >= 2 &&
       herbs.length < MAX_ITEMS &&
-      !herbs.some((x) => x.toLowerCase() === pendingHerb.toLowerCase())
+      !herbs.some((x) => (x ?? "").toLowerCase() === pendingHerb.toLowerCase())
         ? [...herbs, pendingHerb]
         : herbs;
     const nextDrugs =
       pendingDrug.length >= 2 &&
       drugs.length < MAX_ITEMS &&
-      !drugs.some((x) => x.toLowerCase() === pendingDrug.toLowerCase())
+      !drugs.some((x) => (x ?? "").toLowerCase() === pendingDrug.toLowerCase())
         ? [...drugs, pendingDrug]
         : drugs;
 
@@ -1332,8 +1332,8 @@ export function StackChecker() {
                               </Link>
                               {" + "}
                               <span>{m.drugName}</span>
-                              {m.drugInput.toLowerCase() !==
-                                m.drugName.toLowerCase() && (
+                              {(m.drugInput ?? "").toLowerCase() !==
+                                (m.drugName ?? "").toLowerCase() && (
                                 <span className="ml-1.5 text-xs font-normal text-muted-foreground">
                                   ({m.drugInput})
                                 </span>
