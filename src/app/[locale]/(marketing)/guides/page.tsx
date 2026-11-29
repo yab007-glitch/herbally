@@ -35,7 +35,7 @@ const COPY = {
     title: "Guides",
     metaTitle: "Guides sur les plantes et preuves",
     metaDescription:
-      "Comment lire les preuves sur les plantes, vérifier une interaction, décoder un NPN de Santé Canada et limiter les risques hépatiques, opératoires ou en grossesse.",
+      "Comment lire les preuves sur les plantes, vérifier une interaction, décoder un NPN de Santé Canada et limiter les risques hépatiques ou opératoires.",
     intro:
       "Des explications approfondies sur ce que les fiches de plantes ne peuvent que résumer : lire un niveau de preuve, interpréter un résultat d’interaction, comprendre les numéros NPN de Santé Canada et cerner les limites cliniques.",
     provenanceNotice:

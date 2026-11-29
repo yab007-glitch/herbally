@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
   canShowDoseCalculator,
+  getAllDangerousHerbs,
   isCalculatorBlockedSlug,
   isDangerousHerb,
 } from "../dangerous-herbs";
+import { DANGEROUS_HERB_SLUGS } from "../dangerous-herb-slugs";
 
 describe("dangerous-herbs and dose calculator gate", () => {
   it("flags lethal, carcinogenic, cyanogenic, and cardiac-glycoside plants as dangerous", () => {
@@ -90,5 +92,13 @@ describe("dangerous-herbs and dose calculator gate", () => {
     expect(
       canShowDoseCalculator("ashwagandha", "300-600 mg root extract daily")
     ).toBe(true);
+  });
+
+  it("keeps DANGEROUS_HERB_SLUGS in exact sync with DANGEROUS_HERBS registry", () => {
+    expect(Array.from(DANGEROUS_HERB_SLUGS).sort()).toEqual(
+      getAllDangerousHerbs()
+        .map((h) => h.slug)
+        .sort()
+    );
   });
 });

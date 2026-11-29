@@ -13,7 +13,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { normalizeDosage } from "@/lib/herbs/normalize-dosage";
-import { canShowDoseCalculator } from "@/lib/data/dangerous-herbs";
+import { canShowDoseCalculator } from "@/lib/data/dangerous-herb-slugs";
 
 interface HerbDosagePanelProps {
   /** Name of the regulator behind this entry, when one exists. */

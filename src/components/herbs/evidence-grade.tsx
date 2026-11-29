@@ -1,12 +1,7 @@
 "use client";
 
+import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { FlaskConical, Beaker, Leaf, HelpCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -79,40 +74,81 @@ export function EvidenceGrade({
 }: EvidenceGradeProps) {
   const t = useTranslations();
   const config = evidenceConfig[level] || evidenceConfig.C;
+  const tipId = useId();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
 
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger>
-          <div
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium cursor-help",
-              config.bgColor,
-              config.color,
-              className
-            )}
-          >
-            {config.icon}
-            <span>
-              {t("evidence.prefix")} {level}
-            </span>
-            {showLabel && (
-              <span className="hidden sm:inline">
-                - {t(config.shortDescKey)}
-              </span>
-            )}
-          </div>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" className="max-w-xs">
-          <div className="space-y-1">
-            <p className="font-semibold">{t(config.labelKey)}</p>
-            <p className="text-xs text-muted-foreground">
-              {t(config.fullDescKey)}
-            </p>
-          </div>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <span
+      ref={containerRef}
+      className="relative inline-flex"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        onFocus={() => setOpen(true)}
+        onBlur={(e) => {
+          if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
+            setOpen(false);
+          }
+        }}
+        aria-expanded={open}
+        aria-describedby={open ? tipId : undefined}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium cursor-help outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          config.bgColor,
+          config.color,
+          className
+        )}
+      >
+        {config.icon}
+        <span>
+          {t("evidence.prefix")} {level}
+        </span>
+        {showLabel && (
+          <span className="hidden sm:inline">- {t(config.shortDescKey)}</span>
+        )}
+      </button>
+      {open && (
+        <span
+          id={tipId}
+          role="tooltip"
+          className="absolute left-0 top-full z-50 mt-1.5 w-64 max-w-xs rounded-lg border border-border bg-popover p-2.5 text-left text-popover-foreground shadow-md"
+        >
+          <span className="block text-xs font-semibold">
+            {t(config.labelKey)}
+          </span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {t(config.fullDescKey)}
+          </span>
+        </span>
+      )}
+    </span>
   );
 }
 

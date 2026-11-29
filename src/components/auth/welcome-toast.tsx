@@ -2,14 +2,13 @@
 
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
 /**
  * Shows a welcome toast when the user lands on the home page after
  * logging in or registering. The server action appends ?welcome=login
  * or ?welcome=register to the redirect URL, and this component reads
- * it and displays the appropriate toast, then cleans the URL.
+ * it and lazily loads sonner only when a welcome banner is actually present.
  */
 export function WelcomeToast() {
   const searchParams = useSearchParams();
@@ -17,21 +16,29 @@ export function WelcomeToast() {
 
   useEffect(() => {
     const welcome = searchParams.get("welcome");
-    if (!welcome) return;
+    if (welcome !== "register" && welcome !== "login") return;
 
-    if (welcome === "register") {
-      toast.success(
-        t("profile.welcomeRegistered") ||
-          "Welcome to HerbAlly! Your account is ready."
-      );
-    } else if (welcome === "login") {
-      toast.success(t("profile.welcomeBack") || "Welcome back!");
-    }
+    let cancelled = false;
+    void import("sonner").then(({ toast }) => {
+      if (cancelled) return;
+      if (welcome === "register") {
+        toast.success(
+          t("profile.welcomeRegistered") ||
+            "Welcome to HerbAlly! Your account is ready."
+        );
+      } else {
+        toast.success(t("profile.welcomeBack") || "Welcome back!");
+      }
 
-    // Clean the URL so the toast doesn't re-appear on refresh
-    const url = new URL(window.location.href);
-    url.searchParams.delete("welcome");
-    window.history.replaceState({}, "", url.toString());
+      // Clean the URL so the toast doesn't re-appear on refresh
+      const url = new URL(window.location.href);
+      url.searchParams.delete("welcome");
+      window.history.replaceState({}, "", url.toString());
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [searchParams, t]);
 
   return null;
