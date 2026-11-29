@@ -402,18 +402,21 @@ export function ChatInterface({
         return;
       }
 
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error("No stream");
-
-      const decoder = new TextDecoder();
       let fullContent = "";
+      if (response.body && typeof response.body.getReader === "function") {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        fullContent += decoder.decode(value, { stream: true });
-        setStreamingContent(fullContent);
-        scrollToBottom();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          fullContent += decoder.decode(value, { stream: true });
+          setStreamingContent(fullContent);
+          scrollToBottom();
+        }
+      } else {
+        fullContent = await response.text();
+        if (fullContent) setStreamingContent(fullContent);
       }
 
       if (generationRef.current !== generation) return;

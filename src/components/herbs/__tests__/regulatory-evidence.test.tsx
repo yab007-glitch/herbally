@@ -514,4 +514,18 @@ describe("RegulatoryEvidenceSection", () => {
       "Adults: 500 mg twice daily. Children should not take this product."
     );
   });
+
+  it("contains zero Safari-incompatible lookbehind regexes across client-reachable herb/chat guards (HERBALLY-1F)", () => {
+    const fs = require("node:fs") as typeof import("node:fs");
+    const path = require("node:path") as typeof import("node:path");
+    const files = [
+      path.join(process.cwd(), "src/lib/herbs/regulatory-evidence.ts"),
+      path.join(process.cwd(), "src/lib/chat/safety-guard.ts"),
+      path.join(process.cwd(), "src/lib/actions/herbs.ts"),
+    ];
+    for (const file of files) {
+      const src = fs.readFileSync(file, "utf8");
+      expect(src, `Lookbehind regex found in ${file}`).not.toMatch(/\(\?<[=!]/);
+    }
+  });
 });

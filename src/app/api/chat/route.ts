@@ -212,7 +212,9 @@ async function collectAnswer(
   idleTimeoutMs: number
 ): Promise<CollectedAnswer> {
   const body = upstream.body;
-  if (!body) return { text: "", complete: false, reason: "no-body" };
+  if (!body || typeof body.getReader !== "function") {
+    return { text: "", complete: false, reason: "no-body" };
+  }
 
   const reader = body.getReader();
   const decoder = new TextDecoder();

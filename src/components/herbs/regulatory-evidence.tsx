@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@/lib/utils";
 import { cleanQuotedText } from "@/lib/herbs/clean-quote";
 import {

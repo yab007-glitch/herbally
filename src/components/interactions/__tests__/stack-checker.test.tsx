@@ -730,4 +730,70 @@ describe("StackChecker in-flight request generation & ordering", () => {
 
     vi.unstubAllGlobals();
   });
+
+  it("handles missing drugInput or drugName in API matches without crashing (HERBALLY-1J)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          checkedAt: "2026-11-28T12:00:00.000Z",
+          locale: "en",
+          herbs: [
+            {
+              input: "Turmeric",
+              found: true,
+              slug: "turmeric",
+              name: "Turmeric",
+              scientificName: "Curcuma longa",
+              pairCount: 1,
+            },
+          ],
+          drugs: ["warfarin"],
+          summary: {
+            totalCombinations: 1,
+            matchedCount: 1,
+            unrecordedCount: 0,
+            highestSeverity: "severe",
+            unresolvedHerbs: [],
+          },
+          matches: [
+            {
+              herbInput: "Turmeric",
+              herbSlug: "turmeric",
+              herbName: "Turmeric",
+              drugInput: undefined,
+              drugName: "Warfarin",
+              drugSlug: "warfarin",
+              severity: "severe",
+              description: "Additive bleeding risk.",
+              mechanism: null,
+              evidenceLevel: "moderate-evidence",
+              source: "NCCIH",
+              sourceUrl: "https://www.nccih.nih.gov/",
+              publicationStatus: "legacy_unreviewed",
+              pairUrl: "/interactions/turmeric/warfarin",
+            },
+          ],
+          unrecorded: [],
+          stackAlerts: [],
+        }),
+      })
+    );
+
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "loadSample" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText(/Warfarin/)).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
 });

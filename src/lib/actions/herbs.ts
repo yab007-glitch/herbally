@@ -351,7 +351,7 @@ export async function getHerbBySlug(
     // whole deploy. Retry there — nobody is waiting, and a blip deserves a
     // second look. At runtime the first failure still surfaces immediately:
     // a user is waiting and the breaker exists precisely to fail fast.
-    const attempts = IS_PRODUCTION_BUILD ? BUILD_LOOKUP_ATTEMPTS : 1;
+    const attempts = IS_PRODUCTION_BUILD ? BUILD_LOOKUP_ATTEMPTS : 2;
 
     for (let attempt = 1; ; attempt++) {
       const { data, error } = await supabase
@@ -378,7 +378,9 @@ export async function getHerbBySlug(
             attempt,
             error: error.message,
           });
-          await new Promise((resolve) => setTimeout(resolve, 1_000 * attempt));
+          await new Promise((resolve) =>
+            setTimeout(resolve, IS_PRODUCTION_BUILD ? 1_000 * attempt : 200)
+          );
           continue;
         }
 
@@ -505,7 +507,9 @@ export async function getDailyHerb(
     const benefit =
       uses[0] ||
       (localized.description
-        ? localized.description.split(/(?<=[.!?])\s/)[0]
+        ? localized.description
+            .replace(/([.!?])\s/g, "$1\u0000")
+            .split("\u0000")[0]
         : localized.name);
 
     return {

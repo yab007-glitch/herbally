@@ -6,7 +6,7 @@ import { herbUnavailable } from "@/lib/herbs/resolve-herb";
 import { cleanFaqQuestion, cleanFaqText } from "@/lib/herbs/clean-faq";
 import { getComparisonHerbs } from "@/lib/data/comparisons";
 import type { LinkHerb } from "@/lib/data/internal-links";
-import type { RegulatoryEvidence } from "@/components/herbs/regulatory-evidence";
+import type { RegulatoryEvidence } from "@/lib/herbs/regulatory-evidence";
 import { shouldSuppressPublicAdultDose } from "@/lib/data/dangerous-herbs";
 import {
   filterAdultDoses,
