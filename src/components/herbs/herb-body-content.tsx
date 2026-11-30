@@ -2,6 +2,7 @@ import { HerbDetailTabs } from "@/components/herbs/herb-detail-tabs";
 import { HerbSafetyPanel } from "@/components/herbs/herb-safety-panel";
 import { GovSourcedBanner } from "@/components/herbs/gov-sourced-banner";
 import { PubmedMonographSheet } from "@/components/herbs/pubmed-monograph-sheet";
+import { PubChemCidBadge } from "@/components/herbs/pubchem-cid-badge";
 import type { Interaction } from "@/components/herbs/interactions-table";
 import type { Monograph } from "@/lib/data/monographs";
 import type { HerbWithInteractions } from "@/lib/types";
@@ -86,6 +87,7 @@ export function HerbBodyContent({
             traditional_uses: herb.traditional_uses ?? null,
             modern_uses: herb.modern_uses ?? null,
             active_compounds: herb.active_compounds ?? null,
+            pubchem_cid: herb.pubchem_cid ?? null,
             dosage_forms: herb.dosage_forms ?? null,
             dosage_adult: herb.dosage_adult ?? null,
             preparation_notes: herb.preparation_notes ?? null,
@@ -114,6 +116,7 @@ export function HerbBodyContent({
 
   return (
     <>
+      {!dangerous && <PubChemCidBadge cid={herb.pubchem_cid} locale={locale} />}
       {!dangerous &&
         (pubmedSheet && isUsablePubmedSheet(pubmedSheet) ? (
           locale === "fr" && !sheet.translated ? (

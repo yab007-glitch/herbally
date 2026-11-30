@@ -137,7 +137,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       async (herbSlug: string, locale: string) => {
         return loadHerb(herbSlug, locale as Locale);
       },
-      ["herb-meta-v3-" + slug],
+      ["herb-meta-v4-" + slug],
       { revalidate: HERB_PAGE_TTL, tags: ["herb-meta-" + slug] }
     );
 
@@ -321,7 +321,7 @@ export default async function HerbDetailPage({ params }: Props) {
   } else {
     const getHerbCached = unstable_cache(
       async (herbSlug: string, locale: Locale) => loadHerb(herbSlug, locale),
-      ["herb-v9-" + slug],
+      ["herb-v10-" + slug],
       { revalidate: HERB_PAGE_TTL, tags: ["herb-" + slug] }
     );
     herb = resolveHerbOr404(await getHerbCached(slug, pageLocale as Locale));

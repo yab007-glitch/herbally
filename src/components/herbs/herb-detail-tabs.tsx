@@ -36,6 +36,7 @@ export interface MonographTabData {
     traditional_uses: string[] | null;
     modern_uses: string[] | null;
     active_compounds: string[] | null;
+    pubchem_cid?: string | null;
     dosage_forms: string[] | null;
     dosage_adult: string | null;
     preparation_notes: string | null;
