@@ -87,6 +87,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00111_doac_and_antiplatelet_interactions.sql"
   "supabase/migrations/00112_ema_hmpc_monograph_sources_and_backfill.sql"
   "supabase/migrations/00113_clinicaltrials_nhpid_and_source_sync.sql"
+  "supabase/migrations/00114_pubchem_citations_and_taxonomy_backfill.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -472,6 +473,15 @@ BEGIN
          AND elem->>'source' = 'European Medicines Agency (HMPC)'
      ) THEN
     RAISE EXCEPTION 'milk-thistle herb_page_bundles.payload->sources missing EMA HMPC post-00113';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'turmeric' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herbs
+       WHERE slug = 'turmeric'
+         AND pubchem_cid ~ '^[0-9]{1,10}$'
+     ) THEN
+    RAISE EXCEPTION 'Missing numeric pubchem_cid on turmeric post-00114';
   END IF;
 END
 $$;

@@ -453,7 +453,7 @@ export const loadHerbPageBundle = cache(
     try {
       const bundle = await unstable_cache(
         fetchHerbPageBundle,
-        ["herb-page-bundle-v11"],
+        ["herb-page-bundle-v12"],
         {
           revalidate: HERB_PAGE_TTL,
           tags: ["herb-page-bundle", `herb-page-bundle-${slug}`],
@@ -474,7 +474,7 @@ export const loadRegulatoryEvidence = cache(
         const bundle = await loadHerbPageBundle(s);
         return (bundle?.regulatory as RegulatoryEvidence | null) ?? null;
       },
-      ["herb-regulatory-evidence-v3"],
+      ["herb-regulatory-evidence-v4"],
       {
         revalidate: HERB_PAGE_TTL,
         tags: ["herb-regulatory-evidence", `herb-regulatory-evidence-${slug}`],
@@ -507,7 +507,7 @@ export function loadSourcesCached(slug: string): Promise<MonographSourceRow[]> {
       return ((sanitized?.sources as MonographSourceRow[]) ??
         []) as MonographSourceRow[];
     },
-    [`sources-v6-${slug}`],
+    [`sources-v7-${slug}`],
     { revalidate: HERB_PAGE_TTL, tags: [`sources-${slug}`] }
   )(slug);
 }
@@ -532,7 +532,7 @@ export function loadMonographCached(slug: string) {
         provenance: m.provenance,
       };
     },
-    [`monograph-v5-${slug}`],
+    [`monograph-v6-${slug}`],
     { revalidate: HERB_PAGE_TTL, tags: [`monograph-${slug}`] }
   )(slug);
 }
@@ -552,7 +552,7 @@ export function loadPubmedSheetCached(slug: string) {
         status: (p.status as string | null) ?? null,
       };
     },
-    [`pubmed-sheet-v5-${slug}`],
+    [`pubmed-sheet-v6-${slug}`],
     { revalidate: 3600, tags: [`pubmed-sheet-${slug}`] }
   )(slug);
 }
@@ -653,7 +653,7 @@ export function loadFaqsCached(slug: string, locale: string) {
       const rows = (data || []) as unknown as PublicFaqRow[];
       return normalizePublicFaqs(rows, faqLocale);
     },
-    [`herb-faqs-v9-${slug}`],
+    [`herb-faqs-v10-${slug}`],
     { revalidate: HERB_PAGE_TTL, tags: [`herb-faqs-${slug}`] }
   )(slug, locale);
 }
@@ -700,7 +700,7 @@ export function loadRelatedHerbs(
       if (!categoryHerbs) return [];
       return getComparisonHerbs(herbSlug, categoryHerbs, 3);
     },
-    [`related-herbs-v4-${slug}`],
+    [`related-herbs-v5-${slug}`],
     { revalidate: HERB_PAGE_TTL, tags: [`related-herbs-${slug}`] }
   )(slug, categoryId, curatedSlugs);
 }

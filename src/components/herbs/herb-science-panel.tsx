@@ -6,10 +6,12 @@ import { EvidenceGrade } from "@/components/herbs/evidence-grade";
 import { useTranslations } from "next-intl";
 import type { Monograph } from "@/lib/data/monographs";
 import { herbPageCopy, type CopyLocale } from "@/lib/i18n/herb-page-copy";
+import { PubChemCidBadge } from "@/components/herbs/pubchem-cid-badge";
 
 interface HerbSciencePanelProps {
   herb: {
     active_compounds?: string[] | null;
+    pubchem_cid?: string | null;
   };
   monograph: Monograph | null;
   locale?: CopyLocale;
@@ -26,27 +28,33 @@ export function HerbSciencePanel({
   return (
     <div className="space-y-8">
       {/* Active Compounds */}
-      {herb.active_compounds && herb.active_compounds.length > 0 && (
-        <section>
-          <div className="mb-4 flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-science/10 text-science">
-              <FlaskConical className="size-5" />
-            </div>
-            <h2 className="text-xl font-semibold text-foreground">
-              {t("herbDetail.activeCompounds")}
-            </h2>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {herb.active_compounds.map((compound: string) => (
-              <Badge
-                key={compound}
-                variant="outline"
-                className="rounded-full px-3 py-1 text-sm"
-              >
-                {compound}
-              </Badge>
-            ))}
-          </div>
+      {((herb.active_compounds && herb.active_compounds.length > 0) ||
+        herb.pubchem_cid) && (
+        <section className="space-y-3">
+          {herb.active_compounds && herb.active_compounds.length > 0 && (
+            <>
+              <div className="mb-4 flex items-center gap-2">
+                <div className="flex size-9 items-center justify-center rounded-xl bg-science/10 text-science">
+                  <FlaskConical className="size-5" />
+                </div>
+                <h2 className="text-xl font-semibold text-foreground">
+                  {t("herbDetail.activeCompounds")}
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {herb.active_compounds.map((compound: string) => (
+                  <Badge
+                    key={compound}
+                    variant="outline"
+                    className="rounded-full px-3 py-1 text-sm"
+                  >
+                    {compound}
+                  </Badge>
+                ))}
+              </div>
+            </>
+          )}
+          <PubChemCidBadge cid={herb.pubchem_cid} locale={locale} />
         </section>
       )}
 
