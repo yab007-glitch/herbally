@@ -197,7 +197,7 @@ export function PriorityReviewQueueClient({
               onClick={() => setSeverityFilter(tab.key)}
               aria-pressed={severityFilter === tab.key}
               className={cn(
-                "min-h-9 rounded-full border px-3 py-1 font-medium tabular-nums transition-colors",
+                "min-h-11 rounded-full border px-3.5 py-2 font-medium tabular-nums transition-colors",
                 severityFilter === tab.key
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -225,14 +225,14 @@ export function PriorityReviewQueueClient({
             placeholder={
               fr ? "Plante ou médicament..." : "Filter herb or medication..."
             }
-            className="min-h-10 pl-9 text-xs"
+            className="min-h-11 pl-9 text-xs"
           />
         </div>
       </div>
 
       {/* Expandable advanced reviewer filters (R2-07) */}
       <details className="mt-3 rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 text-xs">
-        <summary className="cursor-pointer font-medium text-foreground">
+        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground">
           {fr
             ? `Filtres cliniques avancés${hasAdvancedFilter ? " (actifs)" : ""}`
             : `Advanced clinical filters${hasAdvancedFilter ? " (active)" : ""}`}
@@ -355,7 +355,7 @@ export function PriorityReviewQueueClient({
           <button
             type="button"
             onClick={resetFilters}
-            className="min-h-8 font-medium text-primary underline underline-offset-2 hover:text-primary/80"
+            className="min-h-11 font-medium text-primary underline underline-offset-2 hover:text-primary/80"
           >
             {fr ? "Réinitialiser les filtres" : "Reset filters"}
           </button>

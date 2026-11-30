@@ -100,7 +100,7 @@ export function FirstVisitBanner() {
             onClick={handleSwitch}
             className={cn(
               buttonVariants({ size: "sm", variant: "default" }),
-              "h-8 shrink-0 text-xs"
+              "min-h-11 shrink-0 text-xs"
             )}
           >
             {switchTo}
@@ -109,7 +109,7 @@ export function FirstVisitBanner() {
             type="button"
             onClick={handleDismiss}
             aria-label={dismissLabel}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <X className="size-4" aria-hidden="true" />
           </button>

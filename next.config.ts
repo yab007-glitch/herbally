@@ -40,6 +40,7 @@ const nextConfig: NextConfig = {
   // Cap Next.js in-memory ISR/fetch cache at 32 MB RAM; larger entries persist on the disk cache volume.
   cacheMaxMemorySize: 32 * 1024 * 1024,
   experimental: {
+    inlineCss: true,
     optimizePackageImports: ["lucide-react", "react-markdown"],
     // The root layout lives under app/[locale], so unmatched top-level URLs
     // had no layout to render a 404 from. This flag enables

@@ -351,28 +351,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     155
   );
   const path = `/interactions/${pair.herbSlug}/${pair.drugSlug}`;
-  const canonicalUrl = fr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`;
+  const isUntranslatedFr = fr && !pair.hasFr;
+  const canonicalUrl =
+    fr && !isUntranslatedFr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`;
 
   return {
     title,
     description,
-    ...(pair.publicationStatus !== "published"
+    ...(pair.publicationStatus !== "published" || isUntranslatedFr
       ? { robots: { index: false, follow: true } }
       : {}),
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        en: `${baseUrl}${path}`,
-        fr: `${baseUrl}/fr${path}`,
-        "x-default": `${baseUrl}${path}`,
-      },
-    },
+    alternates: pair.hasFr
+      ? {
+          canonical: canonicalUrl,
+          languages: {
+            en: `${baseUrl}${path}`,
+            fr: `${baseUrl}/fr${path}`,
+            "x-default": `${baseUrl}${path}`,
+          },
+        }
+      : {
+          canonical: canonicalUrl,
+          languages: {
+            en: `${baseUrl}${path}`,
+            "x-default": `${baseUrl}${path}`,
+          },
+        },
     openGraph: {
       title: ogTitle,
       description,
-      // The French page used to share with the English URL here.
       url: canonicalUrl,
       type: "article",
+      locale: fr && !isUntranslatedFr ? "fr_FR" : "en_US",
       // Restated because a child openGraph object replaces the root one.
       images: [
         {
@@ -1006,19 +1016,35 @@ export default async function InteractionPairPage({ params }: Props) {
       <div className="flex flex-wrap gap-3">
         <CopyInteractionSummaryButton
           locale={fr ? "fr" : "en"}
-          summaryText={[
-            `HerbAlly Consultation Summary (${fr ? "FR" : "EN"})`,
-            `Pair: ${pair.herbName} (${pair.herbScientificName}) + ${fr ? pair.localizedDrugName || pair.drugName : pair.drugName}`,
-            `Potential severity: ${severityLabel(pair.severity, fr)}`,
-            `Evidence certainty: ${pair.evidenceLevel ? evidenceLabel(pair.evidenceLevel, fr) : "Limited / mechanistic"}`,
-            `Evidence classification: ${fr ? evidenceClass.badgeFr : evidenceClass.badgeEn}`,
-            `Clinician review status: ${isClinicianApproved ? `Clinician-reviewed (${pair.verifiedAt ?? ""})` : "Not independently clinician-reviewed"}`,
-            pair.sourceUrl
-              ? `Primary source: ${formatCitationLabel(pair.source, pair.sourceUrl, fr ? "fr" : "en")} (${pair.sourceUrl})`
-              : "Primary source: General pharmacology (verify with pharmacist)",
-            `URL: ${siteUrl()}${fr ? "/fr" : ""}${pairPath(pair.herbSlug, pair.drugName)}`,
-            "Note: Educational reference only — not personalized medical advice or clinical clearance.",
-          ].join("\n")}
+          summaryText={
+            fr
+              ? [
+                  "Résumé de consultation HerbAlly (FR)",
+                  `Paire : ${pair.herbName} (${pair.herbScientificName}) + ${pair.localizedDrugName || pair.drugName}`,
+                  `Gravité potentielle : ${severityLabel(pair.severity, true)}`,
+                  `Certitude des preuves : ${pair.evidenceLevel ? evidenceLabel(pair.evidenceLevel, true) : "Limitée / mécanistique"}`,
+                  `Classification : ${evidenceClass.badgeFr}`,
+                  `Validation clinique : ${isClinicianApproved ? `Validé par un clinicien (${pair.verifiedAt ?? ""})` : "Non validé indépendamment par un clinicien"}`,
+                  pair.sourceUrl
+                    ? `Source primaire : ${formatCitationLabel(pair.source, pair.sourceUrl, "fr")} (${pair.sourceUrl})`
+                    : "Source primaire : Pharmacologie générale (à confirmer avec votre pharmacien)",
+                  `URL : ${siteUrl()}/fr${pairPath(pair.herbSlug, pair.drugName)}`,
+                  "Note : Référence éducative uniquement — ne constitue pas un avis médical personnalisé ni une validation clinique.",
+                ].join("\n")
+              : [
+                  "HerbAlly Consultation Summary (EN)",
+                  `Pair: ${pair.herbName} (${pair.herbScientificName}) + ${pair.drugName}`,
+                  `Potential severity: ${severityLabel(pair.severity, false)}`,
+                  `Evidence certainty: ${pair.evidenceLevel ? evidenceLabel(pair.evidenceLevel, false) : "Limited / mechanistic"}`,
+                  `Evidence classification: ${evidenceClass.badgeEn}`,
+                  `Clinician review status: ${isClinicianApproved ? `Clinician-reviewed (${pair.verifiedAt ?? ""})` : "Not independently clinician-reviewed"}`,
+                  pair.sourceUrl
+                    ? `Primary source: ${formatCitationLabel(pair.source, pair.sourceUrl, "en")} (${pair.sourceUrl})`
+                    : "Primary source: General pharmacology (verify with pharmacist)",
+                  `URL: ${siteUrl()}${pairPath(pair.herbSlug, pair.drugName)}`,
+                  "Note: Educational reference only — not personalized medical advice or clinical clearance.",
+                ].join("\n")
+          }
         />
         <PrintPageButton locale={fr ? "fr" : "en"} />
         <Link

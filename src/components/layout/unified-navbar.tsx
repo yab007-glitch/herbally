@@ -199,7 +199,7 @@ export function UnifiedNavbar() {
           <Link
             href="/"
             prefetch={false}
-            className="flex items-center gap-2"
+            className="inline-flex min-h-11 items-center gap-2"
             aria-label="HerbAlly home"
           >
             <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">

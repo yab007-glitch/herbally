@@ -20,7 +20,7 @@ import {
   PregnancyAlert,
   InteractionAlert,
 } from "@/components/herbs/safety-alert";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cleanQuotedText } from "@/lib/herbs/clean-quote";
 import { stripFieldLabels } from "@/lib/herbs/clean-faq";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
@@ -68,6 +68,7 @@ export function HerbSafetyPanel({
   showInteractions = true,
 }: HerbSafetyPanelProps) {
   const t = useTranslations();
+  const fr = useLocale() === "fr";
   const dangerous = isDangerousHerb(herb.slug);
   const safetyStatus = resolvePregnancyNursingStatus(
     herb,
@@ -203,8 +204,9 @@ export function HerbSafetyPanel({
           role="alert"
           className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-center text-xs font-medium text-destructive"
         >
-          Poison Control (US): 1-800-222-1222 · Poison Control (Canada):
-          1-844-764-7669 · Emergency: 911
+          {fr
+            ? "Centre antipoison (É.-U.) : 1-800-222-1222 · Centre antipoison (Canada) : 1-844-764-7669 · Urgence : 911"
+            : "Poison Control (US): 1-800-222-1222 · Poison Control (Canada): 1-844-764-7669 · Emergency: 911"}
         </div>
       ) : (
         <div className="flex justify-center">

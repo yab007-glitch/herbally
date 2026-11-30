@@ -103,7 +103,7 @@ const FEED_META: Record<
     descEn:
       "Permanently quarantined poisonous plants withheld from dosing tools and AI advisories.",
     descFr:
-      "Plantes toxiques en quarantaine permanente exclues des outils posologiques et publicités.",
+      "Plantes toxiques en quarantaine permanente exclues des outils posologiques et avis d'IA.",
   },
   "/open-data/privacy-manifest.json": {
     nameEn: "Privacy & Subprocessor Manifest",

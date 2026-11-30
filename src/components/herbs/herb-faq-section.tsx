@@ -1,5 +1,3 @@
-"use client";
-
 import { useTranslations } from "next-intl";
 import { buildHerbFallbackFaqs } from "@/lib/seo/herb-faq-fallback";
 

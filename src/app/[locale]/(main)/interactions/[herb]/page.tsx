@@ -236,10 +236,14 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
     ? `${sortedPairs.length} interaction${sortedPairs.length > 1 ? "s" : ""} documentée${sortedPairs.length > 1 ? "s" : ""} entre ${herb.name} et les médicaments.`
     : `${sortedPairs.length} documented drug interaction${sortedPairs.length === 1 ? "" : "s"} for ${herb.name}.`;
 
+  const allClinicianApproved =
+    sortedPairs.length > 0 &&
+    sortedPairs.every((p) => p.clinicalActionStatus === "clinician_approved");
+
   return (
     <div className="space-y-8">
       <WebPageSchema
-        type="MedicalWebPage"
+        type={allClinicianApproved ? "MedicalWebPage" : "WebPage"}
         title={title}
         description={description}
         url={pageUrl}

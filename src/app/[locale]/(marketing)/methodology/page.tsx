@@ -84,7 +84,10 @@ export default async function MethodologyPage() {
                 editor: {
                   "@type": "Person",
                   name: reviewer.name,
-                  jobTitle: `${reviewer.credentials} (Editorial maintainer — not a licensed physician clinical reviewer)`,
+                  jobTitle:
+                    locale === "fr"
+                      ? `${reviewer.credentials} (Responsable éditorial — ne remplace pas un avis médical clinique d'un médecin)`
+                      : `${reviewer.credentials} (Editorial maintainer — not a licensed physician clinical reviewer)`,
                   url: reviewer.profileUrl,
                   affiliation: {
                     "@type": "Organization",
@@ -96,7 +99,7 @@ export default async function MethodologyPage() {
                 "@type": "Organization",
                 name: "HerbAlly",
                 url: siteUrl(),
-                publishingPrinciples: `${siteUrl()}/editorial-policy`,
+                publishingPrinciples: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
               },
               publisher: {
                 "@type": "Organization",

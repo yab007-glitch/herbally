@@ -202,9 +202,9 @@ describe("HerbSchema reviewer attribution", () => {
       )
     );
 
-    expect((json.dosage as { doseValue?: string } | undefined)?.doseValue).toBe(
-      "500 mg daily"
-    );
+    expect(
+      (json.doseSchedule as { doseValue?: string } | undefined)?.doseValue
+    ).toBe("500 mg daily");
     expect(json.pediatricDose).toBeUndefined();
   });
 
@@ -286,7 +286,7 @@ describe("HerbSchema reviewer attribution", () => {
         />
       )
     );
-    const doseValue = (json.dosage as { doseValue?: string } | undefined)
+    const doseValue = (json.doseSchedule as { doseValue?: string } | undefined)
       ?.doseValue;
     expect(doseValue).toContain("15-30 mg daily");
     expect(doseValue).not.toContain("7.5 mg");

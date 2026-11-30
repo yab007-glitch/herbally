@@ -1,4 +1,4 @@
-import { isDangerousHerb } from "@/lib/data/dangerous-herbs";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import {
   getReviewState,
   isVerified,

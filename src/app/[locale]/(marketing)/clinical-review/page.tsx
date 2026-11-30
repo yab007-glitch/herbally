@@ -345,7 +345,7 @@ export default async function ClinicalReviewPage({
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
           <Link
             href="/methodology#governance-coverage"
-            className="inline-flex min-h-8 items-center py-1 font-medium text-primary underline underline-offset-4"
+            className="inline-flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4"
           >
             {fr
               ? "Voir les compteurs de couverture de révision et le journal public des corrections →"
@@ -353,7 +353,7 @@ export default async function ClinicalReviewPage({
           </Link>
           <Link
             href="/editorial-policy#clinical-governance-protocol"
-            className="inline-flex min-h-8 items-center py-1 font-medium text-primary underline underline-offset-4"
+            className="inline-flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4"
           >
             {fr
               ? "Consulter le protocole d'intégration et de gouvernance clinique →"
@@ -361,7 +361,7 @@ export default async function ClinicalReviewPage({
           </Link>
           <a
             href="/open-data/review-queue.json"
-            className="inline-flex min-h-8 items-center py-1 font-medium text-primary underline underline-offset-4"
+            className="inline-flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4"
           >
             {fr
               ? "File prioritaire JSON (paires contre-indiquées / graves à réviser) →"
@@ -410,7 +410,7 @@ export default async function ClinicalReviewPage({
           </div>
           <Link
             href={surfaceUrl}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
           >
             <span>
               {fr

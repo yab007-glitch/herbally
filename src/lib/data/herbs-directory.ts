@@ -79,7 +79,7 @@ export function compactHerbForDirectory(
   };
 }
 
-const DIRECTORY_CARD_SELECT = [
+export const DIRECTORY_CARD_SELECT = [
   "id",
   "slug",
   "name",

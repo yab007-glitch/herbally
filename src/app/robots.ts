@@ -16,6 +16,8 @@ export default function robots(): MetadataRoute.Robots {
     "/*?herb=",
     "/*?q=",
     "/*?medications=",
+    "/*?intent=",
+    "/*?targetType=",
   ];
 
   return {

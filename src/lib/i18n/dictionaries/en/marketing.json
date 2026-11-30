@@ -69,7 +69,7 @@
       },
       "accuracy": {
         "q": "How accurate is the interaction data?",
-        "a": "Our interaction data is sourced from WHO monographs, PubMed clinical studies, Commission E monographs, and the NCCIH database. Evidence levels are provided for each interaction. However, no database is complete — always verify with a pharmacist."
+        "a": "Our interaction data is sourced from PubMed peer-reviewed clinical studies, NIH NCCIH, NIH LiverTox, European Medicines Agency (EMA HMPC), and Health Canada LNHPD monographs. Evidence levels and review statuses are shown for each interaction — always verify with a pharmacist."
       }
     },
     "dosage": {
@@ -85,7 +85,7 @@
     "herbalistCat": {
       "how": {
         "q": "How does the AI Virtual Herbalist work?",
-        "a": "The Virtual Herbalist uses AI to generate educational explanations about herbs, safety considerations, potential interactions, and traditional uses, drawing on our medicinal-herb database alongside WHO monographs, EMA HMPC, Health Canada, PubMed, and NCCIH sources where available. Its responses are AI-assisted educational summaries with citations where available — not clinical clearance."
+        "a": "The Virtual Herbalist uses AI to generate educational explanations about herbs, safety considerations, potential interactions, and traditional uses, drawing on our medicinal-herb database alongside EMA HMPC, Health Canada LNHPD, NIH NCCIH, LiverTox, and PubMed sources where available. Its responses are AI-assisted educational summaries with citations where available — not clinical clearance."
       },
       "notAsk": {
         "q": "What should I NOT ask the Virtual Herbalist?",
@@ -95,7 +95,7 @@
     "sources": {
       "what": {
         "q": "What sources does HerbAlly use?",
-        "a": "We reference: WHO Monographs on Selected Medicinal Plants (Volumes 1-4), German Commission E monographs, European Medicines Agency (EMA) herbal monographs, NCCIH Herbs at a Glance database, and PubMed peer-reviewed research. Each herb page shows specific citations with source type and evidence level."
+        "a": "We reference: Health Canada Licensed Natural Health Products Database (LNHPD) & NHP Monographs, European Medicines Agency (EMA HMPC) herbal monographs, NIH NCCIH Herbs at a Glance, NIH LiverTox, and PubMed peer-reviewed research, plus historical pharmacopoeia references labeled clearly as Traditional Use. Each herb page shows specific citations with source type and evidence level."
       },
       "update": {
         "q": "How often is the information updated?",
@@ -136,7 +136,7 @@
         },
         "medications": {
           "title": "Reverse Medication Interaction Directory",
-          "desc": "Browse 142+ prescription drugs and therapeutic classes mapped to NIH RxNorm."
+          "desc": "Browse 145+ prescription drugs and therapeutic classes mapped to NIH RxNorm."
         },
         "surgery": {
           "title": "Pre-Surgery Supplement Review Checklist",

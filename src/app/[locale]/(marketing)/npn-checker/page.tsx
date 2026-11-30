@@ -30,7 +30,7 @@ export default async function NpnCheckerPage() {
     <ToolsMessagesProvider locale={locale}>
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
         <WebPageSchema
-          type="MedicalWebPage"
+          type="WebPage"
           title={t("heading")}
           description={t("intro")}
           url={url}

@@ -20,6 +20,11 @@ interface HerbOg {
   name: string;
   scientific_name: string;
   evidence_level: string | null;
+  translations?: {
+    fr?: {
+      name?: string;
+    };
+  } | null;
 }
 
 async function loadHerb(slug: string): Promise<HerbOg | null> {
@@ -28,7 +33,7 @@ async function loadHerb(slug: string): Promise<HerbOg | null> {
   if (!base || !key) return null;
   try {
     const res = await fetch(
-      `${base}/rest/v1/herbs?slug=eq.${encodeURIComponent(slug)}&is_published=eq.true&select=name,scientific_name,evidence_level&limit=1`,
+      `${base}/rest/v1/herbs?slug=eq.${encodeURIComponent(slug)}&is_published=eq.true&select=name,scientific_name,evidence_level,translations&limit=1`,
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         next: { revalidate: 3600 },
@@ -42,11 +47,18 @@ async function loadHerb(slug: string): Promise<HerbOg | null> {
   }
 }
 
-const EVIDENCE_LABEL: Record<string, string> = {
+const EVIDENCE_LABEL_EN: Record<string, string> = {
   A: "Evidence A · Multiple RCTs",
   B: "Evidence B · Some clinical data",
   C: "Evidence C · Preliminary / preclinical",
   trad: "Traditional use",
+};
+
+const EVIDENCE_LABEL_FR: Record<string, string> = {
+  A: "Niveau A · Multiples ERC",
+  B: "Niveau B · Données cliniques modérées",
+  C: "Niveau C · Préliminaire / préclinique",
+  trad: "Usage traditionnel",
 };
 
 export default async function HerbOpengraphImage({
@@ -54,10 +66,14 @@ export default async function HerbOpengraphImage({
 }: {
   params: Promise<{ slug: string; locale: string }>;
 }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  const fr = locale === "fr";
   const dangerousInfo = getDangerousHerb(slug);
   const herb = await loadHerb(slug);
-  const name = herb?.name ?? slug.replace(/-/g, " ");
+  const name =
+    (fr ? herb?.translations?.fr?.name?.trim() : undefined) ||
+    herb?.name ||
+    slug.replace(/-/g, " ");
   const scientific = herb?.scientific_name ?? "";
   if (dangerousInfo) {
     return new ImageResponse(
@@ -86,7 +102,9 @@ export default async function HerbOpengraphImage({
           }}
         >
           <div style={{ display: "flex" }}>
-            PERMANENT TOXIC BOTANICAL QUARANTINE
+            {fr
+              ? "QUARANTAINE BOTANIQUE TOXIQUE PERMANENTE"
+              : "PERMANENT TOXIC BOTANICAL QUARANTINE"}
           </div>
           <div style={{ display: "flex" }}>herbally.app</div>
         </div>
@@ -129,7 +147,9 @@ export default async function HerbOpengraphImage({
               color: "#ffffff",
             }}
           >
-            DO NOT CONSUME · NOT AN HERBAL MEDICINE
+            {fr
+              ? "NE PAS CONSOMMER · PAS UNE PLANTE MÉDICINALE"
+              : "DO NOT CONSUME · NOT AN HERBAL MEDICINE"}
           </div>
         </div>
 
@@ -145,15 +165,21 @@ export default async function HerbOpengraphImage({
           }}
         >
           <div style={{ display: "flex" }}>
-            Poison Control US 1-800-222-1222 · Canada 1-844-764-7669 · 911
+            {fr
+              ? "Centre antipoison É.-U. 1-800-222-1222 · Canada 1-844-764-7669 · 911"
+              : "Poison Control US 1-800-222-1222 · Canada 1-844-764-7669 · 911"}
           </div>
         </div>
       </div>,
       { ...size }
     );
   }
+  const evidenceLabels = fr ? EVIDENCE_LABEL_FR : EVIDENCE_LABEL_EN;
   const evidence = herb?.evidence_level
-    ? (EVIDENCE_LABEL[herb.evidence_level] ?? `Evidence ${herb.evidence_level}`)
+    ? (evidenceLabels[herb.evidence_level] ??
+      (fr
+        ? `Niveau ${herb.evidence_level}`
+        : `Evidence ${herb.evidence_level}`))
     : null;
 
   return new ImageResponse(
@@ -249,7 +275,9 @@ export default async function HerbOpengraphImage({
         }}
       >
         <div style={{ display: "flex" }}>
-          {"Free herb & drug-interaction reference"}
+          {fr
+            ? "Référence gratuite sur les plantes et interactions"
+            : "Free herb & drug-interaction reference"}
         </div>
         <div style={{ display: "flex" }}>English · Français</div>
       </div>

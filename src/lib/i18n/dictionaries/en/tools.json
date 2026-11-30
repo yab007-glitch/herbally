@@ -15,7 +15,7 @@
     "patientHeight": "Patient Height (cm)",
     "optionalForBsa": "- optional adult height (unused by calculation)",
     "calculationFormula": "Calculation Formula",
-    "calculateDose": "Calculate Dose",
+    "calculateDose": "Check Adult Reference",
     "calculating": "Calculating...",
     "formulas": {
       "clarks": "Clark's Rule (Retired)",
@@ -399,7 +399,7 @@
     "askingAbout": "Asking about {name}",
     "askingAboutDesc": "The AI has been provided with detailed information about this herb from our database, including active compounds, traditional uses, and known safety concerns.",
     "aboutTitle": "About our AI Herbalist",
-    "aboutSources": "Information sourced from WHO monographs, NCCIH, PubMed, and Commission E",
+    "aboutSources": "Information sourced from Health Canada LNHPD, EMA HMPC, NIH NCCIH, LiverTox, and PubMed",
     "aboutUpdated": "Regularly updated as new research becomes available",
     "aboutNotFDA": "Not reviewed or approved by FDA",
     "description": "Ask our AI herbalist about herb safety, drug interactions, and adult monograph references. Educational explanations citing Health Canada, EMA, NCCIH, and PubMed sources. Free, no account required.",

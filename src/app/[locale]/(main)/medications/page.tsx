@@ -16,6 +16,7 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { getMedicationSummaries } from "@/lib/interactions/medications";
+import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
 import { MedicationDirectoryClient } from "@/components/interactions/medication-directory-client";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
 
@@ -71,8 +72,8 @@ export default async function MedicationsIndexPage() {
             url: pageUrl,
             inLanguage: ["en", "fr"],
             isAccessibleForFree: true,
-            license: `${baseUrl}/methodology`,
-            version: "2026-11",
+            license: "https://creativecommons.org/licenses/by/4.0/",
+            version: OPEN_DATA_DATASET_VERSION,
             distribution: [
               {
                 "@type": "DataDownload",

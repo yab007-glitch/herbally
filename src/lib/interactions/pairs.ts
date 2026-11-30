@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import { logger } from "@/lib/utils/logger";
 import {
@@ -229,11 +230,7 @@ function querySignal(): AbortSignal {
   return AbortSignal.timeout(QUERY_TIMEOUT_MS);
 }
 
-/**
- * All curated herb↔drug pairs (published herbs only). Single source of truth
- * for the pair route's generateStaticParams and the sitemap.
- */
-export async function getInteractionPairs(
+async function fetchInteractionPairsUncached(
   locale: string = "en"
 ): Promise<InteractionPair[]> {
   const supabase = getAnonClient();
@@ -267,6 +264,26 @@ export async function getInteractionPairs(
   } catch (error) {
     logger.error("interactions.getPairs_failed", { error: String(error) });
     return [];
+  }
+}
+
+const getCachedInteractionPairs = unstable_cache(
+  async (locale: string) => fetchInteractionPairsUncached(locale),
+  ["interaction-pairs-v1"],
+  { revalidate: 3600, tags: ["interaction-pairs"] }
+);
+
+/**
+ * All curated herb↔drug pairs (published herbs only). Single source of truth
+ * for the pair route's generateStaticParams and the sitemap.
+ */
+export async function getInteractionPairs(
+  locale: string = "en"
+): Promise<InteractionPair[]> {
+  try {
+    return await getCachedInteractionPairs(locale);
+  } catch {
+    return await fetchInteractionPairsUncached(locale);
   }
 }
 

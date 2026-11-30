@@ -1,5 +1,3 @@
-"use client";
-
 import { ExternalLink, BookOpen, FileText, Globe } from "lucide-react";
 import { GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";

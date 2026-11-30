@@ -1,5 +1,3 @@
-"use client";
-
 import { ExternalLink, Landmark } from "lucide-react";
 
 export interface GovSourceViewItem {

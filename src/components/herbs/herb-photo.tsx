@@ -19,6 +19,7 @@ import { HERB_PHOTOS, type HerbPhotoCredit } from "@/lib/herbs/photo-credits";
 export function HerbPhoto({
   slug,
   name,
+  locale = "en",
   className,
   imageUrl,
   credit,
@@ -29,6 +30,7 @@ export function HerbPhoto({
 }: {
   slug: string;
   name: string;
+  locale?: "en" | "fr";
   className?: string;
   /** Image from the herb record (Commons), preferred over the static map. */
   imageUrl?: string | null;
@@ -74,7 +76,11 @@ export function HerbPhoto({
       <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-xl border bg-muted/30">
         <Image
           src={photo.src}
-          alt={`${name} — botanical photograph`}
+          alt={
+            locale === "fr"
+              ? `${name} — photographie botanique`
+              : `${name} — botanical photograph`
+          }
           fill
           sizes="(max-width: 480px) calc(100vw - 32px), 448px"
           className="object-cover"

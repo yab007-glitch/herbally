@@ -1,5 +1,3 @@
-"use client";
-
 import { CheckCircle2, ExternalLink } from "lucide-react";
 
 const SOURCE_URLS: Record<string, string> = {
@@ -42,8 +40,8 @@ function SourcePillList({
       {names.map((name) => {
         const href = SOURCE_URLS[name];
         const cls = muted
-          ? "inline-flex items-center gap-1 rounded-full border border-neutral-200/80 px-2.5 py-0.5 text-xs text-neutral-500 hover:border-emerald-600 hover:text-emerald-800 dark:border-neutral-700/80 dark:text-neutral-400"
-          : "inline-flex items-center gap-1 rounded-full border border-neutral-200 px-3 py-1 text-sm text-neutral-700 hover:border-emerald-600 hover:text-emerald-800 dark:border-neutral-700 dark:text-neutral-300";
+          ? "inline-flex min-h-11 items-center gap-1 rounded-full border border-neutral-200/80 px-3 py-2 text-xs text-neutral-500 hover:border-emerald-600 hover:text-emerald-800 dark:border-neutral-700/80 dark:text-neutral-400"
+          : "inline-flex min-h-11 items-center gap-1 rounded-full border border-neutral-200 px-3.5 py-2 text-sm text-neutral-700 hover:border-emerald-600 hover:text-emerald-800 dark:border-neutral-700 dark:text-neutral-300";
         return (
           <li key={name}>
             {href ? (

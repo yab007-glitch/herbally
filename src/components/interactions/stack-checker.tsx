@@ -735,7 +735,7 @@ export function StackChecker() {
                       onClick={() =>
                         addTerm(qh, herbs, setHerbs, () => setHerbDraft(""))
                       }
-                      className="inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-primary/40 bg-primary/5 px-2.5 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:border-primary"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed border-primary/40 bg-primary/5 px-3 py-2 text-[11px] font-medium text-foreground transition-colors hover:border-primary"
                     >
                       <Plus
                         className="size-3 text-primary"
@@ -750,7 +750,7 @@ export function StackChecker() {
               herbs.map((h) => (
                 <span
                   key={h}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/5 px-2.5 py-1 text-xs font-medium text-foreground"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/5 pl-2.5 pr-1 py-1 text-xs font-medium text-foreground"
                 >
                   <Leaf
                     className="size-3 shrink-0 text-primary"
@@ -769,7 +769,7 @@ export function StackChecker() {
                         locale === "fr" ? `${h} retiré.` : `Removed ${h}.`
                       );
                     }}
-                    className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
                     aria-label={`${t("remove")} ${h}`}
                   >
                     <X className="size-3" />
@@ -939,7 +939,7 @@ export function StackChecker() {
                       onClick={() =>
                         addTerm(qd, drugs, setDrugs, () => setDrugDraft(""))
                       }
-                      className="inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-sky-600/40 bg-sky-500/5 px-2.5 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:border-sky-600"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed border-sky-600/40 bg-sky-500/5 px-3 py-2 text-[11px] font-medium text-foreground transition-colors hover:border-sky-600"
                     >
                       <Plus
                         className="size-3 text-sky-700 dark:text-sky-400"
@@ -954,7 +954,7 @@ export function StackChecker() {
               drugs.map((d) => (
                 <span
                   key={d}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-sky-600/35 bg-sky-500/5 px-2.5 py-1 text-xs font-medium text-foreground dark:border-sky-400/35"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-sky-600/35 bg-sky-500/5 pl-2.5 pr-1 py-1 text-xs font-medium text-foreground dark:border-sky-400/35"
                 >
                   <Pill
                     className="size-3 shrink-0 text-sky-700 dark:text-sky-400"
@@ -973,7 +973,7 @@ export function StackChecker() {
                         locale === "fr" ? `${d} retiré.` : `Removed ${d}.`
                       );
                     }}
-                    className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
                     aria-label={`${t("remove")} ${d}`}
                   >
                     <X className="size-3" />
@@ -1479,7 +1479,7 @@ export function StackChecker() {
                     type="button"
                     onClick={() => setStatusFilter("all")}
                     className={cn(
-                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
                       statusFilter === "all"
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -1493,7 +1493,7 @@ export function StackChecker() {
                     type="button"
                     onClick={() => setStatusFilter("published")}
                     className={cn(
-                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
                       statusFilter === "published"
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -1508,7 +1508,7 @@ export function StackChecker() {
                       type="button"
                       onClick={() => setStatusFilter("quarantined")}
                       className={cn(
-                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
                         statusFilter === "quarantined"
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -1523,7 +1523,7 @@ export function StackChecker() {
                     type="button"
                     onClick={() => setStatusFilter("unreviewed")}
                     className={cn(
-                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
                       statusFilter === "unreviewed"
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:text-foreground"

@@ -689,7 +689,7 @@ export function ClinicalEditRequestClient({
               type="button"
               onClick={() => handleModeChange("signoff")}
               aria-pressed={mode === "signoff"}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                 mode === "signoff"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:bg-background hover:text-foreground"
@@ -704,7 +704,7 @@ export function ClinicalEditRequestClient({
               type="button"
               onClick={() => handleModeChange("advisory")}
               aria-pressed={mode === "advisory"}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                 mode === "advisory"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:bg-background hover:text-foreground"
@@ -717,7 +717,7 @@ export function ClinicalEditRequestClient({
               type="button"
               onClick={() => handleModeChange("edit")}
               aria-pressed={mode === "edit"}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                 mode === "edit"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:bg-background hover:text-foreground"

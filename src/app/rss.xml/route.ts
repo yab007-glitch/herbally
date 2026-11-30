@@ -17,7 +17,7 @@ const TOOL_ITEMS = [
     path: "/medications",
     title: "Medications & Herb Interactions Directory A–Z",
     description:
-      "Reverse-lookup directory of 142 prescription medications and drug classes showing every interacting medicinal herb ranked by severity.",
+      "Reverse-lookup directory of 145 prescription medications and drug classes showing every interacting medicinal herb ranked by severity.",
     updated: "2026-11-19",
   },
   {
@@ -60,7 +60,12 @@ const TOOL_ITEMS = [
 export async function GET() {
   const base = siteUrl();
   const guides = publishedGuides();
-  const nowRfc = new Date().toUTCString();
+  const latestTimestamp = Math.max(
+    ...guides.map((g) => Date.parse(`${g.updated}T12:00:00Z`)),
+    ...TOOL_ITEMS.map((item) => Date.parse(`${item.updated}T12:00:00Z`)),
+    Date.parse("2026-11-26T12:00:00Z")
+  );
+  const nowRfc = new Date(latestTimestamp).toUTCString();
 
   const itemsXml = [
     ...guides.map((g) => {

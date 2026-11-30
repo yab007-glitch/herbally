@@ -451,7 +451,7 @@ async function fetchHerbPageBundle(
 export const loadHerbPageBundle = cache(
   async (slug: string): Promise<HerbPageBundle | null> => {
     try {
-      const bundle = await unstable_cache(
+      return await unstable_cache(
         fetchHerbPageBundle,
         ["herb-page-bundle-v12"],
         {
@@ -459,7 +459,6 @@ export const loadHerbPageBundle = cache(
           tags: ["herb-page-bundle", `herb-page-bundle-${slug}`],
         }
       )(slug);
-      return sanitizeHerbPageBundle(bundle);
     } catch (error) {
       logger.warn("herb_page_bundle failed", { slug, error: String(error) });
       return null;
@@ -469,93 +468,68 @@ export const loadHerbPageBundle = cache(
 
 export const loadRegulatoryEvidence = cache(
   async (slug: string): Promise<RegulatoryEvidence | null> => {
-    return await unstable_cache(
-      async (s: string) => {
-        const bundle = await loadHerbPageBundle(s);
-        return (bundle?.regulatory as RegulatoryEvidence | null) ?? null;
-      },
-      ["herb-regulatory-evidence-v4"],
-      {
-        revalidate: HERB_PAGE_TTL,
-        tags: ["herb-regulatory-evidence", `herb-regulatory-evidence-${slug}`],
-      }
-    )(slug);
+    const bundle = await loadHerbPageBundle(slug);
+    return (bundle?.regulatory as RegulatoryEvidence | null) ?? null;
   }
 );
 
-export function loadSourcesCached(slug: string): Promise<MonographSourceRow[]> {
-  return unstable_cache(
-    async (herbSlug: string) => {
-      const b = await loadHerbPageBundle(herbSlug);
-      if (b && Array.isArray(b.sources)) {
-        return b.sources;
-      }
-      const supabase = getAnonClient();
-      if (!supabase) return [];
-      const { data, error } = await supabase
-        .from("herb_monograph_sources_public" as never)
-        .select(
-          "source, licence, attribution, url, claims, safety, doses, monograph_date"
-        )
-        .eq("herb_slug", herbSlug)
-        .order("source", { ascending: true });
-      if (error) return [];
-      const sanitized = sanitizeHerbPageBundle({
-        herb: { slug: herbSlug } as unknown as Herb,
-        sources: data ?? [],
-      });
-      return ((sanitized?.sources as MonographSourceRow[]) ??
-        []) as MonographSourceRow[];
-    },
-    [`sources-v7-${slug}`],
-    { revalidate: HERB_PAGE_TTL, tags: [`sources-${slug}`] }
-  )(slug);
-}
+export const loadSourcesCached = cache(
+  async (slug: string): Promise<MonographSourceRow[]> => {
+    const b = await loadHerbPageBundle(slug);
+    if (b && Array.isArray(b.sources)) {
+      return b.sources;
+    }
+    const supabase = getAnonClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("herb_monograph_sources_public" as never)
+      .select(
+        "source, licence, attribution, url, claims, safety, doses, monograph_date"
+      )
+      .eq("herb_slug", slug)
+      .order("source", { ascending: true });
+    if (error) return [];
+    const sanitized = sanitizeHerbPageBundle({
+      herb: { slug } as unknown as Herb,
+      sources: data ?? [],
+    });
+    return ((sanitized?.sources as MonographSourceRow[]) ??
+      []) as MonographSourceRow[];
+  }
+);
 
-export function loadMonographCached(slug: string) {
-  return unstable_cache(
-    async (herbSlug: string) => {
-      const bundle = await loadHerbPageBundle(herbSlug);
-      if (!bundle?.monograph) return null;
-      const m = bundle.monograph as Record<string, unknown>;
-      return {
-        summary: m.summary,
-        mechanism: m.mechanism,
-        claims: m.claims,
-        safety_notes: m.safety_notes,
-        drug_interactions: m.drug_interactions,
-        pregnancy_category: m.pregnancy_category,
-        key_citations: m.key_citations,
-        status: m.status,
-        generation_method: m.generation_method,
-        reviewed_by: m.reviewed_by,
-        provenance: m.provenance,
-      };
-    },
-    [`monograph-v6-${slug}`],
-    { revalidate: HERB_PAGE_TTL, tags: [`monograph-${slug}`] }
-  )(slug);
-}
+export const loadMonographCached = cache(async (slug: string) => {
+  const bundle = await loadHerbPageBundle(slug);
+  if (!bundle?.monograph) return null;
+  const m = bundle.monograph as Record<string, unknown>;
+  return {
+    summary: m.summary,
+    mechanism: m.mechanism,
+    claims: m.claims,
+    safety_notes: m.safety_notes,
+    drug_interactions: m.drug_interactions,
+    pregnancy_category: m.pregnancy_category,
+    key_citations: m.key_citations,
+    status: m.status,
+    generation_method: m.generation_method,
+    reviewed_by: m.reviewed_by,
+    provenance: m.provenance,
+  };
+});
 
-export function loadPubmedSheetCached(slug: string) {
-  return unstable_cache(
-    async (herbSlug: string) => {
-      const bundle = await loadHerbPageBundle(herbSlug);
-      if (!bundle?.pubmed) return null;
-      const p = bundle.pubmed as Record<string, unknown>;
-      return {
-        content: (p.content as string | null) ?? null,
-        citations: (p.citations as unknown[] | null) ?? null,
-        pmids: (p.pmids as string[] | null) ?? null,
-        article_count: (p.article_count as number | null) ?? 0,
-        model: (p.model as string | null) ?? null,
-        status: (p.status as string | null) ?? null,
-      };
-    },
-    [`pubmed-sheet-v6-${slug}`],
-    { revalidate: 3600, tags: [`pubmed-sheet-${slug}`] }
-  )(slug);
-}
+export const loadPubmedSheetCached = cache(async (slug: string) => {
+  const bundle = await loadHerbPageBundle(slug);
+  if (!bundle?.pubmed) return null;
+  const p = bundle.pubmed as Record<string, unknown>;
+  return {
+    content: (p.content as string | null) ?? null,
+    citations: (p.citations as unknown[] | null) ?? null,
+    pmids: (p.pmids as string[] | null) ?? null,
+    article_count: (p.article_count as number | null) ?? 0,
+    model: (p.model as string | null) ?? null,
+    status: (p.status as string | null) ?? null,
+  };
+});
 
 export type PublicFaqRow = {
   question?: string | null;
@@ -645,18 +619,12 @@ export function normalizePublicFaqs<T extends PublicFaqRow>(
   );
 }
 
-export function loadFaqsCached(slug: string, locale: string) {
-  return unstable_cache(
-    async (herbSlug: string, faqLocale: string) => {
-      const bundle = await loadHerbPageBundle(herbSlug);
-      const data = bundle?.faqs ?? [];
-      const rows = (data || []) as unknown as PublicFaqRow[];
-      return normalizePublicFaqs(rows, faqLocale);
-    },
-    [`herb-faqs-v10-${slug}`],
-    { revalidate: HERB_PAGE_TTL, tags: [`herb-faqs-${slug}`] }
-  )(slug, locale);
-}
+export const loadFaqsCached = cache(async (slug: string, locale: string) => {
+  const bundle = await loadHerbPageBundle(slug);
+  const data = bundle?.faqs ?? [];
+  const rows = (data || []) as unknown as PublicFaqRow[];
+  return normalizePublicFaqs(rows, locale);
+});
 
 export function loadRelatedHerbs(
   slug: string,

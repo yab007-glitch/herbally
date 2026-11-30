@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache, Suspense } from "react";
+import { cache } from "react";
 import Link from "next/link";
 import {
   StaticAlertOctagonIcon,
   StaticAlertTriangleIcon,
   StaticArrowLeftIcon,
   StaticArrowRightIcon,
-  StaticExternalLinkIcon,
   StaticInfoIcon,
-  StaticLeafIcon,
   StaticPillIcon,
   StaticShieldCheckIcon,
 } from "@/components/shared/static-icons";
@@ -28,22 +26,18 @@ import { getMedicationBySlug } from "@/lib/interactions/medications";
 import { findCollisionsForDrug } from "@/lib/interactions/drug-matching-unified";
 import {
   getCollisionWarningBanner,
-  getInteractionStatusBadge,
   summarizeInteractionPublicationStatus,
 } from "@/lib/interactions/evidence";
-import {
-  countEvidenceBuckets,
-  getInteractionPreparationContext,
-} from "@/lib/interactions/preparation-context";
+import { countEvidenceBuckets } from "@/lib/interactions/preparation-context";
 import type {
   InteractionPair,
   InteractionSeverity,
 } from "@/lib/interactions/pairs";
 import { pairPath } from "@/lib/interactions/pair-url";
-import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { cn } from "@/lib/utils";
 import { ClinicianReviewDisclosure } from "@/components/review/clinician-review-disclosure";
 import { PrintPageButton } from "@/components/shared/print-page-button";
+import { MedicationInteractionList } from "@/components/interactions/medication-interaction-list";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -64,16 +58,6 @@ const SEVERITY_ORDER: InteractionSeverity[] = [
   "moderate",
   "mild",
 ];
-
-const SEVERITY_CARD_STYLE: Record<InteractionSeverity, string> = {
-  contraindicated:
-    "border-red-300 bg-red-50/70 dark:border-red-800 dark:bg-red-950/30",
-  severe:
-    "border-red-200 bg-red-50/40 dark:border-red-900/60 dark:bg-red-950/20",
-  moderate:
-    "border-orange-200 bg-orange-50/40 dark:border-orange-900/60 dark:bg-orange-950/20",
-  mild: "border-yellow-200 bg-yellow-50/40 dark:border-yellow-900/60 dark:bg-yellow-950/20",
-};
 
 const SEVERITY_BADGE_STYLE: Record<InteractionSeverity, string> = {
   contraindicated:
@@ -99,40 +83,6 @@ function severityLabel(severity: InteractionSeverity, fr: boolean): string {
     }
   }
   return severity.charAt(0).toUpperCase() + severity.slice(1);
-}
-
-function evidenceLabel(level: string | null, fr: boolean): string | null {
-  if (!level) return null;
-  if (fr) {
-    switch (level) {
-      case "clinical":
-      case "strong":
-        return "Preuve clinique";
-      case "moderate":
-        return "Preuve modérée";
-      case "case_report":
-        return "Cas clinique";
-      case "theoretical":
-      case "limited":
-        return "Mécanisme théorique";
-      case "traditional":
-        return "Usage traditionnel";
-      default:
-        return level;
-    }
-  }
-  switch (level) {
-    case "case_report":
-      return "Case report";
-    case "clinical":
-      return "Clinical evidence";
-    case "theoretical":
-      return "Theoretical mechanism";
-    case "traditional":
-      return "Traditional warning";
-    default:
-      return `${level.charAt(0).toUpperCase()}${level.slice(1)} evidence`;
-  }
 }
 
 function SeverityIcon({ severity }: { severity: InteractionSeverity }) {
@@ -308,7 +258,11 @@ export default async function MedicationDetailPage({ params }: Props) {
   return (
     <div className="space-y-8">
       <WebPageSchema
-        type="MedicalWebPage"
+        type={
+          unreviewedCount === 0 && visiblePairs.length > 0
+            ? "MedicalWebPage"
+            : "WebPage"
+        }
         title={pageTitle}
         description={pageDescription}
         url={pageUrl}
@@ -454,167 +408,31 @@ export default async function MedicationDetailPage({ params }: Props) {
           : ""}
       </div>
 
-      <div className="space-y-8">
-        {Array.from(grouped.entries()).map(([sev, items], sectionIdx) => {
-          const sectionNode = (
-            <section key={sev} className="space-y-3">
-              <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-                <SeverityIcon severity={sev} />
-                <span>
-                  {severityLabel(sev, fr)} ({items.length})
-                </span>
-              </h2>
-
-              <ul className="space-y-3">
-                {items.map((pair, itemIdx) => {
-                  const ev = evidenceLabel(pair.evidenceLevel, fr);
-                  return (
-                    <li
-                      key={pair.id}
-                      className={cn(
-                        "rounded-2xl border p-4 sm:p-5",
-                        SEVERITY_CARD_STYLE[pair.severity],
-                        (sectionIdx > 0 || itemIdx >= 3) && "cv-auto"
-                      )}
-                    >
-                      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                        <div>
-                          <Link
-                            href={addLocalePrefix(
-                              `/herbs/${pair.herbSlug}`,
-                              locale
-                            )}
-                            prefetch={false}
-                            className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground hover:text-primary hover:underline"
-                          >
-                            <StaticLeafIcon className="size-4 shrink-0 text-primary" />
-                            <span>{pair.herbName}</span>
-                          </Link>
-                          {pair.herbScientificName && (
-                            <span className="ml-2 text-xs italic text-muted-foreground">
-                              ({pair.herbScientificName})
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={cn(
-                              "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                              SEVERITY_BADGE_STYLE[pair.severity]
-                            )}
-                          >
-                            {severityLabel(pair.severity, fr)}
-                          </span>
-                          {(() => {
-                            const pub = getInteractionStatusBadge(
-                              pair.publicationStatus,
-                              fr ? "fr" : "en"
-                            );
-                            return (
-                              <span
-                                className={cn(
-                                  "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-                                  pub.toneClass
-                                )}
-                              >
-                                {pub.label}
-                              </span>
-                            );
-                          })()}
-                          {ev && (
-                            <span className="rounded-full border bg-background/80 px-2.5 py-0.5 text-xs text-muted-foreground">
-                              {ev}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <p className="mt-2.5 text-sm leading-relaxed text-foreground/90">
-                        {pair.description}
-                      </p>
-
-                      {pair.mechanism && (
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          <span className="font-semibold text-foreground">
-                            {fr ? "Mécanisme : " : "Mechanism: "}
-                          </span>
-                          {pair.mechanism}
-                        </p>
-                      )}
-
-                      <p className="mt-1.5 text-xs text-muted-foreground">
-                        <span className="font-semibold text-foreground">
-                          {fr ? "Préparation : " : "Preparation context: "}
-                        </span>
-                        {
-                          getInteractionPreparationContext(pair.herbSlug, fr)
-                            .shortLabel
-                        }
-                      </p>
-
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
-                        <div className="min-w-0 break-words text-muted-foreground">
-                          {pair.sourceUrl ? (
-                            <a
-                              href={pair.sourceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 break-words py-1 underline hover:text-foreground"
-                            >
-                              <span className="break-words">
-                                {fr ? "Source : " : "Source: "}
-                                {formatCitationLabel(
-                                  pair.source,
-                                  pair.sourceUrl,
-                                  fr ? "fr" : "en"
-                                )}
-                              </span>
-                              <StaticExternalLinkIcon className="size-3 shrink-0" />
-                            </a>
-                          ) : (
-                            <span className="break-words">
-                              {pair.source
-                                ? `${fr ? "Source : " : "Source: "}${formatCitationLabel(pair.source, null, fr ? "fr" : "en")}`
-                                : fr
-                                  ? "Pharmacologie clinique répertoriée"
-                                  : "Recorded clinical pharmacology"}
-                            </span>
-                          )}
-                        </div>
-
-                        <Link
-                          href={addLocalePrefix(
-                            pairPath(pair.herbSlug, pair.drugName),
-                            locale
-                          )}
-                          prefetch={false}
-                          className="inline-flex items-center gap-1 py-1 font-semibold text-primary hover:underline"
-                        >
-                          <span>
-                            {fr
-                              ? `Fiche complète ${pair.herbName} + ${med.drugName}`
-                              : `Full ${pair.herbName} + ${med.drugName} interaction`}
-                          </span>
-                          <StaticArrowRightIcon className="size-3.5" />
-                        </Link>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          );
-          if (sectionIdx > 0) {
-            return (
-              <Suspense key={sev} fallback={null}>
-                {sectionNode}
-              </Suspense>
-            );
-          }
-          return sectionNode;
-        })}
-      </div>
+      <MedicationInteractionList
+        groups={Array.from(grouped.entries()).map(([sev, items]) => ({
+          severity: sev,
+          items: items.map((pair) => ({
+            id: pair.id,
+            herbSlug: pair.herbSlug,
+            herbName: pair.herbName,
+            herbScientificName: pair.herbScientificName,
+            severity: pair.severity,
+            publicationStatus: pair.publicationStatus,
+            evidenceLevel: pair.evidenceLevel,
+            description: pair.description,
+            mechanism: pair.mechanism,
+            source: pair.source,
+            sourceUrl: pair.sourceUrl,
+            herbHref: addLocalePrefix(`/herbs/${pair.herbSlug}`, locale),
+            pairHref: addLocalePrefix(
+              pairPath(pair.herbSlug, pair.drugName),
+              locale
+            ),
+          })),
+        }))}
+        drugName={med.drugName}
+        fr={fr}
+      />
 
       <section className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center">
         <div>
@@ -662,7 +480,7 @@ export default async function MedicationDetailPage({ params }: Props) {
               key={f.question}
               className="rounded-lg border bg-background p-4"
             >
-              <summary className="cursor-pointer font-medium text-foreground">
+              <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground">
                 {f.question}
               </summary>
               <p className="mt-3 text-sm text-muted-foreground">{f.answer}</p>
