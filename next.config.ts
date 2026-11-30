@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
 import herbMergeRedirects from "./data/herb-merge-redirects.json";
@@ -163,6 +163,23 @@ const nextConfig: NextConfig = {
             key: "Cache-Control",
             value:
               "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+          },
+          ...securityHeaders,
+        ],
+      },
+      {
+        // Embeddable third-party Web Component loader (/embed.js) must be
+        // readable across origins and cached cleanly at the edge.
+        source: "/embed.js",
+        headers: [
+          {
+            key: "Cross-Origin-Resource-Policy",
+            value: "cross-origin",
+          },
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
           },
           ...securityHeaders,
         ],

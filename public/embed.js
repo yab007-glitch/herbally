@@ -12,6 +12,14 @@
     ORIGIN = "https://herbally.app";
   }
 
+  function sanitizeMaxWidth(raw) {
+    if (typeof raw !== "string") return "480px";
+    var trimmed = raw.trim();
+    if (/^\d+$/.test(trimmed)) return trimmed + "px";
+    if (/^\d+(?:\.\d+)?(?:px|%|rem|em|vw)$/.test(trimmed)) return trimmed;
+    return "480px";
+  }
+
   function buildFrame(locale, maxWidth) {
     var fr = locale === "fr";
     var iframe = document.createElement("iframe");
@@ -27,14 +35,12 @@
     iframe.title = fr
       ? "Vérificateur d'interactions plante-médicament par HerbAlly"
       : "Herb-drug interaction checker by HerbAlly";
-    var widthCss = maxWidth || "480px";
-    if (/^\d+$/.test(widthCss)) {
-      widthCss = widthCss + "px";
-    }
-    iframe.style.cssText =
-      "border:0;border-radius:16px;width:100%;max-width:" +
-      widthCss +
-      ";display:block";
+    var widthCss = sanitizeMaxWidth(maxWidth);
+    iframe.style.border = "0";
+    iframe.style.borderRadius = "16px";
+    iframe.style.width = "100%";
+    iframe.style.maxWidth = widthCss;
+    iframe.style.display = "block";
     return iframe;
   }
 

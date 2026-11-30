@@ -15,6 +15,7 @@ import { adsCspHosts, buildContentSecurityPolicy } from "@/lib/ads/csp";
 
 function securityHeaders(opts?: {
   frameable?: boolean;
+  crossOriginResource?: boolean;
   adHosts?: readonly string[];
 }): Record<string, string> {
   return {
@@ -24,9 +25,10 @@ function securityHeaders(opts?: {
     "X-DNS-Prefetch-Control": "on",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-    "Cross-Origin-Resource-Policy": opts?.frameable
-      ? "cross-origin"
-      : "same-site",
+    "Cross-Origin-Resource-Policy":
+      opts?.frameable || opts?.crossOriginResource
+        ? "cross-origin"
+        : "same-site",
     "Content-Security-Policy": buildContentSecurityPolicy({
       adHosts: opts?.adHosts ?? [],
       frameable: opts?.frameable,
@@ -37,7 +39,12 @@ function securityHeaders(opts?: {
 
 function applySecurityHeaders(
   response: NextResponse,
-  opts?: { frameable?: boolean; adHosts?: readonly string[]; noindex?: boolean }
+  opts?: {
+    frameable?: boolean;
+    crossOriginResource?: boolean;
+    adHosts?: readonly string[];
+    noindex?: boolean;
+  }
 ): NextResponse {
   const baseSecurityHeaders = securityHeaders(opts);
   for (const [key, value] of Object.entries(baseSecurityHeaders)) {
@@ -138,6 +145,7 @@ export default async function proxy(request: NextRequest) {
         ? pathname.slice(3)
         : stripLocalePrefix(pathname);
   const frameable = publicPath === "/embed" || publicPath.startsWith("/embed/");
+  const crossOriginResource = pathname.startsWith("/open-data/");
   const noindex =
     publicPath === "/admin" ||
     publicPath.startsWith("/admin/") ||
@@ -148,6 +156,7 @@ export default async function proxy(request: NextRequest) {
   // (chat, checker, calculator, garden, auth, API) never list an ad origin.
   const securityOpts = {
     frameable,
+    crossOriginResource,
     adHosts: adsCspHosts(ADS_LAUNCH_GATE, publicPath),
     noindex,
   };

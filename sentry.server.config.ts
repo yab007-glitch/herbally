@@ -1,91 +1,15 @@
 import * as Sentry from "@sentry/nextjs";
+import {
+  isAbortedHttpIncoming,
+  scrubEvent,
+  type ScrubbableEvent,
+} from "./src/lib/sentry/scrub-event";
 
-/**
- * Scrub PII / health data from a server-side event before upload.
- * - Redacts URL query strings and fragments (search terms, herb/symptom slugs).
- * - Removes request bodies and breadcrumb data that may echo user health
- *   input from the chat API or chat-persist server actions.
- */
-type ScrubbableBreadcrumb = {
-  data?: Record<string, unknown>;
-};
-
-type ScrubbableEvent = {
-  request?: {
-    data?: unknown;
-    query_string?: unknown;
-    headers?: unknown;
-    cookies?: unknown;
-    env?: unknown;
-    url?: string;
-  };
-  breadcrumbs?: ScrubbableBreadcrumb[];
-  contexts?: Record<string, unknown>;
-  transaction?: string;
-};
-
-/**
- * Best available non-concrete route: the Next.js router template when present,
- * otherwise a "[param]" template recovered from the transaction name.
- */
-function routeTemplate(event: ScrubbableEvent): string | undefined {
-  const fromContext = (
-    event.contexts?.nextjs as Record<string, unknown> | undefined
-  )?.router_path;
-  if (typeof fromContext === "string" && fromContext.startsWith("/"))
-    return fromContext;
-  if (typeof event.transaction === "string") {
-    const match = event.transaction.match(/(\/\S*\[[^\]]+\]\S*)$/);
-    if (match) return match[1];
-  }
-  return undefined;
-}
-
-function scrubEvent<T extends ScrubbableEvent>(event: T): T | null {
-  try {
-    if (event.request) {
-      // Bodies, query strings, credentials and IP hints must never leave the app.
-      delete event.request.data;
-      delete event.request.query_string;
-      delete event.request.headers;
-      delete event.request.cookies;
-      delete event.request.env;
-
-      if (event.request.url) {
-        try {
-          const u = new URL(event.request.url);
-          // The concrete path is health data here (/herbs/[slug],
-          // /symptoms/[symptom], /interactions/[herb]/[drug]). Keep only the
-          // origin plus the route template.
-          const template = routeTemplate(event);
-          event.request.url = template
-            ? u.origin + template
-            : u.origin + "/[redacted-path]";
-        } catch {
-          event.request.url = "[redacted]";
-        }
-      }
-    }
-
-    // Next.js sets the full concrete path here; keep the template only.
-    const nextjsContext = event.contexts?.nextjs as
-      Record<string, unknown> | undefined;
-    if (nextjsContext && typeof nextjsContext.request_path === "string") {
-      nextjsContext.request_path = "[redacted]";
-    }
-    if (event.breadcrumbs) {
-      // Breadcrumb `data` is an object map — redact it wholesale so user
-      // health input captured in fetch/query breadcrumbs never leaves the app.
-      event.breadcrumbs = event.breadcrumbs.map((b) => ({
-        ...b,
-        data: { redacted: true },
-      }));
-    }
-  } catch {
-    // Drop events we cannot safely scrub.
+function beforeSendServer<T extends ScrubbableEvent>(event: T): T | null {
+  if (isAbortedHttpIncoming(event)) {
     return null;
   }
-  return event;
+  return scrubEvent(event);
 }
 
 Sentry.init({
@@ -108,7 +32,7 @@ Sentry.init({
   // disable local-variable capture at the source.
   includeLocalVariables: false,
   enableLogs: true,
-  beforeSend: scrubEvent,
+  beforeSend: beforeSendServer,
   // Sampled transactions do NOT run beforeSend; scrub them with the same hook.
   beforeSendTransaction: scrubEvent,
   ignoreErrors: [
