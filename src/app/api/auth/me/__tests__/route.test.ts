@@ -58,4 +58,15 @@ describe("GET /api/auth/me", () => {
     });
     expect(mockCreateClient).toHaveBeenCalledTimes(1);
   });
+
+  it("does not rate-limit unauthenticated fast-path requests from a single client IP", async () => {
+    for (let i = 0; i < 65; i++) {
+      const req = new NextRequest("https://herbally.app/api/auth/me", {
+        headers: { "x-real-ip": "198.51.100.77" },
+      });
+      const res = await GET(req);
+      expect(res.status).toBe(200);
+    }
+    expect(mockCreateClient).not.toHaveBeenCalled();
+  });
 });

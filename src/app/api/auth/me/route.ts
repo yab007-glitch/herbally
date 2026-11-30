@@ -8,6 +8,14 @@ const NO_STORE_HEADERS = {
 } as const;
 
 export async function GET(request: NextRequest) {
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => /^sb-.*-auth-token/.test(c.name) && Boolean(c.value));
+
+  if (!hasAuthCookie) {
+    return NextResponse.json({ user: null }, { headers: NO_STORE_HEADERS });
+  }
+
   const { success } = await rateLimit(
     rateLimitKey("auth-me", getClientIP(request)),
     60,
@@ -18,14 +26,6 @@ export async function GET(request: NextRequest) {
       { user: null, error: "Too many requests" },
       { status: 429, headers: { ...NO_STORE_HEADERS, "Retry-After": "60" } }
     );
-  }
-
-  const hasAuthCookie = request.cookies
-    .getAll()
-    .some((c) => /^sb-.*-auth-token/.test(c.name) && Boolean(c.value));
-
-  if (!hasAuthCookie) {
-    return NextResponse.json({ user: null }, { headers: NO_STORE_HEADERS });
   }
 
   try {
