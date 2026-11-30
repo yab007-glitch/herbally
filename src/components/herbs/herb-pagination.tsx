@@ -6,7 +6,10 @@ import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { Loader2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { buildHerbListUrl } from "@/lib/search/herb-list-url";
+import {
+  buildHerbListUrl,
+  type HerbReviewFilter,
+} from "@/lib/search/herb-list-url";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
@@ -17,6 +20,7 @@ interface HerbPaginationProps {
   category?: string;
   sort?: string;
   evidence?: string;
+  review?: HerbReviewFilter;
 }
 
 /**
@@ -39,6 +43,7 @@ export function HerbPagination({
   category,
   sort,
   evidence,
+  review,
 }: HerbPaginationProps) {
   const t = useTranslations();
   const router = useRouter();
@@ -65,7 +70,14 @@ export function HerbPagination({
   }, [page]);
 
   const urlFor = (target: number) =>
-    buildHerbListUrl({ q: query, category, sort, evidence, page: target });
+    buildHerbListUrl({
+      q: query,
+      category,
+      sort,
+      evidence,
+      review,
+      page: target,
+    });
 
   const navigate = (target: number) => {
     if (target === page) {

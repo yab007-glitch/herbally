@@ -2,7 +2,7 @@
 
 import { AlertTriangle, ShieldAlert, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 interface SafetyAlertProps {
   severity: "critical" | "warning" | "info";
@@ -55,11 +55,14 @@ export function SafetyAlert({
       role="alert"
     >
       <div className="flex gap-3">
-        <Icon className={cn("size-5 shrink-0 mt-0.5", config.iconColor)} />
+        <Icon
+          className={cn("size-5 shrink-0 mt-0.5", config.iconColor)}
+          aria-hidden="true"
+        />
         <div className="flex-1">
-          <h3 className={cn("font-semibold text-sm", config.textColor)}>
+          <p className={cn("font-semibold text-sm", config.textColor)}>
             {title}
-          </h3>
+          </p>
           <div className={cn("mt-1 text-sm", config.textColor)}>{children}</div>
         </div>
       </div>
@@ -87,6 +90,7 @@ export function InteractionAlert({
   className,
 }: InteractionAlertProps) {
   const t = useTranslations();
+  const fr = useLocale() === "fr";
 
   if (interactionCount === 0) {
     if (isDangerous) {
@@ -131,7 +135,9 @@ export function InteractionAlert({
             {t("safety.interactionCountTitlePlural", {
               count: interactionCount,
             })}{" "}
-            — Poison Control (US): 1-800-222-1222 · Canada: 1-844-764-7669 · 911
+            {fr
+              ? "— Centre antipoison (É.-U.) : 1-800-222-1222 · Canada : 1-844-764-7669 · 911"
+              : "— Poison Control (US): 1-800-222-1222 · Canada: 1-844-764-7669 · 911"}
           </p>
         </div>
       </SafetyAlert>

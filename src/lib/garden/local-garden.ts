@@ -173,10 +173,14 @@ export function addToGarden(herb: Omit<GardenHerb, "savedAt">): GardenHerb[] {
   const garden = getGarden();
   if (garden.some((h) => h.slug === herb.slug)) return garden;
   const updated = [{ ...herb, savedAt: new Date().toISOString() }, ...garden];
-  localStorage.setItem(GARDEN_KEY, JSON.stringify(updated));
-  emitGardenChange();
-  // Re-adding clears any prior removal tombstone for this slug.
-  clearRemovedSlug(herb.slug);
+  try {
+    localStorage.setItem(GARDEN_KEY, JSON.stringify(updated));
+    emitGardenChange();
+    // Re-adding clears any prior removal tombstone for this slug.
+    clearRemovedSlug(herb.slug);
+  } catch {
+    // Restricted WebViews / storage quota exceeded.
+  }
 
   // Sync to server in background
   syncHerbToServer(herb).catch(() => {
@@ -189,10 +193,14 @@ export function addToGarden(herb: Omit<GardenHerb, "savedAt">): GardenHerb[] {
 export function removeFromGarden(slug: string): GardenHerb[] {
   if (typeof window === "undefined") return [];
   const garden = getGarden().filter((h) => h.slug !== slug);
-  localStorage.setItem(GARDEN_KEY, JSON.stringify(garden));
-  emitGardenChange();
-  // Record the removal so mergeServerGarden won't resurrect this slug.
-  addRemovedSlug(slug);
+  try {
+    localStorage.setItem(GARDEN_KEY, JSON.stringify(garden));
+    emitGardenChange();
+    // Record the removal so mergeServerGarden won't resurrect this slug.
+    addRemovedSlug(slug);
+  } catch {
+    // Restricted WebViews / storage quota exceeded.
+  }
 
   // Sync removal to server in background
   removeHerbFromServer(slug).catch(() => {

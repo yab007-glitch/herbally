@@ -22,12 +22,16 @@ import {
 export function useSetLocale() {
   return useCallback((locale: Locale) => {
     // Persist preference as a first-visit redirect hint for the proxy.
-    const secureFlag =
-      typeof window !== "undefined" && window.location.protocol === "https:"
-        ? ";Secure"
-        : "";
-    document.cookie = `herbally-locale=${locale};path=/;max-age=31536000;SameSite=Lax${secureFlag}`;
-    localStorage.setItem("herbally-locale", locale);
+    try {
+      const secureFlag =
+        typeof window !== "undefined" && window.location.protocol === "https:"
+          ? ";Secure"
+          : "";
+      document.cookie = `herbally-locale=${locale};path=/;max-age=31536000;SameSite=Lax${secureFlag}`;
+      window.localStorage?.setItem("herbally-locale", locale);
+    } catch {
+      // Restricted WebViews / privacy modes may block cookie/storage writes; still navigate cleanly.
+    }
 
     const currentPath = window.location.pathname;
     const alreadyPrefixed = isLocalePrefixed(currentPath);

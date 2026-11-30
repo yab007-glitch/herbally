@@ -4,7 +4,7 @@ import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ArrowRight, Stethoscope, Shield } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { EvidenceGrade } from "@/components/herbs/evidence-grade";
+import { EvidenceGradeBadge } from "@/components/herbs/evidence-grade";
 import { SafetyAlert } from "@/components/herbs/safety-alert";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -276,12 +276,12 @@ export default async function SymptomDetailPage({ params }: Props) {
         {/* Herb Results */}
         {herbs && herbs.length > 0 ? (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Stethoscope className="size-4" />
+            <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Stethoscope className="size-4" aria-hidden="true" />
               <span>
                 {t("symptomsDetail.herbCount", { count: herbs.length })}
               </span>
-            </div>
+            </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {herbs.map((herb) => (
                 <Link
@@ -291,7 +291,7 @@ export default async function SymptomDetailPage({ params }: Props) {
                 >
                   <Card className="h-full transition-all hover:border-primary/50 hover:shadow-md">
                     <CardContent className="p-4">
-                      <div className="flex items-start justify-between">
+                      <div className="flex items-start justify-between gap-2">
                         <div>
                           <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
                             {herb.name}
@@ -312,12 +312,11 @@ export default async function SymptomDetailPage({ params }: Props) {
                             </p>
                           )}
                         </div>
-                        <EvidenceGrade
+                        <EvidenceGradeBadge
                           level={
                             (herb.evidence_level || "C") as
                               "A" | "B" | "C" | "D" | "trad"
                           }
-                          showLabel={false}
                         />
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1">
@@ -340,7 +339,7 @@ export default async function SymptomDetailPage({ params }: Props) {
                       </div>
                       <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
                         {t("symptomsPage.viewDetails")}{" "}
-                        <ArrowRight className="size-3" />
+                        <ArrowRight className="size-3" aria-hidden="true" />
                       </span>
                     </CardContent>
                   </Card>
@@ -376,7 +375,7 @@ export default async function SymptomDetailPage({ params }: Props) {
                 href={`/compare/${herbs[0].slug}/vs/${herbs[1].slug}`}
                 className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
-                <Shield className="size-4" />
+                <Shield className="size-4" aria-hidden="true" />
                 {herbs[0].name} vs {herbs[1].name}
               </Link>
             </div>
@@ -389,7 +388,7 @@ export default async function SymptomDetailPage({ params }: Props) {
             href="/herbalist"
             className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
           >
-            <Stethoscope className="size-4" />
+            <Stethoscope className="size-4" aria-hidden="true" />
             {t("symptomsDetail.askHerbalist")}
           </Link>
         </div>

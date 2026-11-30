@@ -1,13 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSetLocale } from "./use-set-locale";
 import { useDetectedLocale } from "./use-detected-locale";
 import { X, Globe } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { trackEvent } from "@/lib/analytics";
-import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 
 const DISMISS_KEY = "herbally-lang-banner-dismissed";
 
@@ -16,10 +16,9 @@ const DISMISS_KEY = "herbally-lang-banner-dismissed";
  *
  * SSR and the first client render MUST agree, so the server snapshot is `true`
  * (hidden) and the stored value is only read on the client snapshot, i.e. after
- * hydration. Reading sessionStorage during render (the previous `useState`
- * initializer) made the server emit "hidden" while the client's first pass
- * computed "visible" for first-time visitors, which React reported as
- * hydration error #418 on every page mounting the navbar (HERBALLY-5).
+ * hydration. Reading sessionStorage during render made the server emit "hidden"
+ * while the client's first pass computed "visible", causing hydration #418
+ * (HERBALLY-5). Guarded in try/catch for restricted WebViews (HERBALLY-Q).
  */
 function subscribe(callback: () => void): () => void {
   window.addEventListener("storage", callback);
@@ -28,7 +27,11 @@ function subscribe(callback: () => void): () => void {
 
 function getSnapshot(): boolean {
   if (typeof window === "undefined") return true;
-  return sessionStorage.getItem(DISMISS_KEY) === "1";
+  try {
+    return window.sessionStorage?.getItem(DISMISS_KEY) === "1";
+  } catch {
+    return true;
+  }
 }
 
 function getServerSnapshot(): boolean {
@@ -48,10 +51,14 @@ export function FirstVisitBanner() {
   );
 
   function markDismissed() {
-    sessionStorage.setItem(DISMISS_KEY, "1");
-    // The native storage event only fires in OTHER tabs, so dispatch one here
-    // to make this tab's store re-read immediately.
-    window.dispatchEvent(new StorageEvent("storage", { key: DISMISS_KEY }));
+    try {
+      window.sessionStorage?.setItem(DISMISS_KEY, "1");
+      // The native storage event only fires in OTHER tabs, so dispatch one here
+      // to make this tab's store re-read immediately.
+      window.dispatchEvent(new StorageEvent("storage", { key: DISMISS_KEY }));
+    } catch {
+      // Restricted WebViews / privacy modes may block sessionStorage.
+    }
   }
 
   const visible = !dismissed && detected !== null && detected !== locale;
@@ -79,29 +86,32 @@ export function FirstVisitBanner() {
   return (
     <div
       role="status"
-      className="sticky top-12 z-40 w-full border-b border-border/50 bg-primary/5 backdrop-blur-sm"
+      aria-live="polite"
+      className="fixed bottom-20 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-xl border border-border bg-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur-md sm:bottom-5"
     >
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
-        <div className="flex items-center gap-2 text-sm">
-          <Globe className="size-4 text-primary" />
-          <span className="text-foreground">{switchTo}</span>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2 text-xs sm:text-sm">
+          <Globe className="size-4 shrink-0 text-primary" aria-hidden="true" />
+          <span className="truncate text-foreground">{switchTo}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="default"
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
             onClick={handleSwitch}
-            className="h-7 text-xs"
+            className={cn(
+              buttonVariants({ size: "sm", variant: "default" }),
+              "h-8 shrink-0 text-xs"
+            )}
           >
             {switchTo}
-          </Button>
+          </button>
           <button
             type="button"
             onClick={handleDismiss}
             aria-label={dismissLabel}
-            className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         </div>
       </div>

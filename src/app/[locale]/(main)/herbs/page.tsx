@@ -277,10 +277,10 @@ export default async function HerbsPage({
         </div>
 
         {/* Recently viewed */}
-        {!query && !category && !evidence && <RecentlyViewed />}
+        {!query && !category && !evidence && !review && <RecentlyViewed />}
 
         {/* Daily Herb */}
-        {!query && !category && !evidence && (
+        {!query && !category && !evidence && !review && (
           <div className="mb-6">
             <DailyHerbBanner />
           </div>
@@ -294,6 +294,7 @@ export default async function HerbsPage({
               q: query || undefined,
               sort: sort === "evidence" ? sort : undefined,
               evidence,
+              review,
               anchor: null,
             })}
           >
@@ -312,6 +313,7 @@ export default async function HerbsPage({
                 category: cat.slug,
                 sort: sort === "evidence" ? sort : undefined,
                 evidence,
+                review,
                 anchor: null,
               })}
             >
@@ -335,6 +337,7 @@ export default async function HerbsPage({
               q: query || undefined,
               category: category || undefined,
               evidence,
+              review,
               anchor: null,
             })}
           >
@@ -351,6 +354,7 @@ export default async function HerbsPage({
               category: category || undefined,
               sort: "evidence",
               evidence,
+              review,
               anchor: null,
             })}
           >
@@ -367,6 +371,7 @@ export default async function HerbsPage({
               category: category || undefined,
               sort: sort === "evidence" ? sort : undefined,
               evidence: evidence === "clinical" ? undefined : "clinical",
+              review,
               anchor: null,
             })}
           >
@@ -517,6 +522,7 @@ export default async function HerbsPage({
             category={category}
             sort={sort}
             evidence={evidence}
+            review={review}
           />
         )}
       </div>

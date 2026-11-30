@@ -21,12 +21,16 @@ import type { Locale } from "@/lib/i18n/config";
 function getSnapshot(): Locale | null {
   if (typeof window === "undefined") return null;
 
-  const saved = localStorage.getItem("herbally-locale");
-  if (saved) return null;
+  try {
+    const saved = window.localStorage?.getItem("herbally-locale");
+    if (saved) return null;
 
-  const browserLang = navigator.language.split("-")[0];
-  if (browserLang === "fr" || browserLang === "en") {
-    return browserLang as Locale;
+    const browserLang = window.navigator?.language?.split("-")[0];
+    if (browserLang === "fr" || browserLang === "en") {
+      return browserLang as Locale;
+    }
+  } catch {
+    return null;
   }
   return null;
 }
