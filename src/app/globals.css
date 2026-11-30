@@ -325,8 +325,7 @@ h4 {
  * URL, and section boxes stop avoiding page breaks.
  */
 .cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 240px;
+  contain: layout style;
 }
 
 .print-only {
@@ -335,7 +334,7 @@ h4 {
 
 @media print {
   .cv-auto {
-    content-visibility: visible !important;
+    contain: none !important;
   }
 
   header,

@@ -559,7 +559,7 @@ export default async function MedicationDetailPage({ params }: Props) {
                               href={pair.sourceUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 underline hover:text-foreground"
+                              className="inline-flex items-center gap-1 py-1 underline hover:text-foreground"
                             >
                               <span>
                                 {fr ? "Source : " : "Source: "}
@@ -584,7 +584,7 @@ export default async function MedicationDetailPage({ params }: Props) {
                             locale
                           )}
                           prefetch={false}
-                          className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                          className="inline-flex items-center gap-1 py-1 font-semibold text-primary hover:underline"
                         >
                           <span>
                             {fr
