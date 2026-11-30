@@ -42,7 +42,7 @@ jobs:
         run: npx tsx scripts/verify-herb-database.ts --migrations-only
 
   targeted-migration-fixture:
-    name: Targeted PG16 Migration Fixture (00097–00111)
+    name: Targeted PG16 Migration Fixture (00097–latest)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -72,7 +72,7 @@ jobs:
         run: bash scripts/test-migrations-postgres.sh
 
   full-migration-replay:
-    name: Full Migration Replay (00001–00111)
+    name: Full Migration Replay (00001–latest)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -147,13 +147,15 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Verify live herb database integrity
+        env:
+          HAS_TRUSTED_SECRETS: ${{ github.event_name == 'push' || (github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) }}
         run: |
           if [ -n "$VERIFY_DB_SUPABASE_URL" ] && [ -n "$VERIFY_DB_SUPABASE_ANON_KEY" ]; then
             npx tsx scripts/verify-herb-database.ts --ci --production-only
-          elif [ "$REQUIRE_LIVE_VERIFY_DB" = "true" ]; then
+          elif [ "$HAS_TRUSTED_SECRETS" = "true" ] && [ "$REQUIRE_LIVE_VERIFY_DB" = "true" ]; then
             npx tsx scripts/verify-herb-database.ts --ci --production-only
           else
-            echo "::warning::Live verify-db skipped: VERIFY_DB_SUPABASE_URL/KEY secrets are not configured and REQUIRE_LIVE_VERIFY_DB is not 'true'. Only verify-migrations ran."
+            echo "::warning::Live verify-db skipped: VERIFY_DB_SUPABASE_URL/KEY secrets are unavailable on this event (e.g., Dependabot or fork PR). Migration lint and Postgres replay checks remain enforced."
           fi
 
   lint:
@@ -258,7 +260,7 @@ jobs:
           retention-days: 30
 
   postgrest-and-migrated-e2e:
-    name: PostgREST Smoke & Migrated-DB E2E (post-00104/00111)
+    name: PostgREST Smoke & Migrated-DB E2E (post-00104/latest)
     needs: [targeted-migration-fixture]
     runs-on: ubuntu-latest
     services:
@@ -290,7 +292,7 @@ jobs:
       - run: npm ci
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
-      - name: Migrate & verify PG16 database through 00111 (incl. 00104 contract)
+      - name: Migrate & verify PG16 database through latest (incl. 00104 contract)
         run: bash scripts/test-migrations-postgres.sh
       - name: Start PostgREST and run real PostgREST smoke suite
         run: |
@@ -442,7 +444,6 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
       SUPABASE_SERVICE_ROLE_KEY: placeholder
-      OPENROUTER_API_KEY: placeholder
       SENTRY_ORG: placeholder
       SENTRY_PROJECT: placeholder
       SENTRY_AUTH_TOKEN: placeholder

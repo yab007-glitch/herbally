@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/utils/logger";
+import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { getClientIP } from "@/lib/utils/client-ip";
 
 const stripeKey = process.env.STRIPE_SECRET_KEY;
 let stripeInstance: Stripe | null = null;
@@ -301,14 +303,41 @@ async function markEventFailed(eventId: string): Promise<void> {
   }
 }
 
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" } as const;
+
+function jsonNoStore(body: unknown, init?: ResponseInit) {
+  return NextResponse.json(body, {
+    ...init,
+    headers: { ...NO_STORE_HEADERS, ...(init?.headers ?? {}) },
+  });
+}
+
 export async function POST(request: NextRequest) {
+  const rl = await rateLimit(
+    rateLimitKey("stripe-webhook", getClientIP(request)),
+    120,
+    60_000
+  );
+  if (!rl.success) {
+    return jsonNoStore(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": "60" } }
+    );
+  }
+
   const stripeClient = getStripe();
 
   if (!stripeClient) {
     logger.error("stripe_not_configured");
-    return NextResponse.json(
-      { error: "Stripe not configured" },
-      { status: 500 }
+    return jsonNoStore({ error: "Stripe not configured" }, { status: 500 });
+  }
+
+  // Verify signature header presence BEFORE buffering up to 1 MB of request body.
+  const signature = request.headers.get("stripe-signature");
+  if (!signature) {
+    return jsonNoStore(
+      { error: "Missing stripe-signature header" },
+      { status: 400 }
     );
   }
 
@@ -321,26 +350,12 @@ export async function POST(request: NextRequest) {
     10
   );
   if (contentLength > 1024 * 1024) {
-    return NextResponse.json(
-      { error: "Request body too large" },
-      { status: 413 }
-    );
+    return jsonNoStore({ error: "Request body too large" }, { status: 413 });
   }
 
   const body = await readCappedBody(request, MAX_WEBHOOK_BODY_BYTES);
   if (body === null) {
-    return NextResponse.json(
-      { error: "Request body too large" },
-      { status: 413 }
-    );
-  }
-  const signature = request.headers.get("stripe-signature");
-
-  if (!signature) {
-    return NextResponse.json(
-      { error: "Missing stripe-signature header" },
-      { status: 400 }
-    );
+    return jsonNoStore({ error: "Request body too large" }, { status: 413 });
   }
 
   if (!webhookSecret) {
@@ -349,7 +364,7 @@ export async function POST(request: NextRequest) {
     // (pointlessly, since the secret won't appear mid-retry). 400 tells Stripe
     // the event is bad and stops the retry storm.
     logger.error("stripe_webhook_secret_missing");
-    return NextResponse.json(
+    return jsonNoStore(
       { error: "Webhook secret not configured" },
       { status: 400 }
     );
@@ -367,7 +382,7 @@ export async function POST(request: NextRequest) {
     logger.error("stripe_webhook_signature_failed", {
       error: err instanceof Error ? err.message : String(err),
     });
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    return jsonNoStore({ error: "Invalid signature" }, { status: 400 });
   }
 
   // L-13 (audit 2026-06-22): reject test-mode events when running against live
@@ -382,7 +397,7 @@ export async function POST(request: NextRequest) {
       eventId: event.id,
       type: event.type,
     });
-    return NextResponse.json(
+    return jsonNoStore(
       { error: "Test event received on live key" },
       { status: 400 }
     );
@@ -392,7 +407,7 @@ export async function POST(request: NextRequest) {
   // claimEvent only returns false for events already fully processed ('done');
   // a prior failed/processing attempt is reprocessed (C-2).
   if (!(await claimEvent(event))) {
-    return NextResponse.json({ received: true, duplicate: true });
+    return jsonNoStore({ received: true, duplicate: true });
   }
 
   try {
@@ -456,7 +471,7 @@ export async function POST(request: NextRequest) {
     }
 
     await markEventDone(event.id);
-    return NextResponse.json({ received: true });
+    return jsonNoStore({ received: true });
   } catch (err) {
     logger.error("stripe_webhook_processing_failed", {
       eventType: event.type,
@@ -465,9 +480,6 @@ export async function POST(request: NextRequest) {
     // Mark failed (not done) so a Stripe retry reprocesses instead of skipping.
     await markEventFailed(event.id);
     // 500 so Stripe retries — a DB failure here must not be silently swallowed.
-    return NextResponse.json(
-      { error: "Webhook processing failed" },
-      { status: 500 }
-    );
+    return jsonNoStore({ error: "Webhook processing failed" }, { status: 500 });
   }
 }

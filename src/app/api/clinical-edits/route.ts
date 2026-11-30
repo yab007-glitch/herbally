@@ -4,6 +4,7 @@ import { getLinkedInReviewerSession } from "@/lib/auth/linkedin-oidc";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 import { isMailConfigured, sendMail } from "@/lib/email/mailer";
 import { logger } from "@/lib/utils/logger";
 import { clinicalEditSubmissionSchema } from "@/lib/governance/clinical-edits";
@@ -111,6 +112,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const originBlocked = assertSameOrigin(request);
+  if (originBlocked) return originBlocked;
+
   const ip = getClientIP(request);
   const rl = await rateLimit(
     rateLimitKey("clinical-edits-post", ip),

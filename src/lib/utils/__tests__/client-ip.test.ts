@@ -75,4 +75,13 @@ describe("getClientIP — off-Vercel with TRUST_PROXY_HEADERS=1", () => {
     const req = makeReq({ "x-forwarded-for": "1.1.1.1, 2.2.2.2, 3.3.3.3" });
     expect(getClientIP(req)).toBe("1.1.1.1");
   });
+
+  it("rejects malformed or overlong spoofed IP header strings", () => {
+    process.env.TRUST_PROXY_HEADERS = "1";
+    const req = makeReq({
+      "cf-connecting-ip": "not an ip <script>" + "a".repeat(60),
+      "x-forwarded-for": "bad value;invalid, 2001:db8::1",
+    });
+    expect(getClientIP(req)).toBe("2001:db8::1");
+  });
 });

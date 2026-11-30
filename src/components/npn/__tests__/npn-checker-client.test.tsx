@@ -312,4 +312,91 @@ describe("NpnCheckerClient stale-state and race-condition protection", () => {
     });
     expect(screen.queryByText("Stale aspirin match.")).not.toBeInTheDocument();
   });
+
+  it("warns when a bottle has >10 matched botanicals and surfaces withheld holds + stackAlerts without showing no-matches reassurance", async () => {
+    const twelveHerbs = Array.from({ length: 12 }, (_, idx) => ({
+      name: `Herb${idx + 1}`,
+      cleanedName: `Herb${idx + 1}`,
+      quantity: 100,
+      unit: "mg",
+      potencyAmount: null,
+      potencyConstituent: null,
+      potencyUnit: null,
+      dhe: null,
+      dheUnit: null,
+      extractType: null,
+      sourceMaterial: null,
+      matchedHerb: {
+        slug: `herb-${idx + 1}`,
+        name: `Herb${idx + 1}`,
+        scientificName: `Botanical ${idx + 1}`,
+        interactionCount: 1,
+      },
+    }));
+    const payload12 = {
+      ...makeNpnPayload("80010538", "Multi Herb Greens"),
+      ingredients: twelveHerbs,
+    };
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => payload12,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          matches: [],
+          withheld: [
+            {
+              herbInput: "Herb1",
+              herbSlug: "herb-1",
+              herbName: "Herb1",
+              drugInput: "warfarin",
+              status: "withheld",
+              reason: "retracted_hold",
+            },
+          ],
+          stackAlerts: [
+            {
+              code: "bleeding_overlap",
+              severity: "severe",
+              herbs: ["Herb1", "Herb2"],
+              title: "Cumulative bleeding overlap",
+              message: "Multiple herbs may increase bleeding tendency.",
+            },
+          ],
+          unrecorded: [],
+        }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<NpnCheckerClient />);
+    fireEvent.click(screen.getByRole("button", { name: /80010538/ }));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.getByText(
+        /Unchecked botanicals in this bottle \(Herb11, Herb12\)/i
+      )
+    ).toBeInTheDocument();
+
+    const medInput = screen.getByLabelText("medCheckPlaceholder");
+    fireEvent.change(medInput, { target: { value: "warfarin" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkMedButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText("Cumulative bleeding overlap")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Interaction summary withheld/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText("medCheckNoMatches")).not.toBeInTheDocument();
+  });
 });

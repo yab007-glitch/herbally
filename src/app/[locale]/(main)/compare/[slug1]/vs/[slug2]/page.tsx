@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
@@ -25,7 +26,10 @@ import { herbUnavailable, resolveHerbOr404 } from "@/lib/herbs/resolve-herb";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
-import { stripFieldLabels } from "@/lib/herbs/clean-faq";
+import {
+  sanitizeContraindicationList,
+  stripFieldLabels,
+} from "@/lib/herbs/clean-faq";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { isBucketCategory } from "@/lib/herbs/category";
 import { resolvePregnancyNursingStatus } from "@/lib/herbs/canonical-safety";
@@ -142,6 +146,10 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ slug1: string; slug2: string }> };
 
+const loadCompareHerb = cache(async (slug: string, locale: string) =>
+  getHerbBySlug(slug, { locale, skipCookies: true })
+);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug1, slug2 } = await params;
   // /compare/x/vs/x rendered "X vs X" as indexable content. It is not a
@@ -153,8 +161,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Use the request locale (not hardcoded "en") so the title/description
   // show localized herb names on /fr pages.
   const [resultA, resultB] = await Promise.all([
-    getHerbBySlug(slug1, { locale: metaLocale, skipCookies: true }),
-    getHerbBySlug(slug2, { locale: metaLocale, skipCookies: true }),
+    loadCompareHerb(slug1, metaLocale),
+    loadCompareHerb(slug2, metaLocale),
   ]);
 
   if (!resultA.success && resultA.reason === "unavailable") {
@@ -169,7 +177,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!herbA || !herbB) {
     return {
-      title: { absolute: "Herb Comparison Not Found | HerbAlly" },
+      title: {
+        absolute:
+          metaLocale === "fr"
+            ? "Comparaison de plantes introuvable | HerbAlly"
+            : "Herb Comparison Not Found | HerbAlly",
+      },
       robots: { index: false },
     };
   }
@@ -238,8 +251,8 @@ export default async function ComparePage({ params }: Props) {
   const locale = await getLocale();
   const t = await getTranslations({ locale });
   const [resultA, resultB] = await Promise.all([
-    getHerbBySlug(slug1, { locale, skipCookies: true }),
-    getHerbBySlug(slug2, { locale, skipCookies: true }),
+    loadCompareHerb(slug1, locale),
+    loadCompareHerb(slug2, locale),
   ]);
 
   const herbA = resolveHerbOr404(resultA);
@@ -269,12 +282,14 @@ export default async function ComparePage({ params }: Props) {
     },
     { name: `${herbA.name} vs ${herbB.name}`, url: compareUrl },
   ];
-  const herbAVerified = isVerified(
-    parseProvenance(herbA.provenance as Record<string, unknown> | null)
+  const provenanceA = parseProvenance(
+    herbA.provenance as Record<string, unknown> | null
   );
-  const herbBVerified = isVerified(
-    parseProvenance(herbB.provenance as Record<string, unknown> | null)
+  const provenanceB = parseProvenance(
+    herbB.provenance as Record<string, unknown> | null
   );
+  const herbAVerified = isVerified(provenanceA);
+  const herbBVerified = isVerified(provenanceB);
   const herbADangerous = isDangerousHerb(slug1);
   const herbBDangerous = isDangerousHerb(slug2);
   const allowCompareCalculator =
@@ -487,131 +502,157 @@ export default async function ComparePage({ params }: Props) {
 
         {/* Comparison Table */}
         <Card>
-          <CardContent className="p-6">
-            <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("compare.description")}
+          <CardContent className="overflow-x-auto p-4 sm:p-6">
+            <div className="min-w-[540px]">
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
+                <div className="font-medium text-foreground">
+                  {t("compare.description")}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbA.description || "—"}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbB.description || "—"}
+                </div>
               </div>
-              <div className="text-muted-foreground">
-                {herbA.description || "—"}
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
+                <div className="font-medium text-foreground">
+                  {t("compare.activeCompounds")}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbA.active_compounds?.join(", ") || "—"}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbB.active_compounds?.join(", ") || "—"}
+                </div>
               </div>
-              <div className="text-muted-foreground">
-                {herbB.description || "—"}
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
+                <div className="font-medium text-foreground">
+                  {t("compare.traditionalUses")}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbA.traditional_uses?.join(", ") || "—"}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbB.traditional_uses?.join(", ") || "—"}
+                </div>
               </div>
-            </div>
-            <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("compare.activeCompounds")}
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
+                <div className="font-medium text-foreground">
+                  {t("compare.modernUses")}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbA.modern_uses?.join(", ") || "—"}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbB.modern_uses?.join(", ") || "—"}
+                </div>
               </div>
-              <div className="text-muted-foreground">
-                {herbA.active_compounds?.join(", ") || "—"}
-              </div>
-              <div className="text-muted-foreground">
-                {herbB.active_compounds?.join(", ") || "—"}
-              </div>
-            </div>
-            <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("compare.traditionalUses")}
-              </div>
-              <div className="text-muted-foreground">
-                {herbA.traditional_uses?.join(", ") || "—"}
-              </div>
-              <div className="text-muted-foreground">
-                {herbB.traditional_uses?.join(", ") || "—"}
-              </div>
-            </div>
-            <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("compare.modernUses")}
-              </div>
-              <div className="text-muted-foreground">
-                {herbA.modern_uses?.join(", ") || "—"}
-              </div>
-              <div className="text-muted-foreground">
-                {herbB.modern_uses?.join(", ") || "—"}
-              </div>
-            </div>
-            <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("compare.adultDosage")}
-              </div>
-              <div className="text-muted-foreground">
-                {herbADangerous
-                  ? locale === "fr"
-                    ? "Bloqué — plante toxique / à haut risque"
-                    : "Blocked — toxic / high-risk plant"
-                  : !herbAVerified
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
+                <div className="font-medium text-foreground">
+                  {t("compare.adultDosage")}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbADangerous
                     ? locale === "fr"
-                      ? "Non revue — aucune dose de référence vérifiée"
-                      : "Unreviewed — no verified reference dose"
-                    : herbA.dosage_adult || "—"}
-              </div>
-              <div className="text-muted-foreground">
-                {herbBDangerous
-                  ? locale === "fr"
-                    ? "Bloqué — plante toxique / à haut risque"
-                    : "Blocked — toxic / high-risk plant"
-                  : !herbBVerified
+                      ? "Bloqué — plante toxique / à haut risque"
+                      : "Blocked — toxic / high-risk plant"
+                    : !herbAVerified
+                      ? locale === "fr"
+                        ? "Non revue — aucune dose de référence vérifiée"
+                        : "Unreviewed — no verified reference dose"
+                      : herbA.dosage_adult || "—"}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbBDangerous
                     ? locale === "fr"
-                      ? "Non revue — aucune dose de référence vérifiée"
-                      : "Unreviewed — no verified reference dose"
-                    : herbB.dosage_adult || "—"}
+                      ? "Bloqué — plante toxique / à haut risque"
+                      : "Blocked — toxic / high-risk plant"
+                    : !herbBVerified
+                      ? locale === "fr"
+                        ? "Non revue — aucune dose de référence vérifiée"
+                        : "Unreviewed — no verified reference dose"
+                      : herbB.dosage_adult || "—"}
+                </div>
               </div>
-            </div>
-            <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("compare.contraindications")}
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
+                <div className="font-medium text-foreground">
+                  {t("compare.contraindications")}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbADangerous
+                    ? locale === "fr"
+                      ? "Bloqué — plante toxique / à haut risque"
+                      : "Blocked — toxic / high-risk plant"
+                    : sanitizeContraindicationList(
+                        herbA.contraindications,
+                        locale === "fr" ? "fr" : "en"
+                      )
+                        ?.map(stripFieldLabels)
+                        .join(", ") || "—"}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbBDangerous
+                    ? locale === "fr"
+                      ? "Bloqué — plante toxique / à haut risque"
+                      : "Blocked — toxic / high-risk plant"
+                    : sanitizeContraindicationList(
+                        herbB.contraindications,
+                        locale === "fr" ? "fr" : "en"
+                      )
+                        ?.map(stripFieldLabels)
+                        .join(", ") || "—"}
+                </div>
               </div>
-              <div className="text-muted-foreground">
-                {herbA.contraindications?.map(stripFieldLabels).join(", ") ||
-                  "—"}
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
+                <div className="font-medium text-foreground">
+                  {t("compare.sideEffects")}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbA.side_effects?.map(stripFieldLabels).join(", ") || "—"}
+                </div>
+                <div className="text-muted-foreground">
+                  {herbB.side_effects?.map(stripFieldLabels).join(", ") || "—"}
+                </div>
               </div>
-              <div className="text-muted-foreground">
-                {herbB.contraindications?.map(stripFieldLabels).join(", ") ||
-                  "—"}
-              </div>
-            </div>
-            <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("compare.sideEffects")}
-              </div>
-              <div className="text-muted-foreground">
-                {herbA.side_effects?.map(stripFieldLabels).join(", ") || "—"}
-              </div>
-              <div className="text-muted-foreground">
-                {herbB.side_effects?.map(stripFieldLabels).join(", ") || "—"}
-              </div>
-            </div>
-            <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 py-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("compare.drugInteractions")}
-              </div>
-              <div className="text-muted-foreground">
-                {t("compare.knownInteractions", {
-                  count: (herbA.drug_interactions || []).length,
-                })}
-              </div>
-              <div className="text-muted-foreground">
-                {t("compare.knownInteractions", {
-                  count: (herbB.drug_interactions || []).length,
-                })}
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 py-3 text-sm">
+                <div className="font-medium text-foreground">
+                  {t("compare.drugInteractions")}
+                </div>
+                <div className="text-muted-foreground">
+                  {t("compare.knownInteractions", {
+                    count: (herbA.drug_interactions || []).length,
+                  })}
+                </div>
+                <div className="text-muted-foreground">
+                  {t("compare.knownInteractions", {
+                    count: (herbB.drug_interactions || []).length,
+                  })}
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Sources. No reviewer attribution: "HerbAlly Editorial Team" is not a
-          person, and a comparison page cannot claim a review that no registered
-          reviewer performed. Sources stay, the byline claim goes. */}
-        <SourceAttribution
-          sources={[
-            t("herbDetailContent.sources.who"),
-            t("herbDetailContent.sources.nccih"),
-            t("herbDetailContent.sources.pubmed"),
-            t("herbDetailContent.sources.commissionE"),
-          ]}
-        />
+        {/* Honest provenance-derived source list (never claim unverified WHO/Commission E) */}
+        {(() => {
+          const verifiedSources = Array.from(
+            new Set([
+              ...provenanceA.verified_sources,
+              ...provenanceB.verified_sources,
+            ])
+          );
+          if (verifiedSources.length > 0) {
+            return <SourceAttribution sources={verifiedSources} />;
+          }
+          return (
+            <p className="rounded-lg border bg-muted/50 px-4 py-3 text-xs text-muted-foreground">
+              {locale === "fr"
+                ? "Sources vérifiées propres aux fiches : consultez chaque fiche individuelle pour la liste complète des citations réglementaires et PubMed."
+                : "Record-specific verified sources: open each individual herb monograph above for primary regulator and PubMed citations."}
+            </p>
+          );
+        })()}
 
         {/* CTA */}
         <div className="flex flex-wrap gap-3">
@@ -633,6 +674,15 @@ export default async function ComparePage({ params }: Props) {
                 className={buttonVariants({ variant: "outline" })}
               >
                 {getCompareCalculatorCtaLabel(herbA.name, locale)}
+              </Link>
+            )}
+          {herbBVerified &&
+            canShowDoseCalculator(slug2, herbB.dosage_adult) && (
+              <Link
+                href={`/calculator?herb=${slug2}`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {getCompareCalculatorCtaLabel(herbB.name, locale)}
               </Link>
             )}
         </div>

@@ -7,12 +7,21 @@ import { getClientIP } from "@/lib/utils/client-ip";
 import { z } from "zod";
 import { getGuestId } from "@/lib/actions/guest-id";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
+
+const SAFE_SLUG_RE = /^[a-z0-9-]+$/;
 
 const herbSchema = z.object({
-  slug: z.string().min(1).max(200),
+  slug: z.string().min(1).max(200).regex(SAFE_SLUG_RE),
   name: z.string().min(1).max(200),
   scientific_name: z.string().min(1).max(200),
-  image_url: z.string().url().nullable().optional(),
+  image_url: z
+    .string()
+    .url()
+    .max(500)
+    .refine((u) => u.startsWith("https://"), "HTTPS URL required")
+    .nullable()
+    .optional(),
   note: z.string().max(500).optional(),
 });
 
@@ -57,6 +66,9 @@ async function rateLimited(request: NextRequest) {
  * the service role (no auth identity for RLS), but scoped to that trusted id.
  */
 export async function POST(request: NextRequest) {
+  const originBlocked = assertSameOrigin(request);
+  if (originBlocked) return originBlocked;
+
   const limited = await rateLimited(request);
   if (limited) return limited;
 
@@ -78,7 +90,12 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return jsonNoStore({ error: "Invalid request body" }, { status: 400 });
     }
-    const { herbs } = parsed.data;
+    // Deduplicate by slug (last entry wins) so a batched Postgres ON CONFLICT upsert never fails on duplicate conflict targets.
+    const uniqueBySlug = new Map<string, (typeof parsed.data.herbs)[number]>();
+    for (const h of parsed.data.herbs) {
+      uniqueBySlug.set(h.slug, h);
+    }
+    const herbs = Array.from(uniqueBySlug.values());
 
     if (herbs.length === 0) {
       return jsonNoStore({ saved: 0, savedSlugs: [], errors: [] });
@@ -89,76 +106,84 @@ export async function POST(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const result = {
-      saved: 0,
-      savedSlugs: [] as string[],
-      errors: [] as string[],
-    };
-
     if (user) {
-      // Authenticated: RLS-scoped server client.
-      for (const herb of herbs) {
-        const { error } = await supabase.from("garden_herbs").upsert(
+      // Authenticated: single batched RLS-scoped upsert.
+      const rows = herbs.map((herb) => ({
+        user_id: user.id,
+        herb_slug: herb.slug,
+        herb_name: herb.name,
+        scientific_name: herb.scientific_name,
+        image_url: herb.image_url ?? null,
+        note: herb.note ?? null,
+      }));
+      const { error } = await supabase.from("garden_herbs").upsert(rows, {
+        onConflict: "user_id,herb_slug",
+        ignoreDuplicates: false,
+      });
+      if (error) {
+        logger.error("garden_sync_user_error", { error: error.message });
+        return jsonNoStore(
           {
-            user_id: user.id,
-            herb_slug: herb.slug,
-            herb_name: herb.name,
-            scientific_name: herb.scientific_name,
-            image_url: herb.image_url ?? null,
-            note: herb.note ?? null,
+            saved: 0,
+            savedSlugs: [],
+            errors: herbs.map((h) => h.slug),
+            error: "Failed to sync garden",
           },
-          { onConflict: "user_id,herb_slug", ignoreDuplicates: false }
+          { status: 500 }
         );
-        if (error) {
-          logger.error("garden_sync_user_error", {
-            slug: herb.slug,
-            error: error.message,
-          });
-          result.errors.push(herb.slug);
-        } else {
-          result.saved++;
-          result.savedSlugs.push(herb.slug);
-        }
       }
-    } else {
-      // Guest: identity from the HttpOnly cookie, not the request body.
-      const guestId = await getGuestId();
-      const adminClient = createAdminClient();
-      for (const herb of herbs) {
-        const { error } = await adminClient.from("garden_herbs").upsert(
-          {
-            guest_id: guestId,
-            herb_slug: herb.slug,
-            herb_name: herb.name,
-            scientific_name: herb.scientific_name,
-            image_url: herb.image_url ?? null,
-            note: herb.note ?? null,
-          },
-          { onConflict: "guest_id,herb_slug", ignoreDuplicates: false }
-        );
-        if (error) {
-          logger.error("garden_sync_guest_error", {
-            slug: herb.slug,
-            error: error.message,
-          });
-          result.errors.push(herb.slug);
-        } else {
-          result.saved++;
-          result.savedSlugs.push(herb.slug);
-        }
-      }
+      return jsonNoStore({
+        saved: herbs.length,
+        savedSlugs: herbs.map((h) => h.slug),
+        errors: [],
+      });
     }
 
-    if (result.saved === 0 && result.errors.length > 0) {
+    // Guest writes use service-role scoped to the HttpOnly cookie; cap tighter per IP.
+    const guestLimit = await rateLimit(
+      rateLimitKey("garden-guest-post", getClientIP(request)),
+      10,
+      60_000
+    );
+    if (!guestLimit.success) {
       return jsonNoStore(
-        { ...result, error: "Failed to sync garden" },
+        { error: "Too many requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": "60" } }
+      );
+    }
+
+    const guestId = await getGuestId();
+    const adminClient = createAdminClient();
+    const rows = herbs.map((herb) => ({
+      guest_id: guestId,
+      herb_slug: herb.slug,
+      herb_name: herb.name,
+      scientific_name: herb.scientific_name,
+      image_url: herb.image_url ?? null,
+      note: herb.note ?? null,
+    }));
+    const { error } = await adminClient.from("garden_herbs").upsert(rows, {
+      onConflict: "guest_id,herb_slug",
+      ignoreDuplicates: false,
+    });
+    if (error) {
+      logger.error("garden_sync_guest_error", { error: error.message });
+      return jsonNoStore(
+        {
+          saved: 0,
+          savedSlugs: [],
+          errors: herbs.map((h) => h.slug),
+          error: "Failed to sync garden",
+        },
         { status: 500 }
       );
     }
-    if (result.errors.length > 0) {
-      return jsonNoStore(result, { status: 207 });
-    }
-    return jsonNoStore(result);
+
+    return jsonNoStore({
+      saved: herbs.length,
+      savedSlugs: herbs.map((h) => h.slug),
+      errors: [],
+    });
   } catch (err) {
     logger.error("garden_sync_error", {
       error: err instanceof Error ? err.message : String(err),
@@ -248,15 +273,15 @@ export async function GET(request: NextRequest) {
  * DELETE /api/garden — remove a herb from server garden. Query: ?slug=ginger
  */
 export async function DELETE(request: NextRequest) {
+  const originBlocked = assertSameOrigin(request);
+  if (originBlocked) return originBlocked;
+
   const limited = await rateLimited(request);
   if (limited) return limited;
 
   try {
     const url = new URL(request.url);
-    // L5 (audit 2026-06-22): bound the slug so a caller can't pass an
-    // unbounded string into the eq() filter. Slugs are <=200 chars by the
-    // insert schema; reject anything longer.
-    const slugSchema = z.string().min(1).max(200);
+    const slugSchema = z.string().min(1).max(200).regex(SAFE_SLUG_RE);
     const slugRaw = url.searchParams.get("slug");
     const parsedSlug = slugSchema.safeParse(slugRaw);
     if (!parsedSlug.success) {

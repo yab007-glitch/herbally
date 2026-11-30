@@ -13,8 +13,8 @@ import { NextRequest } from "next/server";
 const dbResult = { error: null as null | { message: string } };
 const rateLimitResult = { success: true };
 
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({
+vi.mock("@/lib/supabase/anonymous", () => ({
+  getAnonClient: () => ({
     from: () => ({
       select: () => ({
         limit: async () => dbResult,
@@ -124,6 +124,22 @@ describe("GET /api/health gating", () => {
     await GET(request());
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 200 immediately without blocking when Ollama hangs", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(() => new Promise(() => {}))
+    );
+
+    const { GET } = await import("../health/route");
+    const t0 = performance.now();
+    const res = await GET(request());
+    const elapsedMs = performance.now() - t0;
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).status).toBe("healthy");
+    expect(elapsedMs).toBeLessThan(150);
   });
 
   it("returns 429 with no-store when rate limited", async () => {

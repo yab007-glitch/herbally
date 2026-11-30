@@ -369,9 +369,11 @@ describe("profile actions hardening", () => {
       if (table === "drug_interactions") {
         return {
           select: () => ({
-            eq: async () => ({
-              data: null,
-              error: { message: "statement timeout" },
+            eq: () => ({
+              neq: async () => ({
+                data: null,
+                error: { message: "statement timeout" },
+              }),
             }),
           }),
         };
@@ -417,16 +419,34 @@ describe("profile actions hardening", () => {
       if (table === "drug_interactions") {
         return {
           select: () => ({
-            eq: async () => ({
-              data: [
-                {
-                  drug_name: "Warfarin (Anticoagulant)",
-                  severity: "severe",
-                  description: "Bleeding risk.",
-                  mechanism: "Antiplatelet effect",
-                },
-              ],
-              error: null,
+            eq: () => ({
+              neq: async () => ({
+                data: [
+                  {
+                    drug_name: "Warfarin (Anticoagulant)",
+                    severity: "severe",
+                    description: "Bleeding risk.",
+                    mechanism: "Antiplatelet effect",
+                    publication_status: "published",
+                    translations: {
+                      fr: {
+                        drug_name: "Warfarine (Anticoagulant)",
+                        description: "Risque de saignement.",
+                        mechanism: "Effet antiplaquettaire",
+                      },
+                    },
+                  },
+                  {
+                    drug_name: "Warfarin (Retracted)",
+                    severity: "contraindicated",
+                    description: "Retracted claim.",
+                    mechanism: null,
+                    publication_status: "retracted_hold",
+                    translations: null,
+                  },
+                ],
+                error: null,
+              }),
             }),
           }),
         };
@@ -438,6 +458,22 @@ describe("profile actions hardening", () => {
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data?.interactions).toHaveLength(1);
+      expect(res.data?.interactions[0]?.drug_name).toBe(
+        "Warfarin (Anticoagulant)"
+      );
+    }
+
+    const frRes = await checkUserMedicationInteractions("ginger", "fr");
+    expect(frRes.success).toBe(true);
+    if (frRes.success) {
+      expect(frRes.data?.interactions).toEqual([
+        {
+          drug_name: "Warfarine (Anticoagulant)",
+          severity: "severe",
+          description: "Risque de saignement.",
+          mechanism: "Effet antiplaquettaire",
+        },
+      ]);
     }
   });
 });

@@ -19,23 +19,35 @@ import type { NextRequest } from "next/server";
  * buckets all unproxied local traffic together, which is safe (if coarse)
  * for self-hosted dev.
  */
+const VALID_IP_RE = /^[0-9a-fA-F:.]{2,45}$/;
+
+function sanitizeIpCandidate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 45 || !VALID_IP_RE.test(trimmed)) {
+    return null;
+  }
+  return trimmed;
+}
+
 export function clientIPFromHeaders(headers: Headers): string {
   const onVercel = process.env.VERCEL === "1";
   const trustProxyHeaders = onVercel || process.env.TRUST_PROXY_HEADERS === "1";
 
   if (onVercel) {
-    const vercelIP = headers.get("x-vercel-forwarded-for");
-    if (vercelIP) return vercelIP.trim();
+    const vercelIP = sanitizeIpCandidate(headers.get("x-vercel-forwarded-for"));
+    if (vercelIP) return vercelIP;
   }
 
   if (trustProxyHeaders) {
-    const cfIP = headers.get("cf-connecting-ip");
-    if (cfIP) return cfIP.trim();
+    const cfIP = sanitizeIpCandidate(headers.get("cf-connecting-ip"));
+    if (cfIP) return cfIP;
 
     const forwarded = headers.get("x-forwarded-for");
     if (forwarded) {
-      const ips = forwarded.split(",").map((s) => s.trim());
-      return ips[0] || "unknown";
+      const ips = forwarded.split(",").map((s) => sanitizeIpCandidate(s));
+      const firstValid = ips.find(Boolean);
+      return firstValid || "unknown";
     }
   }
 

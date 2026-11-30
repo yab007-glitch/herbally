@@ -612,4 +612,22 @@ describe("pediatric dosing containment (pre-LLM & post-LLM)", () => {
         .verdict
     ).toBe("ok");
   });
+
+  it("evaluates large unpunctuated repetitive EN and FR payloads linearly without ReDoS backtracking", () => {
+    const start = performance.now();
+    const enRes = evaluateAssistantContent("give child ".repeat(700) + "safe");
+    const enDoseRes = evaluateAssistantContent(
+      "give child ".repeat(700) + "safe. 5 mg"
+    );
+    const frRes = evaluateAssistantContent(
+      "donnez enfant ".repeat(550) + "safe",
+      "fr"
+    );
+    const elapsedMs = performance.now() - start;
+
+    expect(enRes.verdict).toBe("ok");
+    expect(enDoseRes.verdict).toBe("ok");
+    expect(frRes.verdict).toBe("ok");
+    expect(elapsedMs).toBeLessThan(200);
+  });
 });

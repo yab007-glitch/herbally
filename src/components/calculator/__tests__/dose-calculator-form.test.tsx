@@ -373,3 +373,70 @@ describe("DoseCalculatorForm stale result & save invalidation", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("DoseCalculatorForm provenance and upper plausibility bounds", () => {
+  it("marks verified prefill range picks as Monograph origin even for guests and resets to manual when edited", () => {
+    render(
+      <DoseCalculatorForm
+        prefill={{
+          herbName: "Turmeric",
+          adultDose: "",
+          doseUnit: "mg",
+          dosageAdultRaw: "500-2000 mg",
+          dosageRange: { low: 500, high: 2000, unit: "mg" },
+          dosageForms: ["Capsule"],
+          verified: true,
+        }}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /rangeLow/ }));
+    setValue(/calculatorForm.childAge/, "34");
+    calculate();
+
+    expect(
+      screen.getByText(/Monograph \/ reference entry/i)
+    ).toBeInTheDocument();
+
+    setValue(/calculatorForm.adultDose/, "750");
+    calculate();
+
+    expect(screen.getByText(/User-entered amount/i)).toBeInTheDocument();
+  });
+
+  it("never labels unverified or manually overridden inputs as Monograph origin even when user age is autofilled", () => {
+    profileHookState.profile = {
+      weight_kg: 72,
+      age_years: 40,
+      height_cm: 170,
+    };
+    render(
+      <DoseCalculatorForm
+        prefill={{
+          herbName: "Turmeric",
+          adultDose: "",
+          doseUnit: "mg",
+          dosageAdultRaw: "500-2000 mg",
+          dosageRange: null,
+          dosageForms: [],
+          verified: false,
+        }}
+      />
+    );
+
+    setValue(/calculatorForm.adultDose/, "500");
+    calculate();
+
+    expect(screen.getByText(/User-entered amount/i)).toBeInTheDocument();
+  });
+
+  it("rejects extreme implausible doses such as 999999999 mg", () => {
+    const { container } = render(<DoseCalculatorForm />);
+    setValue(/calculatorForm.adultDose/, "999999999");
+    setValue(/calculatorForm.childAge/, "30");
+    calculate();
+
+    expect(renderedDose(container)).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(/plausible maximum/i);
+  });
+});

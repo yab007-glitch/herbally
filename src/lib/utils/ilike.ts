@@ -35,5 +35,5 @@ export function escapeForIlike(term: string): string {
  * string. For the `.ilike()` builder, escapeForIlike alone is enough.
  */
 export function sanitizeFilterValue(term: string): string {
-  return escapeForIlike(term).replace(/[,.()]/g, "");
+  return escapeForIlike(term).replace(/[,.()*"]/g, "");
 }

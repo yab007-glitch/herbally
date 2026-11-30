@@ -156,7 +156,7 @@ describe("LinkedIn OAuth route handlers", () => {
     const res = await logoutPost();
     expect(res.status).toBe(200);
     expect(res.cookies.get(LINKEDIN_SESSION_COOKIE)?.value).toBe("");
-    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
   });
 
   it("/session returns 200 JSON without leaking 401 for signed-out callers", async () => {

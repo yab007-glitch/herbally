@@ -17,6 +17,7 @@ export interface MedicationSummary {
   enDrugName: string;
   totalInteractions: number;
   publishedCount: number;
+  clinicianApprovedCount: number;
   legacyCount: number;
   highestSeverity: InteractionSeverity;
   countsBySeverity: Record<InteractionSeverity, number>;
@@ -48,6 +49,7 @@ export function aggregateMedications(
   const grouped = new Map<string, InteractionPair[]>();
   for (const pair of pairs) {
     if (!pair.drugSlug) continue;
+    if (pair.publicationStatus === "retracted_hold") continue;
     const list = grouped.get(pair.drugSlug);
     if (list) {
       list.push(pair);
@@ -69,6 +71,7 @@ export function aggregateMedications(
 
     const counts = emptySeverityCounts();
     let publishedCount = 0;
+    let clinicianApprovedCount = 0;
     let legacyCount = 0;
     let highestSeverity: InteractionSeverity = "mild";
     let highestWeight = 0;
@@ -88,6 +91,9 @@ export function aggregateMedications(
         publishedCount += 1;
       } else {
         legacyCount += 1;
+      }
+      if (pair.clinicalActionStatus === "clinician_approved") {
+        clinicianApprovedCount += 1;
       }
       const weight = SEVERITY_WEIGHT[pair.severity] ?? 0;
       if (weight > highestWeight) {
@@ -150,6 +156,7 @@ export function aggregateMedications(
       enDrugName,
       totalInteractions: sorted.length,
       publishedCount,
+      clinicianApprovedCount,
       legacyCount,
       highestSeverity,
       countsBySeverity: counts,

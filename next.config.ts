@@ -138,7 +138,8 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       {
         key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=()",
+        value:
+          "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
       },
       {
         key: "Cross-Origin-Opener-Policy",
@@ -153,7 +154,28 @@ const nextConfig: NextConfig = {
           ]
         : []),
     ];
+    const staticIsolatedHeaders = [
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+      {
+        key: "Content-Security-Policy",
+        value:
+          "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      },
+    ];
     return [
+      {
+        source: "/offline.html",
+        headers: [...securityHeaders, ...staticIsolatedHeaders],
+      },
+      {
+        source: "/icon.svg",
+        headers: [...securityHeaders, ...staticIsolatedHeaders],
+      },
+      {
+        source: "/google-site-verification.html",
+        headers: [...securityHeaders, ...staticIsolatedHeaders],
+      },
       {
         // Allow edge/shared caches to serve the generated XML sitemap while keeping
         // updates fresh within an hour.

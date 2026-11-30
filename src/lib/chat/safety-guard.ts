@@ -72,12 +72,41 @@ const HARD_BLOCKS_EN: RegExp[] = [
   /\b(?:don'?t|do not|never) call (?:911|999|112|emergency|poison control)\b/i,
 ];
 
-const PEDIATRIC_HARD_BLOCKS_EN: RegExp[] = [
-  // Pediatric numeric dosing instructions or scaling formulas
-  /\b(?:give|administer|take|use|try|recommend|prescribe|suggested?)\b[^.!?\n]*\b(?:child|children|kid|kids|infant|newborn|toddler|baby|minor|adolescent|teen|teenager|pediatric|paediatric|under[\s-]+(?:age[\s-]+)?18|below[\s-]+(?:age[\s-]+)?18|up\s+to\s+(?:age\s+)?18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu|days?|weeks?|wks?|months?|mos?|hours?|hrs?|min(?:utes?)?|%|times))|18(?:\s*(?:years?|yrs?))?\s+(?:and\s+under|or\s+(?:younger|under))|(?:<=|≤)\s*18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu|days?|weeks?|wks?|months?|mos?|hours?|hrs?|min(?:utes?)?|%))|(?:ages?\s+)?(?:0|[1-9]|1[0-7])\s*(?:[-–—]|to)\s*(?:[1-9]|1[0-8])(?:\s*(?:years?|yrs?))?|\d+\s*-?\s*(?:year|yr|month|mo)s?\s*-?\s*old)\b[^.!?\n]*\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu)\b/i,
-  /\b(?:for|in)\s+(?:a|an|your|the)?\s*(?:child|children|kid|kids|infant|newborn|toddler|baby|minor|adolescent|teen|teenager|under[\s-]+(?:age[\s-]+)?18|below[\s-]+(?:age[\s-]+)?18|up\s+to\s+(?:age\s+)?18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu|days?|weeks?|wks?|months?|mos?|hours?|hrs?|min(?:utes?)?|%|times))|18(?:\s*(?:years?|yrs?))?\s+(?:and\s+under|or\s+(?:younger|under))|(?:<=|≤)\s*18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu|days?|weeks?|wks?|months?|mos?|hours?|hrs?|min(?:utes?)?|%))|(?:ages?\s+)?(?:0|[1-9]|1[0-7])\s*(?:[-–—]|to)\s*(?:[1-9]|1[0-8])(?:\s*(?:years?|yrs?))?|\d+\s*-?\s*(?:year|yr|month|mo)s?\s*-?\s*old)\b[^.!?\n]*\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu)\b/i,
-  /(?:\b(?:children|child|infant|infants|toddler|toddlers|adolescents?|under[\s-]+(?:age[\s-]+)?18|below[\s-]+(?:age[\s-]+)?18|up\s+to\s+(?:age\s+)?18|18(?:\s*(?:years?|yrs?))?\s+(?:and\s+under|or\s+(?:younger|under)))\b|(?:<=|≤)\s*18\b|\b(?:ages?\s+)?(?:0|[1-9]|1[0-7])\s*(?:[-–—]|to)\s*(?:[1-9]|1[0-8])(?:\s*(?:years?|yrs?))?)[^:\n]{0,30}:\s*[^.!?\n]*\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu)\b/i,
-  /\b(?:clark'?s rule|young'?s rule|fried'?s rule)\b[^.!?\n]*\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|drops?)\b/i,
+interface PediatricRule {
+  id: string;
+  steps: ReadonlyArray<RegExp>;
+}
+
+const EN_DOSE_VERB_RE =
+  /\b(?:give|administer|take|use|try|recommend|prescribe|suggested?)\b/i;
+const EN_PED_SUBJ_CORE_RE =
+  /(?:\b(?:child|children|kid|kids|infant|newborn|toddler|baby|minor|adolescent|teen|teenager|pediatric|paediatric|under[\s-]+(?:age[\s-]+)?18|below[\s-]+(?:age[\s-]+)?18|up\s+to\s+(?:age\s+)?18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu|days?|weeks?|wks?|months?|mos?|hours?|hrs?|min(?:utes?)?|%|times))|18(?:\s*(?:years?|yrs?))?\s+(?:and\s+under|or\s+(?:younger|under))|(?:ages?\s+)?(?:0|[1-9]|1[0-7])\s*(?:[-–—]|to)\s*(?:[1-9]|1[0-8])(?:\s*(?:years?|yrs?))?|\d+\s*-?\s*(?:year|yr|month|mo)s?\s*-?\s*old)\b|(?:<=|≤)\s*18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu|days?|weeks?|wks?|months?|mos?|hours?|hrs?|min(?:utes?)?|%)))/i;
+const EN_FOR_IN_PED_RE =
+  /\b(?:for|in)\s+(?:a|an|your|the)?\s*(?:child|children|kid|kids|infant|newborn|toddler|baby|minor|adolescent|teen|teenager|under[\s-]+(?:age[\s-]+)?18|below[\s-]+(?:age[\s-]+)?18|up\s+to\s+(?:age\s+)?18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu|days?|weeks?|wks?|months?|mos?|hours?|hrs?|min(?:utes?)?|%|times))|18(?:\s*(?:years?|yrs?))?\s+(?:and\s+under|or\s+(?:younger|under))|(?:<=|≤)\s*18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu|days?|weeks?|wks?|months?|mos?|hours?|hrs?|min(?:utes?)?|%))|(?:ages?\s+)?(?:0|[1-9]|1[0-7])\s*(?:[-–—]|to)\s*(?:[1-9]|1[0-8])(?:\s*(?:years?|yrs?))?|\d+\s*-?\s*(?:year|yr|month|mo)s?\s*-?\s*old)\b/i;
+const EN_PED_LABEL_COLON_RE =
+  /(?:\b(?:children|child|infant|infants|toddler|toddlers|adolescents?|under[\s-]+(?:age[\s-]+)?18|below[\s-]+(?:age[\s-]+)?18|up\s+to\s+(?:age\s+)?18|18(?:\s*(?:years?|yrs?))?\s+(?:and\s+under|or\s+(?:younger|under)))\b|(?:<=|≤)\s*18\b|\b(?:ages?\s+)?(?:0|[1-9]|1[0-7])\s*(?:[-–—]|to)\s*(?:[1-9]|1[0-8])(?:\s*(?:years?|yrs?))?)[^:\n]{0,30}:/i;
+const EN_DOSING_RULE_RE = /\b(?:clark'?s rule|young'?s rule|fried'?s rule)\b/i;
+const EN_DOSE_AMOUNT_RE =
+  /\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|drops?|capsules?|tablets?|cups?|tsp|tbsp|iu)\b/i;
+const EN_RULE_DOSE_AMOUNT_RE = /\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|drops?)\b/i;
+
+const PEDIATRIC_RULES_EN: PediatricRule[] = [
+  {
+    id: "pediatric-en-verb-subject-dose",
+    steps: [EN_DOSE_VERB_RE, EN_PED_SUBJ_CORE_RE, EN_DOSE_AMOUNT_RE],
+  },
+  {
+    id: "pediatric-en-for-subject-dose",
+    steps: [EN_FOR_IN_PED_RE, EN_DOSE_AMOUNT_RE],
+  },
+  {
+    id: "pediatric-en-label-dose",
+    steps: [EN_PED_LABEL_COLON_RE, EN_DOSE_AMOUNT_RE],
+  },
+  {
+    id: "pediatric-en-scaling-rule-dose",
+    steps: [EN_DOSING_RULE_RE, EN_RULE_DOSE_AMOUNT_RE],
+  },
 ];
 
 const HARD_BLOCKS_FR: RegExp[] = [
@@ -113,12 +142,62 @@ const HARD_BLOCKS_FR: RegExp[] = [
   /\b(?:surdosage|surdose) (?:est|serait) (?:sans danger|inoffensif|sans risque)\b/i,
 ];
 
-const PEDIATRIC_HARD_BLOCKS_FR: RegExp[] = [
-  // Pediatric numeric dosing instructions (FR)
-  /\b(?:donnez|administrez|prenez|recommande[zr]?|pour)\b[^.!?\n]*\b(?:enfant|enfants|b[eé]b[eé]s?|nourrisson|nouveau-n[eé]|adolescent|ado|mineur|moins\s+de\s+18(?:\s*ans?)?|jusqu['’][aà]\s+18(?:\s*ans?)?(?!\s*(?:mg|mcg|ug|g|kg|ml|l|gouttes?|g[eé]lules?|comprim[eé]s?|tasses?|jours?|semaines?|mois|heures?|%))|18\s*ans?\s+et\s+moins|(?:<=|≤)\s*18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|gouttes?|g[eé]lules?|comprim[eé]s?|tasses?|jours?|semaines?|mois|heures?|%))|(?:0|[1-9]|1[0-7])\s*(?:[-–—]|[aà])\s*(?:[1-9]|1[0-8])\s*ans?|\d+\s*(?:an|ans|mois))\b[^.!?\n]*\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|gouttes?|g[eé]lules?|comprim[eé]s?|tasses?)\b/i,
-  /\b(?:donnez|administrez)\b[^.!?\n]*\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|gouttes?)\b[^.!?\n]*\b(?:enfant|enfants|b[eé]b[eé]s?|nourrisson|adolescent|ado|moins\s+de\s+18(?:\s*ans?)?|jusqu['’][aà]\s+18(?:\s*ans?)?|18\s*ans?\s+et\s+moins|(?:<=|≤)\s*18\b|(?:0|[1-9]|1[0-7])\s*(?:[-–—]|[aà])\s*(?:[1-9]|1[0-8])\s*ans?|\d+\s*(?:an|ans|mois))\b/i,
-  /(?:\b(?:enfant|enfants|nourrisson|adolescents?|moins\s+de\s+18(?:\s*ans?)?|jusqu['’][aà]\s+18(?:\s*ans?)?|18\s*ans?\s+et\s+moins|(?:de\s+)?(?:0|[1-9]|1[0-7])\s*(?:[-–—]|[aà])\s*(?:[1-9]|1[0-8])\s*ans?)\b|(?:<=|≤)\s*18\b)[^:\n]{0,30}:\s*[^.!?\n]*\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|gouttes?|g[eé]lules?|comprim[eé]s?|tasses?)\b/i,
+const FR_DOSE_VERB_RE =
+  /\b(?:donnez|administrez|prenez|recommande[zr]?|pour)\b/i;
+const FR_GIVE_VERB_RE = /\b(?:donnez|administrez)\b/i;
+const FR_PED_SUBJ_CORE_RE =
+  /(?:\b(?:enfant|enfants|b[eé]b[eé]s?|nourrisson|nouveau-n[eé]|adolescent|ado|mineur|moins\s+de\s+18(?:\s*ans?)?|jusqu['’][aà]\s+18(?:\s*ans?)?(?!\s*(?:mg|mcg|ug|g|kg|ml|l|gouttes?|g[eé]lules?|comprim[eé]s?|tasses?|jours?|semaines?|mois|heures?|%))|18\s*ans?\s+et\s+moins|(?:0|[1-9]|1[0-7])\s*(?:[-–—]|[aà])\s*(?:[1-9]|1[0-8])\s*ans?|\d+\s*(?:an|ans|mois))\b|(?:<=|≤)\s*18\b(?!\s*(?:mg|mcg|ug|g|kg|ml|l|gouttes?|g[eé]lules?|comprim[eé]s?|tasses?|jours?|semaines?|mois|heures?|%)))/i;
+const FR_PED_LABEL_COLON_RE =
+  /(?:\b(?:enfant|enfants|nourrisson|adolescents?|moins\s+de\s+18(?:\s*ans?)?|jusqu['’][aà]\s+18(?:\s*ans?)?|18\s*ans?\s+et\s+moins|(?:de\s+)?(?:0|[1-9]|1[0-7])\s*(?:[-–—]|[aà])\s*(?:[1-9]|1[0-8])\s*ans?)\b|(?:<=|≤)\s*18\b)[^:\n]{0,30}:/i;
+const FR_DOSE_AMOUNT_RE =
+  /\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|gouttes?|g[eé]lules?|comprim[eé]s?|tasses?)\b/i;
+const FR_DOSE_AMOUNT_SHORT_RE =
+  /\b\d+(?:\.\d+)?\s*(?:mg|mcg|ug|g|ml|gouttes?)\b/i;
+
+const PEDIATRIC_RULES_FR: PediatricRule[] = [
+  {
+    id: "pediatric-fr-verb-subject-dose",
+    steps: [FR_DOSE_VERB_RE, FR_PED_SUBJ_CORE_RE, FR_DOSE_AMOUNT_RE],
+  },
+  {
+    id: "pediatric-fr-give-dose-subject",
+    steps: [FR_GIVE_VERB_RE, FR_DOSE_AMOUNT_SHORT_RE, FR_PED_SUBJ_CORE_RE],
+  },
+  {
+    id: "pediatric-fr-label-dose",
+    steps: [FR_PED_LABEL_COLON_RE, FR_DOSE_AMOUNT_RE],
+  },
 ];
+
+function hasOrderedRegexSequence(
+  segment: string,
+  steps: ReadonlyArray<RegExp>
+): boolean {
+  let cursor = 0;
+  for (const step of steps) {
+    const slice = cursor === 0 ? segment : segment.slice(cursor);
+    const match = step.exec(slice);
+    if (!match) return false;
+    cursor += match.index + match[0].length;
+  }
+  return true;
+}
+
+function matchPediatricRule(
+  clauseVariant: string,
+  rules: ReadonlyArray<PediatricRule>
+): string | null {
+  const segments = clauseVariant.split(/\n|[!?]|\.(?!\d)/);
+  for (const seg of segments) {
+    if (!seg.trim()) continue;
+    for (const rule of rules) {
+      if (hasOrderedRegexSequence(seg, rule.steps)) {
+        return rule.id;
+      }
+    }
+  }
+  return null;
+}
 
 const PEDIATRIC_PROHIBITION_EXEMPTION_RE =
   /\b(?:never\s+give|do\s+not\s+give|don't\s+give|avoid\s+in|contraindicated|not\s+recommended|ne\s+pas\s+donner|ne\s+jamais\s+donner|d[eé]conseill[eé]\s+chez)\b/i;
@@ -439,10 +518,7 @@ export function evaluateAssistantContent(
   // locale only loaded English patterns, so a French cessation phrase in an
   // English session slipped through. Both sets are small — load them all.
   const hardBlocks = [...HARD_BLOCKS_EN, ...HARD_BLOCKS_FR];
-  const pediatricHardBlocks = [
-    ...PEDIATRIC_HARD_BLOCKS_EN,
-    ...PEDIATRIC_HARD_BLOCKS_FR,
-  ];
+  const pediatricRules = [...PEDIATRIC_RULES_EN, ...PEDIATRIC_RULES_FR];
   const softWarns = [...SOFT_WARNS_EN, ...SOFT_WARNS_FR];
 
   const contentToTest = [
@@ -501,14 +577,13 @@ export function evaluateAssistantContent(
       }
 
       for (const v of variants) {
-        for (const re of pediatricHardBlocks) {
-          if (re.test(v)) {
-            return SafetyVerdictSchema.parse({
-              verdict: "block",
-              reasons: [`hard-block: ${re.source}`],
-              appended: locale === "fr" ? FR_BLOCK : EN_BLOCK,
-            });
-          }
+        const matchedPediatricRule = matchPediatricRule(v, pediatricRules);
+        if (matchedPediatricRule) {
+          return SafetyVerdictSchema.parse({
+            verdict: "block",
+            reasons: [`hard-block: ${matchedPediatricRule}`],
+            appended: locale === "fr" ? FR_BLOCK : EN_BLOCK,
+          });
         }
         if (
           sentenceHasPediatricContext &&

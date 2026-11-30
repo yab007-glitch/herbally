@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getAnonClient } from "@/lib/supabase/anonymous";
 import { logger } from "@/lib/utils/logger";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
@@ -19,60 +19,72 @@ type Check = {
 };
 
 /**
- * Cached AI-provider probe.
+ * Non-blocking cached AI-provider probe with in-flight deduplication.
  *
- * Two properties matter here:
- *
- * 1. The result is reused for five minutes. The uptime monitor hits this
- *    endpoint ~1.4k times/day; without caching, every one of those requests
- *    also made an outbound `ollama.com/v1/models` call, which is both slow and
- *    a wasted external dependency in the hot path of a health check.
- * 2. A failure is reported as `degraded`, never `unhealthy`. The AI feature
- *    being unavailable is not site downtime: pages, the herb database and the
- *    calculator all still work, so the endpoint must keep returning 200. It
- *    used to page on an Ollama outage, which is exactly backwards.
+ * Returns the latest cached AI probe immediately (defaulting to healthy before
+ * the first probe settles) so `/api/health` never blocks Docker HEALTHCHECK
+ * (5s timeout) or uptime probes on external Ollama Cloud latency.
  */
 let aiProbeCache: { result: Check; expiresAt: number } | null = null;
+let aiProbeInFlight: Promise<Check> | null = null;
 
-async function probeAi(): Promise<Check> {
-  if (aiProbeCache && aiProbeCache.expiresAt > Date.now()) {
-    return aiProbeCache.result;
+function refreshAiProbeInBackground(): void {
+  if (aiProbeInFlight) return;
+
+  const ollamaKey = process.env.OLLAMA_CLOUD_API_KEY?.trim();
+  const ollamaBaseUrl = (
+    process.env.OLLAMA_CLOUD_URL || "https://ollama.com/v1"
+  ).trim();
+
+  if (!ollamaKey) {
+    aiProbeCache = {
+      result: { status: "unconfigured", error: "API key not set" },
+      expiresAt: Date.now() + OLLAMA_PROBE_TTL_MS,
+    };
+    return;
   }
 
-  let result: Check;
-  try {
-    const ollamaKey = process.env.OLLAMA_CLOUD_API_KEY?.trim();
-    const ollamaBaseUrl = (
-      process.env.OLLAMA_CLOUD_URL || "https://ollama.com/v1"
-    ).trim();
-
-    if (!ollamaKey) {
-      result = { status: "unconfigured", error: "API key not set" };
-    } else {
+  aiProbeInFlight = (async (): Promise<Check> => {
+    let result: Check;
+    try {
       const aiStart = Date.now();
       const aiResponse = await fetch(`${ollamaBaseUrl}/models`, {
         headers: { Authorization: `Bearer ${ollamaKey}` },
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(3000),
         cache: "no-store",
       });
       const aiLatency = Date.now() - aiStart;
 
-      if (aiResponse.ok) {
-        result = { status: "healthy", latency: aiLatency };
-      } else {
-        result = {
-          status: "degraded",
-          latency: aiLatency,
-          error: `API returned ${aiResponse.status}`,
-        };
-      }
+      result = aiResponse.ok
+        ? { status: "healthy", latency: aiLatency }
+        : {
+            status: "degraded",
+            latency: aiLatency,
+            error: `API returned ${aiResponse.status}`,
+          };
+    } catch {
+      result = { status: "degraded", error: "Connection failed" };
     }
-  } catch {
-    result = { status: "degraded", error: "Connection failed" };
-  }
+    aiProbeCache = { result, expiresAt: Date.now() + OLLAMA_PROBE_TTL_MS };
+    return result;
+  })().finally(() => {
+    aiProbeInFlight = null;
+  });
+}
 
-  aiProbeCache = { result, expiresAt: Date.now() + OLLAMA_PROBE_TTL_MS };
-  return result;
+function getAiProbeStatusNonBlocking(): Check {
+  const now = Date.now();
+  if (!aiProbeCache || aiProbeCache.expiresAt <= now) {
+    // Extend stale entry while background refresh runs so concurrent calls don't stampede
+    if (!aiProbeCache) {
+      aiProbeCache = {
+        result: { status: "healthy" },
+        expiresAt: now + OLLAMA_PROBE_TTL_MS,
+      };
+    }
+    refreshAiProbeInBackground();
+  }
+  return aiProbeCache.result;
 }
 
 export async function GET(request: NextRequest) {
@@ -93,17 +105,27 @@ export async function GET(request: NextRequest) {
   }
   const checks: Record<string, Check> = {};
 
-  // Check database connection
+  // Check database connection via cookie-free anon client
   try {
-    const supabase = await createClient();
-    const dbStart = Date.now();
-    const { error } = await supabase.from("herbs").select("id").limit(1);
-    const dbLatency = Date.now() - dbStart;
-
-    if (error) {
-      checks.database = { status: "unhealthy", error: "Database query failed" };
+    const supabase = getAnonClient();
+    if (!supabase) {
+      checks.database = {
+        status: "unhealthy",
+        error: "Supabase client unavailable",
+      };
     } else {
-      checks.database = { status: "healthy", latency: dbLatency };
+      const dbStart = Date.now();
+      const { error } = await supabase.from("herbs").select("id").limit(1);
+      const dbLatency = Date.now() - dbStart;
+
+      if (error) {
+        checks.database = {
+          status: "unhealthy",
+          error: "Database query failed",
+        };
+      } else {
+        checks.database = { status: "healthy", latency: dbLatency };
+      }
     }
   } catch {
     checks.database = {
@@ -124,8 +146,8 @@ export async function GET(request: NextRequest) {
     error: hasCoreEnv ? undefined : "Required variables are not set",
   };
 
-  // Informational only — cached for five minutes, never gates the status code.
-  checks.ai = await probeAi();
+  // Non-blocking informational check — never stalls `/api/health` latency
+  checks.ai = getAiProbeStatusNonBlocking();
 
   // Check Stripe configuration
   checks.stripe = {

@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatInteractionSeverity } from "@/lib/interactions/format-display";
+import type { InteractionSeverity } from "@/lib/interactions/pairs";
 
 interface NpnIngredient {
   name: string;
@@ -76,9 +78,10 @@ interface StackMatchResult {
     herbName: string;
     herbSlug: string;
     drugName: string;
-    severity: "mild" | "moderate" | "severe" | "contraindicated";
+    severity: InteractionSeverity;
     description: string;
     pairUrl: string;
+    publicationStatus?: string;
   }>;
   conflicts?: Array<{
     herbName: string;
@@ -90,10 +93,26 @@ interface StackMatchResult {
       herbName: string;
       herbSlug: string;
       drugName: string;
-      severity: "mild" | "moderate" | "severe" | "contraindicated";
+      severity: InteractionSeverity;
       description: string;
       pairUrl: string;
+      publicationStatus?: string;
     }>;
+  }>;
+  withheld?: Array<{
+    herbInput: string;
+    herbSlug: string;
+    herbName: string;
+    drugInput: string;
+    status: "withheld";
+    reason: "retracted_hold";
+  }>;
+  stackAlerts?: Array<{
+    code: string;
+    severity: "severe" | "moderate";
+    herbs: string[];
+    title: string;
+    message: string;
   }>;
   unrecorded: Array<{ herbName: string; drugInput: string }>;
 }
@@ -253,8 +272,17 @@ export function NpnCheckerClient() {
     }
   }
 
-  const matchedHerbsCount =
-    data?.ingredients.filter((i) => i.matchedHerb !== null).length ?? 0;
+  const matchedHerbNames = data
+    ? [
+        ...new Set(
+          data.ingredients
+            .filter((i) => i.matchedHerb !== null)
+            .map((i) => i.matchedHerb!.name)
+        ),
+      ]
+    : [];
+  const matchedHerbsCount = matchedHerbNames.length;
+  const uncheckedExtraHerbs = matchedHerbNames.slice(10);
 
   return (
     <div className="space-y-6">
@@ -537,8 +565,19 @@ export function NpnCheckerClient() {
               <p className="mt-1 text-xs text-muted-foreground">
                 {t("medCheckSubtitle")}
               </p>
+              {uncheckedExtraHerbs.length > 0 && (
+                <div
+                  role="alert"
+                  className="mt-2.5 rounded-lg border border-amber-300 bg-amber-50/80 px-3 py-2 text-xs text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100"
+                >
+                  {locale === "fr"
+                    ? `Limite de vérification rapide atteinte (10 plantes max). Plantes supplémentaires non vérifiées ici — utilisez le vérificateur multi-plantes : ${uncheckedExtraHerbs.join(", ")}.`
+                    : `Quick check covers the first 10 matched botanicals only. Unchecked botanicals in this bottle (${uncheckedExtraHerbs.join(", ")}) must be reviewed separately or with your pharmacist.`}
+                </div>
+              )}
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <Input
+                  aria-label={t("medCheckPlaceholder")}
                   value={medInput}
                   onChange={(e) => {
                     setMedInput(e.target.value);
@@ -552,10 +591,55 @@ export function NpnCheckerClient() {
                 </Button>
               </div>
               {medError && (
-                <p className="mt-2 text-xs text-destructive">{medError}</p>
+                <p role="alert" className="mt-2 text-xs text-destructive">
+                  {medError}
+                </p>
               )}
               {medResult && (
                 <div className="mt-3 space-y-2">
+                  {medResult.stackAlerts &&
+                    medResult.stackAlerts.length > 0 && (
+                      <div role="alert" className="space-y-2">
+                        {medResult.stackAlerts.map((alert) => (
+                          <div
+                            key={alert.code}
+                            className="rounded-lg border border-amber-300 bg-amber-50/80 p-3 text-xs text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold">
+                                {alert.title}
+                              </span>
+                              <span className="font-semibold uppercase">
+                                {formatInteractionSeverity(
+                                  alert.severity,
+                                  locale
+                                )}
+                              </span>
+                            </div>
+                            <p className="mt-1">{alert.message}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  {medResult.withheld && medResult.withheld.length > 0 && (
+                    <div role="alert" className="space-y-2">
+                      {medResult.withheld.map((w, idx) => (
+                        <div
+                          key={`${w.herbSlug}-${w.drugInput}-${idx}`}
+                          className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-xs text-foreground"
+                        >
+                          <div className="font-semibold">
+                            {w.herbName} + {w.drugInput}
+                          </div>
+                          <p className="mt-1 text-muted-foreground">
+                            {locale === "fr"
+                              ? "Fiche retenue pour citation retirée ou en révision de sécurité — ne considérez pas cette combinaison comme sécuritaire sans avis d'un pharmacien."
+                              : "Interaction summary withheld due to retracted citation review — do not treat this combination as safe without pharmacist review."}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {medResult.conflicts && medResult.conflicts.length > 0 && (
                     <div role="alert" className="space-y-2">
                       {medResult.conflicts.flatMap((c) =>
@@ -569,9 +653,17 @@ export function NpnCheckerClient() {
                                 {r.herbName} + {r.drugName}
                               </span>
                               <span className="font-semibold uppercase text-amber-800 dark:text-amber-300">
-                                {r.severity}
+                                {formatInteractionSeverity(r.severity, locale)}
                               </span>
                             </div>
+                            {r.publicationStatus &&
+                              r.publicationStatus !== "published" && (
+                                <p className="mt-1 font-medium text-amber-800 dark:text-amber-300">
+                                  {locale === "fr"
+                                    ? "Signal hérité ou en révision (non signé par clinicien)"
+                                    : "Unreviewed legacy or quarantined signal (not clinician-signed)"}
+                                </p>
+                              )}
                             <p className="mt-1 text-muted-foreground">
                               {r.description}
                             </p>
@@ -597,9 +689,17 @@ export function NpnCheckerClient() {
                             {m.herbName} + {m.drugName}
                           </span>
                           <span className="font-semibold uppercase text-amber-800 dark:text-amber-300">
-                            {m.severity}
+                            {formatInteractionSeverity(m.severity, locale)}
                           </span>
                         </div>
+                        {m.publicationStatus &&
+                          m.publicationStatus !== "published" && (
+                            <p className="mt-1 font-medium text-amber-800 dark:text-amber-300">
+                              {locale === "fr"
+                                ? "Signal hérité non signé par un clinicien"
+                                : "Unreviewed legacy signal (not clinician-signed)"}
+                            </p>
+                          )}
                         <p className="mt-1 text-muted-foreground">
                           {m.description}
                         </p>
@@ -611,7 +711,9 @@ export function NpnCheckerClient() {
                         </Link>
                       </div>
                     ))
-                  ) : (medResult.conflicts?.length ?? 0) === 0 ? (
+                  ) : (medResult.conflicts?.length ?? 0) === 0 &&
+                    (medResult.withheld?.length ?? 0) === 0 &&
+                    (medResult.stackAlerts?.length ?? 0) === 0 ? (
                     <p className="text-xs text-muted-foreground">
                       {t("medCheckNoMatches")}
                     </p>

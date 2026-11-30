@@ -67,7 +67,7 @@ describe("/api/garden write acknowledgments", () => {
     getUserMock.mockResolvedValue({ data: { user: { id: "user-1" } } });
   });
 
-  it("POST returns 500 with saved:0 and savedSlugs:[] when all upserts fail", async () => {
+  it("POST returns 500 with saved:0 and savedSlugs:[] when batched upsert fails", async () => {
     upsertMock.mockResolvedValue({ error: { message: "db error" } });
     const res = await POST(
       makePost({
@@ -87,10 +87,8 @@ describe("/api/garden write acknowledgments", () => {
     expect(body.errors).toEqual(["ginger"]);
   });
 
-  it("POST returns 207 with per-slug savedSlugs and errors on partial failure", async () => {
-    upsertMock
-      .mockResolvedValueOnce({ error: null })
-      .mockResolvedValueOnce({ error: { message: "rls error" } });
+  it("POST batches multi-herb upserts into one call and validates slug/image_url", async () => {
+    upsertMock.mockResolvedValueOnce({ error: null });
 
     const res = await POST(
       makePost({
@@ -104,17 +102,33 @@ describe("/api/garden write acknowledgments", () => {
             slug: "turmeric",
             name: "Turmeric",
             scientific_name: "Curcuma longa",
+            image_url: "https://example.org/turmeric.jpg",
           },
         ],
       })
     );
-    expect(res.status).toBe(207);
+    expect(res.status).toBe(200);
+    expect(upsertMock).toHaveBeenCalledTimes(1);
     const body = await res.json();
     expect(body).toEqual({
-      saved: 1,
-      savedSlugs: ["ginger"],
-      errors: ["turmeric"],
+      saved: 2,
+      savedSlugs: ["ginger", "turmeric"],
+      errors: [],
     });
+
+    const badImg = await POST(
+      makePost({
+        herbs: [
+          {
+            slug: "ginger",
+            name: "Ginger",
+            scientific_name: "Zingiber officinale",
+            image_url: "http://insecure.example/x.jpg",
+          },
+        ],
+      })
+    );
+    expect(badImg.status).toBe(400);
   });
 
   it("DELETE returns 500 on failure and 200 {removed:true, slug} on success", async () => {

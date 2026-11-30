@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { timingSafeEqual } from "crypto";
+import { createHash, timingSafeEqual } from "crypto";
 import { z } from "zod";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
@@ -62,17 +62,21 @@ export async function POST(request: NextRequest) {
 
   const parsed = z
     .object({
-      slug: z.string().min(1).max(200),
+      slug: z
+        .string()
+        .min(1)
+        .max(200)
+        .regex(/^[a-z0-9-]+$/),
       secret: z.string(),
     })
     .safeParse(raw);
   if (!parsed.success) {
     return jsonNoStore({ error: "Unauthorized" }, { status: 401 });
   }
-  // Constant-time comparison to prevent timing attacks.
-  const a = Buffer.from(parsed.data.secret);
-  const b = Buffer.from(secret);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) {
+  // Constant-time comparison over fixed-length SHA-256 digests prevents secret length leakage.
+  const a = createHash("sha256").update(parsed.data.secret).digest();
+  const b = createHash("sha256").update(secret).digest();
+  if (!timingSafeEqual(a, b)) {
     return jsonNoStore({ error: "Unauthorized" }, { status: 401 });
   }
 

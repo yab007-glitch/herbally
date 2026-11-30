@@ -482,6 +482,8 @@
     "medicationRemoved": "Médicament retiré",
     "calculationSaved": "Calcul enregistré dans l'historique",
     "saveCalculation": "Enregistrer le calcul dans l'historique",
+    "saveConsent": "Je consens à enregistrer cette vérification posologique adulte (18+)",
+    "saveCalculationFailed": "Impossible d'enregistrer le calcul",
     "signInToSave": "Connectez-vous pour enregistrer vos calculs sur tous vos appareils."
   }
 }

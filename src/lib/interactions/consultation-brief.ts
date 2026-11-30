@@ -177,20 +177,23 @@ export function formatSinglePairPharmacistQuestions({
         rec.sourceUrl,
         locale
       );
-      lines.push(
-        "",
+      const recordLines: Array<string | null> = [
         `${index + 1}. ${herbLabel} + ${recDrug}`,
         rec.severity
           ? `   ${fr ? "Gravité potentielle" : "Potential severity"}: ${formatInteractionSeverity(rec.severity, locale)}`
-          : "",
+          : null,
         `   ${fr ? "Statut éditorial" : "Editorial status"}: ${formatEditorialStatusLabel(rec.publicationStatus, locale)}`,
         rec.description
           ? `   ${fr ? "Résumé" : "Summary"}: ${rec.description}`
-          : "",
+          : null,
         rec.mechanism
           ? `   ${fr ? "Mécanisme" : "Mechanism"}: ${rec.mechanism}`
-          : "",
-        citationLine ? `   ${citationLine}` : ""
+          : null,
+        citationLine ? `   ${citationLine}` : null,
+      ];
+      lines.push(
+        "",
+        ...recordLines.filter((line): line is string => line !== null)
       );
     });
 
@@ -201,14 +204,7 @@ export function formatSinglePairPharmacistQuestions({
         : "Confirm with your pharmacist: which entry applies to your exact medication, dose, and supplement form. Never stop prescribed medication independently."
     );
 
-    return lines.filter((line) => line !== "").length > 0
-      ? lines
-          .filter((line, idx, arr) => {
-            if (line !== "") return true;
-            return idx > 0 && arr[idx - 1] !== "";
-          })
-          .join("\n")
-      : "";
+    return lines.join("\n");
   }
 
   const citationLine = pair
@@ -285,6 +281,9 @@ export function buildConsultationBriefJson(
     validationStatus: "EDUCATIONAL_SCREENING_SUMMARY_NOT_CLINICIAN_VALIDATED",
     locale,
     checkedAt: result.checkedAt,
+    ...(result.preparationContextLabel
+      ? { preparationContext: result.preparationContextLabel }
+      : {}),
     herbsChecked: result.herbs.map((h) => ({
       input: h.input,
       found: h.found,
@@ -308,6 +307,12 @@ export function buildConsultationBriefJson(
     })),
     conflictingRecords: result.conflicts ?? [],
     withheldRetractedCount: result.withheld?.length ?? 0,
+    withheldPairs: (result.withheld ?? []).map((w) => ({
+      herbName: w.herbName,
+      drugInput: w.drugInput,
+      status: w.status,
+      reason: w.reason,
+    })),
     unrecordedPairCount: result.unrecorded.length,
     importantSafetyNotice:
       locale === "fr"
@@ -354,6 +359,11 @@ export function formatConsultationBriefText(
     );
   }
 
+  const conflictCount =
+    result.summary.conflictCount ?? result.conflicts?.length ?? 0;
+  const withheldCount =
+    result.summary.withheldCount ?? result.withheld?.length ?? 0;
+
   lines.push(
     "",
     `${fr ? "PLANTES VÉRIFIÉES" : "HERBS CHECKED"}: ${result.herbs
@@ -366,11 +376,13 @@ export function formatConsultationBriefText(
     `${fr ? "MÉDICAMENTS / CLASSES" : "MEDICATIONS / CLASSES"}: ${result.drugs.join(", ")}`,
     `${fr ? "COMBINAISONS ÉVALUÉES" : "COMBINATIONS EVALUATED"}: ${result.summary.totalCombinations} | ${
       fr ? "Correspondances" : "Matches"
-    }: ${result.summary.matchedCount} | ${fr ? "Non répertoriées" : "Unrecorded"}: ${
+    }: ${result.summary.matchedCount} | ${
+      conflictCount > 0
+        ? `${fr ? "Conflits" : "Conflicts"}: ${conflictCount} | `
+        : ""
+    }${fr ? "Non répertoriées" : "Unrecorded"}: ${
       result.summary.unrecordedCount
-    } | ${fr ? "Retenues (rétractées)" : "Withheld (retracted)"}: ${
-      result.withheld?.length ?? 0
-    }`
+    } | ${fr ? "Retenues (rétractées)" : "Withheld (retracted)"}: ${withheldCount}`
   );
 
   if (result.stackAlerts.length > 0) {
@@ -441,7 +453,34 @@ export function formatConsultationBriefText(
         lines.push(
           `  * ${rec.herbName} + ${rec.drugName} [${recSev} | ${recStatus}]: ${rec.description}`
         );
+        if (rec.mechanism) {
+          lines.push(`    ${fr ? "Mécanisme" : "Mechanism"}: ${rec.mechanism}`);
+        }
+        const conflictCitation = formatOptionalCitationLine(
+          rec.source,
+          rec.sourceUrl,
+          locale
+        );
+        if (conflictCitation) {
+          lines.push(`    ${conflictCitation}`);
+        }
       }
+    }
+  }
+
+  if ((result.withheld?.length ?? 0) > 0) {
+    lines.push(
+      "",
+      fr
+        ? "PAIRES RETENUES (RÉVISION DE CITATION RETIRÉE — NON SÉCURITAIRES PAR DÉFAUT) :"
+        : "WITHHELD PAIRS (RETRACTED CITATION REVIEW — NOT CLEARED AS SAFE):"
+    );
+    for (const w of result.withheld ?? []) {
+      lines.push(
+        `- ${w.herbName} + ${w.drugInput} [${
+          fr ? "Retenue · citation retirée" : "Withheld · retracted citation"
+        }]`
+      );
     }
   }
 

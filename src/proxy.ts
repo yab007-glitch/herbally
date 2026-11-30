@@ -13,6 +13,10 @@ import { detectLocaleFromAcceptLanguage } from "@/lib/i18n/detect-locale";
 import { ADS_LAUNCH_GATE } from "@/lib/ads/policy";
 import { adsCspHosts, buildContentSecurityPolicy } from "@/lib/ads/csp";
 
+// Per-process unguessable token so external clients cannot spoof
+// `x-herbally-internal-locale: 1` to bypass proxy controls.
+const INTERNAL_LOCALE_TOKEN = crypto.randomUUID();
+
 function securityHeaders(opts?: {
   frameable?: boolean;
   crossOriginResource?: boolean;
@@ -23,7 +27,8 @@ function securityHeaders(opts?: {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-DNS-Prefetch-Control": "on",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Permissions-Policy":
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
     "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
     "Cross-Origin-Resource-Policy":
       opts?.frameable || opts?.crossOriginResource
@@ -164,9 +169,12 @@ export default async function proxy(request: NextRequest) {
   // Internal pass guard. Next re-enters the proxy with the rewritten path
   // (`/en/...`), and without this marker the "public /en/* redirects" rule
   // below would turn every English rewrite into a 308 back to the unprefixed
-  // URL — an infinite redirect loop. The header is set only on rewrites and
-  // is internal to the request.
-  if (request.headers.get("x-herbally-internal-locale") === "1") {
+  // URL — an infinite redirect loop. Guarded with a per-process random token
+  // (plus Caddy stripping upstream `x-herbally-internal-locale`) so callers
+  // cannot spoof it to skip rate limiting or redirects.
+  if (
+    request.headers.get("x-herbally-internal-locale") === INTERNAL_LOCALE_TOKEN
+  ) {
     const internalLocale: Locale =
       pathname === "/en" || pathname.startsWith("/en/")
         ? DEFAULT_LOCALE
@@ -243,7 +251,9 @@ export default async function proxy(request: NextRequest) {
     const callbackUrl = request.nextUrl.clone();
     callbackUrl.pathname = "/auth/callback";
     callbackUrl.searchParams.set("next", "/reset-password");
-    return applySecurityHeaders(NextResponse.redirect(callbackUrl));
+    const redirect = NextResponse.redirect(callbackUrl);
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return applySecurityHeaders(redirect);
   }
 
   // ── Locale routing ─────────────────────────────────────────────────
@@ -320,7 +330,7 @@ export default async function proxy(request: NextRequest) {
     requestHeaders.set("x-pathname", pathname);
     // Marks the internal pass so the `/en/*` redirect rule does not fire on
     // the rewritten path (see the guard at the top of this function).
-    requestHeaders.set("x-herbally-internal-locale", "1");
+    requestHeaders.set("x-herbally-internal-locale", INTERNAL_LOCALE_TOKEN);
     let response = NextResponse.rewrite(url, {
       request: { headers: requestHeaders },
     });
