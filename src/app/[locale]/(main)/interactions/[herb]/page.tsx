@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import Link from "next/link";
 import {
   StaticAlertOctagonIcon,
@@ -319,111 +319,113 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
       })()}
 
       {sortedPairs.length > 0 ? (
-        <ul className="space-y-4">
-          {sortedPairs.map((pair, idx) => (
-            <li
-              key={pair.id}
-              className={cn(
-                "rounded-2xl border p-4 sm:p-5",
-                SEVERITY_CARD_STYLE[pair.severity],
-                idx >= 3 && "cv-auto"
-              )}
-            >
-              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                <Link
-                  href={addLocalePrefix(
-                    `/medications/${pair.drugSlug}`,
-                    locale
-                  )}
-                  prefetch={false}
-                  className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground hover:text-primary hover:underline"
-                >
-                  <StaticPillIcon className="size-4 shrink-0 text-primary" />
-                  <span>{pair.localizedDrugName || pair.drugName}</span>
-                </Link>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={cn(
-                      "inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                      SEVERITY_BADGE_STYLE[pair.severity]
+        <Suspense fallback={null}>
+          <ul className="space-y-4">
+            {sortedPairs.map((pair, idx) => (
+              <li
+                key={pair.id}
+                className={cn(
+                  "rounded-2xl border p-4 sm:p-5",
+                  SEVERITY_CARD_STYLE[pair.severity],
+                  idx >= 3 && "cv-auto"
+                )}
+              >
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <Link
+                    href={addLocalePrefix(
+                      `/medications/${pair.drugSlug}`,
+                      locale
                     )}
+                    prefetch={false}
+                    className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground hover:text-primary hover:underline"
                   >
-                    <SeverityIcon severity={pair.severity} />
-                    {severityLabel(pair.severity, fr)}
-                  </span>
-                  {(() => {
-                    const pub = getInteractionStatusBadge(
-                      pair.publicationStatus,
-                      fr ? "fr" : "en"
-                    );
-                    return (
-                      <span
-                        className={cn(
-                          "inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-                          pub.toneClass
-                        )}
-                      >
-                        {pub.label}
-                      </span>
-                    );
-                  })()}
-                </div>
-              </div>
-
-              <p className="mt-2.5 text-sm leading-relaxed text-foreground/90">
-                {pair.description}
-              </p>
-
-              {pair.mechanism && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">
-                    {fr ? "Mécanisme : " : "Mechanism: "}
-                  </span>
-                  {pair.mechanism}
-                </p>
-              )}
-
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
-                <div className="text-muted-foreground">
-                  {pair.sourceUrl ? (
-                    <a
-                      href={pair.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 underline hover:text-foreground"
+                    <StaticPillIcon className="size-4 shrink-0 text-primary" />
+                    <span>{pair.localizedDrugName || pair.drugName}</span>
+                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={cn(
+                        "inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                        SEVERITY_BADGE_STYLE[pair.severity]
+                      )}
                     >
-                      <span>
-                        {fr ? "Source : " : "Source: "}
-                        {pair.source || pair.sourceUrl}
-                      </span>
-                      <StaticExternalLinkIcon className="size-3" />
-                    </a>
-                  ) : (
-                    <span>
-                      {pair.source ||
-                        (fr
-                          ? "Pharmacologie clinique répertoriée"
-                          : "Recorded clinical pharmacology")}
+                      <SeverityIcon severity={pair.severity} />
+                      {severityLabel(pair.severity, fr)}
                     </span>
-                  )}
+                    {(() => {
+                      const pub = getInteractionStatusBadge(
+                        pair.publicationStatus,
+                        fr ? "fr" : "en"
+                      );
+                      return (
+                        <span
+                          className={cn(
+                            "inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                            pub.toneClass
+                          )}
+                        >
+                          {pub.label}
+                        </span>
+                      );
+                    })()}
+                  </div>
                 </div>
-                <Link
-                  href={addLocalePrefix(
-                    pairPath(pair.herbSlug, pair.drugName),
-                    locale
-                  )}
-                  prefetch={false}
-                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                >
-                  <span>
-                    {fr ? "Fiche complète de la paire" : "Full pair analysis"}
-                  </span>
-                  <StaticArrowRightIcon className="size-3.5" />
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
+
+                <p className="mt-2.5 text-sm leading-relaxed text-foreground/90">
+                  {pair.description}
+                </p>
+
+                {pair.mechanism && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    <span className="font-semibold text-foreground">
+                      {fr ? "Mécanisme : " : "Mechanism: "}
+                    </span>
+                    {pair.mechanism}
+                  </p>
+                )}
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
+                  <div className="text-muted-foreground">
+                    {pair.sourceUrl ? (
+                      <a
+                        href={pair.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 py-1 underline hover:text-foreground"
+                      >
+                        <span>
+                          {fr ? "Source : " : "Source: "}
+                          {pair.source || pair.sourceUrl}
+                        </span>
+                        <StaticExternalLinkIcon className="size-3" />
+                      </a>
+                    ) : (
+                      <span>
+                        {pair.source ||
+                          (fr
+                            ? "Pharmacologie clinique répertoriée"
+                            : "Recorded clinical pharmacology")}
+                      </span>
+                    )}
+                  </div>
+                  <Link
+                    href={addLocalePrefix(
+                      pairPath(pair.herbSlug, pair.drugName),
+                      locale
+                    )}
+                    prefetch={false}
+                    className="inline-flex items-center gap-1 py-1 font-semibold text-primary hover:underline"
+                  >
+                    <span>
+                      {fr ? "Fiche complète de la paire" : "Full pair analysis"}
+                    </span>
+                    <StaticArrowRightIcon className="size-3.5" />
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Suspense>
       ) : null}
 
       <div className="flex flex-wrap gap-3">
