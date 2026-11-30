@@ -29,6 +29,7 @@ import {
 import { pairPath } from "@/lib/interactions/pair-url";
 import { siteUrl } from "@/lib/seo/site-url";
 import { pairTitleMeta } from "@/lib/seo/pair-title";
+import { truncateDescription } from "@/lib/seo/truncate-description";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -342,11 +343,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // 133 of 174 pairs carry no citation; the old description promised sources
   // on every one of them while the body said "no primary citation recorded".
   const hasCitation = Boolean(pair.source || pair.sourceUrl);
-  const description = (
+  const description = truncateDescription(
     fr
       ? `Peut-on associer ${pair.herbName} (${pair.herbScientificName}) et ${displayDrug} ? Gravité ${severityLabel(pair.severity, true).toLowerCase()}, mécanisme et conduite à tenir${hasCitation ? ", avec sources." : "."}`
-      : `Can you take ${pair.herbName} (${pair.herbScientificName}) with ${displayDrug}? ${severityLabel(pair.severity, false)} interaction — mechanism, evidence and what to do${hasCitation ? ", with sources." : "."}`
-  ).slice(0, 158);
+      : `Can you take ${pair.herbName} (${pair.herbScientificName}) with ${displayDrug}? ${severityLabel(pair.severity, false)} interaction — mechanism, evidence and what to do${hasCitation ? ", with sources." : "."}`,
+    155
+  );
   const path = `/interactions/${pair.herbSlug}/${pair.drugSlug}`;
   const canonicalUrl = fr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`;
 

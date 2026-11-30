@@ -24,14 +24,14 @@ export function recordVisit(): StreakData {
   if (typeof window === "undefined") return { current: 0, longest: 0 };
 
   const today = getToday();
-  const last = localStorage.getItem(LAST_VISIT_KEY);
-
+  let last: string | null = null;
   let streak: StreakData;
   try {
-    const raw = localStorage.getItem(STREAK_KEY);
+    last = window.localStorage.getItem(LAST_VISIT_KEY);
+    const raw = window.localStorage.getItem(STREAK_KEY);
     streak = raw ? (JSON.parse(raw) as StreakData) : { current: 0, longest: 0 };
   } catch {
-    streak = { current: 0, longest: 0 };
+    return { current: 0, longest: 0 };
   }
 
   if (last === today) {
@@ -48,8 +48,12 @@ export function recordVisit(): StreakData {
     streak.longest = streak.current;
   }
 
-  localStorage.setItem(STREAK_KEY, JSON.stringify(streak));
-  localStorage.setItem(LAST_VISIT_KEY, today);
+  try {
+    window.localStorage.setItem(STREAK_KEY, JSON.stringify(streak));
+    window.localStorage.setItem(LAST_VISIT_KEY, today);
+  } catch {
+    // Restricted WebViews / quota exceeded.
+  }
   return streak;
 }
 
@@ -80,8 +84,12 @@ export function recordHerbExplored(slug: string): number {
 
 export function getExploredCount(): number {
   if (typeof window === "undefined") return 0;
-  const raw = localStorage.getItem(EXPLORED_COUNT_KEY);
-  return raw ? parseInt(raw, 10) : 0;
+  try {
+    const raw = window.localStorage.getItem(EXPLORED_COUNT_KEY);
+    return raw ? parseInt(raw, 10) : 0;
+  } catch {
+    return 0;
+  }
 }
 
 export function getExploredHerbs(): string[] {

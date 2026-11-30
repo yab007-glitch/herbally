@@ -49,8 +49,11 @@ export function isActivePath(
  */
 export function LocalizedLink({
   href,
+  prefetch = false,
   ...rest
 }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
   const locale = useLocale() as Locale;
-  return <Link href={localizeHref(href, locale)} {...rest} />;
+  return (
+    <Link href={localizeHref(href, locale)} prefetch={prefetch} {...rest} />
+  );
 }

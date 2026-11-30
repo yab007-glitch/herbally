@@ -16,6 +16,8 @@ import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
+import { truncateDescription } from "@/lib/seo/truncate-description";
+import { PrintPageButton } from "@/components/shared/print-page-button";
 import { getHerbBySlug } from "@/lib/actions/herbs";
 import { resolveHerbOr404 } from "@/lib/herbs/resolve-herb";
 import {
@@ -133,15 +135,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ]
   );
 
-  const description = (
+  const description = truncateDescription(
     fr
       ? pairs.length > 0
         ? `${pairs.length} médicament${pairs.length > 1 ? "s" : ""} avec interaction documentée pour ${herb.name} (${herb.scientific_name}) : gravité, mécanisme et sources scientifiques.`
         : `Consultez les données actuelles d'interactions médicamenteuses pour ${herb.name} (${herb.scientific_name}) et vérifiez votre combinaison.`
       : pairs.length > 0
         ? `${pairs.length} prescription medication${pairs.length === 1 ? "" : "s"} and drug class${pairs.length === 1 ? "" : "es"} documented to interact with ${herb.name} (${herb.scientific_name}). Severity grades & citations.`
-        : `Check drug interaction status for ${herb.name} (${herb.scientific_name}) and screen combinations against medications.`
-  ).slice(0, 158);
+        : `Check drug interaction status for ${herb.name} (${herb.scientific_name}) and screen combinations against medications.`,
+    155
+  );
 
   const canonicalUrl =
     hasFr && fr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`;
@@ -187,6 +190,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           alt: `${herb.name} drug interactions`,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description,
+      images: ["/twitter-image"],
     },
   };
 }
@@ -285,6 +294,9 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
             }
           </span>
         </p>
+        <div className="no-print flex flex-wrap items-center gap-2 pt-1">
+          <PrintPageButton locale={fr ? "fr" : "en"} />
+        </div>
       </header>
 
       {(() => {
@@ -407,7 +419,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
 
       <div className="flex flex-wrap gap-3">
         <Link href={`/herbs/${herb.slug}`} className={buttonVariants()}>
-          <Leaf className="mr-1.5 size-4" />
+          <Leaf className="mr-1.5 size-4" aria-hidden="true" />
           {fr
             ? `Fiche complète de ${herb.name}`
             : `Full ${herb.name} monograph`}
@@ -429,7 +441,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
             href={`/calculator?herb=${herb.slug}`}
             className={buttonVariants({ variant: "ghost" })}
           >
-            <Calculator className="mr-1.5 size-4" />
+            <Calculator className="mr-1.5 size-4" aria-hidden="true" />
             {fr ? "Calculateur de dose" : "Dosage Calculator"}
           </Link>
         )}

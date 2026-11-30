@@ -3,11 +3,23 @@
 import { useState, useEffect } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { Clock, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "next-intl";
 
 const MAX_RECENT = 5;
 const STORAGE_KEY = "herbally-recent-searches";
+
+function readStoredSearches(): string[] {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (!saved) return [];
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed)
+      ? parsed.filter((s): s is string => typeof s === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 export function RecentSearches() {
   const [searches, setSearches] = useState<string[]>([]);
@@ -16,14 +28,7 @@ export function RecentSearches() {
 
   useEffect(() => {
     const loadSearches = () => {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          setSearches(JSON.parse(saved));
-        } catch {
-          // Ignore parse errors
-        }
-      }
+      setSearches(readStoredSearches());
       setMounted(true);
     };
 
@@ -36,12 +41,20 @@ export function RecentSearches() {
     e.stopPropagation();
     const updated = searches.filter((s) => s !== term);
     setSearches(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // Restricted WebViews / private mode may block storage.
+    }
   };
 
   const clearAll = () => {
     setSearches([]);
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage failures.
+    }
   };
 
   if (!mounted || searches.length === 0) {
@@ -52,7 +65,7 @@ export function RecentSearches() {
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="size-4" />
+          <Clock className="size-4" aria-hidden="true" />
           <span>{t("recentSearches.title")}</span>
         </div>
         <button
@@ -65,21 +78,25 @@ export function RecentSearches() {
       </div>
       <div className="flex flex-wrap gap-2">
         {searches.map((term) => (
-          <Link key={term} href={`/herbs?q=${encodeURIComponent(term)}`}>
-            <Badge
-              variant="outline"
-              className="group cursor-pointer border-border/50 bg-muted/30 transition-all hover:border-primary/50 hover:bg-primary/5 pr-6 relative"
+          <div
+            key={term}
+            className="inline-flex items-center rounded-full border border-border/50 bg-muted/30 pr-1 text-xs font-medium transition-colors hover:border-primary/50 hover:bg-primary/5"
+          >
+            <Link
+              href={`/herbs?q=${encodeURIComponent(term)}`}
+              className="py-1.5 pl-3 pr-1.5 text-foreground hover:text-primary"
             >
               {term}
-              <button
-                type="button"
-                onClick={(e) => clearSearch(term, e)}
-                className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded-full opacity-0 group-hover:opacity-100 hover:bg-muted-foreground/10 transition-opacity"
-              >
-                <X className="size-3" />
-              </button>
-            </Badge>
-          </Link>
+            </Link>
+            <button
+              type="button"
+              onClick={(e) => clearSearch(term, e)}
+              aria-label={`${t("common.dismiss")} ${term}`}
+              className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="size-3" aria-hidden="true" />
+            </button>
+          </div>
         ))}
       </div>
     </div>
@@ -94,19 +111,7 @@ export function useSaveSearch() {
     // fragment is usually a half-typed word, not a search.
     if (trimmed.length < 3) return;
 
-    const saved = localStorage.getItem(STORAGE_KEY);
-    // L25 (audit 2026-06-22): guard the JSON.parse — a corrupted/tampered
-    // localStorage value used to throw and abort saving the new search.
-    let existing: string[] = [];
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed))
-          existing = parsed.filter((s) => typeof s === "string");
-      } catch {
-        existing = [];
-      }
-    }
+    const existing = readStoredSearches();
 
     // Drop the prefixes of the same typing run. Typing "aloe" with pauses used
     // to leave "a", "al" and "alo" beside it, which is how the list filled
@@ -117,6 +122,10 @@ export function useSaveSearch() {
 
     const updated = [trimmed, ...kept].slice(0, MAX_RECENT);
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // Restricted WebViews / private mode may block storage.
+    }
   };
 }

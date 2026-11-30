@@ -27,12 +27,18 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
                   {item.name}
                 </Link>
               ) : (
-                <span className={cn(isLast && "text-foreground font-medium")}>
+                <span
+                  aria-current={isLast ? "page" : undefined}
+                  className={cn(isLast && "text-foreground font-medium")}
+                >
                   {item.name}
                 </span>
               )}
               {!isLast && (
-                <ChevronRight className="size-3.5 text-muted-foreground/50" />
+                <ChevronRight
+                  className="size-3.5 text-muted-foreground/50"
+                  aria-hidden="true"
+                />
               )}
             </li>
           );

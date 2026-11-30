@@ -342,10 +342,10 @@ export default async function ClinicalReviewPage({
             </p>
           </div>
         </div>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
           <Link
             href="/methodology#governance-coverage"
-            className="font-medium text-primary underline underline-offset-4"
+            className="inline-flex min-h-8 items-center py-1 font-medium text-primary underline underline-offset-4"
           >
             {fr
               ? "Voir les compteurs de couverture de révision et le journal public des corrections →"
@@ -353,7 +353,7 @@ export default async function ClinicalReviewPage({
           </Link>
           <Link
             href="/editorial-policy#clinical-governance-protocol"
-            className="font-medium text-primary underline underline-offset-4"
+            className="inline-flex min-h-8 items-center py-1 font-medium text-primary underline underline-offset-4"
           >
             {fr
               ? "Consulter le protocole d'intégration et de gouvernance clinique →"
@@ -361,13 +361,13 @@ export default async function ClinicalReviewPage({
           </Link>
           <a
             href="/open-data/review-queue.json"
-            className="font-medium text-primary underline underline-offset-4"
+            className="inline-flex min-h-8 items-center py-1 font-medium text-primary underline underline-offset-4"
           >
             {fr
               ? "File prioritaire JSON (paires contre-indiquées / graves à réviser) →"
               : "Machine-readable Priority Review Queue JSON (contraindicated & severe) →"}
           </a>
-        </p>
+        </div>
         <p className="text-xs text-muted-foreground">
           {fr
             ? "Contact éditorial ou demandes institutionnelles en texte clair : "

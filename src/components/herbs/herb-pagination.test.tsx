@@ -68,4 +68,27 @@ describe("HerbPagination navigation feedback", () => {
     rerender(<HerbPagination page={4} totalPages={10} />);
     expect(input.value).toBe("4");
   });
+
+  it("preserves the active review filter in pagination links", () => {
+    render(
+      <HerbPagination
+        page={2}
+        totalPages={5}
+        sort="evidence"
+        review="source_checked"
+      />
+    );
+    expect(
+      screen.getByRole("link", { name: "herbs.pagination.next" })
+    ).toHaveAttribute(
+      "href",
+      "/herbs?sort=evidence&review=source_checked&page=3#herb-results"
+    );
+    expect(
+      screen.getByRole("link", { name: "herbs.pagination.last" })
+    ).toHaveAttribute(
+      "href",
+      "/herbs?sort=evidence&review=source_checked&page=5#herb-results"
+    );
+  });
 });
