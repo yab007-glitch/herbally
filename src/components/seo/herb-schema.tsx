@@ -111,35 +111,55 @@ export function HerbSchema({
     isDangerous || safetyStatus.nursing === "not_recommended"
       ? "not_recommended"
       : safetyStatus.nursing;
+  const fr = url?.includes("/fr/") ?? false;
   const pregnancySafety = !isDangerous
     ? pregnancyVerdict === "safe"
-      ? "Generally safe during pregnancy"
+      ? fr
+        ? "Généralement sûr pendant la grossesse"
+        : "Generally safe during pregnancy"
       : pregnancyVerdict === "not_recommended"
-        ? "Not recommended during pregnancy"
+        ? fr
+          ? "Déconseillé pendant la grossesse"
+          : "Not recommended during pregnancy"
         : undefined
     : undefined;
   const breastfeedingSafety = !isDangerous
     ? nursingVerdict === "safe"
-      ? "Generally safe while nursing"
+      ? fr
+        ? "Généralement sûr pendant l'allaitement"
+        : "Generally safe while nursing"
       : nursingVerdict === "not_recommended"
-        ? "Not recommended while nursing"
+        ? fr
+          ? "Déconseillé pendant l'allaitement"
+          : "Not recommended while nursing"
         : undefined
     : undefined;
+  const resolvedDateModified = (() => {
+    const candidates = [
+      dateModified,
+      herb.updated_at,
+      isClinicallyReviewed ? herb.last_reviewed : null,
+    ].filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+    if (candidates.length === 0) return undefined;
+    candidates.sort((a, b) => Date.parse(b) - Date.parse(a));
+    return candidates[0];
+  })();
   const schema = {
     "@context": "https://schema.org",
     "@type": isClinicallyReviewed ? "MedicalWebPage" : "WebPage",
+    inLanguage: fr ? "fr" : "en",
     name: herb.name,
     alternateName: herb.scientific_name,
     description: isDangerous
-      ? "Poisonous botanical quarantined from herbal medicine use. Contains lethal toxins; do not ingest or use."
+      ? fr
+        ? "Plante toxique en quarantaine permanente, exclue de tout usage médicinal. Contient des toxines potentiellement mortelles ; ne pas ingérer ni utiliser."
+        : "Poisonous botanical quarantined from herbal medicine use. Contains lethal toxins; do not ingest or use."
       : (herb.description ?? undefined),
     url: url ?? `${siteUrl()}/herbs/${herb.slug}`,
-    ...(dateModified && { dateModified }),
-    ...(!isDangerous &&
-      citationUrls &&
-      citationUrls.length > 0 && { citation: citationUrls }),
+    ...(resolvedDateModified && { dateModified: resolvedDateModified }),
+    ...(citationUrls && citationUrls.length > 0 && { citation: citationUrls }),
     mainEntity: {
-      "@type": isDangerous ? "Thing" : "MedicalSubstance",
+      "@type": isDangerous ? "Thing" : "DietarySupplement",
       name: herb.name,
       alternateName: herb.scientific_name,
       ...(activeCompounds.length > 0 && {
@@ -151,7 +171,7 @@ export function HerbSchema({
         }),
     },
     about: {
-      "@type": "HealthTopic",
+      "@type": "HealthTopicContent",
       name: herb.name,
       ...(!isDangerous &&
         herb.herb_categories?.name &&
@@ -160,7 +180,7 @@ export function HerbSchema({
         }),
     },
     safetyConsideration: {
-      "@type": "MedicalWarning",
+      "@type": "MedicalEntity",
       ...(pregnancySafety && { pregnancySafety }),
       ...(breastfeedingSafety && { breastfeedingSafety }),
       ...(filteredContraindications.length > 0 && {
@@ -177,10 +197,10 @@ export function HerbSchema({
       const cleanedDose = stripPediatricDosageSentences(herb.dosage_adult);
       if (!cleanedDose) return {};
       return {
-        dosage: {
-          "@type": "MedicalDoseSchedule",
+        doseSchedule: {
+          "@type": "DoseSchedule",
           doseValue: normalizeDosage(cleanedDose),
-          targetPopulation: "Adults",
+          targetPopulation: fr ? "Adultes" : "Adults",
         },
       };
     })(),
@@ -232,10 +252,6 @@ export function HerbSchema({
       ],
       url: `${siteUrl()}/editorial-policy`,
     },
-    ...(isClinicallyReviewed &&
-      herb.last_reviewed && {
-        dateModified: herb.last_reviewed,
-      }),
     // datePublished must be stable. Emitting new Date() on every regeneration
     // makes every herb look freshly published daily — a classic thin-content /
     // freshness-spam signal that erodes trust for the 335 crawled-not-indexed

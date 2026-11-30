@@ -12,6 +12,7 @@ import { InteractionExplainer } from "@/components/herbs/interaction-explainer";
 import { EmbedSnippet } from "@/components/embed/embed-snippet";
 import { StackChecker } from "@/components/interactions/stack-checker";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
+import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { InteractionChecker } from "../interaction-checker";
 
@@ -50,7 +51,7 @@ export default async function HerbDrugInteractionsPage() {
     <ToolsMessagesProvider locale={locale}>
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
         <WebPageSchema
-          type="MedicalWebPage"
+          type="WebPage"
           title={t("heading")}
           description={t("intro")}
           url={url}
@@ -66,8 +67,8 @@ export default async function HerbDrugInteractionsPage() {
               url,
               inLanguage: ["en", "fr"],
               isAccessibleForFree: true,
-              license: `${baseUrl}/methodology`,
-              version: "2026-11",
+              license: "https://creativecommons.org/licenses/by/4.0/",
+              version: OPEN_DATA_DATASET_VERSION,
               distribution: [
                 {
                   "@type": "DataDownload",

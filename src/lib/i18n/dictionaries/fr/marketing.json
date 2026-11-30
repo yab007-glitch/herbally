@@ -69,7 +69,7 @@
       },
       "accuracy": {
         "q": "Quelle est la précision des données d'interaction ?",
-        "a": "Nos données d'interaction proviennent des monographies de l'OMS, d'études cliniques PubMed, des monographies de la Commission E et de la base de données NCCIH. Des niveaux de preuve sont fournis pour chaque interaction. Cependant, aucune base de données n'est complète — vérifiez toujours auprès d'un pharmacien."
+        "a": "Nos données d'interaction proviennent d'études cliniques PubMed évaluées par des pairs, du NIH NCCIH, de NIH LiverTox, de l'Agence européenne des médicaments (EMA HMPC) et des monographies BDPSNH de Santé Canada. Le niveau de preuve et le statut de révision sont indiqués pour chaque fiche — vérifiez toujours auprès d'un pharmacien."
       }
     },
     "dosage": {
@@ -85,7 +85,7 @@
     "herbalistCat": {
       "how": {
         "q": "Comment fonctionne l'Herboriste Virtuel IA ?",
-        "a": "L'Herboriste Virtuel utilise l'IA pour produire des explications éducatives sur les plantes, la sécurité, les interactions potentielles et les usages traditionnels, en citant notre base de plantes ainsi que l'OMS, l'EMA HMPC, Santé Canada, PubMed et le NCCIH lorsqu'ils existent. Ses réponses sont des résumés éducatifs assistés par IA — jamais une validation clinique."
+        "a": "L'Herboriste Virtuel utilise l'IA pour produire des explications éducatives sur les plantes, la sécurité, les interactions potentielles et les usages traditionnels, en citant notre base de plantes ainsi que l'EMA HMPC, Santé Canada BDPSNH, NIH NCCIH, LiverTox et PubMed lorsqu'ils existent. Ses réponses sont des résumés éducatifs assistés par IA — jamais une validation clinique."
       },
       "notAsk": {
         "q": "Que ne dois-je PAS demander à l'Herboriste Virtuel ?",
@@ -95,7 +95,7 @@
     "sources": {
       "what": {
         "q": "Quelles sources HerbAlly utilise-t-il ?",
-        "a": "Nous référençons : les Monographies de l'OMS sur les Plantes Médicinales Sélectionnées (Volumes 1-4), les monographies de la Commission E allemande, les monographies de plantes de l'Agence Européenne des Médicaments (EMA), la base de données NCCIH Herbs at a Glance, et la recherche évaluée par les pairs PubMed. Chaque page de plante affiche des citations spécifiques avec le type de source et le niveau de preuve."
+        "a": "Nous référençons : la Base de données des produits de santé naturels homologués (BDPSNH) et monographies de Santé Canada, les monographies EMA HMPC, NIH NCCIH Herbs at a Glance, NIH LiverTox et la recherche PubMed évaluée par les pairs, ainsi que des pharmacopées historiques clairement indiquées comme usage traditionnel. Chaque page affiche les citations vérifiables et le niveau de preuve."
       },
       "update": {
         "q": "À quelle fréquence les informations sont-elles mises à jour ?",
@@ -136,7 +136,7 @@
         },
         "medications": {
           "title": "Répertoire inverse par médicament",
-          "desc": "Consultez plus de 142 médicaments d'ordonnance et classes thérapeutiques reliés à NIH RxNorm."
+          "desc": "Consultez plus de 145 médicaments d'ordonnance et classes thérapeutiques reliés à NIH RxNorm."
         },
         "surgery": {
           "title": "Planificateur d'arrêt avant chirurgie",

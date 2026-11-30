@@ -6,7 +6,7 @@
     "team": "Notre Équipe",
     "teamText": "Construit par une petite équipe passionnée par la phytothérapie accessible.",
     "sources": "Nos Sources",
-    "sourcesText": "Informations provenant des monographies de l'OMS, de la Commission E allemande et de la recherche évaluée par les pairs.",
+    "sourcesText": "Informations provenant de Santé Canada BDPSNH, de l'EMA HMPC, du NIH NCCIH, de LiverTox et de la recherche PubMed évaluée par les pairs.",
     "disclaimer": {
       "title": "Avertissement Médical",
       "text": "HerbAlly fournit des informations éducatives uniquement. Ce n'est pas un avis médical. Consultez toujours un professionnel de santé qualifié avant d'utiliser tout remède à base de plantes."
@@ -40,7 +40,7 @@
     "actions": {
       "searchHerbs": "Rechercher des Herbes",
       "askInteractions": "Demander des Interactions",
-      "calculateDose": "Calculer la Dose"
+      "calculateDose": "Référence posologique adulte"
     }
   },
   "mission": {
@@ -173,8 +173,8 @@
       "title": "Comment ça marche",
       "step1Title": "Rechercher dans notre base de données",
       "step1Desc": "Parcourez des plantes médicinales avec des fiches détaillées incluant composés actifs, usages traditionnels, sécurité et recherche clinique.",
-      "step2Title": "Calculer des doses de référence",
-      "step2Desc": "Utilisez notre calculateur de référence pour les adultes de 18 ans et plus. Il ne fournit pas de posologie pédiatrique ; consultez un professionnel de santé pédiatrique qualifié pour un enfant ou un adolescent.",
+      "step2Title": "Vérifier les références posologiques adultes",
+      "step2Desc": "Consultez notre outil de référence posologique adulte réservé aux personnes de 18 ans et plus. Il ne calcule aucune dose pédiatrique ; consultez un professionnel pédiatrique qualifié pour un enfant ou un adolescent.",
       "step3Title": "Consulter l'Herboriste Virtuel",
       "step3Desc": "Interrogez notre assistant IA éducatif pour parcourir les fiches documentées, les interactions répertoriées et préparer vos questions au pharmacien."
     },
@@ -297,7 +297,7 @@
     "directMonograph": "monographie directe",
     "searchFallback": "recherche",
     "index": "index",
-    "noMonographNotice": "Aucun lien direct vers une monographie du NIH, de l'EMA ou de l'OMS n'est encore associé à cette plante. Utilisez les liens de recherche officiels ci-dessous pour consulter directement les dossiers réglementaires.",
+    "noMonographNotice": "Aucun lien direct vers une monographie du NIH, de l'EMA ou de Santé Canada n'est encore associé à cette plante. Utilisez les liens de recherche officiels ci-dessous pour consulter directement les dossiers réglementaires.",
     "stubTitle": "Aucune monographie rédigée par un humain pour cette plante",
     "stubBody": "Cette plante ne dispose pas d'une monographie rédigée par un humain. Le contenu de référence de cette page est étiqueté selon son mode de production ; consultez les sources gouvernementales et les études primaires PubMed (NIH) listées ci-dessous pour des informations fiables. Confirmez toujours auprès d'un professionnel de santé avant utilisation."
   },

@@ -315,9 +315,9 @@ export function NpnCheckerClient() {
             }}
             placeholder={t("inputPlaceholder")}
             inputMode="numeric"
-            className="sm:flex-1"
+            className="h-11 sm:flex-1"
           />
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} className="min-h-11">
             <FileSearch className="mr-1.5 size-4" />
             {loading ? t("searchingButton") : t("searchButton")}
           </Button>
@@ -333,7 +333,7 @@ export function NpnCheckerClient() {
                 setNpnInput(sample.npn);
                 void lookupNpn(sample.npn);
               }}
-              className="rounded-full border border-border bg-background px-2.5 py-1 text-foreground transition-colors hover:border-primary/40 hover:bg-muted"
+              className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-3 py-2 text-foreground transition-colors hover:border-primary/40 hover:bg-muted"
             >
               {sample.npn} · {t(sample.labelKey)}
             </button>
@@ -528,7 +528,7 @@ export function NpnCheckerClient() {
                     {ing.matchedHerb && (
                       <Link
                         href={`/herbs/${ing.matchedHerb.slug}`}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/15"
+                        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/15"
                       >
                         <Leaf className="size-3.5" />
                         {ing.matchedHerb.name}
@@ -584,9 +584,13 @@ export function NpnCheckerClient() {
                     invalidateMedCheck();
                   }}
                   placeholder={t("medCheckPlaceholder")}
-                  className="bg-background sm:flex-1"
+                  className="h-11 bg-background sm:flex-1"
                 />
-                <Button type="submit" disabled={checkingMed}>
+                <Button
+                  type="submit"
+                  disabled={checkingMed}
+                  className="min-h-11"
+                >
                   {checkingMed ? t("checkingMedButton") : t("checkMedButton")}
                 </Button>
               </div>

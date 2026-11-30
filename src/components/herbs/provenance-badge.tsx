@@ -160,7 +160,12 @@ export function ProvenanceBadge({ provenance }: { provenance: Provenance }) {
   if (isVerified(provenance)) {
     const who = provenance.verified_by;
     const when = provenance.last_verified_at
-      ? new Date(provenance.last_verified_at).toLocaleDateString()
+      ? (() => {
+          const parsed = new Date(provenance.last_verified_at);
+          return Number.isNaN(parsed.getTime())
+            ? null
+            : parsed.toISOString().slice(0, 10);
+        })()
       : null;
     const tooltip = [
       who ? `${t("reviewedBy")} ${who}` : null,

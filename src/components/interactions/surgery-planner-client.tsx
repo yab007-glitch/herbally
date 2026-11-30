@@ -158,9 +158,9 @@ export function SurgeryPlannerClient() {
                 setIsSampleMode(false);
                 setSurgeryDate(e.target.value);
               }}
-              className="mt-1.5"
+              className="mt-1.5 h-11"
             />
-            <label className="no-print mt-2 flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            <label className="no-print mt-2 flex min-h-11 cursor-pointer items-center gap-2.5 text-xs text-muted-foreground">
               <input
                 type="checkbox"
                 checked={unknownOrUrgent}
@@ -168,7 +168,7 @@ export function SurgeryPlannerClient() {
                   setIsSampleMode(false);
                   setUnknownOrUrgent(e.target.checked);
                 }}
-                className="rounded border-border"
+                className="size-4 rounded border-border"
               />
               <span>
                 {fr
@@ -204,10 +204,12 @@ export function SurgeryPlannerClient() {
                     setDraft("");
                   }
                 }}
+                className="h-11"
               />
               <Button
                 type="button"
                 variant="secondary"
+                className="min-h-11 min-w-11"
                 onClick={() => {
                   addHerb(draft);
                   setDraft("");
@@ -227,13 +229,13 @@ export function SurgeryPlannerClient() {
               ? "Ajout rapide (plantes fréquentes en préopératoire) :"
               : "Quick add common pre-operative herbs:"}
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {SURGERY_HERB_RULES.slice(0, 10).map((r) => (
               <button
                 key={r.slug}
                 type="button"
                 onClick={() => addHerb(fr ? r.frName : r.enName)}
-                className="rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
               >
                 + {fr ? r.frName : r.enName}
               </button>
@@ -259,10 +261,10 @@ export function SurgeryPlannerClient() {
                       setIsSampleMode(false);
                       setItems(items.filter((x) => x.name !== item.name));
                     }}
-                    className="no-print rounded-full p-0.5 text-muted-foreground hover:text-foreground"
+                    className="no-print inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
                     aria-label={`${fr ? "Retirer" : "Remove"} ${item.name}`}
                   >
-                    <X className="size-3.5" />
+                    <X className="size-4" />
                   </button>
                 </div>
                 <div className="no-print mt-2 grid gap-2 sm:grid-cols-3">
@@ -277,7 +279,7 @@ export function SurgeryPlannerClient() {
                         : "Form / preparation (e.g. extract, tea)"
                     }
                     aria-label={`${item.name} ${fr ? "préparation" : "preparation"}`}
-                    className="h-8 text-xs"
+                    className="h-11 text-xs"
                   />
                   <Input
                     value={item.dose}
@@ -290,7 +292,7 @@ export function SurgeryPlannerClient() {
                         : "Dose / frequency (optional)"
                     }
                     aria-label={`${item.name} ${fr ? "dose" : "dose"}`}
-                    className="h-8 text-xs"
+                    className="h-11 text-xs"
                   />
                   <Input
                     type="date"
@@ -299,7 +301,7 @@ export function SurgeryPlannerClient() {
                       updateItemField(item.name, "lastUsed", e.target.value)
                     }
                     aria-label={`${item.name} ${fr ? "dernière prise" : "last used date"}`}
-                    className="h-8 text-xs"
+                    className="h-11 text-xs"
                   />
                 </div>
                 {(item.preparation || item.dose || item.lastUsed) && (

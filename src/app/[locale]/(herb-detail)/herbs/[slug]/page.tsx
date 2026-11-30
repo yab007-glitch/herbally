@@ -243,19 +243,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             148
           );
 
-  // Owner policy 2026-11-23: every published herb page is indexable. The
-  // sourced/thin gate was removed here and in the sitemap so the robots
-  // directive and the advertised set agree across the whole catalogue.
+  const canonicalUrl =
+    hasFr && metaLocale === "fr"
+      ? `${baseUrl}/fr/herbs/${slug}`
+      : `${baseUrl}/herbs/${slug}`;
+  const isUntranslatedFrFallback = metaLocale === "fr" && !hasFr;
+
   return {
     title: titleMeta,
     description,
     keywords,
     alternates: hasFr
       ? {
-          canonical:
-            metaLocale === "fr"
-              ? `${baseUrl}/fr/herbs/${slug}`
-              : `${baseUrl}/herbs/${slug}`,
+          canonical: canonicalUrl,
           languages: {
             en: `${baseUrl}/herbs/${slug}`,
             fr: `${baseUrl}/fr/herbs/${slug}`,
@@ -263,7 +263,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           },
         }
       : {
-          canonical: `${baseUrl}/herbs/${slug}`,
+          canonical: canonicalUrl,
           languages: {
             en: `${baseUrl}/herbs/${slug}`,
             "x-default": `${baseUrl}/herbs/${slug}`,
@@ -272,30 +272,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url:
-        metaLocale === "fr"
-          ? `${baseUrl}/fr/herbs/${slug}`
-          : `${baseUrl}/herbs/${slug}`,
+      url: canonicalUrl,
       type: "article",
       siteName: "HerbAlly",
-      locale: metaLocale === "fr" ? "fr_FR" : "en_US",
+      locale: metaLocale === "fr" && hasFr ? "fr_FR" : "en_US",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
+    robots: isUntranslatedFrFallback
+      ? { index: false, follow: true }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-video-preview": -1,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+          },
+        },
   };
 }
 
@@ -604,10 +603,14 @@ export default async function HerbDetailPage({ params }: Props) {
   const registeredReviewer = resolvedReviewer;
   const lastReviewed =
     registeredReviewer && herb.last_reviewed
-      ? new Date(herb.last_reviewed).toLocaleDateString("en-US", {
-          month: "long",
-          year: "numeric",
-        })
+      ? new Date(herb.last_reviewed).toLocaleDateString(
+          copyLocale === "fr" ? "fr-CA" : "en-US",
+          {
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          }
+        )
       : undefined;
   const regulatorName =
     (
@@ -829,7 +832,7 @@ export default async function HerbDetailPage({ params }: Props) {
             className={buttonVariants({
               variant: "ghost",
               size: "sm",
-              className: "min-h-10",
+              className: "min-h-11",
             })}
           >
             <ArrowLeft className="size-4" />
@@ -861,7 +864,7 @@ export default async function HerbDetailPage({ params }: Props) {
             <p className="-mt-4 text-sm text-muted-foreground">
               <Link
                 href="/methodology"
-                className="inline-flex min-h-9 items-center underline-offset-4 hover:text-foreground hover:underline"
+                className="inline-flex min-h-11 items-center py-2 underline-offset-4 hover:text-foreground hover:underline"
               >
                 {copy.evidenceLabelsLink}
               </Link>
@@ -890,6 +893,7 @@ export default async function HerbDetailPage({ params }: Props) {
           <HerbPhoto
             slug={slug}
             name={herb.name}
+            locale={copyLocale}
             className="mt-2"
             imageUrl={herb.image_url}
             credit={imageMeta?.credit}
@@ -1062,7 +1066,7 @@ export default async function HerbDetailPage({ params }: Props) {
                   href={`/calculator?herb=${slug}`}
                   className={buttonVariants({
                     variant: "outline",
-                    className: "min-h-10",
+                    className: "min-h-11",
                   })}
                 >
                   {t("herbDetail.calculateDose")}

@@ -414,7 +414,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                         invalidateCalculation();
                       }}
                       className={cn(
-                        "min-h-11 rounded-md border px-3 py-2 text-sm font-medium transition-colors",
+                        "min-h-11 min-w-11 rounded-md border px-3 py-2 text-sm font-medium transition-colors",
                         doseUnit === unit
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-background text-muted-foreground hover:bg-muted"

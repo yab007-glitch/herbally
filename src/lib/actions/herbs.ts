@@ -1,7 +1,9 @@
 "use server";
 
+import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAnonClient } from "@/lib/supabase/anonymous";
+import { DIRECTORY_CARD_SELECT } from "@/lib/data/herbs-directory";
 import { logger } from "@/lib/utils/logger";
 import { getLocaleFromRequest } from "@/lib/i18n/server-locale";
 import {
@@ -79,7 +81,7 @@ export async function getHerbs(
     // DB time on the Nano instance.
     let query = supabase
       .from("herbs_public" as never)
-      .select(`${PUBLIC_HERB_COLUMNS}, herb_categories(*)`, {
+      .select(DIRECTORY_CARD_SELECT, {
         count: "estimated",
       })
       .eq("is_published", true)
@@ -204,7 +206,7 @@ export async function getHerbs(
       if (pageIds.length > 0) {
         const { data, error } = await supabase
           .from("herbs_public" as never)
-          .select(`${PUBLIC_HERB_COLUMNS}, herb_categories(*)`)
+          .select(DIRECTORY_CARD_SELECT)
           .eq("is_published", true)
           .in("id", pageIds);
         if (error) {
@@ -461,65 +463,88 @@ export async function getHerbCategories(locale?: string) {
  * `.order("name")` offset so the index is stable. Replaces the old client-side
  * localStorage approach where the banner was never populated and never showed.
  */
+async function fetchDailyHerbForDate(
+  utcDateKey: string,
+  resolvedLocale: string
+): Promise<ActionResponse<{ slug: string; name: string; benefit: string }>> {
+  const supabase = getAnonClient() ?? (await createClient());
+
+  const { count } = await supabase
+    .from("herbs_public" as never)
+    .select("id", { count: "exact", head: true })
+    .eq("is_published", true);
+
+  if (!count || count === 0) {
+    return { success: false, error: "No herbs available" };
+  }
+
+  const parsedDate = new Date(`${utcDateKey}T00:00:00Z`);
+  const startOfYear = Date.UTC(parsedDate.getUTCFullYear(), 0, 0);
+  const dayOfYear = Math.floor(
+    (Date.UTC(
+      parsedDate.getUTCFullYear(),
+      parsedDate.getUTCMonth(),
+      parsedDate.getUTCDate()
+    ) -
+      startOfYear) /
+      86_400_000
+  );
+  const index = dayOfYear % count;
+
+  const { data, error } = await supabase
+    .from("herbs_public" as never)
+    .select("slug, name, description, traditional_uses, translations")
+    .eq("is_published", true)
+    .order("name", { ascending: true })
+    .range(index, index)
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) {
+    logger.error("herbs_get_daily_herb_failed", {
+      error: error instanceof Error ? error.message : JSON.stringify(error),
+    });
+    return { success: false, error: "Failed to fetch daily herb" };
+  }
+
+  const localized = localizeHerb(data as Herb, resolvedLocale);
+  const uses = localized.traditional_uses ?? [];
+  const benefit =
+    uses[0] ||
+    (localized.description
+      ? localized.description
+          .replace(/([.!?])\s/g, "$1\u0000")
+          .split("\u0000")[0]
+      : localized.name);
+
+  return {
+    success: true,
+    data: {
+      slug: localized.slug,
+      name: localized.name,
+      benefit: benefit.slice(0, 120),
+    },
+  };
+}
+
+const getCachedDailyHerb = unstable_cache(
+  async (utcDateKey: string, resolvedLocale: string) =>
+    fetchDailyHerbForDate(utcDateKey, resolvedLocale),
+  ["daily-herb-v1"],
+  { revalidate: 3600, tags: ["daily-herb", "herbs-directory"] }
+);
+
 export async function getDailyHerb(
   locale?: string
 ): Promise<ActionResponse<{ slug: string; name: string; benefit: string }>> {
   try {
-    const supabase = await createClient();
-
-    const { count } = await supabase
-      .from("herbs_public" as never)
-      .select("id", { count: "exact", head: true })
-      .eq("is_published", true);
-
-    if (!count || count === 0) {
-      return { success: false, error: "No herbs available" };
+    const resolvedLocale = locale ?? "en";
+    const utcDateKey = new Date().toISOString().slice(0, 10);
+    try {
+      return await getCachedDailyHerb(utcDateKey, resolvedLocale);
+    } catch {
+      return await fetchDailyHerbForDate(utcDateKey, resolvedLocale);
     }
-
-    const now = new Date();
-    const startOfYear = Date.UTC(now.getUTCFullYear(), 0, 0);
-    const dayOfYear = Math.floor(
-      (Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) -
-        startOfYear) /
-        86_400_000
-    );
-    const index = dayOfYear % count;
-
-    const { data, error } = await supabase
-      .from("herbs_public" as never)
-      .select("slug, name, description, traditional_uses")
-      .eq("is_published", true)
-      .order("name", { ascending: true })
-      .range(index, index)
-      .limit(1)
-      .maybeSingle();
-
-    if (error || !data) {
-      logger.error("herbs_get_daily_herb_failed", {
-        error: error instanceof Error ? error.message : JSON.stringify(error),
-      });
-      return { success: false, error: "Failed to fetch daily herb" };
-    }
-
-    const resolvedLocale = await resolveLocale(locale);
-    const localized = localizeHerb(data as Herb, resolvedLocale);
-    const uses = localized.traditional_uses ?? [];
-    const benefit =
-      uses[0] ||
-      (localized.description
-        ? localized.description
-            .replace(/([.!?])\s/g, "$1\u0000")
-            .split("\u0000")[0]
-        : localized.name);
-
-    return {
-      success: true,
-      data: {
-        slug: localized.slug,
-        name: localized.name,
-        benefit: benefit.slice(0, 120),
-      },
-    };
   } catch (error) {
     logger.error("herbs.getDailyHerb_failed", { error: String(error) });
     return { success: false, error: "Failed to fetch daily herb" };

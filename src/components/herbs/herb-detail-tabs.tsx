@@ -76,8 +76,9 @@ function isTabKey(value: string): value is TabKey {
 
 export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
   const t = useTranslations();
-  const [active, setActive] = useState<TabKey>("overview");
+  const [active, setActive] = useState<TabKey | null>("overview");
   const rootRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   /**
    * Deep links: `#safety` (from the hero's safety summary, or from a shared
@@ -164,26 +165,58 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
 
   return (
     <div ref={rootRef} className="scroll-mt-24">
-      {/* Desktop: tab bar */}
+      {/* Desktop: WAI-ARIA tab bar */}
       <div className="hidden sm:block">
         <div className="sticky top-12 z-30 -mx-4 bg-background/90 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
-            {tabConfig.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => selectTab(tab.key)}
-                aria-pressed={active === tab.key}
-                className={cn(
-                  "relative whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all",
-                  active === tab.key
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                {t(tab.labelKey)}
-              </button>
-            ))}
+          <div
+            role="tablist"
+            aria-label={t("herbTabs.overview")}
+            className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide"
+          >
+            {tabConfig.map((tab, idx) => {
+              const selected = active === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`herb-tab-${tab.key}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls="herb-tab-panel"
+                  tabIndex={selected || (active === null && idx === 0) ? 0 : -1}
+                  onClick={() => selectTab(tab.key)}
+                  onKeyDown={(e) => {
+                    let nextIdx: number | null = null;
+                    if (e.key === "ArrowRight") {
+                      nextIdx = (idx + 1) % tabConfig.length;
+                    } else if (e.key === "ArrowLeft") {
+                      nextIdx = (idx - 1 + tabConfig.length) % tabConfig.length;
+                    } else if (e.key === "Home") {
+                      nextIdx = 0;
+                    } else if (e.key === "End") {
+                      nextIdx = tabConfig.length - 1;
+                    }
+                    if (nextIdx !== null) {
+                      e.preventDefault();
+                      const nextTab = tabConfig[nextIdx];
+                      selectTab(nextTab.key);
+                      tabRefs.current[nextIdx]?.focus();
+                    }
+                  }}
+                  className={cn(
+                    "relative min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all",
+                    selected
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  {t(tab.labelKey)}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -198,14 +231,14 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
                 type="button"
                 onClick={() => {
                   if (isOpen) {
-                    setActive("" as TabKey);
+                    setActive(null);
                   } else {
                     selectTab(tab.key);
                   }
                 }}
                 aria-expanded={isOpen}
                 aria-controls="herb-tab-panel"
-                className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-foreground"
+                className="flex min-h-11 w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-foreground"
               >
                 {t(tab.labelKey)}
                 <ChevronDown
@@ -222,7 +255,12 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
 
       {/* The single content render. Hidden while the mobile accordion is fully collapsed. */}
       {active ? (
-        <div id="herb-tab-panel" className="mt-6 animate-message-in sm:mt-6">
+        <div
+          id="herb-tab-panel"
+          role="tabpanel"
+          aria-labelledby={`herb-tab-${active}`}
+          className="mt-6 animate-message-in sm:mt-6"
+        >
           {data
             ? renderDataPanel(active)
             : tabs?.find((tab) => tab.key === active)?.content}

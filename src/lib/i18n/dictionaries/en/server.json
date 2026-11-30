@@ -6,7 +6,7 @@
     "team": "Our Team",
     "teamText": "Built by a small team passionate about making herbal medicine accessible.",
     "sources": "Our Sources",
-    "sourcesText": "Information sourced from WHO monographs, German Commission E, and peer-reviewed research.",
+    "sourcesText": "Information sourced from Health Canada LNHPD, EMA HMPC, NIH NCCIH, LiverTox, and peer-reviewed PubMed research.",
     "disclaimer": {
       "title": "Medical Disclaimer",
       "text": "HerbAlly provides educational information only. This is not medical advice. Always consult a qualified healthcare provider before using any herbal remedy."
@@ -40,7 +40,7 @@
     "actions": {
       "searchHerbs": "Search Herbs",
       "askInteractions": "Ask About Interactions",
-      "calculateDose": "Calculate Dose"
+      "calculateDose": "Adult Dose Reference"
     }
   },
   "mission": {
@@ -173,8 +173,8 @@
       "title": "How It Works",
       "step1Title": "Search Our Database",
       "step1Desc": "Browse medicinal herbs with detailed profiles including active compounds, traditional uses, safety notes, and clinical research.",
-      "step2Title": "Calculate Reference Doses",
-      "step2Desc": "Use our reference calculator for adults aged 18 and older. It does not provide pediatric doses; consult a qualified pediatric professional for a child or adolescent.",
+      "step2Title": "Check Adult Monograph References",
+      "step2Desc": "Use our adult monograph reference tool for adults aged 18 and older. It never scales pediatric doses; consult a qualified pediatric professional for a child or adolescent.",
       "step3Title": "Consult the Virtual Herbalist",
       "step3Desc": "Ask our AI-powered educational herbalist to walk through database records, cited interactions, and pharmacist discussion questions."
     },
@@ -297,7 +297,7 @@
     "directMonograph": "direct monograph",
     "searchFallback": "search",
     "index": "index",
-    "noMonographNotice": "No direct NIH, EMA, or WHO monograph link is mapped for this herb yet. Use the official registry search links below to inspect primary regulatory records directly.",
+    "noMonographNotice": "No direct NIH, EMA, or Health Canada monograph link is mapped for this herb yet. Use the official registry search links below to inspect primary regulatory records directly.",
     "stubTitle": "No human-written monograph for this herb",
     "stubBody": "This herb does not have a human-authored monograph. The reference material on this page is labelled with how it was produced; see the government sources and PubMed (NIH) primary studies listed below for credible information. Always confirm with a healthcare provider before use."
   },

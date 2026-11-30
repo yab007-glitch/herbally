@@ -1,5 +1,3 @@
-"use client";
-
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { InternalLinkRail } from "@/components/herbs/internal-link-rail";
 import type { LinkHerb } from "@/lib/data/internal-links";

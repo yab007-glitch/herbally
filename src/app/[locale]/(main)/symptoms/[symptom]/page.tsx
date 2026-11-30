@@ -246,7 +246,7 @@ export default async function SymptomDetailPage({ params }: Props) {
               "@type": "ListItem",
               position: idx + 1,
               item: {
-                "@type": "MedicalSubstance",
+                "@type": "DietarySupplement",
                 name: herb.name,
                 alternateName: herb.scientific_name,
                 url: `${siteUrl()}${herbPathPrefix}${herb.slug}`,

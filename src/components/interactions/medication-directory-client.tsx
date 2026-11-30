@@ -161,7 +161,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
                 : "Filter by medication or herb (e.g. warfarin, metformin)..."
             }
             aria-label={fr ? "Filtrer les médicaments" : "Filter medications"}
-            className="h-10 w-full rounded-lg border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 focus:outline-none"
+            className="h-11 w-full rounded-lg border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 focus:outline-none"
           />
         </div>
 
@@ -169,7 +169,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
           <button
             type="button"
             onClick={() => setSortBy(sortBy === "count" ? "az" : "count")}
-            className="rounded-lg border px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            className="inline-flex min-h-11 items-center rounded-lg border px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
           >
             {sortBy === "count"
               ? fr
@@ -191,7 +191,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
           type="button"
           onClick={() => setSeverityFilter("all")}
           className={cn(
-            "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+            "inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
             severityFilter === "all"
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -210,7 +210,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
               type="button"
               onClick={() => setSeverityFilter(sev)}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                "inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
                 severityFilter === sev
                   ? "border-primary bg-primary text-primary-foreground"
                   : cn("hover:opacity-80", SEVERITY_BADGE[sev])
@@ -229,7 +229,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
             type="button"
             onClick={() => setScopeFilter(sc)}
             className={cn(
-              "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+              "inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
               scopeFilter === sc
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-background text-muted-foreground hover:text-foreground"

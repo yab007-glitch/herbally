@@ -201,7 +201,7 @@ export default async function CalculatorPage({
           <div className="divide-y rounded-2xl border">
             {(["1", "2", "3"] as const).map((n) => (
               <details key={n} className="px-4 py-3">
-                <summary className="cursor-pointer font-medium text-foreground">
+                <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground">
                   {t(`calculator.faq.q${n}`)}
                 </summary>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

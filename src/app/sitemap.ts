@@ -15,7 +15,6 @@ import {
 } from "@/lib/interactions/pair-url";
 import { withTimeout } from "@/lib/utils/with-timeout";
 import { publishedGuides } from "@/lib/guides/guides";
-import { hasManualMonograph } from "@/lib/data/monographs";
 
 // Snapshot of last modification time for static pages.
 // Using a stable date prevents misleading Google into thinking
@@ -122,154 +121,6 @@ async function fetchHerbBatch(
     });
     return null;
   }
-}
-
-/**
- * Ids of herbs that carry a published monograph.
- *
- * The page counts a monograph as 400 characters of substance, so the sitemap
- * has to see the same rows. One small read beats embedding `herb_monographs`
- * in every herb batch. A failed read is treated as "no monograph": the sitemap
- * then lists a subset of the indexable pages, which is safe. Listing a page that
- * renders noindex is not — that mismatch is what Google reported 2,711 times as
- * "crawled, currently not indexed".
- */
-async function fetchPublishedMonographIds(
-  supabase: NonNullable<ReturnType<typeof getAnonClient>>,
-  timeoutMs: number
-): Promise<Set<string>> {
-  try {
-    const { data, error } = await withTimeout(
-      supabase
-        .from("herb_monographs")
-        .select("herb_id")
-        .eq("status", "published"),
-      "sitemap_monographs",
-      timeoutMs
-    );
-    if (error) {
-      logger.error("sitemap_monographs_query_error", {
-        error: error.message,
-        code: error.code,
-      });
-      return new Set();
-    }
-    return new Set(
-      (data ?? [])
-        .map((row) => row.herb_id)
-        .filter((id): id is string => typeof id === "string")
-    );
-  } catch (error) {
-    logger.error("sitemap_monographs_query_failed", {
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return new Set();
-  }
-}
-
-/**
- * Slugs carrying an imported regulator excerpt (Health Canada, NCCIH).
- *
- * These used to live in herb_monographs, so the substance score found them through
- * the monograph set. They now live in herb_monograph_sources, one row per source —
- * forgetting this set would silently drop ~120 pages back under the line.
- */
-async function fetchImportedSourceSlugs(
-  supabase: NonNullable<ReturnType<typeof getAnonClient>>,
-  timeoutMs: number
-): Promise<Set<string>> {
-  const slugs = new Set<string>();
-  const pageSize = 1000;
-  let from = 0;
-  try {
-    while (true) {
-      // The generated types predate this table; cast rather than hand-edit them.
-      const loose = supabase as unknown as {
-        from: (t: string) => {
-          select: (c: string) => {
-            range: (
-              a: number,
-              b: number
-            ) => Promise<{
-              data: Array<{ herb_slug?: string }> | null;
-              error: { message?: string; code?: string } | null;
-            }>;
-          };
-        };
-      };
-      const { data, error } = await withTimeout(
-        loose
-          .from("herb_monograph_sources_public")
-          .select("herb_slug")
-          .range(from, from + pageSize - 1),
-        "sitemap_monograph_sources",
-        timeoutMs
-      );
-      if (error) {
-        logger.error("sitemap_source_query_error", {
-          error: error.message,
-          code: error.code,
-          from,
-        });
-        break;
-      }
-      const rows = data ?? [];
-      for (const row of rows) {
-        if (typeof row.herb_slug === "string") slugs.add(row.herb_slug);
-      }
-      if (rows.length < pageSize) break;
-      from += pageSize;
-    }
-  } catch (error) {
-    logger.error("sitemap_source_query_failed", {
-      error: error instanceof Error ? error.message : String(error),
-    });
-  }
-  return slugs;
-}
-
-/**
- * Slugs with a regulator record — the other 300 characters of substance the
- * page counts. ~1,180 rows today, so it pages past PostgREST's 1,000-row cap.
- */
-async function fetchRegulatorySlugs(
-  supabase: NonNullable<ReturnType<typeof getAnonClient>>,
-  timeoutMs: number
-): Promise<Set<string>> {
-  const slugs = new Set<string>();
-  const pageSize = 1000;
-  let from = 0;
-  try {
-    while (true) {
-      const { data, error } = await withTimeout(
-        supabase
-          .from("herb_regulatory_evidence")
-          .select("herb_slug")
-          .range(from, from + pageSize - 1),
-        "sitemap_regulatory",
-        timeoutMs
-      );
-      if (error) {
-        logger.error("sitemap_regulatory_query_error", {
-          error: error.message,
-          code: error.code,
-          from,
-        });
-        break;
-      }
-      const rows = data ?? [];
-      for (const row of rows) {
-        if (typeof row.herb_slug === "string") slugs.add(row.herb_slug);
-      }
-      if (rows.length < pageSize) break;
-      from += pageSize;
-    }
-  } catch (error) {
-    logger.error("sitemap_regulatory_query_failed", {
-      error: error instanceof Error ? error.message : String(error),
-    });
-  }
-  return slugs;
 }
 
 /**
@@ -729,25 +580,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       slug: string;
       updatedAt: string | null;
       hasFr: boolean;
-      hasMonograph: boolean;
-      hasRegulatory: boolean;
     };
     const candidateHerbs: CandidateHerb[] = [];
-    // Symptom hubs are emitted only for symptoms that actually match a
-    // published herb. Four of them (bloodPressure, hormonal, prostate,
-    // diabetes) match nothing, so they were indexable pages whose whole body
-    // was "no herbs found yet" — the soft-404 shape.
-    // The substance inputs the rule needs beyond the herb row itself. Two small
-    // reads, bounded by the same deadline, fetched once for the whole route.
-    const flagsRemainingMs = remainingBudgetMs();
-    const [monographSlugs, sourceSlugs, regulatorySlugs] =
-      flagsRemainingMs > 0
-        ? await Promise.all([
-            fetchPublishedMonographIds(supabase, flagsRemainingMs),
-            fetchImportedSourceSlugs(supabase, flagsRemainingMs),
-            fetchRegulatorySlugs(supabase, flagsRemainingMs),
-          ])
-        : [new Set<string>(), new Set<string>(), new Set<string>()];
 
     let from = 0;
     let batchSize = HERB_BATCH_SIZE;
@@ -780,19 +614,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (herbsBatch.length === 0) break;
 
       for (const herb of herbsBatch) {
-        const hasRegulatory = regulatorySlugs.has(herb.slug);
-        const hasMonograph =
-          monographSlugs.has(herb.id) ||
-          sourceSlugs.has(herb.slug) ||
-          hasManualMonograph(herb.slug);
         const hasFr =
           typeof herb.name_fr === "string" && herb.name_fr.trim().length > 0;
         candidateHerbs.push({
           slug: herb.slug,
           updatedAt: herb.updated_at,
           hasFr,
-          hasMonograph,
-          hasRegulatory,
         });
       }
 
@@ -868,7 +695,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // Owner policy 2026-11-23: advertise every published herb page.
       const lastModified = herb.updatedAt
         ? new Date(herb.updatedAt)
-        : new Date();
+        : STATIC_PAGE_MODIFIED;
       herbPages.push({
         url: `${baseUrl}/herbs/${herb.slug}`,
         lastModified,
@@ -892,7 +719,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const pairPages: MetadataRoute.Sitemap = pairEntries.flatMap((info) => {
       const lastModified = info.updatedAt
         ? new Date(info.updatedAt)
-        : new Date();
+        : STATIC_PAGE_MODIFIED;
       const entries: MetadataRoute.Sitemap = [
         {
           url: `${baseUrl}${info.path}`,
@@ -915,7 +742,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const medicationPages: MetadataRoute.Sitemap = Array.from(
       aggregateMedications(publishedPairs).values()
     ).flatMap((med) => {
-      const lastModified = med.updatedAt ? new Date(med.updatedAt) : new Date();
+      const lastModified = med.updatedAt
+        ? new Date(med.updatedAt)
+        : STATIC_PAGE_MODIFIED;
       const entries: MetadataRoute.Sitemap = [
         {
           url: `${baseUrl}/medications/${med.drugSlug}`,
@@ -939,7 +768,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       string,
       { hasFr: boolean; updatedAt: string | null }
     >();
-    for (const pair of interactionPairs) {
+    for (const pair of publishedPairs) {
       const prev = interactionHerbMap.get(pair.herbSlug);
       const updated =
         pair.updatedAt && (!prev?.updatedAt || pair.updatedAt > prev.updatedAt)
@@ -955,7 +784,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ).flatMap(([slug, info]) => {
       const lastModified = info.updatedAt
         ? new Date(info.updatedAt)
-        : new Date();
+        : STATIC_PAGE_MODIFIED;
       const entries: MetadataRoute.Sitemap = [
         {
           url: `${baseUrl}/interactions/${slug}`,

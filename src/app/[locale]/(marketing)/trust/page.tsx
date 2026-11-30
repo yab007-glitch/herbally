@@ -17,31 +17,40 @@ const WORKFLOW_BADGES = [
     name: "CI Pipeline",
     workflow: "ci.yml",
     label: "CI (Lint, Typecheck, Vitest, PG16 Replay, Chromium & Firefox E2E)",
+    labelFr:
+      "CI (Lint, Typecheck, Vitest, PG16 Replay, E2E Chromium et Firefox)",
   },
   {
     name: "Production Deploy",
     workflow: "deploy.yml",
     label: "Deploy (Self-hosted atomic release + rollback)",
+    labelFr: "Déploiement (Mise en production atomique auto-hébergée + repli)",
   },
   {
     name: "Uptime Watchdog",
     workflow: "uptime-watch.yml",
     label: "Uptime Watchdog (Every 30 min cloud probe)",
+    labelFr: "Surveillance disponibilité (Sonde externe toutes les 30 min)",
   },
   {
     name: "Source & OpenAPI Monitor",
     workflow: "source-monitor.yml",
     label: "Source & OpenAPI Monitor (PubMed retraction & Open Data audit)",
+    labelFr:
+      "Moniteur Sources et OpenAPI (Rétractions PubMed et audit Open Data)",
   },
   {
     name: "OWASP Pentest Suite",
     workflow: "security-pentest.yml",
     label: "OWASP Pentest Suite (22-probe zero-cost live security audit)",
+    labelFr: "Suite Pentest OWASP (22 sondes de sécurité en direct à coût nul)",
   },
   {
     name: "Prod Restore Drill (A10)",
     workflow: "prod-restore-drill.yml",
     label: "Prod Restore Drill (Non-destructive encrypted host backup restore)",
+    labelFr:
+      "Exercice restauration prod (Test non destructif de sauvegarde chiffrée)",
   },
 ] as const;
 
@@ -383,10 +392,10 @@ export default async function TrustCenterPage() {
               </p>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-3 break-all text-xs font-medium">
+          <div className="mt-4 flex flex-wrap gap-2 break-all text-xs font-medium">
             <Link
               href="/open-data"
-              className="font-semibold text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 font-semibold text-primary underline underline-offset-4"
             >
               {fr
                 ? "Portail Open Data (/open-data)"
@@ -395,67 +404,67 @@ export default async function TrustCenterPage() {
             </Link>
             <a
               href="/open-data/catalog.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/catalog.json
             </a>
             <a
               href="/open-data/medications.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/medications.json
             </a>
             <a
               href="/open-data/interactions.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/interactions.json
             </a>
             <a
               href="/open-data/quarantine.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/quarantine.json
             </a>
             <a
               href="/open-data/privacy-manifest.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/privacy-manifest.json
             </a>
             <a
               href="/open-data/review-queue.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/review-queue.json
             </a>
             <a
               href="/open-data/manifest.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/manifest.json (SHA-256)
             </a>
             <a
               href="/embed.js"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /embed.js
             </a>
             <a
               href="/open-data/schema.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/schema.json (OpenAPI 3.1)
             </a>
             <a
               href="/open-data/source-monitor-latest.json"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /open-data/source-monitor-latest.json (A8 Monitor Report)
             </a>
             <a
               href="/.well-known/security.txt"
-              className="text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
             >
               /.well-known/security.txt (RFC 9116)
             </a>
@@ -468,7 +477,7 @@ export default async function TrustCenterPage() {
               href="https://api.github.com/repos/yab007-glitch/herbally/actions/workflows/source-monitor.yml/runs?branch=main&per_page=1"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center py-2 font-mono text-primary underline underline-offset-4"
             >
               Source Monitor (API)
             </a>{" "}
@@ -477,7 +486,7 @@ export default async function TrustCenterPage() {
               href="https://api.github.com/repos/yab007-glitch/herbally/actions/workflows/deploy.yml/runs?branch=main&per_page=1"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center py-2 font-mono text-primary underline underline-offset-4"
             >
               Deploy (API)
             </a>{" "}
@@ -486,7 +495,7 @@ export default async function TrustCenterPage() {
               href="https://api.github.com/repos/yab007-glitch/herbally/actions/workflows/ci.yml/runs?branch=main&per_page=1"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 items-center py-2 font-mono text-primary underline underline-offset-4"
             >
               CI Pipeline (API)
             </a>
@@ -521,7 +530,7 @@ export default async function TrustCenterPage() {
                   actions/workflows/{wf.workflow}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {wf.label}
+                  {fr ? wf.labelFr : wf.label}
                 </span>
               </a>
             ))}

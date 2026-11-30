@@ -87,7 +87,7 @@ export default async function HomePage() {
             <Link
               href="/medications"
               prefetch={false}
-              className="inline-flex min-h-9 items-center gap-1 font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
+              className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
             >
               {locale === "fr"
                 ? "Commencer par mon médicament"
@@ -97,7 +97,7 @@ export default async function HomePage() {
             <Link
               href="/herb-drug-interactions#stack-checker"
               prefetch={false}
-              className="inline-flex min-h-9 items-center gap-1 font-medium text-foreground transition-colors hover:text-primary"
+              className="inline-flex min-h-11 items-center gap-1 font-medium text-foreground transition-colors hover:text-primary"
             >
               {locale === "fr"
                 ? "Vérifier plusieurs plantes"
@@ -107,7 +107,7 @@ export default async function HomePage() {
             <Link
               href="/herbs"
               prefetch={false}
-              className="inline-flex min-h-9 items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex min-h-11 items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
             >
               {t("home.heroButton")} →
             </Link>
