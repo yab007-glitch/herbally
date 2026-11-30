@@ -2,14 +2,18 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "HerbAlly - Your Trusted Guide to Medicinal Herbs",
     short_name: "HerbAlly",
     description:
       "Explore medicinal herbs with cited sources, calculate adult reference dosages, and check drug interactions.",
     start_url: "/",
+    scope: "/",
+    lang: "en",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#16a34a",
+    background_color: "#f7f4ec",
+    theme_color: "#3f5c46",
+    categories: ["health", "medical", "reference", "education"],
     icons: [
       {
         src: "/icon-192.png",
@@ -28,6 +32,32 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
+      },
+    ],
+    shortcuts: [
+      {
+        name: "Interaction Checker",
+        short_name: "Interactions",
+        url: "/herb-drug-interactions",
+        description: "Screen herbs and prescription medications",
+      },
+      {
+        name: "Herb Database",
+        short_name: "Herbs",
+        url: "/herbs",
+        description: "Browse cited botanical safety monographs",
+      },
+      {
+        name: "NPN Decoder",
+        short_name: "NPN Checker",
+        url: "/npn-checker",
+        description: "Look up Health Canada NPN / DIN-HM licences",
+      },
+      {
+        name: "Pre-Surgery Planner",
+        short_name: "Surgery",
+        url: "/surgery-planner",
+        description: "Prepare a pre-surgery supplement review list",
       },
     ],
     // SVG fallback for browsers that prefer vector (e.g. older Safari).

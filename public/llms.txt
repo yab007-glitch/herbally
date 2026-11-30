@@ -32,11 +32,13 @@
 - Méthodologie, niveaux de preuve et transparence éditoriale : https://herbally.app/fr/methodology
 - Portail d'évaluation clinique et suggestions (LinkedIn SSO) : https://herbally.app/fr/clinical-review
 - Centre de sécurité, vérification automatisée et architecture : https://herbally.app/fr/trust
+- Portail Open Data et intégrité SHA-256 : https://herbally.app/fr/open-data
 - Politique de confidentialité (Loi 25 Québec et LPRPDE) : https://herbally.app/fr/privacy
 
 ## Governance, Editorial Policy & Privacy
 
 - Security, Engineering & Automated Verification Center: https://herbally.app/trust
+- Open Data & SHA-256 Integrity Portal: https://herbally.app/open-data
 - Methodology, Evidence Matrix & Live Governance Coverage Counters: https://herbally.app/methodology
 - Editorial Policy, Clinical Governance Charter & Triage SLAs: https://herbally.app/editorial-policy#clinical-governance-protocol
 - Clinical Review Portal (LinkedIn SSO contributor intake): https://herbally.app/clinical-review

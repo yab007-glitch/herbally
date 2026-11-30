@@ -1,4 +1,4 @@
-const CACHE_NAME = "herbally-public-v9";
+const CACHE_NAME = "herbally-public-v10";
 const API_CACHE = "herbally-public-api-v4";
 
 // Core public reference pages to pre-cache on install (EN and FR).
@@ -37,7 +37,7 @@ const PUBLIC_ASSET_PREFIXES = [
 ];
 
 const PUBLIC_PAGE_RE =
-  /^(\/|\/(herbs|symptoms|medications|guides|compare|interactions|herb-drug-interactions|calculator|npn-checker|surgery-planner|widgets|about|faq|methodology|editorial-policy|privacy|terms)(\/.*)?)$/;
+  /^(\/|\/(herbs|symptoms|medications|guides|compare|interactions|herb-drug-interactions|calculator|npn-checker|surgery-planner|widgets|about|faq|methodology|editorial-policy|privacy|terms|trust|open-data|clinical-review|disclaimer|sponsors|contact)(\/.*)?)$/;
 
 function stripLocalePrefix(pathname) {
   if (pathname === "/en" || pathname === "/fr") return "/";
@@ -179,7 +179,27 @@ self.addEventListener("fetch", (event) => {
   const isPublicPage = isAllowlistedPublicPage(url.pathname);
   if (!isAsset && !isPublicPage) return;
 
-  // Public pages (including /herbs/[slug]) & static assets: network-first with cache fallback
+  // Content-hashed Next.js static bundles and icons are safe cache-first with
+  // network fallback for instant offline/repeat loads.
+  if (isAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((response) => {
+          if (isCacheablePublicResponse(response)) {
+            const clone = response.clone();
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // Public pages (including /herbs/[slug]): network-first with cache fallback
   // so deployments never serve stale HTML or mismatched React hydration chunks.
   event.respondWith(
     fetch(event.request)

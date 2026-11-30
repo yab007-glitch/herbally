@@ -122,6 +122,8 @@ export function buildCatalogPayload(
       sourceMonitorLatestJson: `${baseUrl}/open-data/source-monitor-latest.json`,
       securityTxt: `${baseUrl}/.well-known/security.txt`,
       trustCenter: `${baseUrl}/trust`,
+      openDataPortal: `${baseUrl}/open-data`,
+      openDataPortalFr: `${baseUrl}/fr/open-data`,
       interactionChecker: `${baseUrl}/herb-drug-interactions`,
       npnDecoder: `${baseUrl}/npn-checker`,
       widgets: `${baseUrl}/widgets`,

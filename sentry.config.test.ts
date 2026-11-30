@@ -214,3 +214,48 @@ describe.each([
     expect(JSON.stringify(result)).not.toContain(SENTINEL);
   });
 });
+
+describe("server Sentry abortIncoming filter", () => {
+  beforeEach(async () => {
+    vi.resetModules();
+    vi.mocked(Sentry.init).mockClear();
+    await import("./sentry.server.config");
+  });
+
+  it("drops benign Node HTTP abortIncoming disconnects while forwarding real server errors", async () => {
+    const beforeSend = vi.mocked(Sentry.init).mock.calls[0][0]!.beforeSend!;
+    const disconnectEvent = {
+      type: undefined,
+      exception: {
+        values: [
+          {
+            value: "aborted",
+            stacktrace: {
+              frames: [
+                { function: "abortIncoming", filename: "node:_http_server" },
+              ],
+            },
+          },
+        ],
+      },
+    } as unknown as Sentry.ErrorEvent;
+    expect(await beforeSend(disconnectEvent, {})).toBeNull();
+
+    const realErrorEvent = {
+      type: undefined,
+      exception: {
+        values: [
+          {
+            value: "aborted",
+            stacktrace: {
+              frames: [
+                { function: "handleCheckout", filename: "src/app/api/donate" },
+              ],
+            },
+          },
+        ],
+      },
+    } as unknown as Sentry.ErrorEvent;
+    expect(await beforeSend(realErrorEvent, {})).not.toBeNull();
+  });
+});

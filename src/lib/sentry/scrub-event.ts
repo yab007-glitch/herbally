@@ -22,7 +22,40 @@ export type ScrubbableEvent = {
   breadcrumbs?: ScrubbableBreadcrumb[];
   contexts?: Record<string, unknown>;
   transaction?: string;
+  exception?: {
+    values?: Array<{
+      value?: string;
+      stacktrace?: {
+        frames?: Array<{
+          function?: string;
+          filename?: string;
+          module?: string;
+        }>;
+      };
+    }>;
+  };
 };
+
+/**
+ * True when an HTTP client disconnects mid-request on Node.js (`abortIncoming`
+ * in `node:_http_server` raising `Error: aborted`, HERBALLY-X). Dropping this
+ * benign transport disconnect keeps Sentry focused on actionable defects.
+ */
+export function isAbortedHttpIncoming(event: ScrubbableEvent): boolean {
+  const values = event.exception?.values;
+  if (!Array.isArray(values)) return false;
+  return values.some((ex) => {
+    if (ex?.value !== "aborted") return false;
+    const frames = ex.stacktrace?.frames;
+    if (!Array.isArray(frames)) return false;
+    return frames.some(
+      (f) =>
+        f?.function === "abortIncoming" ||
+        f?.filename === "node:_http_server" ||
+        f?.module === "node:_http_server"
+    );
+  });
+}
 
 export const CLIENT_IGNORE_ERRORS: (string | RegExp)[] = [
   // Unactionable rejections injected by embedded Chromium (CEF/.NET) clients
