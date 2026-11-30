@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildConsultationBriefJson,
   formatConsultationBriefText,
   formatSinglePairPharmacistQuestions,
 } from "../consultation-brief";
@@ -199,6 +200,13 @@ describe("formatSinglePairPharmacistQuestions", () => {
     expect(frConflict).toContain("Contre-indiqué");
     expect(frConflict).not.toContain("contraindicated");
     expect(frConflict).not.toContain("Source primaire");
+
+    // No spurious blank lines inside an individual numbered conflict record block
+    const entry2 = enConflict.slice(
+      enConflict.indexOf("2. Sage + Carbamazepine"),
+      enConflict.indexOf("3. Sage + Phenytoin")
+    );
+    expect(entry2.trimEnd()).not.toContain("\n\n");
   });
 });
 
@@ -442,5 +450,92 @@ describe("formatConsultationBriefText", () => {
     );
     const timestampIdx = cleanText.indexOf("Generated (UTC):");
     expect(warnIdx).toBeGreaterThan(timestampIdx);
+  });
+
+  it("includes preparationContext, withheld pairs, conflict counts, and conflict mechanisms/sources in brief exports", () => {
+    const input = {
+      checkedAt: "2026-11-30T14:00:00.000Z",
+      locale: "en" as const,
+      preparationContextLabel: "Concentrated extract / capsule",
+      herbs: [
+        {
+          input: "Sage",
+          found: true,
+          slug: "sage",
+          name: "Sage",
+          scientificName: "Salvia officinalis",
+          pairCount: 1,
+        },
+      ],
+      drugs: ["Phenytoin", "Warfarin"],
+      summary: {
+        totalCombinations: 2,
+        matchedCount: 0,
+        conflictCount: 1,
+        withheldCount: 1,
+        unrecordedCount: 0,
+        highestSeverity: "severe" as const,
+      },
+      matches: [],
+      conflicts: [
+        {
+          herbInput: "Sage",
+          herbSlug: "sage",
+          herbName: "Sage",
+          drugInput: "Phenytoin",
+          drugSlug: "phenytoin",
+          pairUrl: "/interactions/sage/phenytoin",
+          records: [
+            {
+              herbInput: "Sage",
+              herbSlug: "sage",
+              herbName: "Sage",
+              drugInput: "Phenytoin",
+              drugName: "Phenytoin",
+              drugSlug: "phenytoin",
+              severity: "severe" as const,
+              description: "Seizure threshold warning.",
+              mechanism: "Thujone neurotoxicity",
+              evidenceLevel: "limited",
+              source: "EMA HMPC",
+              sourceUrl: "https://example.org/ema-sage",
+              pairUrl: "/interactions/sage/phenytoin",
+              publicationStatus: "quarantined_collision",
+            },
+          ],
+        },
+      ],
+      withheld: [
+        {
+          herbInput: "Sage",
+          herbSlug: "sage",
+          herbName: "Sage",
+          drugInput: "Warfarin",
+          status: "withheld" as const,
+          reason: "retracted_hold" as const,
+        },
+      ],
+      unrecorded: [],
+      stackAlerts: [],
+    };
+
+    const text = formatConsultationBriefText(input, "en");
+    expect(text).toContain("Conflicts: 1");
+    expect(text).toContain("Mechanism: Thujone neurotoxicity");
+    expect(text).toContain("Source: EMA HMPC (https://example.org/ema-sage)");
+    expect(text).toContain("WITHHELD PAIRS");
+    expect(text).toContain("Sage + Warfarin");
+
+    const json = buildConsultationBriefJson(input, "en");
+    expect(json.preparationContext).toBe("Concentrated extract / capsule");
+    expect(json.withheldRetractedCount).toBe(1);
+    expect(json.withheldPairs).toEqual([
+      {
+        herbName: "Sage",
+        drugInput: "Warfarin",
+        status: "withheld",
+        reason: "retracted_hold",
+      },
+    ]);
   });
 });

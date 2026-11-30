@@ -23,7 +23,7 @@ export const SURGERY_HERB_RULES: SurgeryHerbRule[] = [
     enRationale:
       "Inhibits platelet aggregation irreversibly via ajoene and allicin derivatives; perioperative clinical guidance commonly advises reviewing concentrated garlic supplements at least 7 days pre-op.",
     frRationale:
-      "Inhibe l'agrégation plaquettaire de manière prolongée (ajoène/allicine) ; il est généralement conseillé d'arrêter les suppléments concentrés au moins 7 jours avant l'opération.",
+      "Inhibe l'agrégation plaquettaire de manière prolongée (ajoène/allicine) ; les recommandations périopératoires suggèrent généralement d'évaluer les suppléments concentrés d'ail avec l'équipe chirurgicale au moins 7 jours avant l'opération.",
   },
   {
     slug: "ginkgo-biloba",
@@ -304,18 +304,60 @@ export function getSurgeryRuleSource(slug: string): SurgeryRuleSource {
   return RULE_SOURCES[slug] ?? DEFAULT_PERIOP_SOURCE;
 }
 
+function normalizeSurgeryTokens(value: string): {
+  phrase: string;
+  tokens: string[];
+} {
+  const phrase = value
+    .trim()
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9à-ÿ]+/gi, " ")
+    .trim();
+  return {
+    phrase,
+    tokens: phrase ? phrase.split(/\s+/) : [],
+  };
+}
+
 /** Match user free-text herb list against perioperative anesthesia/surgical review rules. */
 export function matchSurgeryHerb(input: string): SurgeryHerbRule | null {
-  const norm = input.trim().toLowerCase();
-  if (!norm) return null;
+  const { phrase, tokens } = normalizeSurgeryTokens(input);
+  if (!phrase || phrase.length < 2) return null;
+
   for (const rule of SURGERY_HERB_RULES) {
-    if (
-      rule.slug === norm ||
-      rule.aliases.some(
-        (a) => norm === a || norm.includes(a) || a.includes(norm)
-      )
-    ) {
-      return rule;
+    const candidates = [rule.slug, rule.enName, rule.frName, ...rule.aliases];
+    for (const candidate of candidates) {
+      const normalized = normalizeSurgeryTokens(candidate);
+      if (!normalized.phrase) continue;
+      // 1. Exact phrase match (handles short aliases like "ail", "epa", "dha" cleanly)
+      if (
+        phrase === normalized.phrase ||
+        input.trim().toLowerCase() === candidate
+      ) {
+        return rule;
+      }
+      // 2. Multi-word input contains a full word-bounded alias (e.g., "garlic extract" -> "garlic")
+      if (
+        normalized.tokens.length === 1 &&
+        tokens.includes(normalized.tokens[0])
+      ) {
+        return rule;
+      }
+      if (
+        normalized.tokens.length > 1 &&
+        ` ${phrase} `.includes(` ${normalized.phrase} `)
+      ) {
+        return rule;
+      }
+      // 3. Whole-word prefix match only for unambiguous >= 4-char queries (e.g., "gink" -> "ginkgo")
+      if (
+        phrase.length >= 4 &&
+        tokens.length === 1 &&
+        normalized.tokens.some((tok) => tok.startsWith(phrase))
+      ) {
+        return rule;
+      }
     }
   }
   return null;

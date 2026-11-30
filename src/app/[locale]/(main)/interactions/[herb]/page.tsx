@@ -56,7 +56,7 @@ export async function generateStaticParams() {
 type Props = { params: Promise<{ herb: string }> };
 
 const loadHerbAndPairs = cache(async (herbSlug: string, locale: string) => {
-  const [herbResult, pairs] = await Promise.all([
+  const [herbResult, rawPairs] = await Promise.all([
     getHerbBySlug(herbSlug, { locale, skipCookies: true }),
     getHerbPairs(herbSlug, locale).catch((err) => {
       if (err instanceof InteractionDataUnavailableError && isStubSupabase()) {
@@ -65,6 +65,9 @@ const loadHerbAndPairs = cache(async (herbSlug: string, locale: string) => {
       throw err;
     }),
   ]);
+  const pairs = rawPairs.filter(
+    (p) => p.publicationStatus !== "retracted_hold"
+  );
   return { herbResult, pairs };
 });
 

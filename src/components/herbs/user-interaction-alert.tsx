@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { checkUserMedicationInteractions } from "@/lib/actions/profile";
 import { SafetyAlert } from "@/components/herbs/safety-alert";
+import { formatInteractionSeverity } from "@/lib/interactions/format-display";
+import type { InteractionSeverity } from "@/lib/interactions/pairs";
 
 /**
  * Renders a personalized drug-interaction warning at the top of the herb
@@ -22,6 +24,7 @@ import { SafetyAlert } from "@/components/herbs/safety-alert";
  */
 export function UserInteractionAlert({ herbSlug }: { herbSlug: string }) {
   const t = useTranslations();
+  const locale = useLocale() === "fr" ? "fr" : "en";
   const [state, setState] = useState<{
     interactions: Array<{
       drug_name: string;
@@ -33,8 +36,15 @@ export function UserInteractionAlert({ herbSlug }: { herbSlug: string }) {
   } | null>(null);
 
   useEffect(() => {
+    // Skip Server Action POST for anonymous visitors with no Supabase auth cookie
+    if (
+      typeof document === "undefined" ||
+      !/(?:^|;\s*)sb-[^=;]+-auth-token/.test(document.cookie)
+    ) {
+      return;
+    }
     let cancelled = false;
-    checkUserMedicationInteractions(herbSlug)
+    checkUserMedicationInteractions(herbSlug, locale)
       .then((res) => {
         if (cancelled) return;
         if (res.success && res.data && res.data.interactions.length > 0) {
@@ -47,7 +57,7 @@ export function UserInteractionAlert({ herbSlug }: { herbSlug: string }) {
     return () => {
       cancelled = true;
     };
-  }, [herbSlug]);
+  }, [herbSlug, locale]);
 
   if (!state || state.interactions.length === 0) return null;
 
@@ -64,7 +74,13 @@ export function UserInteractionAlert({ herbSlug }: { herbSlug: string }) {
       <ul className="list-disc space-y-1 pl-5">
         {state.interactions.map((ix) => (
           <li key={ix.drug_name}>
-            <span className="font-semibold capitalize">{ix.severity}:</span>{" "}
+            <span className="font-semibold capitalize">
+              {formatInteractionSeverity(
+                ix.severity as InteractionSeverity,
+                locale
+              )}
+              :
+            </span>{" "}
             {ix.drug_name} — {ix.description}
           </li>
         ))}

@@ -20,6 +20,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { withTimeout } from "@/lib/utils/with-timeout";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 import {
   isOllamaCloudConfigured,
   getOllamaCloudModel,
@@ -333,6 +334,9 @@ async function collectAnswer(
 }
 
 export async function POST(request: NextRequest) {
+  const originBlocked = assertSameOrigin(request);
+  if (originBlocked) return originBlocked;
+
   // In-route rate limiting as a defense-in-depth fallback in case the
   // proxy-level rate limiter is bypassed. Anonymous callers are capped lower
   // (8/min, 40/day) than verified authenticated users (20/min, 150/day).
@@ -367,7 +371,11 @@ export async function POST(request: NextRequest) {
       { error: "Too many requests. Please try again later." },
       {
         status: 429,
-        headers: { "Retry-After": "60", "X-RateLimit-Remaining": "0" },
+        headers: {
+          "Cache-Control": "private, no-store",
+          "Retry-After": "60",
+          "X-RateLimit-Remaining": "0",
+        },
       }
     );
   }
@@ -377,7 +385,11 @@ export async function POST(request: NextRequest) {
       { error: "Daily message limit reached. Please come back tomorrow." },
       {
         status: 429,
-        headers: { "Retry-After": "3600", "X-RateLimit-Remaining": "0" },
+        headers: {
+          "Cache-Control": "private, no-store",
+          "Retry-After": "3600",
+          "X-RateLimit-Remaining": "0",
+        },
       }
     );
   }
@@ -388,12 +400,12 @@ export async function POST(request: NextRequest) {
     if (bodyResult.reason === "too_large") {
       return NextResponse.json(
         { error: "Request body too large" },
-        { status: 413 }
+        { status: 413, headers: { "Cache-Control": "private, no-store" } }
       );
     }
     return NextResponse.json(
       { error: "Invalid request body" },
-      { status: 400 }
+      { status: 400, headers: { "Cache-Control": "private, no-store" } }
     );
   }
   const raw = bodyResult.data;
@@ -419,7 +431,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Invalid request body" },
-      { status: 400 }
+      { status: 400, headers: { "Cache-Control": "private, no-store" } }
     );
   }
 
@@ -494,7 +506,7 @@ export async function POST(request: NextRequest) {
     logger.error("api_chat_key_missing");
     return NextResponse.json(
       { error: "AI service is not configured. Please contact support." },
-      { status: 503 }
+      { status: 503, headers: { "Cache-Control": "private, no-store" } }
     );
   }
   const primaryModel = getOllamaCloudModel();
@@ -588,6 +600,7 @@ export async function POST(request: NextRequest) {
         status: 200,
         headers: {
           "content-type": "text/plain; charset=utf-8",
+          "Cache-Control": "private, no-store",
           "X-HerbAlly-Answer-Status":
             guardedHit.verdict === "block" ? "blocked" : "complete",
           "X-HerbAlly-Answer-Reason": "cache",
@@ -683,7 +696,10 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json(
       { error: userMessage },
-      { status: status === 429 ? 429 : 500 }
+      {
+        status: status === 429 ? 429 : 500,
+        headers: { "Cache-Control": "private, no-store" },
+      }
     );
   }
 
@@ -721,7 +737,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json(
       { error: EMPTY_ANSWER_ERROR[answerLocale] },
-      { status: 502 }
+      { status: 502, headers: { "Cache-Control": "private, no-store" } }
     );
   }
 
@@ -815,7 +831,7 @@ export async function POST(request: NextRequest) {
   return new Response(stream, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-cache",
+      "Cache-Control": "private, no-store",
       // Truthful because the answer was collected before the response was
       // constructed: "complete" means the upstream proved it finished.
       "X-HerbAlly-Answer-Status": answerStatus,

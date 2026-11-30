@@ -1,11 +1,25 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { getClientIP } from "@/lib/utils/client-ip";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store",
 } as const;
 
 export async function GET(request: NextRequest) {
+  const { success } = await rateLimit(
+    rateLimitKey("auth-me", getClientIP(request)),
+    60,
+    60_000
+  );
+  if (!success) {
+    return NextResponse.json(
+      { user: null, error: "Too many requests" },
+      { status: 429, headers: { ...NO_STORE_HEADERS, "Retry-After": "60" } }
+    );
+  }
+
   const hasAuthCookie = request.cookies
     .getAll()
     .some((c) => /^sb-.*-auth-token/.test(c.name) && Boolean(c.value));

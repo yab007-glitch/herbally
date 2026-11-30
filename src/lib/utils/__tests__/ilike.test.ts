@@ -35,4 +35,8 @@ describe("sanitizeFilterValue — L2 PostgREST .or() filter injection", () => {
     expect(sanitized).toBe("Warfarin Coumadin");
     expect(sanitized).toContain("Warfarin");
   });
+
+  it('strips PostgREST wildcard * and quote " metacharacters', () => {
+    expect(sanitizeFilterValue('ginger*,"root"')).toBe("gingerroot");
+  });
 });

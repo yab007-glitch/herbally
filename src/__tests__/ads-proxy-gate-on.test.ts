@@ -39,9 +39,25 @@ describe("proxy — CSP with the launch gate on", () => {
     }
   );
 
-  it("grants them on the internal /en pass as well", async () => {
+  it("grants them on the internal /en pass as well and rejects spoofed header tokens", async () => {
+    // A caller spoofing x-herbally-internal-locale: "1" must be redirected cleanly (308), not trusted.
+    const spoofedRes = await fetchPath("/en/herbs/ginger", {
+      "x-herbally-internal-locale": "1",
+    });
+    expect(spoofedRes.status).toBe(308);
+
+    // Genuine internal rewrite mints the per-process token on the rewritten request headers.
+    const rewriteRes = await fetchPath("/herbs/ginger");
+    const internalToken = rewriteRes.headers.get(
+      "x-middleware-request-x-herbally-internal-locale"
+    );
+    expect(internalToken).toBeTruthy();
+    expect(internalToken).not.toBe("1");
+
     const csp = cspOf(
-      await fetchPath("/en/herbs/ginger", { "x-herbally-internal-locale": "1" })
+      await fetchPath("/en/herbs/ginger", {
+        "x-herbally-internal-locale": internalToken!,
+      })
     );
     expect(csp).toContain("https://pagead2.googlesyndication.com");
   });

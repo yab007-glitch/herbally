@@ -482,6 +482,8 @@
     "medicationRemoved": "Medication removed",
     "calculationSaved": "Calculation saved to history",
     "saveCalculation": "Save calculation to history",
+    "saveConsent": "I consent to store this adult reference calculation (18+)",
+    "saveCalculationFailed": "Could not save calculation",
     "signInToSave": "Sign in to save your calculations across devices."
   }
 }

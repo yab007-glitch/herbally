@@ -99,23 +99,23 @@ export function SurgeryPlannerClient() {
     setSurgeryDate(defaultSurgeryDateIso());
     setItems([
       {
-        name: "Ginkgo Biloba",
+        name: fr ? "Ginkgo biloba" : "Ginkgo Biloba",
         preparation: fr
           ? "Extrait standardisé 50:1"
           : "Standardized extract 50:1",
-        dose: "120 mg / day",
+        dose: fr ? "120 mg / jour" : "120 mg / day",
         lastUsed: "",
       },
       {
-        name: "Garlic",
+        name: fr ? "Ail" : "Garlic",
         preparation: fr ? "Gélule ail vieilli" : "Aged garlic capsule",
-        dose: "600 mg / day",
+        dose: fr ? "600 mg / jour" : "600 mg / day",
         lastUsed: "",
       },
       {
-        name: "Valerian",
+        name: fr ? "Valériane" : "Valerian",
         preparation: fr ? "Infusion" : "Tea infusion",
-        dose: "1 cup evening",
+        dose: fr ? "1 tasse le soir" : "1 cup evening",
         lastUsed: "",
       },
     ]);
@@ -131,11 +131,16 @@ export function SurgeryPlannerClient() {
       ),
     [unknownOrUrgent, surgeryDate, herbNames]
   );
+  const isPastSurgeryDate =
+    plan !== null &&
+    !plan.isUnknownOrUrgent &&
+    plan.daysUntilSurgery !== null &&
+    plan.daysUntilSurgery < 0;
   const generatedIso = new Date().toISOString().slice(0, 10);
 
   return (
     <div className="space-y-6">
-      <div className="print-sheet rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <div className="no-print rounded-2xl border border-border bg-card p-5 sm:p-6">
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <label
@@ -344,6 +349,15 @@ export function SurgeryPlannerClient() {
             {fr ? "Charger un exemple de liste" : "Load example checklist"}
           </Button>
         </div>
+      ) : isPastSurgeryDate ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-destructive/40 bg-destructive/5 p-5 text-sm text-destructive sm:p-6"
+        >
+          {fr
+            ? "La date d'intervention sélectionnée est déjà passée. Choisissez aujourd'hui ou une date future (ou cochez « Date inconnue / chirurgie urgente »)."
+            : 'The selected surgery date is in the past. Please choose today or a future date (or check "Date unknown / urgent procedure").'}
+        </div>
       ) : (
         <div className="print-sheet space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -359,7 +373,7 @@ export function SurgeryPlannerClient() {
                     ? `Chirurgie urgente / date non fixée · Généré le ${generatedIso} — montrez cette liste immédiatement à l'équipe chirurgicale`
                     : `Unknown / urgent procedure date · Generated ${generatedIso} — disclose directly to your surgical/anesthesia team`
                   : fr
-                    ? `Intervention le ${surgeryDate} (${plan.daysUntilSurgery} jours restants) · Généré le ${generatedIso}`
+                    ? `Intervention le ${surgeryDate} (${plan.daysUntilSurgery} ${plan.daysUntilSurgery === 1 ? "jour restant" : "jours restants"}) · Généré le ${generatedIso}`
                     : `Surgery date: ${surgeryDate} (${plan.daysUntilSurgery} day${plan.daysUntilSurgery === 1 ? "" : "s"} from today) · Generated ${generatedIso}`}
               </p>
             </div>

@@ -597,11 +597,8 @@ async function checkMigrationFiles() {
     if (content.includes("DELETE FROM") && !content.includes("WHERE")) {
       console.log(`  ⚠️  ${file}: Contains DELETE FROM without WHERE clause`);
     }
-    if (
-      /^00(097|098|099|099b|100|101|102|103|104|105|106|107|108|109|110|111)/.test(
-        file
-      )
-    ) {
+    const migrationNum = Number.parseInt(file.match(/^(\d+)/)?.[1] ?? "0", 10);
+    if (migrationNum >= 97) {
       const noComments = content
         .replace(/--[^\n]*/g, "")
         .replace(/\/\*[\s\S]*?\*\//g, "");

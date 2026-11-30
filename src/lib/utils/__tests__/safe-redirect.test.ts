@@ -26,11 +26,13 @@ describe("safeNextPath — open-redirect defense for auth callback / login retur
     expect(safeNextPath("/\\evil.com")).toBe("/");
     // URL-encoded: /%5Cevil.com → server decodes to /\evil.com → reject.
     expect(safeNextPath("/%5Cevil.com")).toBe("/");
-    // Note: /%255Cevil.com is NOT an attack — browsers single-decode Location
-    // headers, so %25→% and the result is the literal three chars "%5C" in
-    // the path. No re-decode happens, so no normalization to //evil.com.
-    // Double-encoded forms are safe; the test above for /%5Cevil.com already
-    // covers the real attack.
+    // Double-encoded variants are rejected defensively before downstream hops.
+    expect(safeNextPath("/%255Cevil.com")).toBe("/");
+    expect(safeNextPath("/%252F%252Fevil.com")).toBe("/");
+    // ASCII control characters (tabs, newlines, NUL) are rejected.
+    expect(safeNextPath("/%09/evil.com")).toBe("/");
+    expect(safeNextPath("/\tevil.com")).toBe("/");
+    expect(safeNextPath("/%0d%0aSet-Cookie:%20x=1")).toBe("/");
     // /\\evil.com — double backslash (server-side, no encoding)
     expect(safeNextPath("/\\\\evil.com")).toBe("/");
   });

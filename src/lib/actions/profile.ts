@@ -844,7 +844,8 @@ export async function updateGardenNote(
 // ─── Interaction Check for User's Medications ─────────────────────
 
 export async function checkUserMedicationInteractions(
-  herbSlug: string
+  herbSlug: string,
+  locale: "en" | "fr" = "en"
 ): Promise<
   ActionResponse<{
     interactions: Array<{
@@ -908,11 +909,30 @@ export async function checkUserMedicationInteractions(
     if (!herb) return { success: false, error: "Herb not found" };
     const resolvedHerbId = (herb as { id: string }).id;
 
-    // Get all drug interactions for this herb
-    const { data: interactions, error: interactionsError } = await supabase
-      .from("drug_interactions")
-      .select("drug_name, severity, description, mechanism")
-      .eq("herb_id", resolvedHerbId);
+    // Get non-retracted drug interactions for this herb
+    const { data: interactions, error: interactionsError } = await (
+      supabase.from("drug_interactions") as unknown as {
+        select: (cols: string) => {
+          eq: (
+            col: string,
+            val: string
+          ) => {
+            neq: (
+              col: string,
+              val: string
+            ) => Promise<{
+              data: unknown[] | null;
+              error: { message: string } | null;
+            }>;
+          };
+        };
+      }
+    )
+      .select(
+        "drug_name, severity, description, mechanism, publication_status, translations"
+      )
+      .eq("herb_id", resolvedHerbId)
+      .neq("publication_status", "retracted_hold");
 
     if (interactionsError) {
       logger.error("checkUserMedicationInteractions_interactions_failed", {
@@ -930,16 +950,39 @@ export async function checkUserMedicationInteractions(
         },
       };
 
-    // Filter interactions to those matching the user's medications. The seed
-    // drug_interactions rows carry rxcui = NULL (migration 00016), so RxCUI
-    // matching is impossible; this uses token-based matching + a curated
-    // brand↔generic↔class synonym map (see src/lib/utils/drug-match.ts). The old
-    // bidirectional String.includes() produced false negatives ("birth control"
-    // vs "Oral Contraceptives") and false positives ("na" matching anything
-    // containing "na"). Over-warning is the safe direction for a checker.
-    const matched = interactions.filter((ix) =>
-      meds.some((m) => matchDrugQueryUnified(m.drug_name, ix.drug_name))
-    );
+    type IxRow = {
+      drug_name: string;
+      severity: string;
+      description: string;
+      mechanism: string | null;
+      publication_status?: string | null;
+      translations?: {
+        fr?: {
+          drug_name?: string;
+          description?: string;
+          mechanism?: string | null;
+        };
+      } | null;
+    };
+
+    // Filter interactions to those matching the user's medications, excluding any
+    // retracted_hold records and applying French translations when requested.
+    const matched = (interactions as unknown as IxRow[])
+      .filter(
+        (ix) =>
+          ix.publication_status !== "retracted_hold" &&
+          meds.some((m) => matchDrugQueryUnified(m.drug_name, ix.drug_name))
+      )
+      .map((ix) => {
+        const frTrans = locale === "fr" ? ix.translations?.fr : undefined;
+        return {
+          drug_name: frTrans?.drug_name?.trim() || ix.drug_name,
+          severity: ix.severity,
+          description: frTrans?.description?.trim() || ix.description,
+          mechanism:
+            frTrans?.mechanism !== undefined ? frTrans.mechanism : ix.mechanism,
+        };
+      });
 
     return {
       success: true,

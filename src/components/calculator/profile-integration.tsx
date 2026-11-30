@@ -169,11 +169,11 @@ export function SaveCalcButton({
         setSavedKey(requestKey);
         toast.success(t("profile.calculationSaved"));
       } else {
-        toast.error(res.error || "Could not save calculation");
+        toast.error(res.error || t("profile.saveCalculationFailed"));
       }
     } catch {
       if (activeSnapshotKeyRef.current === requestKey) {
-        toast.error("Could not save calculation");
+        toast.error(t("profile.saveCalculationFailed"));
       }
     } finally {
       inFlightRef.current = false;

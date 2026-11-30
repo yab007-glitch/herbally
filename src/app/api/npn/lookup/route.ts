@@ -108,7 +108,10 @@ export async function GET(request: NextRequest) {
     }
 
     const licence = licences[0];
-    const lnhpdId = licence.lnhpd_id;
+    const lnhpdId = Number(licence.lnhpd_id);
+    if (!Number.isFinite(lnhpdId) || lnhpdId <= 0) {
+      throw new Error("Missing valid lnhpd_id in LNHPD productlicence payload");
+    }
 
     const [ingredientsRes, purposesRes, risksRes, dosesRes, nonMedicinalRes] =
       await Promise.allSettled([
@@ -324,6 +327,7 @@ export async function GET(request: NextRequest) {
           "Cache-Control": partial
             ? "no-store"
             : "public, s-maxage=3600, stale-while-revalidate=86400",
+          Vary: "x-locale",
         },
       }
     );

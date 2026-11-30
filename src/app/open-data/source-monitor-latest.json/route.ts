@@ -4,7 +4,7 @@ import {
 } from "@/lib/open-data/builders";
 import reportPayload from "@/lib/open-data/source-monitor-latest.json";
 
-export const revalidate = 60;
+export const revalidate = 900;
 
 const GITHUB_API_BASE =
   "https://api.github.com/repos/yab007-glitch/herbally/actions/workflows";
@@ -24,14 +24,18 @@ async function fetchLatestWorkflowRun(
   workflowFile: string
 ): Promise<WorkflowRunSummary | null> {
   try {
+    const headers: Record<string, string> = {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "HerbAlly-TrustCenter/1.0 (+https://herbally.app/trust)",
+    };
+    const ghToken = process.env.GITHUB_TOKEN?.trim();
+    if (ghToken) {
+      headers.Authorization = `Bearer ${ghToken}`;
+    }
     const res = await fetch(
       `${GITHUB_API_BASE}/${workflowFile}/runs?branch=main&status=completed&per_page=1`,
       {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "User-Agent":
-            "HerbAlly-TrustCenter/1.0 (+https://herbally.app/trust)",
-        },
+        headers,
         signal: AbortSignal.timeout(3_000),
       }
     );

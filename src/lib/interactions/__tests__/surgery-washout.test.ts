@@ -29,6 +29,23 @@ describe("surgery washout planner", () => {
     expect(plan!.unmatched).toEqual(["Unknown Tea"]);
   });
 
+  it("does not false-positive match substrings like ashwagandha->dha or horsetail->ail or short fragments", () => {
+    expect(matchSurgeryHerb("ashwagandha")).toBeNull();
+    expect(matchSurgeryHerb("horsetail")).toBeNull();
+    expect(matchSurgeryHerb("st")).toBeNull();
+    expect(matchSurgeryHerb("ea")).toBeNull();
+    expect(matchSurgeryHerb("dha")?.slug).toBe("omega3-cardiovasc");
+    expect(matchSurgeryHerb("ail")?.slug).toBe("garlic");
+    expect(matchSurgeryHerb("aged garlic extract")?.slug).toBe("garlic");
+  });
+
+  it("uses non-directive surgical review wording for EN and FR garlic rationale", () => {
+    const garlic = matchSurgeryHerb("garlic");
+    expect(garlic).not.toBeNull();
+    expect(garlic!.frRationale).not.toMatch(/\bd'arrêter\b/i);
+    expect(garlic!.frRationale).toMatch(/d'évaluer.*équipe chirurgicale/i);
+  });
+
   it("returns null on malformed dates", () => {
     expect(buildSurgeryWashoutPlan("not-a-date", ["garlic"])).toBeNull();
   });

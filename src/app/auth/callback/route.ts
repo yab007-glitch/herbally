@@ -4,6 +4,8 @@ import { migrateGuestData } from "@/lib/actions/guest-migration";
 import { safeNextPath } from "@/lib/utils/safe-redirect";
 import { siteUrl } from "@/lib/seo/site-url";
 import { logger } from "@/lib/utils/logger";
+import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { getClientIP } from "@/lib/utils/client-ip";
 
 /**
  * Supabase auth callback (PKCE). Email confirmation and password-reset links
@@ -11,6 +13,21 @@ import { logger } from "@/lib/utils/logger";
  * to a safe in-app path (`next` query param, default `/`).
  */
 export async function GET(request: Request) {
+  const rl = await rateLimit(
+    rateLimitKey("auth-callback", getClientIP(request)),
+    20,
+    60_000
+  );
+  if (!rl.success) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      {
+        status: 429,
+        headers: { "Cache-Control": "private, no-store", "Retry-After": "60" },
+      }
+    );
+  }
+
   const url = new URL(request.url);
   const configuredOrigin =
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||

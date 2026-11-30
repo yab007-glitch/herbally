@@ -41,6 +41,13 @@ import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 
 const unitOptions = ["mg", "ml", "g", "drops"] as const;
 
+const MAX_PLAUSIBLE_ADULT_DOSE: Record<(typeof unitOptions)[number], number> = {
+  mg: 100_000,
+  g: 1_000,
+  ml: 1_000,
+  drops: 1_000,
+};
+
 type PrefillData = {
   herbName: string;
   adultDose: string;
@@ -72,6 +79,7 @@ interface CalculationSnapshot {
   ageYears: number | null;
   heightCm: number | null;
   formula: FormulaKey;
+  isMonographOrigin: boolean;
 }
 
 export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
@@ -83,6 +91,9 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
   const [adultDose, setAdultDose] = useState(prefill?.adultDose ?? "");
   const [doseUnit, setDoseUnit] = useState<(typeof unitOptions)[number]>(
     prefill?.doseUnit ?? "mg"
+  );
+  const [isMonographDoseActive, setIsMonographDoseActive] = useState(
+    Boolean(prefill?.verified && prefill.adultDose.trim() !== "")
   );
   const [ageYears, setAgeYears] = useState("");
   const selectedFormula: FormulaKey = "adult_reference";
@@ -160,10 +171,19 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
       return;
     }
 
-    // 3) Validate positive finite adult reference dose
+    // 3) Validate positive finite adult reference dose & plausibility upper bound
     const dose = parseFloat(adultDose);
+    const maxDose = MAX_PLAUSIBLE_ADULT_DOSE[doseUnit];
     if (!Number.isFinite(dose) || dose <= 0) {
       setError(t("calculator.errors.invalidDose"));
+      return;
+    }
+    if (dose > maxDose) {
+      setError(
+        locale === "fr"
+          ? `La dose adulte saisie (${dose} ${unitLabel(doseUnit)}) dépasse le maximum plausible (${maxDose.toLocaleString("fr-CA")} ${unitLabel(doseUnit)}). Vérifiez l'unité et l'étiquette.`
+          : `Entered adult dose (${dose} ${unitLabel(doseUnit)}) exceeds the plausible maximum (${maxDose.toLocaleString("en-CA")} ${unitLabel(doseUnit)}). Check the unit and product label.`
+      );
       return;
     }
 
@@ -187,6 +207,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
         ageYears: eligibility.ageYears,
         heightCm: null,
         formula: selectedFormula,
+        isMonographOrigin: isMonographDoseActive && Boolean(prefill?.verified),
       });
     } catch {
       setError(t("calculator.errors.calculationError"));
@@ -296,6 +317,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                       onClick={() => {
                         setAdultDose(String(value));
                         setDoseUnit(prefill.dosageRange!.unit);
+                        setIsMonographDoseActive(Boolean(prefill.verified));
                         invalidateCalculation();
                       }}
                     >
@@ -346,6 +368,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                 value={herbName}
                 onChange={(e) => {
                   setHerbName(e.target.value);
+                  setIsMonographDoseActive(false);
                   invalidateCalculation();
                 }}
               />
@@ -367,6 +390,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                   value={adultDose}
                   onChange={(e) => {
                     setAdultDose(e.target.value);
+                    setIsMonographDoseActive(false);
                     invalidateCalculation();
                   }}
                 />
@@ -386,6 +410,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                       aria-checked={doseUnit === unit}
                       onClick={() => {
                         setDoseUnit(unit);
+                        setIsMonographDoseActive(false);
                         invalidateCalculation();
                       }}
                       className={cn(
@@ -416,7 +441,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                 type="number"
                 min="0"
                 step="any"
-                placeholder="e.g. 30"
+                placeholder={locale === "fr" ? "ex. 30" : "e.g. 30"}
                 value={ageYears}
                 onChange={(e) => {
                   dirtyFieldsRef.current.age = true;
@@ -586,7 +611,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                       ? "Origine de la dose : "
                       : "Dose origin: "}
                   </span>
-                  {autoFilled && prefill ? (
+                  {snapshot.isMonographOrigin && prefill ? (
                     <span>
                       {locale === "fr"
                         ? `Monographie / registre (${prefill.herbName}${prefill.dosageAdultRaw ? ` · "${prefill.dosageAdultRaw}"` : ""})`

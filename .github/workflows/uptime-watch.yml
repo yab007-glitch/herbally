@@ -75,10 +75,13 @@ jobs:
 
       - name: Update uptime-alert issue on outage or recovery
         uses: actions/github-script@v9
+        env:
+          PROBE_STATUS: ${{ steps.probe.outputs.status }}
+          PROBE_DETAILS: ${{ steps.probe.outputs.details }}
         with:
           script: |
-            const status = "${{ steps.probe.outputs.status }}";
-            const details = `${{ steps.probe.outputs.details }}`.trim();
+            const status = (process.env.PROBE_STATUS || "").trim();
+            const details = (process.env.PROBE_DETAILS || "").trim();
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const nowIso = new Date().toISOString();
             const labelName = "uptime-alert";

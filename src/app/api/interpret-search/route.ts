@@ -146,11 +146,14 @@ Examples:
     try {
       const parsed = JSON.parse(text);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return jsonNoStore({
-          keywords: parsed
-            .slice(0, 3)
-            .map((k: string) => String(k).toLowerCase()),
-        });
+        const keywords = parsed
+          .filter((k): k is string => typeof k === "string")
+          .map((k) => k.trim().toLowerCase().slice(0, 80))
+          .filter(Boolean)
+          .slice(0, 3);
+        if (keywords.length > 0) {
+          return jsonNoStore({ keywords });
+        }
       }
     } catch {
       // If AI response isn't valid JSON, fall through to fallback

@@ -172,10 +172,14 @@ export function buildMedicationsPayload(
       url: `${baseUrl}/medications/${m.drugSlug}`,
       urlFr: `${baseUrl}/fr/medications/${m.drugSlug}`,
       totalInteractions: m.totalInteractions,
-      clinicianSignedCount: m.publishedCount,
-      legacyUnreviewedCount: m.legacyCount,
+      clinicianSignedCount: m.clinicianApprovedCount,
+      legacyUnreviewedCount: Math.max(
+        0,
+        m.totalInteractions - m.clinicianApprovedCount
+      ),
       reviewStatus:
-        m.publishedCount > 0 && m.legacyCount === 0
+        m.clinicianApprovedCount > 0 &&
+        m.clinicianApprovedCount === m.totalInteractions
           ? "clinician_reviewed"
           : "awaiting_clinical_review",
       highestSeverity: m.highestSeverity,
@@ -231,8 +235,7 @@ export function buildInteractionsPayload(
       sourceUrl: p.sourceUrl,
       evidenceNote: p.evidenceNote,
       publicationStatus: p.publicationStatus ?? "legacy_unreviewed",
-      clinicalActionStatus:
-        p.clinicalActionStatus ?? "blocked_legacy_unreviewed",
+      clinicalActionStatus: p.clinicalActionStatus ?? "unreviewed_blocked",
       clinicianSigned: p.clinicalActionStatus === "clinician_approved",
       hasFr: p.hasFr,
       updatedAt: p.updatedAt,
