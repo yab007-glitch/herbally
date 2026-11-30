@@ -314,6 +314,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                       type="button"
                       variant="outline"
                       size="sm"
+                      className="min-h-11"
                       onClick={() => {
                         setAdultDose(String(value));
                         setDoseUnit(prefill.dosageRange!.unit);
@@ -478,7 +479,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             )}
 
             {/* Calculate Button */}
-            <Button type="submit" className="w-full" size="lg">
+            <Button type="submit" className="min-h-11 w-full" size="lg">
               <Calculator className="size-4" />
               {t("calculatorForm.calculate")}
             </Button>

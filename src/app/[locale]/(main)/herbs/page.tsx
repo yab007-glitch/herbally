@@ -297,10 +297,11 @@ export default async function HerbsPage({
               review,
               anchor: null,
             })}
+            className="inline-flex min-h-11 items-center"
           >
             <Badge
               variant={!category ? "default" : "outline"}
-              className="h-9 cursor-pointer px-3"
+              className="min-h-11 cursor-pointer px-3.5"
             >
               {t("herbs.all")}
             </Badge>
@@ -316,10 +317,11 @@ export default async function HerbsPage({
                 review,
                 anchor: null,
               })}
+              className="inline-flex min-h-11 items-center"
             >
               <Badge
                 variant={category === cat.slug ? "default" : "outline"}
-                className="h-9 cursor-pointer px-3"
+                className="min-h-11 cursor-pointer px-3.5"
               >
                 {cat.name}
               </Badge>
@@ -340,10 +342,11 @@ export default async function HerbsPage({
               review,
               anchor: null,
             })}
+            className="inline-flex min-h-11 items-center"
           >
             <Badge
               variant={sort === "name" ? "default" : "outline"}
-              className="cursor-pointer"
+              className="min-h-11 cursor-pointer px-3"
             >
               {t("herbs.sortName")}
             </Badge>
@@ -357,10 +360,11 @@ export default async function HerbsPage({
               review,
               anchor: null,
             })}
+            className="inline-flex min-h-11 items-center"
           >
             <Badge
               variant={sort === "evidence" ? "default" : "outline"}
-              className="cursor-pointer"
+              className="min-h-11 cursor-pointer px-3"
             >
               {t("herbs.sortEvidence")}
             </Badge>
@@ -374,10 +378,11 @@ export default async function HerbsPage({
               review,
               anchor: null,
             })}
+            className="inline-flex min-h-11 items-center"
           >
             <Badge
               variant={evidence === "clinical" ? "default" : "outline"}
-              className="cursor-pointer"
+              className="min-h-11 cursor-pointer px-3"
             >
               {locale === "fr"
                 ? "Preuves cliniques (A–C)"
@@ -421,10 +426,11 @@ export default async function HerbsPage({
                 review: review === item.key ? undefined : item.key,
                 anchor: null,
               })}
+              className="inline-flex min-h-11 items-center"
             >
               <Badge
                 variant={review === item.key ? "default" : "outline"}
-                className="cursor-pointer"
+                className="min-h-11 cursor-pointer px-3"
               >
                 {locale === "fr" ? item.fr : item.en}
               </Badge>

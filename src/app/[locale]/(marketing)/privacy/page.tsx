@@ -158,7 +158,16 @@ export default async function PrivacyPage() {
                 /open-data/privacy-manifest.json
               </a>
             </p>
-            <div className="overflow-x-auto rounded-lg border border-border">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={
+                locale === "fr"
+                  ? "Tableau des sous-traitants et traitements de données"
+                  : "Data processors and storage table"
+              }
+              className="overflow-x-auto rounded-lg border border-border focus-visible:outline-2 focus-visible:outline-ring"
+            >
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="border-b border-border bg-muted/40 text-foreground">
                   <tr>

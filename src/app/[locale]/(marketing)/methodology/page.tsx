@@ -209,7 +209,16 @@ export default async function MethodologyPage() {
                 ? "Un niveau global unique ne résume pas toutes les allégations d'une plante. Chaque étude est classée par type expérimental afin de ne jamais confondre travaux in vitro ou computationnels et données cliniques humaines."
                 : "A single herb-wide grade cannot summarize every indication or preparation. Indication-level study grades supersede summary badges and classify study design separately from clinical certainty so in-vitro or computational findings are never mislabelled as anecdotal folklore."}
             </p>
-            <div className="overflow-x-auto">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={
+                locale === "fr"
+                  ? "Tableau des niveaux de preuves cliniques"
+                  : "Clinical evidence grading rubric table"
+              }
+              className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
+            >
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-border text-foreground">
@@ -383,7 +392,16 @@ export default async function MethodologyPage() {
                 ? "HerbAlly importe et cite uniquement des sources ouvertes ou publiques autorisant la réutilisation commerciale avec attribution. Les bases non commerciales ou propriétaires (DDInter CC BY-NC-SA, ClarisHerba, DrugBank, Natural Medicines, Wikipédia CC BY-SA et monographies OMS sous droits réservés) sont exclues de nos flux automatisés."
                 : "HerbAlly imports and reproduces structured excerpts only from public-domain or permissively licensed sources allowing commercial redistribution with attribution. Non-commercial or proprietary datasets (DDInter CC BY-NC-SA, ClarisHerba, DrugBank, Natural Medicines Database, Wikipedia CC BY-SA, and all-rights-reserved WHO monograph volumes) are excluded."}
             </p>
-            <div className="overflow-x-auto">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={
+                locale === "fr"
+                  ? "Tableau des sources de données autorisées"
+                  : "Permitted data sources licensing table"
+              }
+              className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
+            >
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-border text-foreground">

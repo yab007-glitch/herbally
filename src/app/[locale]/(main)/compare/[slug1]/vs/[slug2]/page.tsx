@@ -334,7 +334,11 @@ export default async function ComparePage({ params }: Props) {
           />
           <Link
             href="/herbs"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
+            className={buttonVariants({
+              variant: "ghost",
+              size: "sm",
+              className: "min-h-11",
+            })}
           >
             <ArrowLeft className="size-4" />
             {t("herbDetail.backToHerbs")}
@@ -502,7 +506,16 @@ export default async function ComparePage({ params }: Props) {
 
         {/* Comparison Table */}
         <Card>
-          <CardContent className="overflow-x-auto p-4 sm:p-6">
+          <CardContent
+            tabIndex={0}
+            role="region"
+            aria-label={
+              locale === "fr"
+                ? "Tableau comparatif des plantes"
+                : "Herb comparison table"
+            }
+            className="overflow-x-auto p-4 sm:p-6 focus-visible:outline-2 focus-visible:outline-ring"
+          >
             <div className="min-w-[540px]">
               <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
                 <div className="font-medium text-foreground">
@@ -656,13 +669,19 @@ export default async function ComparePage({ params }: Props) {
 
         {/* CTA */}
         <div className="flex flex-wrap gap-3">
-          <Link href={`/herbs/${slug1}`} className={buttonVariants()}>
+          <Link
+            href={`/herbs/${slug1}`}
+            className={buttonVariants({ className: "min-h-11" })}
+          >
             <Leaf className="size-4" />
             {t("compare.viewDetails", { name: herbA.name })}
           </Link>
           <Link
             href={`/herbs/${slug2}`}
-            className={buttonVariants({ variant: "outline" })}
+            className={buttonVariants({
+              variant: "outline",
+              className: "min-h-11",
+            })}
           >
             <Leaf className="size-4" />
             {t("compare.viewDetails", { name: herbB.name })}
@@ -671,7 +690,10 @@ export default async function ComparePage({ params }: Props) {
             canShowDoseCalculator(slug1, herbA.dosage_adult) && (
               <Link
                 href={`/calculator?herb=${slug1}`}
-                className={buttonVariants({ variant: "outline" })}
+                className={buttonVariants({
+                  variant: "outline",
+                  className: "min-h-11",
+                })}
               >
                 {getCompareCalculatorCtaLabel(herbA.name, locale)}
               </Link>
@@ -680,7 +702,10 @@ export default async function ComparePage({ params }: Props) {
             canShowDoseCalculator(slug2, herbB.dosage_adult) && (
               <Link
                 href={`/calculator?herb=${slug2}`}
-                className={buttonVariants({ variant: "outline" })}
+                className={buttonVariants({
+                  variant: "outline",
+                  className: "min-h-11",
+                })}
               >
                 {getCompareCalculatorCtaLabel(herbB.name, locale)}
               </Link>

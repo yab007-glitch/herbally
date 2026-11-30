@@ -284,7 +284,7 @@ export function MarketingFooter() {
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-6 sm:flex-row">
           <Link
             href="/"
-            className="flex items-center gap-2"
+            className="inline-flex min-h-11 items-center gap-2"
             aria-label="HerbAlly home"
           >
             <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">

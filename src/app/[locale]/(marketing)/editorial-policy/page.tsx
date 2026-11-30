@@ -321,7 +321,16 @@ export default async function EditorialPolicyPage() {
 
         <ClinicalAdvisoryBoardCallout locale={locale} compact />
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-background">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={
+            locale === "fr"
+              ? "Tableau des critères de révision éditoriale"
+              : "Editorial review criteria table"
+          }
+          className="overflow-x-auto rounded-xl border border-border bg-background focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <table className="w-full border-collapse text-left text-xs">
             <thead className="border-b border-border bg-muted/40 text-foreground">
               <tr>

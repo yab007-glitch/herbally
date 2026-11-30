@@ -622,13 +622,20 @@ export function StackChecker() {
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-11"
             onClick={loadSample}
           >
             <Sparkles className="mr-1.5 size-3.5" />
             {t("loadSample")}
           </Button>
           {(herbs.length > 0 || drugs.length > 0 || result) && (
-            <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="min-h-11"
+              onClick={clearAll}
+            >
               <Trash2 className="mr-1.5 size-3.5" />
               {t("clearAll")}
             </Button>
@@ -681,6 +688,7 @@ export function StackChecker() {
           <div className="mt-2 flex gap-2">
             <Input
               id="stack-herb-input"
+              className="h-11"
               aria-describedby="stack-keyboard-help"
               value={herbDraft}
               onChange={(e) => {
@@ -704,6 +712,7 @@ export function StackChecker() {
             <Button
               type="button"
               variant="secondary"
+              className="h-11 min-w-11"
               onClick={() =>
                 addTerm(
                   herbDraft,
@@ -792,6 +801,7 @@ export function StackChecker() {
             <div className="relative flex-1">
               <Input
                 id="stack-drug-input"
+                className="h-11"
                 role="combobox"
                 aria-autocomplete="list"
                 aria-expanded={showDrugSuggestions}
@@ -908,6 +918,7 @@ export function StackChecker() {
             <Button
               type="button"
               variant="secondary"
+              className="h-11 min-w-11"
               onClick={() =>
                 addTerm(
                   drugDraft,
@@ -1008,7 +1019,7 @@ export function StackChecker() {
                 | "tea"
             )
           }
-          className="min-h-9 rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground"
+          className="min-h-11 rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground"
         >
           {(
             [

@@ -274,7 +274,16 @@ export default async function OpenDataPortalPage() {
           </a>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={
+            fr
+              ? "Tableau des ensembles de données ouvertes"
+              : "Open datasets table"
+          }
+          className="overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
