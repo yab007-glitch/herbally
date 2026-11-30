@@ -7,21 +7,70 @@ import type {
   StackWithheldItem,
 } from "./stack";
 import type { InteractionSeverity } from "./pairs";
-import { formatCitationLabel } from "./format-display";
+import {
+  formatCitationLabel,
+  formatInteractionSeverity,
+} from "./format-display";
+import { summarizeInteractionPublicationStatus } from "./evidence";
+
+export interface SinglePairPharmacistQuestionPair {
+  drugName?: string;
+  severity?: InteractionSeverity;
+  description?: string;
+  mechanism?: string | null;
+  source?: string | null;
+  sourceUrl?: string | null;
+  publicationStatus?: string | null;
+}
 
 export interface SinglePairPharmacistQuestionInput {
   herb: string;
   drug: string;
   locale: "en" | "fr";
-  status: "no_record" | "withheld" | "found";
-  pair?: {
-    severity?: InteractionSeverity;
-    description?: string;
-    mechanism?: string | null;
-    source?: string | null;
-    sourceUrl?: string | null;
-    publicationStatus?: string | null;
-  };
+  status: "no_record" | "withheld" | "found" | "conflict";
+  pair?: SinglePairPharmacistQuestionPair;
+  conflicts?: SinglePairPharmacistQuestionPair[];
+}
+
+function formatEditorialStatusLabel(
+  publicationStatus: string | null | undefined,
+  locale: "en" | "fr"
+): string {
+  const fr = locale === "fr";
+  if (publicationStatus === "published") {
+    return fr
+      ? "Publiée · Révisée par clinicien"
+      : "Published · Clinician-reviewed";
+  }
+  if (publicationStatus === "quarantined_collision") {
+    return fr
+      ? "Conflit en quarantaine (fiches contradictoires — non révisée par un clinicien)"
+      : "Quarantined collision (conflicting records — no clinician sign-off)";
+  }
+  if (publicationStatus === "retracted_hold") {
+    return fr ? "Retenue (citation retirée)" : "Withheld (retracted citation)";
+  }
+  return fr
+    ? "Fiche héritée non révisée par un clinicien"
+    : "Unreviewed legacy record (no clinician sign-off)";
+}
+
+function formatOptionalCitationLine(
+  source: string | null | undefined,
+  sourceUrl: string | null | undefined,
+  locale: "en" | "fr"
+): string | null {
+  const cleanSource = source?.trim() ?? "";
+  const cleanUrl = sourceUrl?.trim() ?? "";
+  if (!cleanSource && !cleanUrl) return null;
+
+  const label = formatCitationLabel(
+    cleanSource || null,
+    cleanUrl || null,
+    locale
+  );
+  const urlSuffix = cleanUrl && label !== cleanUrl ? ` (${cleanUrl})` : "";
+  return `${locale === "fr" ? "Source :" : "Source:"} ${label}${urlSuffix}`;
 }
 
 /**
@@ -35,9 +84,12 @@ export function formatSinglePairPharmacistQuestions({
   locale,
   status,
   pair,
+  conflicts,
 }: SinglePairPharmacistQuestionInput): string {
   const fr = locale === "fr";
-  const pairLabel = `${herb.trim()} + ${drug.trim()}`;
+  const herbLabel = herb.trim();
+  const drugLabel = drug.trim();
+  const pairLabel = `${herbLabel} + ${drugLabel}`;
 
   if (status === "no_record") {
     return (
@@ -103,17 +155,71 @@ export function formatSinglePairPharmacistQuestions({
     ).join("\n");
   }
 
-  const citation = pair
-    ? formatCitationLabel(pair.source, pair.sourceUrl, locale)
-    : "";
-  const reviewLine =
-    pair?.publicationStatus === "published"
-      ? fr
-        ? "Statut éditorial : Publiée · Révisée par clinicien"
-        : "Editorial status: Published · Clinician-reviewed"
-      : fr
-        ? "Statut éditorial : Fiche héritée non révisée par un clinicien"
-        : "Editorial status: Unreviewed legacy record (no clinician sign-off)";
+  if (status === "conflict") {
+    const records = conflicts ?? [];
+    const pubSummary = summarizeInteractionPublicationStatus(records, locale);
+    const lines: string[] = [
+      fr
+        ? "HERBALLY — FICHES D'INTERACTION EN CONFLIT POUR MON PHARMACIEN OU MÉDECIN"
+        : "HERBALLY — CONFLICTING INTERACTION RECORDS FOR MY PHARMACIST OR PRESCRIBER",
+      fr
+        ? "Plusieurs fiches contradictoires correspondent à cette recherche — ne fusionnez pas ces fiches et vérifiez chacune avec votre pharmacien."
+        : "Multiple conflicting records match this lookup — do not merge or auto-pick one; review each record with your pharmacist.",
+      "",
+      `${fr ? "Association vérifiée" : "Combination checked"}: ${pairLabel}`,
+      `${fr ? "Statut éditorial de l'ensemble" : "Combined editorial status"}: ${pubSummary.banner}`,
+    ];
+
+    records.forEach((rec, index) => {
+      const recDrug = rec.drugName?.trim() || drugLabel;
+      const citationLine = formatOptionalCitationLine(
+        rec.source,
+        rec.sourceUrl,
+        locale
+      );
+      lines.push(
+        "",
+        `${index + 1}. ${herbLabel} + ${recDrug}`,
+        rec.severity
+          ? `   ${fr ? "Gravité potentielle" : "Potential severity"}: ${formatInteractionSeverity(rec.severity, locale)}`
+          : "",
+        `   ${fr ? "Statut éditorial" : "Editorial status"}: ${formatEditorialStatusLabel(rec.publicationStatus, locale)}`,
+        rec.description
+          ? `   ${fr ? "Résumé" : "Summary"}: ${rec.description}`
+          : "",
+        rec.mechanism
+          ? `   ${fr ? "Mécanisme" : "Mechanism"}: ${rec.mechanism}`
+          : "",
+        citationLine ? `   ${citationLine}` : ""
+      );
+    });
+
+    lines.push(
+      "",
+      fr
+        ? "À confirmer avec votre pharmacien : quelle fiche s'applique à votre médicament exact, votre dose et votre forme de supplément. N'arrêtez jamais un médicament prescrit seul."
+        : "Confirm with your pharmacist: which entry applies to your exact medication, dose, and supplement form. Never stop prescribed medication independently."
+    );
+
+    return lines.filter((line) => line !== "").length > 0
+      ? lines
+          .filter((line, idx, arr) => {
+            if (line !== "") return true;
+            return idx > 0 && arr[idx - 1] !== "";
+          })
+          .join("\n")
+      : "";
+  }
+
+  const citationLine = pair
+    ? formatOptionalCitationLine(pair.source, pair.sourceUrl, locale)
+    : null;
+  const reviewLine = `${
+    fr ? "Statut éditorial" : "Editorial status"
+  }: ${formatEditorialStatusLabel(pair?.publicationStatus, locale)}`;
+  const severityLine = pair?.severity
+    ? `${fr ? "Gravité potentielle" : "Potential severity"}: ${formatInteractionSeverity(pair.severity, locale)}`
+    : null;
 
   return (
     fr
@@ -122,13 +228,11 @@ export function formatSinglePairPharmacistQuestions({
           "Référence éducative uniquement — ceci n'est pas une validation clinique.",
           "",
           `Association vérifiée : ${pairLabel}`,
-          pair?.severity ? `Gravité potentielle : ${pair.severity}` : null,
+          severityLine,
           reviewLine,
           pair?.description ? `Résumé : ${pair.description}` : null,
           pair?.mechanism ? `Mécanisme : ${pair.mechanism}` : null,
-          citation
-            ? `Source : ${citation}${pair?.sourceUrl ? ` (${pair.sourceUrl})` : ""}`
-            : null,
+          citationLine,
           "",
           "À confirmer avec votre pharmacien : dose exacte, forme (tisane vs extrait) et espacement des prises. N'arrêtez jamais un médicament prescrit seul.",
         ]
@@ -137,24 +241,23 @@ export function formatSinglePairPharmacistQuestions({
           "Educational reference only — this is not clinical clearance.",
           "",
           `Combination checked: ${pairLabel}`,
-          pair?.severity ? `Potential severity: ${pair.severity}` : null,
+          severityLine,
           reviewLine,
           pair?.description ? `Summary: ${pair.description}` : null,
           pair?.mechanism ? `Mechanism: ${pair.mechanism}` : null,
-          citation
-            ? `Source: ${citation}${pair?.sourceUrl ? ` (${pair.sourceUrl})` : ""}`
-            : null,
+          citationLine,
           "",
           "Confirm with your pharmacist: exact dose, product form (tea vs extract), and timing. Never stop prescribed medication independently.",
         ]
   )
-    .filter((line): line is string => Boolean(line !== null))
+    .filter((line): line is string => line !== null)
     .join("\n");
 }
 
 export interface ConsultationBriefInput {
   checkedAt: string;
   locale: "en" | "fr";
+  preparationContextLabel?: string;
   herbs: StackHerbSummary[];
   drugs: string[];
   summary: {
@@ -218,23 +321,46 @@ export function formatConsultationBriefText(
   locale: "en" | "fr"
 ): string {
   const fr = locale === "fr";
+  const hasUnrecorded =
+    result.summary.unrecordedCount > 0 || result.unrecorded.length > 0;
   const lines: string[] = [
     fr
       ? "HERBALLY — RÉSUMÉ ÉDUCATIF POUR CONSULTATION CLINIQUE (NON VALIDÉ PAR UN CLINICIEN)"
       : "HERBALLY — EDUCATIONAL SCREENING SUMMARY (NOT CLINICIAN-VALIDATED)",
     "=".repeat(78),
+  ];
+
+  if (hasUnrecorded) {
+    lines.push(
+      fr
+        ? "AVERTISSEMENT : L'absence de fiche ne signifie pas que c'est sécuritaire. Ceci n'est pas une validation clinique."
+        : "WARNING: No record does not mean safe. This is not clinical clearance.",
+      ""
+    );
+  }
+
+  lines.push(
     `${fr ? "Horodatage UTC" : "Generated (UTC)"}: ${result.checkedAt}`,
     `${fr ? "Génération locale" : "Privacy"}: ${
       fr
         ? "Généré localement dans votre navigateur — jamais transmis aux serveurs HerbAlly."
         : "Generated locally in your browser — never uploaded to HerbAlly servers."
-    }`,
+    }`
+  );
+
+  if (result.preparationContextLabel) {
+    lines.push(
+      `${fr ? "Forme / préparation" : "Preparation / formulation context"}: ${result.preparationContextLabel}`
+    );
+  }
+
+  lines.push(
     "",
     `${fr ? "PLANTES VÉRIFIÉES" : "HERBS CHECKED"}: ${result.herbs
       .map((h) =>
         h.found && h.name
           ? `${h.name} (${h.scientificName ?? h.slug})`
-          : `${h.input} [not in DB]`
+          : `${h.input} [${fr ? "absent de la base" : "not in DB"}]`
       )
       .join(", ")}`,
     `${fr ? "MÉDICAMENTS / CLASSES" : "MEDICATIONS / CLASSES"}: ${result.drugs.join(", ")}`,
@@ -244,8 +370,8 @@ export function formatConsultationBriefText(
       result.summary.unrecordedCount
     } | ${fr ? "Retenues (rétractées)" : "Withheld (retracted)"}: ${
       result.withheld?.length ?? 0
-    }`,
-  ];
+    }`
+  );
 
   if (result.stackAlerts.length > 0) {
     lines.push(
@@ -255,9 +381,11 @@ export function formatConsultationBriefText(
         : "CUMULATIVE MULTI-HERB OVERLAP ALERTS:"
     );
     for (const alert of result.stackAlerts) {
-      lines.push(
-        `- [${alert.severity.toUpperCase()}] ${alert.title}: ${alert.message}`
-      );
+      const sevLabel = formatInteractionSeverity(
+        alert.severity,
+        locale
+      ).toUpperCase();
+      lines.push(`- [${sevLabel}] ${alert.title}: ${alert.message}`);
     }
   }
 
@@ -269,26 +397,25 @@ export function formatConsultationBriefText(
         : "DOCUMENTED INTERACTION SIGNALS:"
     );
     for (const m of result.matches) {
-      const reviewTag =
-        m.publicationStatus === "published"
-          ? fr
-            ? "Cliniquement révisé"
-            : "Clinician-reviewed"
-          : fr
-            ? "Signal hérité non révisé"
-            : "Unreviewed legacy signal";
+      const reviewTag = formatEditorialStatusLabel(m.publicationStatus, locale);
+      const sevLabel = formatInteractionSeverity(
+        m.severity,
+        locale
+      ).toUpperCase();
       lines.push(
-        `- ${m.herbName} + ${m.drugName} [${m.severity.toUpperCase()} | ${reviewTag}]`
+        `- ${m.herbName} + ${m.drugName} [${sevLabel} | ${reviewTag}]`
       );
       lines.push(`  ${m.description}`);
       if (m.mechanism) {
         lines.push(`  ${fr ? "Mécanisme" : "Mechanism"}: ${m.mechanism}`);
       }
-      if (m.sourceUrl || m.source) {
-        const label = formatCitationLabel(m.source, m.sourceUrl, locale);
-        lines.push(
-          `  Source: ${[label, m.sourceUrl].filter(Boolean).join(" — ")}`
-        );
+      const citationLine = formatOptionalCitationLine(
+        m.source,
+        m.sourceUrl,
+        locale
+      );
+      if (citationLine) {
+        lines.push(`  ${citationLine}`);
       }
     }
   }
@@ -300,6 +427,22 @@ export function formatConsultationBriefText(
         ? `CONFLITS ÉDITORIAUX À DISSOCIER : ${result.conflicts?.length ?? 0}`
         : `CONFLICTING RECORDS REQUIRING REVIEW: ${result.conflicts?.length ?? 0}`
     );
+    for (const conflict of result.conflicts ?? []) {
+      lines.push(`- ${conflict.herbName} + ${conflict.drugInput}:`);
+      for (const rec of conflict.records) {
+        const recSev = formatInteractionSeverity(
+          rec.severity,
+          locale
+        ).toUpperCase();
+        const recStatus = formatEditorialStatusLabel(
+          rec.publicationStatus,
+          locale
+        );
+        lines.push(
+          `  * ${rec.herbName} + ${rec.drugName} [${recSev} | ${recStatus}]: ${rec.description}`
+        );
+      }
+    }
   }
 
   if (result.unrecorded.length > 0) {

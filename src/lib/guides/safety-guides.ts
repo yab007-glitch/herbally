@@ -295,8 +295,8 @@ export const SAFETY_GUIDES: Guide[] = [
     related: [
       {
         href: "/calculator",
-        en: "Dosage calculator",
-        fr: "Calculateur de posologie",
+        en: "Adult Dose Reference",
+        fr: "Référence posologique adulte",
       },
       { href: "/methodology", en: "Methodology", fr: "Méthodologie" },
       {

@@ -445,7 +445,7 @@
     "notes": "Notes",
     "save": "Save",
     "cancel": "Cancel",
-    "noProfiles": "No patient profiles yet. Add one to auto-fill the dose calculator.",
+    "noProfiles": "No patient profiles yet. Add one to auto-fill the Adult Dose Reference.",
     "healthProfile": "Health Profile",
     "healthProfileDesc": "Your conditions and allergies help personalize safety warnings",
     "conditions": "Conditions",

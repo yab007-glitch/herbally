@@ -54,7 +54,11 @@ export function FloatingChatButton() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
-  const [resultActive, setResultActive] = useState(false);
+  const [resultActive, setResultActive] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      Boolean(document.querySelector('[data-interaction-result-active="true"]'))
+  );
   const [input, setInput] = useState("");
   const [hasOpened, setHasOpened] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -65,7 +69,10 @@ export function FloatingChatButton() {
       const detail = (event as CustomEvent<{ active?: boolean }>).detail;
       const active = Boolean(detail?.active);
       setResultActive(active);
-      if (active) setTeaser(false);
+      if (active) {
+        setTeaser(false);
+        setOpen(false);
+      }
     };
     window.addEventListener(
       "herbally:interaction-result-change",
@@ -76,6 +83,32 @@ export function FloatingChatButton() {
         "herbally:interaction-result-change",
         onResultChange
       );
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => {
+      if (window.innerWidth < 768) {
+        setOpen(false);
+        setTeaser(false);
+      }
+    };
+    window.addEventListener("resize", onResize);
+    const mq =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(max-width: 767px)")
+        : null;
+    const onMediaChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setOpen(false);
+        setTeaser(false);
+      }
+    };
+    mq?.addEventListener?.("change", onMediaChange);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      mq?.removeEventListener?.("change", onMediaChange);
     };
   }, []);
 
@@ -232,39 +265,49 @@ export function FloatingChatButton() {
         </div>
       )}
 
-      {/* Toggle button. Hidden while the greeting bubble is up: the bubble has
-          its own "Start chat", and stacking both put a button on the primary
-          "Check interaction" CTA on a phone. */}
-      <button
-        type="button"
-        onClick={() => {
-          setOpen(!open);
-          setTeaser(false);
-          if (!hasOpened) setHasOpened(true);
-        }}
-        className={cn(
-          // Desktop-only: on a phone this button sits at bottom-20, which is
-          // exactly where the medication field lands on a 664px-tall screen —
-          // measured 48×38px of overlap on first paint. The bottom nav already
-          // carries a Herbalist tab, so the phone loses nothing.
-          "fixed bottom-20 right-4 z-40 flex size-12 items-center justify-center rounded-full shadow-lg transition-all md:bottom-4 max-md:hidden no-print",
-          // `hidden` here is a Tailwind class, not the HTML attribute: the
-          // utility's `display:flex` would beat the UA `[hidden]` rule.
-          teaser && !open && "hidden",
-          open
-            ? "bg-muted text-foreground rotate-90"
-            : "bg-primary text-primary-foreground hover:scale-105 hover:shadow-xl"
-        )}
-        aria-label={
-          open ? t("herbalistPage.widgetClose") : t("herbalistPage.widgetOpen")
-        }
-      >
-        {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
-      </button>
+      {/* Toggle button. Hidden while the greeting bubble is up or an interaction result is active. */}
+      {!resultActive && (
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(!open);
+            setTeaser(false);
+            if (!hasOpened) setHasOpened(true);
+          }}
+          className={cn(
+            // Desktop-only: on a phone this button sits at bottom-20, which is
+            // exactly where the medication field lands on a 664px-tall screen —
+            // measured 48×38px of overlap on first paint. The bottom nav already
+            // carries a Herbalist tab, so the phone loses nothing.
+            "fixed bottom-20 right-4 z-40 flex size-12 items-center justify-center rounded-full shadow-lg transition-all md:bottom-4 max-md:hidden no-print",
+            // `hidden` here is a Tailwind class, not the HTML attribute: the
+            // utility's `display:flex` would beat the UA `[hidden]` rule.
+            teaser && !open && "hidden",
+            open
+              ? "bg-muted text-foreground rotate-90"
+              : "bg-primary text-primary-foreground hover:scale-105 hover:shadow-xl"
+          )}
+          aria-label={
+            open
+              ? t("herbalistPage.widgetClose")
+              : t("herbalistPage.widgetOpen")
+          }
+        >
+          {open ? (
+            <X className="size-5" />
+          ) : (
+            <MessageCircle className="size-5" />
+          )}
+        </button>
+      )}
 
       {/* Chat drawer */}
-      {open && (
-        <div className="fixed bottom-36 right-4 z-40 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-border bg-background shadow-2xl md:bottom-20">
+      {open && !resultActive && (
+        <div
+          role="dialog"
+          aria-label={t("herbalistPage.title")}
+          className="fixed bottom-36 right-4 z-40 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-border bg-background shadow-2xl md:bottom-20 max-md:hidden no-print"
+        >
           {/* Header */}
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">

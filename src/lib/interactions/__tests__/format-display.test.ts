@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fixtureRows from "./fixtures/canonical-142-medications.json";
 import {
   formatCitationLabel,
+  formatInteractionSeverity,
   formatMatchedDrugDisplay,
 } from "../format-display";
 
@@ -27,6 +28,36 @@ describe("formatCitationLabel", () => {
         "https://pubmed.ncbi.nlm.nih.gov/15089812/"
       )
     ).toBe("PubMed — Br J Clin Pharmacol 2004 (PMID 15089812)");
+  });
+
+  it("keeps complete unpunctuated short titles ending in s or de and strips explicit ellipsis truncation", () => {
+    expect(
+      formatCitationLabel(
+        "PubMed — J Clin Med 2020: Effects of ginkgo on platelets",
+        "https://pubmed.ncbi.nlm.nih.gov/9990001/"
+      )
+    ).toBe("PubMed — J Clin Med 2020: Effects of ginkgo on platelets");
+
+    expect(
+      formatCitationLabel(
+        "PubMed — J Clin Med 2020: Interactions in Parkinson's",
+        "https://pubmed.ncbi.nlm.nih.gov/9990002/"
+      )
+    ).toBe("PubMed — J Clin Med 2020: Interactions in Parkinson's");
+
+    expect(
+      formatCitationLabel(
+        "PubMed — Rev Med 2020: Clinical monograph de",
+        "https://pubmed.ncbi.nlm.nih.gov/9990003/"
+      )
+    ).toBe("PubMed — Rev Med 2020: Clinical monograph de");
+
+    expect(
+      formatCitationLabel(
+        "PubMed — Clin Pharmacol 2021: Shortened title...",
+        "https://pubmed.ncbi.nlm.nih.gov/9990004/"
+      )
+    ).toBe("PubMed — Clin Pharmacol 2021 (PMID 9990004)");
   });
 
   it("handles truncated PubMed labels without a PMID URL cleanly", () => {
@@ -115,5 +146,23 @@ describe("formatMatchedDrugDisplay", () => {
       primary: "Warfarin",
       inputNote: null,
     });
+  });
+});
+
+describe("formatInteractionSeverity", () => {
+  it("localizes all four severities in EN and FR", () => {
+    expect(formatInteractionSeverity("mild", "en")).toBe("Mild");
+    expect(formatInteractionSeverity("moderate", "en")).toBe("Moderate");
+    expect(formatInteractionSeverity("severe", "en")).toBe("Severe");
+    expect(formatInteractionSeverity("contraindicated", "en")).toBe(
+      "Contraindicated"
+    );
+
+    expect(formatInteractionSeverity("mild", "fr")).toBe("Léger");
+    expect(formatInteractionSeverity("moderate", "fr")).toBe("Modéré");
+    expect(formatInteractionSeverity("severe", "fr")).toBe("Grave");
+    expect(formatInteractionSeverity("contraindicated", "fr")).toBe(
+      "Contre-indiqué"
+    );
   });
 });

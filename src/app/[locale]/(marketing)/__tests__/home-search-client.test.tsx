@@ -568,7 +568,9 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
       screen.getByText("Published · Clinician-reviewed")
     ).toBeInTheDocument();
     expect(screen.getByText("Unreviewed legacy")).toBeInTheDocument();
-    expect(screen.getByText(/Mixed publication status:/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Mixed publication status:/i, { selector: "p" })
+    ).toBeInTheDocument();
 
     // Filter to clinician-reviewed only -> hides legacy conflict card
     fireEvent.click(
@@ -1051,5 +1053,425 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
       screen.getByText("PubMed — Drug Des Devel Ther 2021 (PMID 34429584)")
     ).toBeInTheDocument();
     expect(screen.queryByText(/Aggregatio/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Edit pair/i }).className
+    ).toContain("min-h-11");
+  });
+
+  it("keeps delayed autocomplete suggestions closed after outside click, blur, or term change before response resolves", async () => {
+    const req1 = deferred<{ ok: boolean; json: () => Promise<unknown[]> }>();
+    const req2 = deferred<{ ok: boolean; json: () => Promise<unknown[]> }>();
+    const req3 = deferred<{ ok: boolean; json: () => Promise<unknown[]> }>();
+    const searchQueue = [req1, req2, req3];
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.startsWith("/api/herbs/search")) {
+          const next = searchQueue.shift();
+          if (next) return next.promise;
+          return Promise.resolve({ ok: true, json: async () => [] });
+        }
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ found: false, herb: null }),
+        });
+      })
+    );
+
+    render(<HomeSearchClient labels={LABELS} />);
+    const herbInput = screen.getByRole("combobox", { name: "Herb" });
+
+    // Case A: outside click before first response mounts (resultsRef.current === null)
+    act(() => {
+      herbInput.focus();
+    });
+    fireEvent.change(herbInput, { target: { value: "Gin" } });
+    await act(async () => {
+      vi.advanceTimersByTime(210);
+    });
+    // Outside mousedown happens BEFORE req1 resolves
+    fireEvent.mouseDown(document.body);
+    await act(async () => {
+      req1.resolve({
+        ok: true,
+        json: async () => [
+          {
+            id: "h1",
+            name: "Ginkgo biloba",
+            slug: "ginkgo-biloba",
+            scientific_name: "Ginkgo biloba",
+          },
+        ],
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(herbInput).toHaveAttribute("aria-expanded", "false");
+
+    // Case B: blur before delayed response resolves
+    act(() => {
+      herbInput.focus();
+    });
+    fireEvent.change(herbInput, { target: { value: "Gink" } });
+    await act(async () => {
+      vi.advanceTimersByTime(210);
+    });
+    fireEvent.blur(herbInput);
+    await act(async () => {
+      req2.resolve({
+        ok: true,
+        json: async () => [
+          {
+            id: "h2",
+            name: "Ginkgo biloba",
+            slug: "ginkgo-biloba",
+            scientific_name: "Ginkgo biloba",
+          },
+        ],
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(herbInput).toHaveAttribute("aria-expanded", "false");
+
+    // Case C: input changed to shorter/different term before req3 resolves
+    act(() => {
+      herbInput.focus();
+    });
+    fireEvent.change(herbInput, { target: { value: "Tur" } });
+    await act(async () => {
+      vi.advanceTimersByTime(210);
+    });
+    fireEvent.change(herbInput, { target: { value: "Bas" } });
+    await act(async () => {
+      req3.resolve({
+        ok: true,
+        json: async () => [
+          {
+            id: "h3",
+            name: "Turmeric",
+            slug: "turmeric",
+            scientific_name: "Curcuma longa",
+          },
+        ],
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("option", { name: /Turmeric/i })).toBeNull();
+  });
+
+  it("treats missing or rejected clipboard as failure (no false Copied state) and opens selectable preview on found, withheld, conflict, and no_record branches", async () => {
+    const scenarios = [
+      {
+        name: "found",
+        response: makePairResponse("Ginkgo", "Aspirin", "Bleeding risk."),
+        btnRegex: /Copy pharmacist summary/i,
+        copiedBtnRegex: /Summary copied/i,
+        expectedSnippet: "Ginkgo + Aspirin",
+      },
+      {
+        name: "withheld",
+        response: {
+          found: false,
+          withheld: true,
+          status: "withheld",
+          reason: "retracted_hold",
+          herb: { slug: "sage", name: "Sage" },
+          pair: null,
+          message: "Record withheld due to retracted citation.",
+        },
+        btnRegex: /Copy questions for my pharmacist/i,
+        copiedBtnRegex: /Questions copied/i,
+        expectedSnippet: "Record withheld (retracted citation)",
+      },
+      {
+        name: "conflict",
+        response: makeCollisionResponse("Sage"),
+        btnRegex: /Copy questions for my pharmacist/i,
+        copiedBtnRegex: /Questions copied/i,
+        expectedSnippet:
+          "Anticonvulsants (Phenytoin, Valproate, Carbamazepine)",
+      },
+      {
+        name: "no_record",
+        response: { found: false, herb: null },
+        btnRegex: /Copy questions for my pharmacist/i,
+        copiedBtnRegex: /Questions copied/i,
+        expectedSnippet: "No record does not mean safe.",
+      },
+    ];
+
+    for (const clipboardMode of ["undefined", "rejected"] as const) {
+      for (const scenario of scenarios) {
+        if (clipboardMode === "undefined") {
+          Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: undefined,
+          });
+        } else {
+          Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: {
+              writeText: vi
+                .fn()
+                .mockRejectedValue(new Error("Clipboard permission denied")),
+            },
+          });
+        }
+
+        vi.stubGlobal(
+          "fetch",
+          vi.fn((url: string) => {
+            if (url.startsWith("/api/herbs/search")) {
+              return Promise.resolve({ ok: true, json: async () => [] });
+            }
+            return Promise.resolve({
+              ok: true,
+              json: async () => scenario.response,
+            });
+          })
+        );
+
+        const { unmount } = render(<HomeSearchClient labels={LABELS} />);
+        fireEvent.change(screen.getByLabelText("Herb"), {
+          target: { value: "Sage" },
+        });
+        fireEvent.change(screen.getByLabelText("Medication"), {
+          target: { value: "Aspirin" },
+        });
+        await act(async () => {
+          fireEvent.click(
+            screen.getByRole("button", { name: "Check interactions" })
+          );
+          await Promise.resolve();
+          await Promise.resolve();
+        });
+
+        await act(async () => {
+          fireEvent.click(
+            screen.getByRole("button", { name: scenario.btnRegex })
+          );
+          await Promise.resolve();
+          await Promise.resolve();
+        });
+
+        expect(
+          screen.queryByRole("button", { name: scenario.copiedBtnRegex })
+        ).toBeNull();
+        expect(
+          screen.getByText(/Could not copy automatically/i)
+        ).toBeInTheDocument();
+
+        const previewDetails = document.querySelector("details[open]");
+        expect(previewDetails).not.toBeNull();
+        const pre = previewDetails?.querySelector("pre");
+        expect(pre).not.toBeNull();
+        expect(pre?.textContent).toContain(scenario.expectedSnippet);
+
+        unmount();
+      }
+    }
+  });
+
+  it("copies mixed conflict records cleanly per entry without flattening quarantined or legacy provenance to the first record", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.startsWith("/api/herbs/search")) {
+          return Promise.resolve({ ok: true, json: async () => [] });
+        }
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            found: true,
+            ambiguous: true,
+            conflict: true,
+            herb: { slug: "sage", name: "Sage" },
+            pair: null,
+            conflictingPairs: [
+              {
+                id: "c-pub",
+                drugName: "Anticonvulsants",
+                severity: "mild",
+                description: "Published mild entry.",
+                mechanism: null,
+                evidenceLevel: "A",
+                source: "NCCIH",
+                sourceUrl: "https://www.nccih.nih.gov/example",
+                pairUrl: "/interactions/sage/anticonvulsants",
+                publicationStatus: "published",
+              },
+              {
+                id: "c-quar",
+                drugName: "Phenytoin",
+                severity: "severe",
+                description: "Quarantined severe conflict without source.",
+                mechanism: null,
+                evidenceLevel: "B",
+                source: null,
+                sourceUrl: null,
+                pairUrl: "/interactions/sage/phenytoin",
+                publicationStatus: "quarantined_collision",
+              },
+            ],
+          }),
+        });
+      })
+    );
+
+    render(<HomeSearchClient labels={LABELS} />);
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Sage" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "Anticonvulsants" },
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check interactions" })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /Copy questions for my pharmacist/i,
+        })
+      );
+      await Promise.resolve();
+    });
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copied = writeText.mock.calls[0]?.[0] as string;
+    expect(copied).toMatch(/Mixed publication status/i);
+    expect(copied).toContain("1. Sage + Anticonvulsants");
+    expect(copied).toContain("Published · Clinician-reviewed");
+    expect(copied).toContain("2. Sage + Phenytoin");
+    expect(copied).toMatch(/Quarantined collision/i);
+    expect(copied).not.toContain("Primary source");
+  });
+
+  it("sends locale=fr and x-locale: fr for French found and withheld checks and formats localized severity cleanly", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const frLabels = {
+      ...LABELS,
+      checkButton: "Vérifier",
+      checkerFoundTitle: "Interaction trouvée",
+      severityContraindicated: "Contre-indiqué",
+      checkerSource: "Source",
+      checkerEvidence: "Preuve",
+      checkerMechanism: "Mécanisme",
+      checkerViewPair: "Voir la fiche",
+      checkerViewHerb: "Voir la plante",
+      checkerAskHerbalist: "Demander à l'herboriste",
+    };
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          found: true,
+          herb: { slug: "st-johns-wort", name: "Millepertuis" },
+          pair: {
+            id: "fr-p1",
+            drugName: "Sertraline",
+            severity: "contraindicated",
+            description: "Risque de syndrome sérotoninergique.",
+            mechanism: "Inhibition de la recapture de la sérotonine.",
+            evidenceLevel: "A",
+            source: "Santé Canada",
+            sourceUrl: null,
+            pairUrl: "/fr/interactions/st-johns-wort/sertraline",
+            publicationStatus: "legacy_unreviewed",
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          found: false,
+          withheld: true,
+          status: "withheld",
+          reason: "retracted_hold",
+          herb: { slug: "sage", name: "Sauge" },
+          pair: null,
+          message:
+            "Une fiche d'interaction correspondante pour cette association est temporairement retenue en raison d'une citation retirée.",
+        }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<HomeSearchClient labels={frLabels} locale="fr" />);
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Millepertuis" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "Sertraline" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Vérifier" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const firstCheckCall = fetchMock.mock.calls.find(([u]) =>
+      String(u).startsWith("/api/interactions/check")
+    );
+    expect(String(firstCheckCall?.[0])).toContain("locale=fr");
+    expect(
+      (firstCheckCall?.[1] as { headers?: Record<string, string> })?.headers?.[
+        "x-locale"
+      ]
+    ).toBe("fr");
+
+    expect(
+      screen.getByRole("heading", { name: /Millepertuis \+ Sertraline/i })
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: /Copier le résumé pharmacien/i })
+      );
+      await Promise.resolve();
+    });
+    expect(writeText.mock.calls[0]?.[0]).toContain("Contre-indiqué");
+    expect(writeText.mock.calls[0]?.[0]).not.toContain("contraindicated");
+
+    // Second check: withheld in FR
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Sauge" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "Warfarine" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Vérifier" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.getByRole("heading", {
+        name: /Fiche d'interaction retenue \(citation retirée\)/i,
+      })
+    ).toBeInTheDocument();
   });
 });

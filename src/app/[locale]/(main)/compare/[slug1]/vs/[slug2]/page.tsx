@@ -29,6 +29,10 @@ import { stripFieldLabels } from "@/lib/herbs/clean-faq";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { isBucketCategory } from "@/lib/herbs/category";
 import { resolvePregnancyNursingStatus } from "@/lib/herbs/canonical-safety";
+import {
+  getCompareCalculatorCtaLabel,
+  getCompareFaqItems,
+} from "@/lib/compare/compare-copy";
 
 // ISR. The locale is a root param now, so on-demand generation is safe and
 // comparisons outside the prerendered set still render (not 500). Three days
@@ -279,6 +283,21 @@ export default async function ComparePage({ params }: Props) {
     canShowDoseCalculator(slug1, herbA.dosage_adult) &&
     canShowDoseCalculator(slug2, herbB.dosage_adult);
 
+  const compareFaqs = getCompareFaqItems({
+    locale,
+    herbA: {
+      name: herbA.name,
+      scientificName: herbA.scientific_name,
+      traditionalUses: herbA.traditional_uses,
+    },
+    herbB: {
+      name: herbB.name,
+      scientificName: herbB.scientific_name,
+      traditionalUses: herbB.traditional_uses,
+    },
+    allowCompareCalculator,
+  });
+
   return (
     <HerbsMessagesProvider locale={locale}>
       <div className="space-y-8">
@@ -288,39 +307,7 @@ export default async function ComparePage({ params }: Props) {
           url={compareUrl}
         />
         <BreadcrumbListSchema items={compareCrumbs} />
-        <FAQSchema
-          items={
-            locale === "fr"
-              ? [
-                  {
-                    question: `Quelle est la différence entre ${herbA.name} et ${herbB.name} ?`,
-                    answer: `${herbA.name} (${herbA.scientific_name}) est traditionnellement utilisé pour ${(herbA.traditional_uses || []).slice(0, 3).join(", ") || "divers usages de bien-être"}, tandis que ${herbB.name} (${herbB.scientific_name}) est utilisé pour ${(herbB.traditional_uses || []).slice(0, 3).join(", ") || "divers usages de bien-être"}. Consultez le tableau comparatif pour la posologie, la sécurité et les interactions.`,
-                  },
-                  {
-                    question: `Que choisir entre ${herbA.name} et ${herbB.name} ?`,
-                    answer: `Cela dépend de votre objectif. Comparez les niveaux de preuve, la sécurité pendant la grossesse et les interactions médicamenteuses dans le tableau ci-dessus${allowCompareCalculator ? ", puis utilisez notre calculateur de posologie gratuit" : ""}. Consultez un professionnel de santé pour un avis personnalisé.`,
-                  },
-                  {
-                    question: `Peut-on prendre ${herbA.name} et ${herbB.name} ensemble ?`,
-                    answer: `Associer des plantes peut modifier leur sécurité et leurs interactions. Vérifiez le profil d'interaction de chaque plante ci-dessus et consultez un professionnel de santé avant d'associer ${herbA.name} et ${herbB.name}.`,
-                  },
-                ]
-              : [
-                  {
-                    question: `What is the difference between ${herbA.name} and ${herbB.name}?`,
-                    answer: `${herbA.name} (${herbA.scientific_name}) is traditionally used for ${(herbA.traditional_uses || []).slice(0, 3).join(", ") || "various wellness applications"}, while ${herbB.name} (${herbB.scientific_name}) is used for ${(herbB.traditional_uses || []).slice(0, 3).join(", ") || "various wellness applications"}. See the comparison table for dosage, safety and interactions.`,
-                  },
-                  {
-                    question: `Which is better, ${herbA.name} or ${herbB.name}?`,
-                    answer: `It depends on your goal. Compare evidence levels, pregnancy safety and drug interactions in the table above${allowCompareCalculator ? ", then use our free dose calculator" : ""}. Consult your healthcare provider for personalized advice.`,
-                  },
-                  {
-                    question: `Can I take ${herbA.name} and ${herbB.name} together?`,
-                    answer: `Combining herbs can change safety and interactions. Check each herb's interaction profile above and consult your healthcare provider before combining ${herbA.name} with ${herbB.name}.`,
-                  },
-                ]
-          }
-        />
+        <FAQSchema items={compareFaqs} />
         {/* Header */}
         <div>
           <Breadcrumbs
@@ -645,9 +632,7 @@ export default async function ComparePage({ params }: Props) {
                 href={`/calculator?herb=${slug1}`}
                 className={buttonVariants({ variant: "outline" })}
               >
-                {locale === "fr"
-                  ? `Vérifier la référence adulte (${herbA.name})`
-                  : `Check ${herbA.name} Adult Reference`}
+                {getCompareCalculatorCtaLabel(herbA.name, locale)}
               </Link>
             )}
         </div>
@@ -658,47 +643,21 @@ export default async function ComparePage({ params }: Props) {
             id="compare-faq-heading"
             className="mb-3 text-xl font-semibold text-foreground"
           >
-            Frequently asked questions
+            {locale === "fr"
+              ? "Questions fréquentes"
+              : "Frequently asked questions"}
           </h2>
           <div className="divide-y rounded-2xl border">
-            <details className="px-4 py-3">
-              <summary className="cursor-pointer font-medium text-foreground">
-                What is the difference between {herbA.name} and {herbB.name}?
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {herbA.name} ({herbA.scientific_name}) is traditionally used for{" "}
-                {(herbA.traditional_uses || []).slice(0, 3).join(", ") ||
-                  "various wellness applications"}
-                , while {herbB.name} ({herbB.scientific_name}) is used for{" "}
-                {(herbB.traditional_uses || []).slice(0, 3).join(", ") ||
-                  "various wellness applications"}
-                . See the comparison table for dosage, safety and interactions.
-              </p>
-            </details>
-            <details className="px-4 py-3">
-              <summary className="cursor-pointer font-medium text-foreground">
-                Which is better, {herbA.name} or {herbB.name}?
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                It depends on your goal. Compare evidence levels, pregnancy
-                safety and drug interactions in the table above
-                {allowCompareCalculator
-                  ? ", then use our free dose calculator"
-                  : ""}
-                . Consult your healthcare provider for personalized advice.
-              </p>
-            </details>
-            <details className="px-4 py-3">
-              <summary className="cursor-pointer font-medium text-foreground">
-                Can I take {herbA.name} and {herbB.name} together?
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Combining herbs can change safety and interactions. Check each
-                herb&apos;s interaction profile above and consult your
-                healthcare provider before combining {herbA.name} with{" "}
-                {herbB.name}.
-              </p>
-            </details>
+            {compareFaqs.map((faq) => (
+              <details key={faq.question} className="px-4 py-3">
+                <summary className="cursor-pointer font-medium text-foreground">
+                  {faq.question}
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
           </div>
         </section>
       </div>
