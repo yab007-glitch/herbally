@@ -1531,7 +1531,9 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
       {
         route: "/open-data",
         requiredPatterns: [/Open Data/i, /SHA-256/i, /[0-9a-f]{64}/],
-        forbiddenPatterns: [/404/],
+        forbiddenPatterns: [
+          /Page not found|Page introuvable|This page could not be found|\bHTTP 404\b/i,
+        ],
         extractExcerpts: async () =>
           page.evaluate(() => {
             const h1 = document.querySelector("main h1");
@@ -1549,7 +1551,9 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
       {
         route: "/fr/open-data",
         requiredPatterns: [/Open Data/i, /SHA-256/i, /[0-9a-f]{64}/],
-        forbiddenPatterns: [/404/],
+        forbiddenPatterns: [
+          /Page not found|Page introuvable|This page could not be found|\bHTTP 404\b/i,
+        ],
         extractExcerpts: async () =>
           page.evaluate(() => {
             const h1 = document.querySelector("main h1");
