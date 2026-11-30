@@ -85,6 +85,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00109_interaction_source_url_reconciliation.sql"
   "supabase/migrations/00110_ema_sennae_fructus_url_fix.sql"
   "supabase/migrations/00111_doac_and_antiplatelet_interactions.sql"
+  "supabase/migrations/00112_ema_hmpc_monograph_sources_and_backfill.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -431,6 +432,24 @@ BEGIN
          )
      ) < 5 THEN
     RAISE EXCEPTION 'Missing DOAC/antiplatelet interaction rows for st-johns-wort post-00111';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'milk-thistle' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herb_monograph_sources
+       WHERE herb_slug = 'milk-thistle'
+         AND source = 'European Medicines Agency (HMPC)'
+     ) THEN
+    RAISE EXCEPTION 'Missing EMA HMPC monograph source row for milk-thistle post-00112';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'ginger' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herb_monograph_sources
+       WHERE herb_slug = 'ginger'
+         AND source = 'European Medicines Agency (HMPC)'
+     ) THEN
+    RAISE EXCEPTION 'Missing EMA HMPC monograph source row for ginger post-00112';
   END IF;
 END
 $$;
