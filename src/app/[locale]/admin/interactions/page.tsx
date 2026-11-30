@@ -65,7 +65,12 @@ export default async function AdminInteractionsPage() {
       {interactions.length > 0 ? (
         <Card>
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Interactions table"
+              className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
+            >
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/50">

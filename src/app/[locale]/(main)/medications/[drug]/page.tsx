@@ -454,7 +454,7 @@ export default async function MedicationDetailPage({ params }: Props) {
               locale
             )}
             prefetch={false}
-            className={buttonVariants()}
+            className={buttonVariants({ className: "min-h-11" })}
           >
             {fr ? "Vérificateur multiple" : "Check Full Stack"}
             <StaticArrowRightIcon className="ml-1 size-4" />
@@ -462,7 +462,10 @@ export default async function MedicationDetailPage({ params }: Props) {
           <Link
             href={addLocalePrefix("/medications", locale)}
             prefetch={false}
-            className={buttonVariants({ variant: "outline" })}
+            className={buttonVariants({
+              variant: "outline",
+              className: "min-h-11",
+            })}
           >
             <StaticArrowLeftIcon className="mr-1 size-4" />
             {fr ? "Tous les médicaments" : "All Medications"}

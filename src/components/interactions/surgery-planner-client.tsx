@@ -345,7 +345,7 @@ export function SurgeryPlannerClient() {
             type="button"
             variant="outline"
             size="sm"
-            className="no-print mt-3"
+            className="no-print mt-3 min-h-11"
             onClick={loadSampleChecklist}
           >
             {fr ? "Charger un exemple de liste" : "Load example checklist"}

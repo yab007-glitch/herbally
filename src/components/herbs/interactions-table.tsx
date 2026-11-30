@@ -216,7 +216,16 @@ export function InteractionsTable({
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={
+          locale === "fr"
+            ? "Tableau des interactions plantes-médicaments"
+            : "Herb-drug interactions table"
+        }
+        className="overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring"
+      >
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/50">

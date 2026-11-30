@@ -281,7 +281,7 @@ export default async function MedicationsIndexPage() {
             locale
           )}
           prefetch={false}
-          className={buttonVariants({ className: "shrink-0" })}
+          className={buttonVariants({ className: "min-h-11 shrink-0" })}
         >
           {fr ? "Ouvrir le vérificateur multiple" : "Open Stack Checker"}
           <StaticArrowRightIcon className="ml-1 size-4" />

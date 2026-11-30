@@ -258,7 +258,7 @@ export function PriorityReviewQueueClient({
                     | "unspecified"
                 )
               }
-              className="min-h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground"
+              className="min-h-11 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground"
             >
               <option value="all">
                 {fr ? "Tous les niveaux" : "All evidence tiers"}
@@ -291,7 +291,7 @@ export function PriorityReviewQueueClient({
               onChange={(e) =>
                 setScopeFilter(e.target.value as "all" | "molecule" | "class")
               }
-              className="min-h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground"
+              className="min-h-11 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground"
             >
               <option value="all">
                 {fr ? "Toutes les portées" : "All drug scopes"}
@@ -321,7 +321,7 @@ export function PriorityReviewQueueClient({
                     "all" | "with_source" | "with_url" | "needs_source"
                 )
               }
-              className="min-h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground"
+              className="min-h-11 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground"
             >
               <option value="all">
                 {fr ? "Toutes les sources" : "All source states"}
@@ -419,14 +419,14 @@ export function PriorityReviewQueueClient({
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
                   <Link
                     href={pairPath(item.herbSlug, item.drugName)}
-                    className="min-h-8 inline-flex items-center text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    className="min-h-11 inline-flex items-center text-muted-foreground underline underline-offset-4 hover:text-foreground"
                   >
                     {fr ? "Lire la fiche" : "Inspect record"}
                   </Link>
                   <Link
                     href={signOffUrl}
                     rel="nofollow"
-                    className="inline-flex min-h-8 items-center gap-1 font-semibold text-primary hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline"
                   >
                     {fr ? "Valider cette paire" : "Sign off this pair"}
                     <ArrowRight className="size-3" aria-hidden="true" />
@@ -443,7 +443,7 @@ export function PriorityReviewQueueClient({
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
-            className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-background px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
           >
             {showAll
               ? fr

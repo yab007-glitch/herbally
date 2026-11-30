@@ -567,7 +567,16 @@ export default async function TrustCenterPage() {
               ? "3. Matrice complète A1–A9 des tests automatisés et de surveillance"
               : "3. Complete A1–A9 Automated Safety, E2E & Security-Pentest Matrix"}
           </h2>
-          <div className="mt-4 max-w-full overflow-x-auto rounded-lg border border-border">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={
+              fr
+                ? "Matrice automatisée de sécurité, E2E et tests d'intrusion"
+                : "Automated safety, E2E, and security pentest matrix"
+            }
+            className="mt-4 max-w-full overflow-x-auto rounded-lg border border-border focus-visible:outline-2 focus-visible:outline-ring"
+          >
             <table className="w-full text-left text-xs">
               <thead className="bg-muted/50 text-foreground">
                 <tr>
