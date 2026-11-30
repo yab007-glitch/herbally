@@ -119,7 +119,10 @@ SELECT
   '2026-11-30'::date
 FROM ct_seed s
 JOIN public.herbs h ON h.slug = s.herb_slug AND h.is_published = true
-ON CONFLICT (herb_slug, source) DO NOTHING;
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.herb_monograph_sources e
+  WHERE e.herb_slug = s.herb_slug AND e.source = 'ClinicalTrials.gov'
+);
 
 -- 3. Insert missing Health Canada NHPID single-ingredient monographs (non-destructive)
 WITH hc_seed (herb_slug, url, monograph_date, claims, safety, doses, trad_arr, allow_dose) AS (
@@ -153,7 +156,10 @@ inserted_hc AS (
     '2026-11-30'::date
   FROM hc_seed s
   JOIN public.herbs h ON h.slug = s.herb_slug AND h.is_published = true
-  ON CONFLICT (herb_slug, source) DO NOTHING
+  WHERE NOT EXISTS (
+    SELECT 1 FROM public.herb_monograph_sources e
+    WHERE e.herb_slug = s.herb_slug AND e.source IN ('Health Canada', 'Health Canada NHP', 'Health Canada LNHPD')
+  )
   RETURNING herb_slug
 )
 UPDATE public.herbs h
@@ -196,7 +202,10 @@ SELECT
 FROM pairs p
 JOIN public.herb_monograph_sources s ON s.herb_slug = p.src_slug AND s.source = 'NCCIH'
 JOIN public.herbs h ON h.slug = p.dst_slug AND h.is_published = true
-ON CONFLICT (herb_slug, source) DO NOTHING;
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.herb_monograph_sources e
+  WHERE e.herb_slug = p.dst_slug AND e.source = 'NCCIH'
+);
 
 -- 5. Sync modern herb_monograph_sources entries into public.herbs.provenance->'sources'
 WITH desired_sources AS (
