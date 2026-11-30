@@ -121,6 +121,7 @@ BEGIN
   SELECT claims, safety INTO v_fennel_claims, v_fennel_safety
   FROM public.herb_monograph_sources_public
   WHERE herb_slug = 'fennel'
+    AND source = 'European Medicines Agency (HMPC)'
   LIMIT 1;
   IF v_fennel_claims::text ~* '1\.0 g|1 g' OR v_fennel_claims::text NOT LIKE '%digestive%' THEN
     RAISE EXCEPTION 'herb_monograph_sources_public leaked pediatric claim or dropped adult claim: %', v_fennel_claims;
@@ -132,6 +133,7 @@ BEGIN
   SELECT safety INTO v_senna_safety
   FROM public.herb_monograph_sources_public
   WHERE herb_slug = 'senna-leaf'
+    AND source = 'European Medicines Agency (HMPC)'
   LIMIT 1;
   IF v_senna_safety::text ~* '7\.5 mg' OR v_senna_safety::text NOT LIKE '%Contraindicated in children under 12%' THEN
     RAISE EXCEPTION 'herb_monograph_sources_public senna safety check failed: %', v_senna_safety;

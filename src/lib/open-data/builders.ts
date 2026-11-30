@@ -101,6 +101,16 @@ export function buildCatalogPayload(
         url: "https://pubmed.ncbi.nlm.nih.gov/",
       },
       {
+        name: "ClinicalTrials.gov (NIH/NLM)",
+        licence: "US Federal Public Domain (17 U.S.C. §105)",
+        url: "https://clinicaltrials.gov/",
+      },
+      {
+        name: "Europe PMC (EMBL-EBI)",
+        licence: "Open Access / Bibliographic Metadata (CC BY 4.0)",
+        url: "https://europepmc.org/",
+      },
+      {
         name: "GBIF Backbone & Wikidata",
         licence: "CC BY 4.0 (GBIF) / CC0 1.0 (Wikidata)",
         url: "https://www.gbif.org/",

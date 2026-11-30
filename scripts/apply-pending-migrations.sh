@@ -86,6 +86,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00110_ema_sennae_fructus_url_fix.sql"
   "supabase/migrations/00111_doac_and_antiplatelet_interactions.sql"
   "supabase/migrations/00112_ema_hmpc_monograph_sources_and_backfill.sql"
+  "supabase/migrations/00113_clinicaltrials_nhpid_and_source_sync.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -450,6 +451,27 @@ BEGIN
          AND source = 'European Medicines Agency (HMPC)'
      ) THEN
     RAISE EXCEPTION 'Missing EMA HMPC monograph source row for ginger post-00112';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'turmeric' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herb_monograph_sources
+       WHERE herb_slug = 'turmeric'
+         AND source = 'ClinicalTrials.gov'
+     ) THEN
+    RAISE EXCEPTION 'Missing ClinicalTrials.gov monograph source row for turmeric post-00113';
+  END IF;
+
+  IF to_regclass('public.herb_page_bundles') IS NOT NULL
+     AND EXISTS (SELECT 1 FROM public.herb_page_bundles WHERE slug = 'milk-thistle')
+     AND NOT EXISTS (
+       SELECT 1
+       FROM public.herb_page_bundles b,
+            jsonb_array_elements(COALESCE(b.payload->'sources', '[]'::jsonb)) elem
+       WHERE b.slug = 'milk-thistle'
+         AND elem->>'source' = 'European Medicines Agency (HMPC)'
+     ) THEN
+    RAISE EXCEPTION 'milk-thistle herb_page_bundles.payload->sources missing EMA HMPC post-00113';
   END IF;
 END
 $$;

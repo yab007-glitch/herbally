@@ -103,21 +103,29 @@ export function HerbRegulatorExcerpts({
                   claimsHeading: copy.ema.claimsHeading,
                   safetyHeading: copy.ema.safetyHeading,
                 }
-              : historical
+              : source.source === "ClinicalTrials.gov"
                 ? {
-                    heading: historical.heading(herbName),
-                    sourceLabel: historical.sourceLabel,
-                    licenceText: historical.licenceText,
-                    claimsHeading: historical.claimsHeading,
-                    safetyHeading: historical.safetyHeading,
+                    heading: copy.clinicalTrials.heading(herbName),
+                    sourceLabel: copy.clinicalTrials.sourceLabel,
+                    licenceText: copy.clinicalTrials.licenceText,
+                    claimsHeading: copy.clinicalTrials.claimsHeading,
+                    safetyHeading: copy.clinicalTrials.safetyHeading,
                   }
-                : {
-                    heading: copy.nccih.heading(herbName),
-                    sourceLabel: copy.nccih.sourceLabel,
-                    licenceText: copy.nccih.licenceText,
-                    claimsHeading: copy.nccih.claimsHeading,
-                    safetyHeading: copy.nccih.safetyHeading,
-                  };
+                : historical
+                  ? {
+                      heading: historical.heading(herbName),
+                      sourceLabel: historical.sourceLabel,
+                      licenceText: historical.licenceText,
+                      claimsHeading: historical.claimsHeading,
+                      safetyHeading: historical.safetyHeading,
+                    }
+                  : {
+                      heading: copy.nccih.heading(herbName),
+                      sourceLabel: copy.nccih.sourceLabel,
+                      licenceText: copy.nccih.licenceText,
+                      claimsHeading: copy.nccih.claimsHeading,
+                      safetyHeading: copy.nccih.safetyHeading,
+                    };
 
       const claims = isDangerous ? [] : normalizeClaims(source.claims);
       const safety = normalizeSafety(source.safety);
