@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
-import { LocalizedLink as Link } from "@/components/i18n/localized-link";
+import { cache, Suspense } from "react";
+import Link from "next/link";
 import {
-  AlertOctagon,
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  ExternalLink,
-  Info,
-  Leaf,
-  Pill,
-  ShieldCheck,
-} from "lucide-react";
+  StaticAlertOctagonIcon,
+  StaticAlertTriangleIcon,
+  StaticArrowLeftIcon,
+  StaticArrowRightIcon,
+  StaticExternalLinkIcon,
+  StaticInfoIcon,
+  StaticLeafIcon,
+  StaticPillIcon,
+  StaticShieldCheckIcon,
+} from "@/components/shared/static-icons";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
 import { truncateDescription } from "@/lib/seo/truncate-description";
@@ -135,10 +136,12 @@ function evidenceLabel(level: string | null, fr: boolean): string | null {
 
 function SeverityIcon({ severity }: { severity: InteractionSeverity }) {
   const cls = "size-4 shrink-0";
-  if (severity === "contraindicated") return <AlertOctagon className={cls} />;
-  if (severity === "severe") return <AlertTriangle className={cls} />;
-  if (severity === "moderate") return <Info className={cls} />;
-  return <ShieldCheck className={cls} />;
+  if (severity === "contraindicated") {
+    return <StaticAlertOctagonIcon className={cls} />;
+  }
+  if (severity === "severe") return <StaticAlertTriangleIcon className={cls} />;
+  if (severity === "moderate") return <StaticInfoIcon className={cls} />;
+  return <StaticShieldCheckIcon className={cls} />;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -345,7 +348,7 @@ export default async function MedicationDetailPage({ params }: Props) {
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-primary">
-            <Pill className="size-4" aria-hidden="true" />
+            <StaticPillIcon className="size-4" />
             <span>{fr ? "Fiche médicament" : "Medication Reverse Lookup"}</span>
           </span>
           <span
@@ -369,7 +372,7 @@ export default async function MedicationDetailPage({ params }: Props) {
             : `${med.totalInteractions} recorded ${med.drugName}–herb interaction signals (spanning human studies, case reports, and pharmacological/theoretical mechanisms). Select any record for full evidence details and review status.`}
         </p>
         <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Info className="size-3.5 text-amber-600" aria-hidden="true" />
+          <StaticInfoIcon className="size-3.5 text-amber-600" />
           <span>
             {
               summarizeInteractionPublicationStatus(
@@ -386,7 +389,11 @@ export default async function MedicationDetailPage({ params }: Props) {
         </p>
         <div className="no-print flex flex-wrap items-center gap-2 pt-1">
           <Link
-            href="/herb-drug-interactions#stack-checker"
+            href={addLocalePrefix(
+              "/herb-drug-interactions#stack-checker",
+              locale
+            )}
+            prefetch={false}
             className={cn(
               buttonVariants({ size: "sm" }),
               "h-auto max-w-full whitespace-normal py-2 text-left"
@@ -395,7 +402,7 @@ export default async function MedicationDetailPage({ params }: Props) {
             {fr
               ? `Vérifier ma liste complète avec ${med.drugName}`
               : `Check full supplement stack with ${med.drugName}`}
-            <ArrowRight className="ml-1 size-3.5 shrink-0" aria-hidden="true" />
+            <StaticArrowRightIcon className="ml-1 size-3.5 shrink-0" />
           </Link>
           <PrintPageButton locale={fr ? "fr" : "en"} />
         </div>
@@ -447,148 +454,161 @@ export default async function MedicationDetailPage({ params }: Props) {
       </div>
 
       <div className="space-y-8">
-        {Array.from(grouped.entries()).map(([sev, items]) => (
-          <section key={sev} className="space-y-3">
-            <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-              <SeverityIcon severity={sev} />
-              <span>
-                {severityLabel(sev, fr)} ({items.length})
-              </span>
-            </h2>
+        {Array.from(grouped.entries()).map(([sev, items], sectionIdx) => {
+          const sectionNode = (
+            <section key={sev} className="space-y-3">
+              <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+                <SeverityIcon severity={sev} />
+                <span>
+                  {severityLabel(sev, fr)} ({items.length})
+                </span>
+              </h2>
 
-            <ul className="space-y-3">
-              {items.map((pair) => {
-                const ev = evidenceLabel(pair.evidenceLevel, fr);
-                return (
-                  <li
-                    key={pair.id}
-                    className={cn(
-                      "rounded-2xl border p-4 sm:p-5",
-                      SEVERITY_CARD_STYLE[pair.severity]
-                    )}
-                  >
-                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                      <div>
-                        <Link
-                          href={`/herbs/${pair.herbSlug}`}
-                          className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground hover:text-primary hover:underline"
-                        >
-                          <Leaf
-                            className="size-4 shrink-0 text-primary"
-                            aria-hidden="true"
-                          />
-                          <span>{pair.herbName}</span>
-                        </Link>
-                        {pair.herbScientificName && (
-                          <span className="ml-2 text-xs italic text-muted-foreground">
-                            ({pair.herbScientificName})
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={cn(
-                            "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                            SEVERITY_BADGE_STYLE[pair.severity]
-                          )}
-                        >
-                          {severityLabel(pair.severity, fr)}
-                        </span>
-                        {(() => {
-                          const pub = getInteractionStatusBadge(
-                            pair.publicationStatus,
-                            fr ? "fr" : "en"
-                          );
-                          return (
-                            <span
-                              className={cn(
-                                "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-                                pub.toneClass
-                              )}
-                            >
-                              {pub.label}
-                            </span>
-                          );
-                        })()}
-                        {ev && (
-                          <span className="rounded-full border bg-background/80 px-2.5 py-0.5 text-xs text-muted-foreground">
-                            {ev}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <p className="mt-2.5 text-sm leading-relaxed text-foreground/90">
-                      {pair.description}
-                    </p>
-
-                    {pair.mechanism && (
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        <span className="font-semibold text-foreground">
-                          {fr ? "Mécanisme : " : "Mechanism: "}
-                        </span>
-                        {pair.mechanism}
-                      </p>
-                    )}
-
-                    <p className="mt-1.5 text-xs text-muted-foreground">
-                      <span className="font-semibold text-foreground">
-                        {fr ? "Préparation : " : "Preparation context: "}
-                      </span>
-                      {
-                        getInteractionPreparationContext(pair.herbSlug, fr)
-                          .shortLabel
-                      }
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
-                      <div className="text-muted-foreground">
-                        {pair.sourceUrl ? (
-                          <a
-                            href={pair.sourceUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 underline hover:text-foreground"
+              <ul className="space-y-3">
+                {items.map((pair, itemIdx) => {
+                  const ev = evidenceLabel(pair.evidenceLevel, fr);
+                  return (
+                    <li
+                      key={pair.id}
+                      className={cn(
+                        "rounded-2xl border p-4 sm:p-5",
+                        SEVERITY_CARD_STYLE[pair.severity],
+                        (sectionIdx > 0 || itemIdx >= 3) && "cv-auto"
+                      )}
+                    >
+                      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                        <div>
+                          <Link
+                            href={addLocalePrefix(
+                              `/herbs/${pair.herbSlug}`,
+                              locale
+                            )}
+                            prefetch={false}
+                            className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground hover:text-primary hover:underline"
                           >
-                            <span>
-                              {fr ? "Source : " : "Source: "}
-                              {pair.source || pair.sourceUrl}
+                            <StaticLeafIcon className="size-4 shrink-0 text-primary" />
+                            <span>{pair.herbName}</span>
+                          </Link>
+                          {pair.herbScientificName && (
+                            <span className="ml-2 text-xs italic text-muted-foreground">
+                              ({pair.herbScientificName})
                             </span>
-                            <ExternalLink
-                              className="size-3"
-                              aria-hidden="true"
-                            />
-                          </a>
-                        ) : (
-                          <span>
-                            {pair.source
-                              ? `${fr ? "Source : " : "Source: "}${pair.source}`
-                              : fr
-                                ? "Pharmacologie clinique répertoriée"
-                                : "Recorded clinical pharmacology"}
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                              SEVERITY_BADGE_STYLE[pair.severity]
+                            )}
+                          >
+                            {severityLabel(pair.severity, fr)}
                           </span>
-                        )}
+                          {(() => {
+                            const pub = getInteractionStatusBadge(
+                              pair.publicationStatus,
+                              fr ? "fr" : "en"
+                            );
+                            return (
+                              <span
+                                className={cn(
+                                  "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                                  pub.toneClass
+                                )}
+                              >
+                                {pub.label}
+                              </span>
+                            );
+                          })()}
+                          {ev && (
+                            <span className="rounded-full border bg-background/80 px-2.5 py-0.5 text-xs text-muted-foreground">
+                              {ev}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
-                      <Link
-                        href={pairPath(pair.herbSlug, pair.drugName)}
-                        className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                      >
-                        <span>
-                          {fr
-                            ? `Fiche complète ${pair.herbName} + ${med.drugName}`
-                            : `Full ${pair.herbName} + ${med.drugName} interaction`}
+                      <p className="mt-2.5 text-sm leading-relaxed text-foreground/90">
+                        {pair.description}
+                      </p>
+
+                      {pair.mechanism && (
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          <span className="font-semibold text-foreground">
+                            {fr ? "Mécanisme : " : "Mechanism: "}
+                          </span>
+                          {pair.mechanism}
+                        </p>
+                      )}
+
+                      <p className="mt-1.5 text-xs text-muted-foreground">
+                        <span className="font-semibold text-foreground">
+                          {fr ? "Préparation : " : "Preparation context: "}
                         </span>
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
+                        {
+                          getInteractionPreparationContext(pair.herbSlug, fr)
+                            .shortLabel
+                        }
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
+                        <div className="text-muted-foreground">
+                          {pair.sourceUrl ? (
+                            <a
+                              href={pair.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 underline hover:text-foreground"
+                            >
+                              <span>
+                                {fr ? "Source : " : "Source: "}
+                                {pair.source || pair.sourceUrl}
+                              </span>
+                              <StaticExternalLinkIcon className="size-3" />
+                            </a>
+                          ) : (
+                            <span>
+                              {pair.source
+                                ? `${fr ? "Source : " : "Source: "}${pair.source}`
+                                : fr
+                                  ? "Pharmacologie clinique répertoriée"
+                                  : "Recorded clinical pharmacology"}
+                            </span>
+                          )}
+                        </div>
+
+                        <Link
+                          href={addLocalePrefix(
+                            pairPath(pair.herbSlug, pair.drugName),
+                            locale
+                          )}
+                          prefetch={false}
+                          className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                        >
+                          <span>
+                            {fr
+                              ? `Fiche complète ${pair.herbName} + ${med.drugName}`
+                              : `Full ${pair.herbName} + ${med.drugName} interaction`}
+                          </span>
+                          <StaticArrowRightIcon className="size-3.5" />
+                        </Link>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+          if (sectionIdx > 0) {
+            return (
+              <Suspense key={sev} fallback={null}>
+                {sectionNode}
+              </Suspense>
+            );
+          }
+          return sectionNode;
+        })}
       </div>
 
       <section className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center">
@@ -606,17 +626,22 @@ export default async function MedicationDetailPage({ params }: Props) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/herb-drug-interactions#stack-checker"
+            href={addLocalePrefix(
+              "/herb-drug-interactions#stack-checker",
+              locale
+            )}
+            prefetch={false}
             className={buttonVariants()}
           >
             {fr ? "Vérificateur multiple" : "Check Full Stack"}
-            <ArrowRight className="ml-1 size-4" />
+            <StaticArrowRightIcon className="ml-1 size-4" />
           </Link>
           <Link
-            href="/medications"
+            href={addLocalePrefix("/medications", locale)}
+            prefetch={false}
             className={buttonVariants({ variant: "outline" })}
           >
-            <ArrowLeft className="mr-1 size-4" />
+            <StaticArrowLeftIcon className="mr-1 size-4" />
             {fr ? "Tous les médicaments" : "All Medications"}
           </Link>
         </div>
@@ -659,7 +684,11 @@ export default async function MedicationDetailPage({ params }: Props) {
             : "Educational information only — not medical advice. Always verify with a healthcare professional or pharmacist before combining or stopping any medication."}
         </p>
         <Link
-          href={`/clinical-review?intent=signoff&targetType=medication&drug=${encodeURIComponent(med.drugName)}`}
+          href={addLocalePrefix(
+            `/clinical-review?intent=signoff&targetType=medication&drug=${encodeURIComponent(med.drugName)}`,
+            locale
+          )}
+          prefetch={false}
           rel="nofollow"
           className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
         >

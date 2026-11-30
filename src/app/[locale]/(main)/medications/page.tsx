@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { ArrowRight, Pill, ShieldCheck } from "lucide-react";
+import { Suspense } from "react";
+import Link from "next/link";
+import {
+  StaticArrowRightIcon,
+  StaticPillIcon,
+  StaticShieldCheckIcon,
+} from "@/components/shared/static-icons";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { siteUrl } from "@/lib/seo/site-url";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
@@ -151,7 +157,7 @@ export default async function MedicationsIndexPage() {
 
       <header className="space-y-3">
         <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-primary">
-          <Pill className="size-4" aria-hidden="true" />
+          <StaticPillIcon className="size-4" />
           <span>
             {fr
               ? "Recherche inverse par médicament"
@@ -166,10 +172,7 @@ export default async function MedicationsIndexPage() {
         </p>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-2.5 py-1 font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200">
-            <ShieldCheck
-              className="size-3.5 text-slate-600 dark:text-slate-400"
-              aria-hidden="true"
-            />
+            <StaticShieldCheckIcon className="size-3.5 text-slate-600 dark:text-slate-400" />
             <span>
               {fr
                 ? "Compilation éditoriale : Yasser Bheekun — MLT, OPTMQ · CSMLS (non une validation clinique)"
@@ -239,22 +242,24 @@ export default async function MedicationsIndexPage() {
           </div>
         )}
 
-      <MedicationDirectoryClient
-        medications={medications.map((m) => ({
-          drugSlug: m.drugSlug,
-          drugName: m.drugName,
-          enDrugName: m.enDrugName,
-          totalInteractions: m.totalInteractions,
-          publishedCount: m.publishedCount,
-          highestSeverity: m.highestSeverity,
-          countsBySeverity: m.countsBySeverity,
-          sampleHerbs: m.sampleHerbs.slice(0, 4).map((h) => ({
-            slug: h.slug,
-            name: h.name,
-          })),
-        }))}
-        locale={locale}
-      />
+      <Suspense fallback={null}>
+        <MedicationDirectoryClient
+          medications={medications.map((m) => ({
+            drugSlug: m.drugSlug,
+            drugName: m.drugName,
+            enDrugName: m.enDrugName,
+            totalInteractions: m.totalInteractions,
+            publishedCount: m.publishedCount,
+            highestSeverity: m.highestSeverity,
+            countsBySeverity: m.countsBySeverity,
+            sampleHerbs: m.sampleHerbs.slice(0, 4).map((h) => ({
+              slug: h.slug,
+              name: h.name,
+            })),
+          }))}
+          locale={locale}
+        />
+      </Suspense>
 
       <section className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center">
         <div>
@@ -270,11 +275,15 @@ export default async function MedicationsIndexPage() {
           </p>
         </div>
         <Link
-          href="/herb-drug-interactions#stack-checker"
+          href={addLocalePrefix(
+            "/herb-drug-interactions#stack-checker",
+            locale
+          )}
+          prefetch={false}
           className={buttonVariants({ className: "shrink-0" })}
         >
           {fr ? "Ouvrir le vérificateur multiple" : "Open Stack Checker"}
-          <ArrowRight className="ml-1 size-4" />
+          <StaticArrowRightIcon className="ml-1 size-4" />
         </Link>
       </section>
 

@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import { cache } from "react";
-import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { ArrowRight, Stethoscope, Shield } from "lucide-react";
+import Link from "next/link";
+import {
+  StaticArrowRightIcon,
+  StaticShieldIcon,
+  StaticStethoscopeIcon,
+} from "@/components/shared/static-icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { EvidenceGradeBadge } from "@/components/herbs/evidence-grade";
+import { EvidenceGradeBadgeStatic } from "@/components/herbs/evidence-grade-badge-static";
+import type { EvidenceLevel } from "@/components/herbs/evidence-grade";
 import { SafetyAlert } from "@/components/herbs/safety-alert";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
-import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
+import { addLocalePrefix } from "@/lib/i18n/routing";
+import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
@@ -214,80 +220,90 @@ export default async function SymptomDetailPage({ params }: Props) {
   const herbPathPrefix = `${prefix}/herbs/`;
 
   return (
-    <HerbsMessagesProvider locale={locale}>
-      <div className="space-y-8">
-        <BreadcrumbListSchema
-          items={[
-            { name: t("common.home"), url: locale === "fr" ? "/fr" : "/" },
-            {
-              name: t("symptomsPage.title"),
-              url: locale === "fr" ? "/fr/symptoms" : "/symptoms",
-            },
-            { name: pageTitle, url: symptomPath },
-          ]}
-        />
-        <JsonLd
-          id={`symptom-${symptom}-structured-data`}
-          data={{
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
+    <div className="space-y-8">
+      <BreadcrumbListSchema
+        items={[
+          { name: t("common.home"), url: locale === "fr" ? "/fr" : "/" },
+          {
+            name: t("symptomsPage.title"),
+            url: locale === "fr" ? "/fr/symptoms" : "/symptoms",
+          },
+          { name: pageTitle, url: symptomPath },
+        ]}
+      />
+      <JsonLd
+        id={`symptom-${symptom}-structured-data`}
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: pageTitle,
+          description: pageDescription,
+          url: `${siteUrl()}${symptomPath}`,
+          mainEntity: {
+            "@type": "ItemList",
             name: pageTitle,
-            description: pageDescription,
-            url: `${siteUrl()}${symptomPath}`,
-            mainEntity: {
-              "@type": "ItemList",
-              name: pageTitle,
-              itemListElement: herbs.map((herb, idx) => ({
-                "@type": "ListItem",
-                position: idx + 1,
-                item: {
-                  "@type": "MedicalSubstance",
-                  name: herb.name,
-                  alternateName: herb.scientific_name,
-                  url: `${siteUrl()}${herbPathPrefix}${herb.slug}`,
-                },
-              })),
-            },
-          }}
-        />
-        <div>
-          <Link
-            href="/symptoms"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors"
-          >
-            ← {t("symptomsPage.allSymptoms")}
-          </Link>
-          <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground">
-            {pageTitle}
-          </h1>
-          <p className="mt-3 text-lg text-muted-foreground">
-            {pageDescription}
-          </p>
-        </div>
-
-        {/* Medical Disclaimer */}
-        <SafetyAlert
-          severity="info"
-          title={t("symptomsDetail.medicalDisclaimer")}
+            itemListElement: herbs.map((herb, idx) => ({
+              "@type": "ListItem",
+              position: idx + 1,
+              item: {
+                "@type": "MedicalSubstance",
+                name: herb.name,
+                alternateName: herb.scientific_name,
+                url: `${siteUrl()}${herbPathPrefix}${herb.slug}`,
+              },
+            })),
+          },
+        }}
+      />
+      <div>
+        <Link
+          href={addLocalePrefix("/symptoms", locale)}
+          prefetch={false}
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors"
         >
-          {t("symptomsDetail.medicalDisclaimerText")}
-        </SafetyAlert>
+          ← {t("symptomsPage.allSymptoms")}
+        </Link>
+        <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground">
+          {pageTitle}
+        </h1>
+        <p className="mt-3 text-lg text-muted-foreground">{pageDescription}</p>
+      </div>
 
-        {/* Herb Results */}
-        {herbs && herbs.length > 0 ? (
-          <div className="space-y-4">
-            <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Stethoscope className="size-4" aria-hidden="true" />
-              <span>
-                {t("symptomsDetail.herbCount", { count: herbs.length })}
-              </span>
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {herbs.map((herb) => (
+      {/* Medical Disclaimer */}
+      <SafetyAlert
+        severity="info"
+        title={t("symptomsDetail.medicalDisclaimer")}
+      >
+        {t("symptomsDetail.medicalDisclaimerText")}
+      </SafetyAlert>
+
+      {/* Herb Results */}
+      {herbs && herbs.length > 0 ? (
+        <div className="space-y-4">
+          <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <StaticStethoscopeIcon className="size-4" />
+            <span>
+              {t("symptomsDetail.herbCount", { count: herbs.length })}
+            </span>
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {herbs.map((herb, idx) => {
+              const rawLevel = herb.evidence_level || "C";
+              const level: EvidenceLevel =
+                rawLevel === "A" ||
+                rawLevel === "B" ||
+                rawLevel === "C" ||
+                rawLevel === "D" ||
+                rawLevel === "trad"
+                  ? rawLevel
+                  : "C";
+
+              return (
                 <Link
                   key={herb.slug}
-                  href={`/herbs/${herb.slug}`}
-                  className="group"
+                  href={addLocalePrefix(`/herbs/${herb.slug}`, locale)}
+                  prefetch={false}
+                  className={cn("group", idx >= 4 && "cv-auto")}
                 >
                   <Card className="h-full transition-all hover:border-primary/50 hover:shadow-md">
                     <CardContent className="p-4">
@@ -312,11 +328,10 @@ export default async function SymptomDetailPage({ params }: Props) {
                             </p>
                           )}
                         </div>
-                        <EvidenceGradeBadge
-                          level={
-                            (herb.evidence_level || "C") as
-                              "A" | "B" | "C" | "D" | "trad"
-                          }
+                        <EvidenceGradeBadgeStatic
+                          level={level}
+                          prefix={t("evidence.prefix")}
+                          label={t(`evidence.${level}.label`)}
                         />
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1">
@@ -339,60 +354,66 @@ export default async function SymptomDetailPage({ params }: Props) {
                       </div>
                       <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
                         {t("symptomsPage.viewDetails")}{" "}
-                        <ArrowRight className="size-3" aria-hidden="true" />
+                        <StaticArrowRightIcon className="size-3" />
                       </span>
                     </CardContent>
                   </Card>
                 </Link>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        ) : (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">
-              {t("symptomsDetail.noHerbsYet")}
-            </p>
-            <Link
-              href="/herbs"
-              className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-            >
-              {t("herbs.browseAll")}
-            </Link>
-          </div>
-        )}
-
-        {/* Compare CTA */}
-        {herbs && herbs.length >= 2 && (
-          <div className="mt-8 rounded-lg border bg-muted/50 p-6 text-center">
-            <h2 className="text-xl font-bold text-foreground">
-              {t("symptomsDetail.compareThese")}
-            </h2>
-            <p className="mt-2 text-muted-foreground">
-              {t("symptomsDetail.compareDesc")}
-            </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-3">
-              <Link
-                href={`/compare/${herbs[0].slug}/vs/${herbs[1].slug}`}
-                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-              >
-                <Shield className="size-4" aria-hidden="true" />
-                {herbs[0].name} vs {herbs[1].name}
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Bottom CTA */}
-        <div className="mt-8 text-center">
+        </div>
+      ) : (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">
+            {t("symptomsDetail.noHerbsYet")}
+          </p>
           <Link
-            href="/herbalist"
-            className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            href={addLocalePrefix("/herbs", locale)}
+            prefetch={false}
+            className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
           >
-            <Stethoscope className="size-4" aria-hidden="true" />
-            {t("symptomsDetail.askHerbalist")}
+            {t("herbs.browseAll")}
           </Link>
         </div>
+      )}
+
+      {/* Compare CTA */}
+      {herbs && herbs.length >= 2 && (
+        <div className="mt-8 rounded-lg border bg-muted/50 p-6 text-center">
+          <h2 className="text-xl font-bold text-foreground">
+            {t("symptomsDetail.compareThese")}
+          </h2>
+          <p className="mt-2 text-muted-foreground">
+            {t("symptomsDetail.compareDesc")}
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <Link
+              href={addLocalePrefix(
+                `/compare/${herbs[0].slug}/vs/${herbs[1].slug}`,
+                locale
+              )}
+              prefetch={false}
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              <StaticShieldIcon className="size-4" />
+              {herbs[0].name} vs {herbs[1].name}
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom CTA */}
+      <div className="mt-8 text-center">
+        <Link
+          href={addLocalePrefix("/herbalist", locale)}
+          prefetch={false}
+          className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+        >
+          <StaticStethoscopeIcon className="size-4" />
+          {t("symptomsDetail.askHerbalist")}
+        </Link>
       </div>
-    </HerbsMessagesProvider>
+    </div>
   );
 }
