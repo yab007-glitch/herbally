@@ -489,7 +489,7 @@ export const SAFETY_GUIDES: Guide[] = [
       title: "Which herbs to stop before surgery — and when to tell your team",
       metaTitle: "Herbs to Stop Before Surgery: 2-Week Pre-Op Checklist",
       metaDescription:
-        "Why anesthesiologists and surgeons ask you to stop specific herbal supplements two weeks before a procedure: bleeding risk, anesthesia effects, blood pressure shifts, and enzyme interactions.",
+        "Why surgical teams ask you to stop certain herbal supplements two weeks before surgery: bleeding risk, anesthesia, blood pressure, and CYP450 effects.",
       intro:
         "Herbal products are pharmacologically active even when sold as teas, powders, or natural health capsules. Around surgery and dental procedures, four mechanisms matter most: prolonged bleeding, deeper or unpredictable anesthesia, blood pressure swings under anaesthetic, and changes in how post-operative pain medicines are cleared.",
       sections: [
@@ -535,7 +535,7 @@ export const SAFETY_GUIDES: Guide[] = [
       metaTitle:
         "Plantes à arrêter avant une chirurgie : aide-mémoire préopératoire",
       metaDescription:
-        "Pourquoi les anesthésistes demandent d’arrêter certains suppléments à base de plantes deux semaines avant une opération : saignement, sédation, tension artérielle et enzymes hépatiques.",
+        "Pourquoi arrêter certains suppléments de plantes deux semaines avant une chirurgie : risques de saignement, anesthésie, tension et enzymes hépatiques.",
       intro:
         "Les produits de plantes contiennent des composés actifs, même sous forme d’infusion concentrée, de poudre ou de gélules naturelles. Autour d’une chirurgie ou d’une intervention dentaire, quatre risques dominent : saignement prolongé, anesthésie imprévisible, variations de pression artérielle et élimination modifiée des médicaments postopératoires.",
       sections: [

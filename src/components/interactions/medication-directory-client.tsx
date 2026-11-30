@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { LocalizedLink as Link } from "@/components/i18n/localized-link";
+import Link from "next/link";
 import { Search, ArrowRight, ShieldAlert } from "lucide-react";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 import type { InteractionSeverity } from "@/lib/interactions/pairs";
 import type { MedicationSummary } from "@/lib/interactions/medications";
 import { classifyMedicationScope } from "@/lib/interactions/medication-scope";
@@ -258,7 +259,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
       ) : (
         <>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleMedications.map((med) => {
+            {visibleMedications.map((med, idx) => {
               const highestCount =
                 med.countsBySeverity?.[med.highestSeverity] ??
                 med.totalInteractions;
@@ -268,9 +269,15 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
                 fr
               );
               return (
-                <li key={med.drugSlug} className="min-w-0">
+                <li
+                  key={med.drugSlug}
+                  className={cn("min-w-0", idx >= 4 && "cv-auto")}
+                >
                   <Link
-                    href={`/medications/${med.drugSlug}`}
+                    href={addLocalePrefix(
+                      `/medications/${med.drugSlug}`,
+                      fr ? "fr" : "en"
+                    )}
                     prefetch={false}
                     className="group flex h-full flex-col justify-between rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/30"
                   >

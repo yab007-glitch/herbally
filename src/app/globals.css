@@ -324,11 +324,20 @@ h4 {
  * texture costs a full page of toner. Text goes black, links keep their
  * URL, and section boxes stop avoiding page breaks.
  */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
 .print-only {
   display: none;
 }
 
 @media print {
+  .cv-auto {
+    content-visibility: visible !important;
+  }
+
   header,
   footer,
   nav,

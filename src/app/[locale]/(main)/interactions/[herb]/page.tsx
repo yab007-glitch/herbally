@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { cache } from "react";
-import { LocalizedLink as Link } from "@/components/i18n/localized-link";
+import Link from "next/link";
 import {
-  AlertOctagon,
-  AlertTriangle,
-  ArrowRight,
-  Calculator,
-  ExternalLink,
-  Info,
-  Leaf,
-  Pill,
-  ShieldCheck,
-} from "lucide-react";
+  StaticAlertOctagonIcon,
+  StaticAlertTriangleIcon,
+  StaticArrowRightIcon,
+  StaticCalculatorIcon,
+  StaticExternalLinkIcon,
+  StaticInfoIcon,
+  StaticLeafIcon,
+  StaticPillIcon,
+  StaticShieldCheckIcon,
+} from "@/components/shared/static-icons";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
 import { truncateDescription } from "@/lib/seo/truncate-description";
@@ -104,10 +105,12 @@ function severityLabel(severity: InteractionSeverity, fr: boolean): string {
 
 function SeverityIcon({ severity }: { severity: InteractionSeverity }) {
   const cls = "size-4 shrink-0";
-  if (severity === "contraindicated") return <AlertOctagon className={cls} />;
-  if (severity === "severe") return <AlertTriangle className={cls} />;
-  if (severity === "moderate") return <Info className={cls} />;
-  return <ShieldCheck className={cls} />;
+  if (severity === "contraindicated") {
+    return <StaticAlertOctagonIcon className={cls} />;
+  }
+  if (severity === "severe") return <StaticAlertTriangleIcon className={cls} />;
+  if (severity === "moderate") return <StaticInfoIcon className={cls} />;
+  return <StaticShieldCheckIcon className={cls} />;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -265,7 +268,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
 
       <header className="space-y-3">
         <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-primary">
-          <Leaf className="size-4" aria-hidden="true" />
+          <StaticLeafIcon className="size-4" />
           <span>{fr ? "Synthèse d'interactions" : "Herb Interaction Hub"}</span>
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -284,7 +287,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
               : `No curated drug interaction pair is recorded yet for ${herb.name} in our table. Absence of a curated record does not prove safety — confirm with your pharmacist.`}
         </p>
         <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Info className="size-3.5 text-amber-600" aria-hidden="true" />
+          <StaticInfoIcon className="size-3.5 text-amber-600" />
           <span>
             {
               summarizeInteractionPublicationStatus(
@@ -317,23 +320,25 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
 
       {sortedPairs.length > 0 ? (
         <ul className="space-y-4">
-          {sortedPairs.map((pair) => (
+          {sortedPairs.map((pair, idx) => (
             <li
               key={pair.id}
               className={cn(
                 "rounded-2xl border p-4 sm:p-5",
-                SEVERITY_CARD_STYLE[pair.severity]
+                SEVERITY_CARD_STYLE[pair.severity],
+                idx >= 3 && "cv-auto"
               )}
             >
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <Link
-                  href={`/medications/${pair.drugSlug}`}
+                  href={addLocalePrefix(
+                    `/medications/${pair.drugSlug}`,
+                    locale
+                  )}
+                  prefetch={false}
                   className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground hover:text-primary hover:underline"
                 >
-                  <Pill
-                    className="size-4 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
+                  <StaticPillIcon className="size-4 shrink-0 text-primary" />
                   <span>{pair.localizedDrugName || pair.drugName}</span>
                 </Link>
                 <div className="flex flex-wrap items-center gap-2">
@@ -391,7 +396,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
                         {fr ? "Source : " : "Source: "}
                         {pair.source || pair.sourceUrl}
                       </span>
-                      <ExternalLink className="size-3" aria-hidden="true" />
+                      <StaticExternalLinkIcon className="size-3" />
                     </a>
                   ) : (
                     <span>
@@ -403,13 +408,17 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
                   )}
                 </div>
                 <Link
-                  href={pairPath(pair.herbSlug, pair.drugName)}
+                  href={addLocalePrefix(
+                    pairPath(pair.herbSlug, pair.drugName),
+                    locale
+                  )}
+                  prefetch={false}
                   className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
                 >
                   <span>
                     {fr ? "Fiche complète de la paire" : "Full pair analysis"}
                   </span>
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                  <StaticArrowRightIcon className="size-3.5" />
                 </Link>
               </div>
             </li>
@@ -418,30 +427,40 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
       ) : null}
 
       <div className="flex flex-wrap gap-3">
-        <Link href={`/herbs/${herb.slug}`} className={buttonVariants()}>
-          <Leaf className="mr-1.5 size-4" aria-hidden="true" />
+        <Link
+          href={addLocalePrefix(`/herbs/${herb.slug}`, locale)}
+          prefetch={false}
+          className={buttonVariants()}
+        >
+          <StaticLeafIcon className="mr-1.5 size-4" />
           {fr
             ? `Fiche complète de ${herb.name}`
             : `Full ${herb.name} monograph`}
         </Link>
         <Link
-          href="/herb-drug-interactions#stack-checker"
+          href={addLocalePrefix(
+            "/herb-drug-interactions#stack-checker",
+            locale
+          )}
+          prefetch={false}
           className={buttonVariants({ variant: "outline" })}
         >
           {fr ? "Tester plusieurs médicaments" : "Check Multi-Drug Stack"}
         </Link>
         <Link
-          href="/medications"
+          href={addLocalePrefix("/medications", locale)}
+          prefetch={false}
           className={buttonVariants({ variant: "outline" })}
         >
           {fr ? "Répertoire des médicaments" : "Medications Directory"}
         </Link>
         {canShowDoseCalculator(herb.slug, herb.dosage_adult) && (
           <Link
-            href={`/calculator?herb=${herb.slug}`}
+            href={addLocalePrefix(`/calculator?herb=${herb.slug}`, locale)}
+            prefetch={false}
             className={buttonVariants({ variant: "ghost" })}
           >
-            <Calculator className="mr-1.5 size-4" aria-hidden="true" />
+            <StaticCalculatorIcon className="mr-1.5 size-4" />
             {fr ? "Calculateur de dose" : "Dosage Calculator"}
           </Link>
         )}
