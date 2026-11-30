@@ -244,7 +244,7 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    const option = screen.getByRole("button", { name: /Ginger/i });
+    const option = screen.getByRole("option", { name: /Ginger/i });
     fireEvent.click(option);
     expect(
       screen.queryByText("Increases bleeding risk.")
@@ -726,5 +726,330 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
       screen.getByText(/Interaction record withheld \(retracted citation\)/i)
     ).toBeInTheDocument();
     expect(screen.queryByText("No interaction found")).not.toBeInTheDocument();
+  });
+
+  it("renders no-record as a safety state with 'No record does not mean safe', primary pharmacist handoff, and separated secondary AI (EN & FR)", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.startsWith("/api/herbs/search")) {
+          return Promise.resolve({ ok: true, json: async () => [] });
+        }
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ found: false, herb: null }),
+        });
+      })
+    );
+
+    const { unmount } = render(
+      <HomeSearchClient labels={LABELS} locale="en" />
+    );
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Basil" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "acetaminophen" },
+    });
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check interactions" })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const heading = screen.getByRole("heading", {
+      name: /No record does not mean safe\. This is not clinical clearance\./i,
+    });
+    expect(heading).toBeInTheDocument();
+    expect(heading).toHaveAttribute("tabindex", "-1");
+    expect(document.activeElement).toBe(heading);
+
+    // Checked pair summary stays visible
+    expect(
+      screen.getByText("Checked:", { selector: "span" }).parentElement
+    ).toHaveTextContent(/Basil \+ acetaminophen/i);
+
+    // Primary pharmacist handoff comes before separated AI option
+    const copyBtn = screen.getByRole("button", {
+      name: /Copy questions for my pharmacist/i,
+    });
+    const askLink = screen.getByRole("link", { name: /Ask herbalist/i });
+    expect(copyBtn.className).toContain("min-h-11");
+    expect(askLink.className).toContain("min-h-11");
+    expect(
+      copyBtn.compareDocumentPosition(askLink) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(copyBtn);
+      await Promise.resolve();
+    });
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText.mock.calls[0]?.[0]).toMatch(
+      /No record does not mean safe\. This is not clinical clearance\./i
+    );
+
+    unmount();
+
+    // French parity
+    render(<HomeSearchClient labels={LABELS} locale="fr" />);
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Basilic" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "acétaminophène" },
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check interactions" })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(
+      screen.getByRole("heading", {
+        name: /L'absence de fiche ne signifie pas que c'est sécuritaire\. Ceci n'est pas une validation clinique\./i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: /Copier les questions pour mon pharmacien/i,
+      })
+    ).toBeInTheDocument();
+  });
+
+  it("never turns an unavailable API failure into a no-record result", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.startsWith("/api/herbs/search")) {
+          return Promise.resolve({ ok: true, json: async () => [] });
+        }
+        return Promise.resolve({
+          ok: false,
+          status: 503,
+          json: async () => ({ found: false, unavailable: true }),
+        });
+      })
+    );
+
+    render(<HomeSearchClient labels={LABELS} />);
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Basil" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "acetaminophen" },
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check interactions" })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(LABELS.checkerError);
+    expect(
+      screen.queryByText(/No record does not mean safe/i)
+    ).not.toBeInTheDocument();
+  });
+
+  it("closes suggestions on common-check selection, normal submission, Escape, and blur without breaking keyboard combobox navigation", async () => {
+    const fetchMock = vi.fn((url: string) => {
+      if (url.startsWith("/api/herbs/search")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => [
+            {
+              id: "h-ginkgo",
+              name: "Ginkgo biloba",
+              slug: "ginkgo-biloba",
+              scientific_name: "Ginkgo biloba",
+            },
+            {
+              id: "h-ginseng",
+              name: "Ginseng",
+              slug: "panax-ginseng",
+              scientific_name: "Panax ginseng",
+            },
+          ],
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () =>
+          makePairResponse(
+            "Ginkgo biloba",
+            "Aspirin",
+            "Dual antiplatelet inhibition."
+          ),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<HomeSearchClient labels={LABELS} />);
+    const herbInput = screen.getByRole("combobox", { name: "Herb" });
+    const medInput = screen.getByLabelText("Medication");
+
+    expect(herbInput).toHaveAttribute("aria-autocomplete", "list");
+    expect(herbInput).toHaveAttribute("aria-expanded", "false");
+    expect(herbInput).toHaveAttribute("aria-controls", "home-herb-listbox");
+
+    // 1. Clicking Common check ("Ginkgo + aspirin") must NOT open herb suggestions even after debounce timer
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: LABELS.suggestion3 }));
+      vi.advanceTimersByTime(400);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(herbInput).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByText("Checked:", { selector: "span" }).parentElement
+    ).toHaveTextContent(/Ginkgo biloba \+ aspirin/i);
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: /Ginkgo biloba \+ Aspirin/i })
+    );
+
+    // 2. Typing opens ARIA listbox; ArrowDown sets aria-activedescendant; Escape closes; ArrowDown+Enter selects and moves focus to medInput
+    act(() => {
+      herbInput.focus();
+    });
+    fireEvent.change(herbInput, { target: { value: "Gin" } });
+    // Editing does not move focus away from input
+    expect(document.activeElement).toBe(herbInput);
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(herbInput).toHaveAttribute("aria-expanded", "true");
+    const listbox = screen.getByRole("listbox");
+    expect(listbox).toHaveAttribute("id", "home-herb-listbox");
+    const options = screen.getAllByRole("option");
+    expect(options).toHaveLength(2);
+
+    fireEvent.keyDown(herbInput, { key: "ArrowDown" });
+    expect(herbInput).toHaveAttribute(
+      "aria-activedescendant",
+      "home-herb-option-0"
+    );
+    expect(options[0]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(herbInput, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(herbInput).toHaveAttribute("aria-expanded", "false");
+
+    // Re-open with ArrowDown (selects option 0) and move to second option with ArrowDown + Enter
+    fireEvent.keyDown(herbInput, { key: "ArrowDown" });
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.keyDown(herbInput, { key: "ArrowDown" });
+    expect(herbInput).toHaveAttribute(
+      "aria-activedescendant",
+      "home-herb-option-1"
+    );
+    fireEvent.keyDown(herbInput, { key: "Enter" });
+    expect(herbInput).toHaveValue("Ginseng");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(medInput);
+
+    // 3. Normal submission closes open suggestions and keeps them closed after timers
+    fireEvent.change(herbInput, { target: { value: "Gink" } });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.change(medInput, { target: { value: "Aspirin" } });
+    // Blur closes listbox when moving to medInput or submit
+    fireEvent.blur(herbInput, { relatedTarget: medInput });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("orders found pair results as highest concern -> safe next step -> caveats -> sources/details without truncated citations", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.startsWith("/api/herbs/search")) {
+          return Promise.resolve({ ok: true, json: async () => [] });
+        }
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            found: true,
+            herb: { slug: "ginkgo-biloba", name: "Ginkgo biloba" },
+            pair: {
+              id: "p-ginkgo-aspirin",
+              drugName: "Aspirin",
+              severity: "moderate",
+              description: "Co-administration increases bleeding risk.",
+              mechanism: "Additive platelet inhibition.",
+              evidenceLevel: "moderate-evidence",
+              source:
+                "PubMed — Drug Des Devel Ther 2021: The Synergistic Effect of Ginkgo biloba Extract 50 and Aspirin Against Platelet Aggregatio",
+              sourceUrl: "https://pubmed.ncbi.nlm.nih.gov/34429584/",
+              pairUrl: "/interactions/ginkgo-biloba/aspirin",
+              publicationStatus: "legacy_unreviewed",
+            },
+          }),
+        });
+      })
+    );
+
+    render(<HomeSearchClient labels={LABELS} />);
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Ginkgo biloba" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "aspirin" },
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check interactions" })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const heading = screen.getByRole("heading", {
+      name: /Ginkgo biloba \+ Aspirin/i,
+    });
+    const whatToDo = screen.getByText(/What to do:/i);
+    const viewPairLink = screen.getByRole("link", {
+      name: LABELS.checkerViewPair,
+    });
+    const detailsSummary = screen.getByText(/Mechanism & primary source/i);
+
+    expect(
+      heading.compareDocumentPosition(whatToDo) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      whatToDo.compareDocumentPosition(viewPairLink) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      viewPairLink.compareDocumentPosition(detailsSummary) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    expect(
+      screen.getByText("PubMed — Drug Des Devel Ther 2021 (PMID 34429584)")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Aggregatio/)).not.toBeInTheDocument();
   });
 });

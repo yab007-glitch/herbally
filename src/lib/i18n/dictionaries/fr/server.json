@@ -34,7 +34,7 @@
     },
     "pages": {
       "browseHerbs": "Parcourir les Herbes",
-      "doseCalculator": "Calculateur de Posologie",
+      "doseCalculator": "Référence posologique adulte",
       "virtualHerbalist": "Herboriste Virtuel"
     },
     "actions": {
@@ -520,7 +520,7 @@
     "herbsDatabaseDesc": "Base de plantes médicinales avec statut de révision, composés actifs, avertissements de sécurité et interactions médicamenteuses documentées.",
     "virtualHerbalist": "Herboriste Virtuel",
     "virtualHerbalistDesc": "Interrogez notre herboriste IA sur la sécurité des plantes et les interactions, avec sources Santé Canada, EMA, NCCIH et PubMed. Gratuit, sans compte.",
-    "doseCalculator": "Vérificateur de Posologie Adulte de Référence (18+)",
+    "doseCalculator": "Référence posologique adulte (18+)",
     "doseCalculatorDesc": "Vérificateur gratuit de posologie adulte (18+) issue de monographies, sans ajustement pondéral, selon l'âge ou pédiatrique. Gratuit et sans compte.",
     "herbsBySymptom": "Plantes par Symptôme",
     "herbsBySymptomDesc": "Trouvez les plantes adaptées à vos symptômes avec niveaux de preuve et sources : anxiété, sommeil, inflammation, digestion et plus encore.",
@@ -740,9 +740,9 @@
     "checkerViewPair": "Voir l'interaction complète",
     "checkerViewHerb": "Voir la page de la plante",
     "checkerDisclaimer": "Informations éducatives uniquement, pas un avis médical. Confirmez auprès de votre médecin ou pharmacien avant de modifier un médicament.",
-    "checkerNotFoundTitle": "Aucun enregistrement structuré trouvé",
-    "checkerNotFoundBody": "Aucun enregistrement structuré d'interaction trouvé pour {herb} + {drug} dans la base de données HerbAlly.",
-    "checkerAiNote": "L'Herboriste Virtuel peut expliquer davantage, mais sa réponse est une information éducative générée par IA — pas un résultat de la base de données — et doit être vérifiée indépendamment.",
+    "checkerNotFoundTitle": "Aucune fiche structurée dans la table HerbAlly",
+    "checkerNotFoundBody": "Aucune fiche d'interaction structurée n'a été trouvée pour {herb} + {drug} dans la base HerbAlly. De nombreuses associations plante-médicament n'ont jamais fait l'objet d'études cliniques — vérifiez auprès de votre pharmacien.",
+    "checkerAiNote": "L'Herboriste Virtuel peut résumer le contexte général des monographies, mais sa réponse est un texte éducatif généré par IA — jamais une preuve de la base ni une validation clinique.",
     "checkerError": "La vérification dans la base de données n'a pas pu s'exécuter. Réessayez ou demandez à l'Herboriste Virtuel.",
     "checkerSource": "Source",
     "checkerEvidence": "Preuves",

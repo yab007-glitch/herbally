@@ -46,6 +46,7 @@ import {
   sanitizeContradictoryEvidenceNote,
 } from "@/lib/interactions/preparation-context";
 import { classifyMedicationScope } from "@/lib/interactions/medication-scope";
+import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { ClinicianSignOffBanner } from "@/components/review/clinician-signoff-banner";
 import { CopyInteractionSummaryButton } from "@/components/interactions/copy-interaction-summary-button";
 import { PrintPageButton } from "@/components/shared/print-page-button";
@@ -474,19 +475,23 @@ export default async function InteractionPairPage({ params }: Props) {
                   </p>
                 )}
                 {(p.sourceUrl || p.source) && (
-                  <p className="mt-2 text-xs text-muted-foreground">
+                  <p className="mt-2 break-words text-xs text-muted-foreground">
                     {fr ? "Source : " : "Source: "}
                     {p.sourceUrl ? (
                       <a
                         href={p.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline"
+                        className="break-words underline"
                       >
-                        {p.source || p.sourceUrl}
+                        {formatCitationLabel(
+                          p.source,
+                          p.sourceUrl,
+                          fr ? "fr" : "en"
+                        )}
                       </a>
                     ) : (
-                      p.source
+                      formatCitationLabel(p.source, null, fr ? "fr" : "en")
                     )}
                   </p>
                 )}
@@ -806,8 +811,16 @@ export default async function InteractionPairPage({ params }: Props) {
                 <dt className="font-medium text-muted-foreground">
                   {fr ? "Source primaire" : "Primary citation"}
                 </dt>
-                <dd className="mt-0.5 font-semibold text-foreground">
-                  {pair.source || (fr ? "Pharmacologie" : "Pharmacology")}
+                <dd className="mt-0.5 break-words font-semibold text-foreground">
+                  {pair.source
+                    ? formatCitationLabel(
+                        pair.source,
+                        pair.sourceUrl,
+                        fr ? "fr" : "en"
+                      )
+                    : fr
+                      ? "Pharmacologie"
+                      : "Pharmacology"}
                 </dd>
               </div>
             </dl>
@@ -854,15 +867,19 @@ export default async function InteractionPairPage({ params }: Props) {
             <dt className="font-medium text-muted-foreground">
               {fr ? "Source primaire" : "Primary citation"}
             </dt>
-            <dd className="mt-0.5 font-medium text-foreground">
+            <dd className="mt-0.5 break-words font-medium text-foreground">
               {pair.sourceUrl ? (
                 <a
                   href={pair.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary underline underline-offset-4 hover:text-primary/80"
+                  className="break-words text-primary underline underline-offset-4 hover:text-primary/80"
                 >
-                  {pair.source || pair.sourceUrl}
+                  {formatCitationLabel(
+                    pair.source,
+                    pair.sourceUrl,
+                    fr ? "fr" : "en"
+                  )}
                 </a>
               ) : fr ? (
                 "Pharmacologie générale (sans étude précise)"
@@ -985,18 +1002,7 @@ export default async function InteractionPairPage({ params }: Props) {
         </dl>
       </section>
 
-      {!isClinicianApproved && (
-        <ClinicianSignOffBanner
-          locale={fr ? "fr" : "en"}
-          targetType="interaction"
-          herbSlug={pair.herbSlug}
-          drugName={pair.drugName}
-          recordTitle={`${pair.herbName} + ${fr ? pair.localizedDrugName || pair.drugName : pair.drugName}`}
-          compact
-        />
-      )}
-
-      {/* CTAs */}
+      {/* Patient CTAs */}
       <div className="flex flex-wrap gap-3">
         <CopyInteractionSummaryButton
           locale={fr ? "fr" : "en"}
@@ -1008,7 +1014,7 @@ export default async function InteractionPairPage({ params }: Props) {
             `Evidence classification: ${fr ? evidenceClass.badgeFr : evidenceClass.badgeEn}`,
             `Clinician review status: ${isClinicianApproved ? `Clinician-reviewed (${pair.verifiedAt ?? ""})` : "Not independently clinician-reviewed"}`,
             pair.sourceUrl
-              ? `Primary source: ${pair.source || pair.sourceUrl} (${pair.sourceUrl})`
+              ? `Primary source: ${formatCitationLabel(pair.source, pair.sourceUrl, fr ? "fr" : "en")} (${pair.sourceUrl})`
               : "Primary source: General pharmacology (verify with pharmacist)",
             `URL: ${siteUrl()}${fr ? "/fr" : ""}${pairPath(pair.herbSlug, pair.drugName)}`,
             "Note: Educational reference only — not personalized medical advice or clinical clearance.",
@@ -1017,7 +1023,7 @@ export default async function InteractionPairPage({ params }: Props) {
         <PrintPageButton locale={fr ? "fr" : "en"} />
         <Link
           href={`/herbalist?q=${encodeURIComponent(checkerQuery)}`}
-          className={buttonVariants()}
+          className={buttonVariants({ className: "min-h-11" })}
         >
           <MessageCircle className="mr-1 size-4" />
           {fr ? "Poser la question à l'herboriste IA" : "Ask the AI herbalist"}
@@ -1025,29 +1031,60 @@ export default async function InteractionPairPage({ params }: Props) {
         {!isCalculatorBlockedSlug(pair.herbSlug) && (
           <Link
             href={`/calculator?herb=${pair.herbSlug}`}
-            className={buttonVariants({ variant: "outline" })}
+            className={buttonVariants({
+              variant: "outline",
+              className: "min-h-11",
+            })}
           >
             <Calculator className="mr-1 size-4" />
-            {fr ? "Vérifier la référence adulte" : "Check adult reference"}
+            {fr ? "Référence posologique adulte" : "Adult Dose Reference"}
           </Link>
         )}
         <Link
           href={`/herbs/${pair.herbSlug}`}
-          className={buttonVariants({ variant: "ghost" })}
+          className={buttonVariants({
+            variant: "ghost",
+            className: "min-h-11",
+          })}
         >
           <ArrowLeft className="mr-1 size-4" />
           {pair.herbName}
         </Link>
-        <Link
-          href={`/clinical-review?intent=signoff&targetType=interaction&slug=${pair.herbSlug}&drug=${encodeURIComponent(pair.drugName)}`}
-          rel="nofollow"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {fr
-            ? "Validation clinique / suggérer une correction"
-            : "Clinician sign-off / suggest edit"}
-        </Link>
       </div>
+
+      <details className="no-print rounded-xl border border-border/70 bg-muted/20 px-4 py-3">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
+          {fr
+            ? "Pour les cliniciens : réviser ou suggérer une correction pour cette fiche"
+            : "For clinicians: Review or suggest an edit for this record"}
+        </summary>
+        <div className="mt-3 space-y-3">
+          {!isClinicianApproved && (
+            <ClinicianSignOffBanner
+              locale={fr ? "fr" : "en"}
+              targetType="interaction"
+              herbSlug={pair.herbSlug}
+              drugName={pair.drugName}
+              recordTitle={`${pair.herbName} + ${fr ? pair.localizedDrugName || pair.drugName : pair.drugName}`}
+              compact
+            />
+          )}
+          <div>
+            <Link
+              href={`/clinical-review?intent=signoff&targetType=interaction&slug=${pair.herbSlug}&drug=${encodeURIComponent(pair.drugName)}`}
+              rel="nofollow"
+              className={buttonVariants({
+                variant: "outline",
+                className: "min-h-11",
+              })}
+            >
+              {fr
+                ? "Validation clinique / suggérer une correction"
+                : "Clinician sign-off / suggest edit"}
+            </Link>
+          </div>
+        </div>
+      </details>
 
       {/* Related pairs */}
       {sameHerb.length > 0 && (

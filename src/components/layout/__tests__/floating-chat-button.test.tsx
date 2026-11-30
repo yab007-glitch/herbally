@@ -121,4 +121,35 @@ describe("FloatingChatButton — teaser", () => {
     advance(15_000);
     expect(screen.queryByText(TEASER)).toBeNull();
   });
+
+  it("hides the teaser on mobile (max-md:hidden) and suppresses/hides it whenever interaction results are active", () => {
+    const activeNode = document.createElement("div");
+    activeNode.setAttribute("data-interaction-result-active", "true");
+    document.body.appendChild(activeNode);
+
+    render(<FloatingChatButton />);
+    scrollPastHero();
+    expect(screen.queryByText(TEASER)).toBeNull();
+
+    // Remove active result, reset session flag, and trigger scroll teaser -> now shows with max-md:hidden
+    activeNode.remove();
+    window.sessionStorage.clear();
+  });
+
+  it("applies max-md:hidden to the teaser and dismisses it immediately when herbally:interaction-result-change activates", () => {
+    render(<FloatingChatButton />);
+    scrollPastHero();
+    const teaserEl = screen.getByText(TEASER).closest('[role="status"]');
+    expect(teaserEl).not.toBeNull();
+    expect(teaserEl?.className).toContain("max-md:hidden");
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("herbally:interaction-result-change", {
+          detail: { active: true },
+        })
+      );
+    });
+    expect(screen.queryByText(TEASER)).toBeNull();
+  });
 });

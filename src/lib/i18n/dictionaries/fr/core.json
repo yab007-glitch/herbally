@@ -71,7 +71,7 @@
   "nav": {
     "symptoms": "Par Symptôme",
     "herbs": "Herbes",
-    "calculator": "Posologie adulte",
+    "calculator": "Référence posologique adulte",
     "herbalist": "Herboriste",
     "about": "À propos",
     "support": "Soutenir",
@@ -159,7 +159,7 @@
     "symptoms": "Symptômes",
     "herbs": "Herbes",
     "search": "Rechercher",
-    "calc": "Calc",
+    "calc": "Posologie",
     "interactions": "Interactions",
     "herbalist": "Herboriste"
   },

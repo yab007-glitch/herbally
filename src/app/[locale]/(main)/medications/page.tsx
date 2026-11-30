@@ -293,7 +293,16 @@ export default async function MedicationsIndexPage() {
           : "Educational information only — not medical advice. Never stop a prescribed medication without consulting your physician or pharmacist."}
       </p>
 
-      <ClinicalSupportCallout locale={locale} />
+      <details className="no-print mt-8 rounded-2xl border border-border/70 bg-muted/20 px-4 py-3">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
+          {fr
+            ? "Pour cliniciens et partenaires : Valider une fiche ou soutenir HerbAlly"
+            : "For clinicians & partners: Review records or support HerbAlly"}
+        </summary>
+        <div className="mt-2">
+          <ClinicalSupportCallout locale={locale} />
+        </div>
+      </details>
     </div>
   );
 }

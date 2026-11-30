@@ -71,7 +71,7 @@
   "nav": {
     "symptoms": "By Symptom",
     "herbs": "Herbs",
-    "calculator": "Dose Reference",
+    "calculator": "Adult Dose Reference",
     "herbalist": "Herbalist",
     "about": "About",
     "support": "Support Us",
@@ -159,7 +159,7 @@
     "symptoms": "Symptoms",
     "herbs": "Herbs",
     "search": "Search",
-    "calc": "Calc",
+    "calc": "Dose Ref.",
     "interactions": "Interactions",
     "herbalist": "Herbalist"
   },

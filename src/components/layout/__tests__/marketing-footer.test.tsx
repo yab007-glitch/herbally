@@ -57,4 +57,39 @@ describe("MarketingFooter sponsorship link", () => {
 
     expect(link).toHaveAttribute("href", "/fr/sponsors");
   });
+
+  it("separates For clinicians and For developers, uses canonical Adult Dose Reference name, and avoids raw (0/3) badge in footer", () => {
+    const { unmount } = renderFooter("en");
+    const navEn = screen.getByRole("navigation", { name: en.common.navFooter });
+    expect(within(navEn).getByText(/For clinicians/i)).toBeInTheDocument();
+    expect(within(navEn).getByText(/For developers/i)).toBeInTheDocument();
+    expect(
+      within(navEn).getByRole("link", { name: "Adult Dose Reference" })
+    ).toHaveAttribute("href", "/calculator");
+    expect(within(navEn).queryByText(/Advisory Board \(0\/3\)/i)).toBeNull();
+    expect(
+      within(navEn).getByRole("link", {
+        name: /Founding Advisory Board \(recruiting clinicians\)/i,
+      })
+    ).toHaveAttribute("href", "/clinical-review?intent=advisory");
+    unmount();
+
+    renderFooter("fr");
+    const navFr = screen.getByRole("navigation", { name: fr.common.navFooter });
+    expect(within(navFr).getByText(/Pour les cliniciens/i)).toBeInTheDocument();
+    expect(
+      within(navFr).getByText(/Pour les développeurs/i)
+    ).toBeInTheDocument();
+    expect(
+      within(navFr).getByRole("link", { name: "Référence posologique adulte" })
+    ).toHaveAttribute("href", "/fr/calculator");
+    expect(
+      within(navFr).queryByText(/Comité consultatif \(0\/3\)/i)
+    ).toBeNull();
+    expect(
+      within(navFr).getByRole("link", {
+        name: /Comité consultatif fondateur \(recrutement\)/i,
+      })
+    ).toHaveAttribute("href", "/fr/clinical-review?intent=advisory");
+  });
 });

@@ -463,7 +463,7 @@ export async function fetchVerifiedContext(
     medicationsMentioned: medNames,
     source: hasData ? "database" : "none",
     note: hasData
-      ? `Retrieved ${herbs.length} herb profile(s), ${interactions.length} known interaction(s)${
+      ? `Retrieved ${herbs.length} herb ${herbs.length === 1 ? "profile" : "profiles"}, ${interactions.length} known ${interactions.length === 1 ? "interaction" : "interactions"}${
           regulatorCount > 0
             ? `, and regulator data (Health Canada licensed-product records / imported monographs) for ${regulatorCount} of them`
             : ""

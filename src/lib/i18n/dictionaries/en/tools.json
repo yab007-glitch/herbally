@@ -1,6 +1,6 @@
 {
   "calculator": {
-    "title": "Adult Herbal Dose Reference (18+)",
+    "title": "Adult Dose Reference (18+)",
     "subtitle": "Check unscaled adult monograph reference amounts (18+ only)",
     "selectProfile": "Select Profile",
     "or": "or",
@@ -72,7 +72,7 @@
       "warnings": "Warnings",
       "consult": "Always consult a healthcare provider before starting any herbal regimen."
     },
-    "cardTitle": "Adult Reference Checker",
+    "cardTitle": "Adult Dose Reference",
     "cardDesc": "Confirm an unscaled adult reference amount from a reviewed source (18+ only).",
     "calculatingFor": "Checking adult reference for {name}",
     "standardAdultDose": "Standard adult dose: {dose}",
@@ -334,8 +334,8 @@
     "checkingButton": "Checking regimen...",
     "checkButton": "Check my full stack",
     "printButton": "Print / Save PDF for doctor or pharmacist",
-    "summaryFound": "{matched} curated interaction(s) recorded across {total} combination(s) checked.",
-    "summaryNone": "No curated interactions recorded across {total} combination(s) checked.",
+    "summaryFound": "{matched, plural, one {# curated interaction} other {# curated interactions}} recorded across {total, plural, one {# combination} other {# combinations}} checked.",
+    "summaryNone": "No curated interactions recorded across {total, plural, one {# combination} other {# combinations}} checked.",
     "summaryDisclaimer": "An unrecorded pair means it is absent from our curated table — not proof that the combination is safe.",
     "highestSeverityLabel": "Highest grade",
     "checkedHerbsTitle": "Herbs checked",

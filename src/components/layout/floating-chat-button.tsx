@@ -54,9 +54,30 @@ export function FloatingChatButton() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
+  const [resultActive, setResultActive] = useState(false);
   const [input, setInput] = useState("");
   const [hasOpened, setHasOpened] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onResultChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ active?: boolean }>).detail;
+      const active = Boolean(detail?.active);
+      setResultActive(active);
+      if (active) setTeaser(false);
+    };
+    window.addEventListener(
+      "herbally:interaction-result-change",
+      onResultChange
+    );
+    return () => {
+      window.removeEventListener(
+        "herbally:interaction-result-change",
+        onResultChange
+      );
+    };
+  }, []);
 
   const quickQuestions = [
     t("herbalistPage.widgetQ1"),
@@ -68,12 +89,12 @@ export function FloatingChatButton() {
   const isHome = pathname === "/" || pathname === "/fr";
 
   useEffect(() => {
-    if (!isHome || open || hasOpened) return;
+    if (!isHome || open || hasOpened || resultActive) return;
 
-    // A phone is where the invitation matters most — it used to be suppressed
-    // below 768px, which meant most visitors never saw it at all. It now shows
-    // at every width; the bubble sits above the bottom navigation rather than
-    // over it.
+    // Wait until the visitor scrolls past the home hero (200px) before showing
+    // the teaser on desktop. On mobile the bottom bar already carries the
+    // Herbalist tab and the floating launcher is hidden, so never show a
+    // floating teaser over mobile results or fixed navigation.
     //
     // ?chat=teaser forces it once, for checking the thing exists without
     // clearing storage.
@@ -93,11 +114,14 @@ export function FloatingChatButton() {
         return;
     }
 
-    // Wait until the visitor scrolls past the home hero (200px) before showing
-    // the teaser on both desktop and mobile, so the greeting bubble never
-    // overlaps the hero suggestion chips ("Ginkgo + aspirin") or CTA on arrival.
     let show: number | undefined;
     const reveal = () => {
+      if (
+        typeof document !== "undefined" &&
+        document.querySelector('[data-interaction-result-active="true"]')
+      ) {
+        return;
+      }
       setTeaser(true);
       writeStorage(() => window.sessionStorage.setItem(TEASER_SEEN_KEY, "1"));
     };
@@ -115,7 +139,7 @@ export function FloatingChatButton() {
       window.removeEventListener("scroll", onScroll);
       if (show !== undefined) window.clearTimeout(show);
     };
-  }, [isHome, open, hasOpened]);
+  }, [isHome, open, hasOpened, resultActive]);
 
   // Stop hovering once it has had its moment; a bubble that never leaves is
   // just a permanent banner.
@@ -162,12 +186,12 @@ export function FloatingChatButton() {
 
   return (
     <>
-      {/* The greeting bubble — shown once on the homepage after scrolling past the hero. */}
-      {teaser && !open && (
+      {/* The greeting bubble — desktop only after scrolling past the hero when no active result is shown. */}
+      {teaser && !open && !resultActive && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 right-4 z-40 w-[calc(100vw-2rem)] max-w-[16rem] rounded-2xl rounded-br-md border border-border bg-background p-3.5 shadow-xl transition-all duration-300 motion-reduce:transition-none md:bottom-[4.25rem]"
+          className="fixed bottom-24 right-4 z-40 w-[calc(100vw-2rem)] max-w-[16rem] rounded-2xl rounded-br-md border border-border bg-background p-3.5 shadow-xl transition-all duration-300 motion-reduce:transition-none md:bottom-[4.25rem] max-md:hidden no-print"
         >
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
