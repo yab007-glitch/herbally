@@ -42,4 +42,41 @@ describe("HerbRegulatorExcerpts EMA source alias handling", () => {
       unmount();
     }
   });
+
+  it("renders ClinicalTrials.gov heading and NLM public domain licence in EN and FR without NIH fallback", () => {
+    for (const [locale, expectedHeading] of [
+      ["en", "Completed human clinical trials for Turmeric"],
+      ["fr", "Essais cliniques chez l'humain complétés pour Turmeric"],
+    ] as const) {
+      const copy = herbPageCopy(locale);
+      const { unmount } = render(
+        <HerbRegulatorExcerpts
+          herbName="Turmeric"
+          copy={copy}
+          locale={locale}
+          sources={[
+            {
+              source: "ClinicalTrials.gov",
+              licence: "public-domain",
+              attribution: "ClinicalTrials.gov (National Library of Medicine)",
+              url: "https://clinicaltrials.gov/search?intr=Curcuma%20longa",
+              claims: [
+                "NCT01234567 — Randomized trial of Curcuma longa in adults (Completed, n=80)",
+              ],
+              safety: [
+                "Registry completion confirms study completion rather than regulatory approval.",
+              ],
+              doses: [],
+              monograph_date: null,
+            },
+          ]}
+        />
+      );
+      expect(screen.getByText(expectedHeading)).toBeDefined();
+      expect(
+        screen.queryByText(/What the NIH says|Ce que dit le NIH/)
+      ).toBeNull();
+      unmount();
+    }
+  });
 });

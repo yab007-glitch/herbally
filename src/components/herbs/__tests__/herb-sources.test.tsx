@@ -72,4 +72,23 @@ describe("HerbSources", () => {
     expect(screen.getByText("0 independent sources")).toBeDefined();
     expect(screen.getByText("Botanical identity confirmed via:")).toBeDefined();
   });
+
+  it("renders external links for ClinicalTrials.gov, Europe PMC, and PubChem reference sources", () => {
+    render(
+      <HerbSources sources={["ClinicalTrials.gov", "Europe PMC", "PubChem"]} />
+    );
+
+    expect(screen.getByText("3 independent sources")).toBeDefined();
+    expect(
+      screen
+        .getByRole("link", { name: "ClinicalTrials.gov" })
+        .getAttribute("href")
+    ).toBe("https://clinicaltrials.gov/");
+    expect(
+      screen.getByRole("link", { name: "Europe PMC" }).getAttribute("href")
+    ).toBe("https://europepmc.org/");
+    expect(
+      screen.getByRole("link", { name: "PubChem" }).getAttribute("href")
+    ).toBe("https://pubchem.ncbi.nlm.nih.gov/");
+  });
 });

@@ -53,6 +53,7 @@ export interface HerbPageCopy {
   healthCanada: SourceBlockCopy;
   ema: SourceBlockCopy;
   nccih: SourceBlockCopy;
+  clinicalTrials: SourceBlockCopy;
   /**
    * Public-domain books, keyed by the exact `source` value in
    * herb_monograph_sources. A source with no entry here renders as NCCIH, which
@@ -110,6 +111,14 @@ const EN: HerbPageCopy = {
       "US government works are not subject to copyright, so this text is reproduced in full rather than summarised.",
     claimsHeading: "Background and evidence",
     safetyHeading: "Safety, in the NIH's words",
+  },
+  clinicalTrials: {
+    heading: (name) => `Completed human clinical trials for ${name}`,
+    sourceLabel: "ClinicalTrials.gov — National Library of Medicine (NIH)",
+    licenceText:
+      "ClinicalTrials.gov registry records are US government works in the public domain; study titles, status, and NCT identifiers are reproduced with attribution.",
+    claimsHeading: "Registered interventional studies",
+    safetyHeading: "Study scope and limitations",
   },
   historicalSources: {
     "US Dispensatory 1918": {
@@ -231,6 +240,14 @@ const FR: HerbPageCopy = {
       "Les œuvres du gouvernement américain ne sont pas assujetties au droit d'auteur ; ce texte est donc reproduit intégralement plutôt que résumé.",
     claimsHeading: "Contexte et données scientifiques",
     safetyHeading: "Sécurité, dans les mots du NIH",
+  },
+  clinicalTrials: {
+    heading: (name) => `Essais cliniques chez l'humain complétés pour ${name}`,
+    sourceLabel: "ClinicalTrials.gov — National Library of Medicine (NIH)",
+    licenceText:
+      "Les fiches du registre ClinicalTrials.gov sont des œuvres du gouvernement américain dans le domaine public ; les titres, statuts et numéros NCT sont reproduits avec mention.",
+    claimsHeading: "Études interventionnelles enregistrées",
+    safetyHeading: "Portée et limites des études",
   },
   historicalSources: {
     "US Dispensatory 1918": {

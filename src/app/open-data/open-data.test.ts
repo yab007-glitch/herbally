@@ -126,6 +126,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
         privacyManifestUrl: string;
       };
       evidenceHierarchy: { conflictResolutionRule: string };
+      sources: Array<{ name: string; licence: string; url: string }>;
       endpoints: Record<string, string>;
     };
     const meds = JSON.parse(medsRaw) as {
@@ -293,6 +294,12 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     );
     expect(catalog.evidenceHierarchy.conflictResolutionRule).toContain(
       "quarantined_collision"
+    );
+    expect(catalog.sources.map((s) => s.name)).toEqual(
+      expect.arrayContaining([
+        "ClinicalTrials.gov (NIH/NLM)",
+        "Europe PMC (EMBL-EBI)",
+      ])
     );
     expect(catalog.endpoints.manifestJson).toContain(
       "/open-data/manifest.json"

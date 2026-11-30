@@ -473,6 +473,13 @@ function getDirectMonographMeta(
       };
     case "LiverTox":
       return { id: "livertox", label: "LiverTox (NIH/NIDDK)" };
+    case "ClinicalTrials.gov":
+      return {
+        id: "clinicaltrials",
+        label: fr
+          ? "ClinicalTrials.gov (NIH) — Essais cliniques"
+          : "ClinicalTrials.gov (NIH) — Clinical Trials",
+      };
     case "NCCIH":
       return { id: "nccih", label: "NCCIH (NIH) — Herbs at a Glance" };
     case "WHO":

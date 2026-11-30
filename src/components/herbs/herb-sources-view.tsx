@@ -7,6 +7,9 @@ const SOURCE_URLS: Record<string, string> = {
   "European Medicines Agency (HMPC)":
     "https://www.ema.europa.eu/en/human-regulatory-overview/herbal-medicinal-products",
   PubMed: "https://pubmed.ncbi.nlm.nih.gov/",
+  "Europe PMC": "https://europepmc.org/",
+  PubChem: "https://pubchem.ncbi.nlm.nih.gov/",
+  "ClinicalTrials.gov": "https://clinicaltrials.gov/",
   GBIF: "https://www.gbif.org/",
   ITIS: "https://www.itis.gov/",
   "NCBI Taxonomy": "https://www.ncbi.nlm.nih.gov/taxonomy",
