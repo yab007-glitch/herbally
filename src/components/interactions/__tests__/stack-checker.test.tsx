@@ -939,6 +939,12 @@ describe("StackChecker in-flight request generation & ordering", () => {
           withheld: [],
           unrecorded: [
             {
+              herbInput: "St. John's Wort",
+              herbSlug: "st-johns-wort",
+              herbName: "St. John's Wort",
+              drugInput: "aspirin",
+            },
+            {
               herbInput: "Ginkgo",
               herbSlug: "ginkgo-biloba",
               herbName: "Ginkgo biloba",
@@ -1102,6 +1108,150 @@ describe("StackChecker in-flight request generation & ordering", () => {
     expect(document.activeElement).toBe(heading);
     expect(
       screen.getByRole("button", { name: /Copy pharmacist summary/i })
+    ).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
+
+  it("never announces Copied when clipboard is undefined or rejects, opens preview fallback, and leads unrecorded-only brief with safety warning before metadata", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          checkedAt: "2026-11-30T13:00:00.000Z",
+          locale: "en",
+          herbs: [
+            {
+              input: "Basil",
+              found: true,
+              slug: "basil",
+              name: "Basil",
+              scientificName: "Ocimum basilicum",
+              pairCount: 0,
+            },
+          ],
+          drugs: ["Acetaminophen"],
+          summary: {
+            totalCombinations: 1,
+            matchedCount: 0,
+            unrecordedCount: 1,
+            highestSeverity: null,
+            unresolvedHerbs: [],
+          },
+          matches: [],
+          conflicts: [],
+          withheld: [],
+          unrecorded: [
+            {
+              herbInput: "Basil",
+              herbSlug: "basil",
+              herbName: "Basil",
+              drugInput: "Acetaminophen",
+            },
+          ],
+          stackAlerts: [],
+        }),
+      })
+    );
+
+    // 1. Clipboard undefined -> must NOT announce copied and must open brief preview
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: undefined,
+    });
+
+    const { unmount } = render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "loadSample" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: /Copy pharmacist summary/i })
+      );
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByRole("button", { name: /^Copied$/i })).toBeNull();
+    expect(
+      screen.getByText(/Could not copy automatically/i)
+    ).toBeInTheDocument();
+    const preview = screen.getByLabelText("Consultation brief preview");
+    expect(preview).toBeInTheDocument();
+    const previewText = preview.querySelector("pre")?.textContent ?? "";
+    const titleIdx = previewText.indexOf(
+      "HERBALLY — EDUCATIONAL SCREENING SUMMARY"
+    );
+    const warnIdx = previewText.indexOf(
+      "No record does not mean safe. This is not clinical clearance."
+    );
+    const tsIdx = previewText.indexOf("Generated (UTC):");
+    expect(titleIdx).toBeGreaterThanOrEqual(0);
+    expect(warnIdx).toBeGreaterThan(titleIdx);
+    expect(warnIdx).toBeLessThan(tsIdx);
+    unmount();
+
+    // 2. Clipboard writeText rejected -> must NOT announce copied and must open brief preview
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: vi.fn().mockRejectedValue(new Error("Permission denied")),
+      },
+    });
+    const { unmount: unmount2 } = render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "loadSample" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: /Copy pharmacist summary/i })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("button", { name: /^Copied$/i })).toBeNull();
+    expect(
+      screen.getByLabelText("Consultation brief preview")
+    ).toBeInTheDocument();
+    unmount2();
+
+    // 3. Clipboard writeText resolved -> announces copied and omits preview
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "loadSample" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: /Copy pharmacist summary/i })
+      );
+      await Promise.resolve();
+    });
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("button", { name: /^Copied$/i })
     ).toBeInTheDocument();
 
     vi.unstubAllGlobals();

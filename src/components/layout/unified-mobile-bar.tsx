@@ -15,7 +15,13 @@ import {
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
-const tabs = [
+const tabs: ReadonlyArray<{
+  labelKey: string;
+  ariaLabelKey?: string;
+  href: string;
+  icon: typeof ShieldAlert;
+  exact: boolean;
+}> = [
   {
     labelKey: "mobileTabs.interactions",
     href: "/herb-drug-interactions",
@@ -36,6 +42,7 @@ const tabs = [
   },
   {
     labelKey: "mobileTabs.calc",
+    ariaLabelKey: "nav.calculator",
     href: "/calculator",
     icon: Calculator,
     exact: false,
@@ -46,7 +53,7 @@ const tabs = [
     icon: Sprout,
     exact: true,
   },
-] as const;
+];
 
 import { stripLocalePrefix } from "@/lib/i18n/routing";
 
@@ -111,9 +118,15 @@ export function UnifiedMobileBar() {
               >
                 <Icon className="size-5" aria-hidden="true" />
               </div>
-              <span className="truncate max-w-full text-[11px] font-medium leading-tight">
+              <span
+                aria-hidden={Boolean(tab.ariaLabelKey) || undefined}
+                className="truncate max-w-full text-[11px] font-medium leading-tight"
+              >
                 {t(tab.labelKey)}
               </span>
+              {tab.ariaLabelKey && (
+                <span className="sr-only">{t(tab.ariaLabelKey)}</span>
+              )}
               <span
                 className={cn(
                   "h-1 rounded-full bg-primary transition-all duration-300",

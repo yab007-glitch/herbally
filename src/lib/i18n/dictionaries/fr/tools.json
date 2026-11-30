@@ -445,7 +445,7 @@
     "notes": "Notes",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "noProfiles": "Aucun profil de patient. Ajoutez-en un pour pré-remplir le calculateur de dose.",
+    "noProfiles": "Aucun profil de patient. Ajoutez-en un pour pré-remplir la Référence posologique adulte.",
     "healthProfile": "Profil de Santé",
     "healthProfileDesc": "Vos conditions et allergies aident à personnaliser les avertissements de sécurité",
     "conditions": "Conditions",

@@ -1,9 +1,38 @@
+import type { InteractionSeverity } from "./pairs";
+
 /**
  * Display helpers for interaction citations and matched medication names.
  */
 
-const DANGLING_SUFFIX_RE =
-  /[:,;\-–—]$|\b(?:a|an|the|of|in|on|by|to|for|with|and|or|after|from|into|over|under|between|de|du|des|la|le|les|et|ou|v|r|s)$/i;
+const EXPLICIT_TRUNCATION_RE = /(?:\.{3}|…)$/;
+
+const SEVERITY_LABELS: Record<
+  "en" | "fr",
+  Record<InteractionSeverity, string>
+> = {
+  en: {
+    mild: "Mild",
+    moderate: "Moderate",
+    severe: "Severe",
+    contraindicated: "Contraindicated",
+  },
+  fr: {
+    mild: "Léger",
+    moderate: "Modéré",
+    severe: "Grave",
+    contraindicated: "Contre-indiqué",
+  },
+};
+
+/**
+ * Localize interaction severity codes for EN and FR UI and exported briefs.
+ */
+export function formatInteractionSeverity(
+  severity: InteractionSeverity,
+  locale: "en" | "fr" = "en"
+): string {
+  return SEVERITY_LABELS[locale][severity] ?? severity;
+}
 
 function extractPubMedId(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -37,8 +66,8 @@ export function formatCitationLabel(
     const title = pubmedMatch[2].trim();
     const hasTerminalPunctuation = /[.?!)\]]$/.test(title);
     const looksTruncated =
-      !hasTerminalPunctuation &&
-      (title.length >= 85 || DANGLING_SUFFIX_RE.test(title));
+      EXPLICIT_TRUNCATION_RE.test(title) ||
+      (!hasTerminalPunctuation && title.length >= 85);
 
     if (looksTruncated) {
       return pmid ? `${prefix} (PMID ${pmid})` : prefix;

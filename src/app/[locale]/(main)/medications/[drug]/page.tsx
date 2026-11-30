@@ -42,7 +42,7 @@ import type {
 import { pairPath } from "@/lib/interactions/pair-url";
 import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { cn } from "@/lib/utils";
-import { ClinicianSignOffBanner } from "@/components/review/clinician-signoff-banner";
+import { ClinicianReviewDisclosure } from "@/components/review/clinician-review-disclosure";
 import { PrintPageButton } from "@/components/shared/print-page-button";
 
 export const revalidate = 3600;
@@ -652,17 +652,6 @@ export default async function MedicationDetailPage({ params }: Props) {
         </div>
       </section>
 
-      {unreviewedCount > 0 && (
-        <ClinicianSignOffBanner
-          locale={fr ? "fr" : "en"}
-          targetType="medication"
-          drugName={med.drugName}
-          recordTitle={med.drugName}
-          unreviewedCount={unreviewedCount}
-          compact
-        />
-      )}
-
       <section className="space-y-4">
         <h2 className="text-xl font-semibold text-foreground">
           {fr ? "Questions fréquentes" : "Frequently asked questions"}
@@ -682,26 +671,21 @@ export default async function MedicationDetailPage({ params }: Props) {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-        <p>
-          {fr
-            ? "Informations éducatives uniquement — pas un avis médical. Confirmez toujours toute prise ou interruption avec votre médecin ou votre pharmacien."
-            : "Educational information only — not medical advice. Always verify with a healthcare professional or pharmacist before combining or stopping any medication."}
-        </p>
-        <Link
-          href={addLocalePrefix(
-            `/clinical-review?intent=signoff&targetType=medication&drug=${encodeURIComponent(med.drugName)}`,
-            locale
-          )}
-          prefetch={false}
-          rel="nofollow"
-          className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
-        >
-          {fr
-            ? "Clinicien ou pharmacien ? Valider ou proposer une correction"
-            : "Clinician or pharmacist? Sign off or suggest an edit"}
-        </Link>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        {fr
+          ? "Informations éducatives uniquement — pas un avis médical. Confirmez toujours toute prise ou interruption avec votre médecin ou votre pharmacien."
+          : "Educational information only — not medical advice. Always verify with a healthcare professional or pharmacist before combining or stopping any medication."}
+      </p>
+
+      <ClinicianReviewDisclosure
+        locale={fr ? "fr" : "en"}
+        targetType="medication"
+        drugName={med.drugName}
+        recordTitle={med.drugName}
+        unreviewedCount={unreviewedCount}
+        showBanner={unreviewedCount > 0}
+        showDirectLink
+      />
     </div>
   );
 }

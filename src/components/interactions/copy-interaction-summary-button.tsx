@@ -17,11 +17,19 @@ export function CopyInteractionSummaryButton({
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
+    setCopied(false);
+    if (
+      typeof navigator === "undefined" ||
+      typeof navigator.clipboard?.writeText !== "function"
+    ) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(summaryText);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
+      setCopied(false);
       // Clipboard API unavailable in restricted contexts
     }
   }
@@ -32,7 +40,7 @@ export function CopyInteractionSummaryButton({
         type="button"
         variant="outline"
         onClick={handleCopy}
-        className="no-print min-h-10 gap-1.5"
+        className="no-print min-h-11 gap-1.5 sm:min-h-10"
       >
         {copied ? (
           <Check

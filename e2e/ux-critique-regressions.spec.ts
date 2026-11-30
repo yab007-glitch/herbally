@@ -13,7 +13,82 @@ function saveShot(page: Page, name: string) {
   });
 }
 
-async function mockInteractionApis(page: Page) {
+async function assertAllMobileResultActionsMeetTouchTarget(page: Page) {
+  const activeBox = page.locator("[data-interaction-result-active='true']");
+  await expect(activeBox).toBeVisible();
+  const measurements = await activeBox.evaluate((root) => {
+    const els = Array.from(
+      root.querySelectorAll<HTMLElement>("button, a[href], summary")
+    );
+    return els
+      .map((el) => {
+        const style = window.getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        const detailsParent = el.closest("details");
+        const insideClosedDetails =
+          detailsParent !== null &&
+          !detailsParent.hasAttribute("open") &&
+          el.tagName.toLowerCase() !== "summary";
+        return {
+          tag: el.tagName.toLowerCase(),
+          text: (el.textContent || "").trim().slice(0, 60),
+          visible:
+            style.display !== "none" &&
+            style.visibility !== "hidden" &&
+            !insideClosedDetails &&
+            rect.width > 0 &&
+            rect.height > 0,
+          height: rect.height,
+        };
+      })
+      .filter((item) => item.visible);
+  });
+  expect(measurements.length).toBeGreaterThan(0);
+  for (const item of measurements) {
+    expect(
+      item.height,
+      `Expected mobile result action "${item.text}" (${item.tag}) to be >= 44px, got ${item.height}`
+    ).toBeGreaterThanOrEqual(43.5);
+  }
+}
+
+async function assertResultActionsClearOfFixedBottomNav(page: Page) {
+  const bottomNav = page.locator("nav[aria-label='Quick navigation']");
+  await expect(bottomNav).toBeVisible();
+  const activeBox = page.locator("[data-interaction-result-active='true']");
+  await expect(activeBox).toBeVisible();
+
+  const actions = activeBox.locator(
+    "button:visible, a[href]:visible, summary:visible"
+  );
+  const count = await actions.count();
+  expect(count).toBeGreaterThan(0);
+
+  for (let i = 0; i < count; i++) {
+    const el = actions.nth(i);
+    await el.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 120));
+    const navRect = await bottomNav.boundingBox();
+    const elRect = await el.boundingBox();
+    expect(navRect).not.toBeNull();
+    expect(elRect).not.toBeNull();
+    if (elRect!.y + elRect!.height > navRect!.y) {
+      await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight)
+      );
+      const navAfterBottom = await bottomNav.boundingBox();
+      const elAfterBottom = await el.boundingBox();
+      expect(elAfterBottom!.y + elAfterBottom!.height).toBeLessThanOrEqual(
+        navAfterBottom!.y + 1
+      );
+    }
+  }
+}
+
+async function mockInteractionApis(
+  page: Page,
+  onCheckRequest?: (info: { url: string; xLocale: string | null }) => void
+) {
   await page.route("**/api/herbs/search**", async (route) => {
     await route.fulfill({
       status: 200,
@@ -36,9 +111,45 @@ async function mockInteractionApis(page: Page) {
   });
 
   await page.route("**/api/interactions/check?**", async (route) => {
-    const url = new URL(route.request().url());
+    const reqUrl = route.request().url();
+    const url = new URL(reqUrl);
+    const xLocale = route.request().headers()["x-locale"] ?? null;
+    onCheckRequest?.({ url: reqUrl, xLocale });
+
+    const locale =
+      xLocale === "fr" || url.searchParams.get("locale") === "fr" ? "fr" : "en";
     const herb = (url.searchParams.get("herb") ?? "").toLowerCase();
     const drug = (url.searchParams.get("drug") ?? "").toLowerCase();
+
+    if (
+      locale === "fr" &&
+      herb.includes("millepertuis") &&
+      drug.includes("sertraline")
+    ) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          found: true,
+          herb: { slug: "st-johns-wort", name: "Millepertuis" },
+          pair: {
+            id: "pair-sj-sertraline-fr",
+            drugName: "Sertraline",
+            severity: "contraindicated",
+            description:
+              "L'association du millepertuis et de la sertraline entraîne un risque élevé de syndrome sérotoninergique.",
+            mechanism:
+              "Inhibition cumulative de la recapture de la sérotonine.",
+            evidenceLevel: "well-documented",
+            source: "Santé Canada — Monographie officielle",
+            sourceUrl: null,
+            pairUrl: "/fr/interactions/st-johns-wort/sertraline",
+            publicationStatus: "legacy_unreviewed",
+          },
+        }),
+      });
+      return;
+    }
 
     if (herb.includes("ginkgo") && drug.includes("aspirin")) {
       await route.fulfill({
@@ -78,6 +189,59 @@ async function mockInteractionApis(page: Page) {
   });
 
   await page.route("**/api/interactions/check-stack", async (route) => {
+    const rawBody = route.request().postDataJSON() as {
+      herbs?: string[];
+      drugs?: string[];
+    } | null;
+    const isBasilOnly =
+      Array.isArray(rawBody?.herbs) &&
+      rawBody.herbs.some((h) => h.toLowerCase().includes("basil"));
+
+    if (isBasilOnly) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          checkedAt: "2026-11-30T13:24:28.000Z",
+          locale: "en",
+          herbs: [
+            {
+              input: "Basil",
+              found: true,
+              slug: "basil",
+              name: "Basil",
+              scientificName: "Ocimum basilicum",
+              pairCount: 0,
+            },
+          ],
+          drugs: ["acetaminophen"],
+          summary: {
+            totalCombinations: 1,
+            matchedCount: 0,
+            unrecordedCount: 1,
+            withheldCount: 0,
+            conflictCount: 0,
+            hasConflicts: false,
+            highestSeverity: null,
+            unresolvedHerbs: [],
+          },
+          matches: [],
+          conflicts: [],
+          withheld: [],
+          unrecorded: [
+            {
+              herbInput: "Basil",
+              herbSlug: "basil",
+              herbName: "Basil",
+              drugInput: "acetaminophen",
+            },
+          ],
+          stackAlerts: [],
+        }),
+      });
+      return;
+    }
+
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -99,7 +263,7 @@ async function mockInteractionApis(page: Page) {
             slug: "garlic",
             name: "Garlic",
             scientificName: "Allium sativum",
-            pairCount: 1,
+            pairCount: 0,
           },
           {
             input: "Ginkgo",
@@ -186,6 +350,18 @@ async function mockInteractionApis(page: Page) {
             herbName: "Garlic",
             drugInput: "sertraline",
           },
+          {
+            herbInput: "Garlic",
+            herbSlug: "garlic",
+            herbName: "Garlic",
+            drugInput: "warfarin",
+          },
+          {
+            herbInput: "Ginkgo",
+            herbSlug: "ginkgo-biloba",
+            herbName: "Ginkgo biloba",
+            drugInput: "sertraline",
+          },
         ],
         stackAlerts: [
           {
@@ -203,12 +379,28 @@ async function mockInteractionApis(page: Page) {
 }
 
 test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x844)", () => {
-  test("desktop 1200x700: ARIA combobox keyboard flow, common-check autocomplete closure, no-record safety handoff, and IA", async ({
+  test("desktop 1200x700: ARIA combobox, active chat closure, common-check autocomplete closure, no-record safety handoff, and IA", async ({
     page,
   }) => {
     await mockInteractionApis(page);
     await page.setViewportSize({ width: 1200, height: 700 });
     await page.goto("/", { waitUntil: "load" });
+
+    // Open desktop chat drawer first so we verify desktop-to-mobile resize and active-result suppression
+    await page.getByRole("button", { name: "Open chat" }).click();
+    const chatDialog = page.getByRole("dialog", { name: /Virtual Herbalist/i });
+    await expect(chatDialog).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(
+      page.locator("[role='dialog'][aria-label='Virtual Herbalist']")
+    ).toHaveCount(0);
+    await page.setViewportSize({ width: 1200, height: 700 });
+    await expect(chatDialog).toHaveCount(0);
+
+    // Re-open chat drawer before triggering interaction result
+    await page.getByRole("button", { name: "Open chat" }).click();
+    await expect(chatDialog).toBeVisible();
 
     // 1. Verify ARIA combobox/listbox keyboard navigation on #home-herb
     const herbInput = page.locator("#home-herb");
@@ -244,25 +436,37 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     await expect(herbInput).toHaveValue("Ginkgo biloba");
     await expect(medInput).toBeFocused();
 
-    // 2. Common check (Ginkgo + aspirin) keeps suggestions closed and focuses result heading
-    await page.getByRole("button", { name: /Ginkgo \+ aspirin/i }).click();
-    await page.waitForTimeout(350);
-    await expect(listbox).toBeHidden();
-
+    // Submit while chatDialog is STILL open -> closes chat drawer & hides launcher
+    await medInput.fill("aspirin");
+    await medInput.press("Enter");
+    await expect(chatDialog).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open chat" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Close chat" })).toBeHidden();
     const ginkgoHeading = page.getByRole("heading", {
       name: /Ginkgo biloba \+ Aspirin/i,
     });
     await expect(ginkgoHeading).toBeVisible();
+    await expect(ginkgoHeading).toBeFocused();
+
+    // 2. Common check (Ginkgo + aspirin) keeps suggestions closed and focuses result heading
+    await page.getByRole("button", { name: /Ginkgo \+ aspirin/i }).click();
+    await page.waitForTimeout(350);
+    await expect(listbox).toBeHidden();
+    await expect(chatDialog).toHaveCount(0);
+
+    await expect(ginkgoHeading).toBeVisible();
     await expect(ginkgoHeading).toHaveAttribute("tabindex", "-1");
     await expect(ginkgoHeading).toBeFocused();
     await expect(
-      page.getByText(/Checked:\s*Ginkgo biloba \+ aspirin/i)
+      page.getByText("Checked: Ginkgo biloba + aspirin", { exact: true })
     ).toBeVisible();
 
     // Expand Mechanism & primary source -> clean PMID label, no truncated Aggregatio
     await page.getByText(/Mechanism & primary source/i).click();
     await expect(
-      page.getByText("PubMed — Drug Des Devel Ther 2021 (PMID 34429584)")
+      page.getByRole("link", {
+        name: "PubMed — Drug Des Devel Ther 2021 (PMID 34429584)",
+      })
     ).toBeVisible();
     await expect(page.locator("body")).not.toContainText("Aggregatio");
     await saveShot(page, "desktop-common-check-result.png");
@@ -300,7 +504,7 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     ).toHaveAttribute("href", "/calculator");
   });
 
-  test("desktop 1200x700 & mobile 390x844: /herb-drug-interactions stack ordering, disclosures, touch targets, and non-overlapping mobile nav/chat", async ({
+  test("desktop 1200x700 & mobile 390x844: stack ordering, disclosures, print media (mixed & unrecorded), all mobile target heights, and non-overlapping mobile nav/chat", async ({
     page,
   }) => {
     await mockInteractionApis(page);
@@ -351,7 +555,7 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     expect(stripBox!.y).toBeLessThan(copyBtnBox!.y);
     expect(copyBtnBox!.y).toBeLessThan(pairsBox!.y);
 
-    // Minor copy checks
+    // Minor copy & consistency checks
     await expect(stackSection).not.toContainText("interaction(s)");
     await expect(stackSection).not.toContainText("combination(s)");
     await expect(stackSection).toContainText("Sertraline (Zoloft)");
@@ -367,6 +571,9 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     await expect(stackSection).toContainText(
       "PubMed — Acta Biomed 2010 (PMID 22530457)"
     );
+    await expect(stackSection).toContainText("Garlic + sertraline");
+    await expect(stackSection).toContainText("Garlic + warfarin");
+    await expect(stackSection).toContainText("Ginkgo biloba + sertraline");
 
     // Clinician & developer blocks on /herb-drug-interactions are segregated in collapsed disclosures
     const techDetails = page.locator("details#stack-capabilities");
@@ -374,9 +581,86 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     expect(await techDetails.getAttribute("open")).toBeNull();
     await saveShot(page, "desktop-stack-results.png");
 
-    // B. Mobile 390x844 checks: no chat teaser overlap, >=44px targets, deduplicated mobile menu, zero overflow
+    // Print-media verification for mixed stack
+    await page.setViewportSize({ width: 720, height: 960 });
+    await page.emulateMedia({ media: "print" });
+    const mixedPrint = await page.evaluate(() => {
+      const header = document.querySelector<HTMLElement>(
+        "#stack-checker .print-only"
+      );
+      const noPrintBox = document.querySelector<HTMLElement>(
+        "#stack-checker .no-print"
+      );
+      return {
+        headerDisplay: header ? getComputedStyle(header).display : "missing",
+        noPrintDisplay: noPrintBox
+          ? getComputedStyle(noPrintBox).display
+          : "missing",
+        overflow:
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      };
+    });
+    expect(mixedPrint.headerDisplay).toBe("block");
+    expect(mixedPrint.noPrintDisplay).toBe("none");
+    expect(mixedPrint.overflow).toBeLessThanOrEqual(2);
+    await expect(copySummaryBtn).toBeHidden();
+    await expect(
+      stackSection.getByText(/No record does not mean safe/i)
+    ).toBeVisible();
+
+    // Switch back to screen and run unrecorded-only stack -> print-media verification
+    await page.emulateMedia({ media: "screen" });
+    await page.setViewportSize({ width: 1200, height: 700 });
+    await stackSection.getByRole("button", { name: /^Clear all$/i }).click();
+    await stackSection.locator("#stack-herb-input").fill("Basil");
+    await stackSection.locator("#stack-herb-input").press("Enter");
+    await stackSection.locator("#stack-drug-input").fill("acetaminophen");
+    await stackSection.locator("#stack-drug-input").press("Enter");
+    await stackSection
+      .getByRole("button", { name: /Check my full stack/i })
+      .click();
+    await expect(
+      stackSection.getByRole("heading", {
+        name: /No record does not mean safe\. This is not clinical clearance\./i,
+      })
+    ).toBeVisible();
+
+    await page.setViewportSize({ width: 720, height: 960 });
+    await page.emulateMedia({ media: "print" });
+    const unrecordedPrint = await page.evaluate(() => {
+      const header = document.querySelector<HTMLElement>(
+        "#stack-checker .print-only"
+      );
+      const noPrintBox = document.querySelector<HTMLElement>(
+        "#stack-checker .no-print"
+      );
+      return {
+        headerDisplay: header ? getComputedStyle(header).display : "missing",
+        noPrintDisplay: noPrintBox
+          ? getComputedStyle(noPrintBox).display
+          : "missing",
+        overflow:
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      };
+    });
+    expect(unrecordedPrint.headerDisplay).toBe("block");
+    expect(unrecordedPrint.noPrintDisplay).toBe("none");
+    expect(unrecordedPrint.overflow).toBeLessThanOrEqual(2);
+    await expect(copySummaryBtn).toBeHidden();
+    await expect(stackSection).toContainText("Basil + acetaminophen");
+    await page.emulateMedia({ media: "screen" });
+
+    // B. Mobile 390x844 checks: no chat teaser/drawer overlap, bottom nav clearance, ALL result action heights >= 44px, canonical accessible name, deduplicated mobile menu
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "load" });
+    await expect(
+      page
+        .locator("nav[aria-label='Quick navigation']")
+        .getByRole("link", { name: "Adult Dose Reference" })
+    ).toHaveAttribute("href", "/calculator");
+
     await page.getByRole("button", { name: /Ginkgo \+ aspirin/i }).click();
     await expect(
       page.getByRole("heading", { name: /Ginkgo biloba \+ Aspirin/i })
@@ -386,20 +670,12 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     await page.evaluate(() => window.scrollTo(0, 320));
     await page.waitForTimeout(800);
     await expect(page.getByText(/Need a hand\?/i)).toBeHidden();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open chat" })).toBeHidden();
 
-    // Mobile action touch target heights >= 44px
-    const mobilePairLink = page.getByRole("link", {
-      name: /View full interaction/i,
-    });
-    const mobileCopyBtn = page.getByRole("button", {
-      name: /Copy pharmacist summary/i,
-    });
-    expect((await mobilePairLink.boundingBox())!.height).toBeGreaterThanOrEqual(
-      44
-    );
-    expect((await mobileCopyBtn.boundingBox())!.height).toBeGreaterThanOrEqual(
-      44
-    );
+    // Measure EVERY visible mobile result action height (>= 44px) and fixed bottom nav clearance
+    await assertAllMobileResultActionsMeetTouchTarget(page);
+    await assertResultActionsClearOfFixedBottomNav(page);
 
     const homeOverflow = await page.evaluate(
       () =>
@@ -426,7 +702,7 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     await expect(mobileNav.getByText(/For developers/i)).toBeVisible();
     await saveShot(page, "mobile-nav-sheet.png");
 
-    // Check mobile stack result target sizes and zero horizontal overflow
+    // Check mobile stack result target sizes, bottom-nav clearance, and zero horizontal overflow
     await page.goto("/herb-drug-interactions", { waitUntil: "load" });
     await page
       .locator("#stack-checker")
@@ -436,13 +712,8 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
       .locator("#stack-checker")
       .getByRole("button", { name: /Check my full stack/i })
       .click();
-    const mobileStackCopyBtn = page
-      .locator("#stack-checker")
-      .getByRole("button", { name: /Copy pharmacist summary/i });
-    await expect(mobileStackCopyBtn).toBeVisible();
-    expect(
-      (await mobileStackCopyBtn.boundingBox())!.height
-    ).toBeGreaterThanOrEqual(44);
+    await assertAllMobileResultActionsMeetTouchTarget(page);
+    await assertResultActionsClearOfFixedBottomNav(page);
     const stackOverflow = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -
@@ -450,5 +721,32 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     );
     expect(stackOverflow).toBeLessThanOrEqual(2);
     await saveShot(page, "mobile-stack-results.png");
+  });
+
+  test("French /fr homepage check sends locale=fr + x-locale: fr and renders localized severity", async ({
+    page,
+  }) => {
+    const checkRequests: Array<{ url: string; xLocale: string | null }> = [];
+    await mockInteractionApis(page, (info) => checkRequests.push(info));
+    await page.setViewportSize({ width: 1200, height: 700 });
+    await page.goto("/fr", { waitUntil: "load" });
+
+    await page.locator("#home-herb").fill("Millepertuis");
+    await page.locator("#home-med").fill("Sertraline");
+    await page.locator("form button[type='submit']").first().click();
+
+    await expect(
+      page.getByRole("heading", { name: /Millepertuis \+ Sertraline/i })
+    ).toBeVisible();
+    await expect(
+      page.locator("[data-interaction-result-active='true']")
+    ).toContainText("Contre-indiqué");
+    await expect(
+      page.locator("[data-interaction-result-active='true']")
+    ).not.toContainText("contraindicated");
+
+    expect(checkRequests.length).toBeGreaterThanOrEqual(1);
+    expect(checkRequests[0].url).toContain("locale=fr");
+    expect(checkRequests[0].xLocale).toBe("fr");
   });
 });

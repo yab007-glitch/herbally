@@ -47,6 +47,11 @@ describe("FloatingChatButton — teaser", () => {
     window.localStorage.clear();
     window.sessionStorage.clear();
     Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    Object.defineProperty(window, "innerWidth", {
+      value: 1200,
+      configurable: true,
+      writable: true,
+    });
   });
 
   afterEach(() => {
@@ -151,5 +156,83 @@ describe("FloatingChatButton — teaser", () => {
       );
     });
     expect(screen.queryByText(TEASER)).toBeNull();
+  });
+
+  it("closes an already-open chat drawer and suppresses the floating launcher while interaction results are active", () => {
+    render(<FloatingChatButton />);
+    const openBtn = screen.getByRole("button", {
+      name: "herbalistPage.widgetOpen",
+    });
+    fireEvent.click(openBtn);
+    expect(
+      screen.getByRole("dialog", { name: "herbalistPage.title" })
+    ).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("herbally:interaction-result-change", {
+          detail: { active: true },
+        })
+      );
+    });
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText("herbalistPage.title")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "herbalistPage.widgetOpen" })
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "herbalistPage.widgetClose" })
+    ).toBeNull();
+
+    // Clearing active result brings back launcher, while drawer stays closed
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("herbally:interaction-result-change", {
+          detail: { active: false },
+        })
+      );
+    });
+    expect(
+      screen.getByRole("button", { name: "herbalistPage.widgetOpen" })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("suppresses launcher, teaser, and drawer if mounted while data-interaction-result-active='true' is already in the DOM", () => {
+    const activeNode = document.createElement("div");
+    activeNode.setAttribute("data-interaction-result-active", "true");
+    document.body.appendChild(activeNode);
+
+    render(<FloatingChatButton />);
+    expect(
+      screen.queryByRole("button", { name: "herbalistPage.widgetOpen" })
+    ).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText(TEASER)).toBeNull();
+
+    activeNode.remove();
+  });
+
+  it("hides the chat drawer on mobile (max-md:hidden no-print) and closes it on desktop-to-mobile resize", () => {
+    render(<FloatingChatButton />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "herbalistPage.widgetOpen" })
+    );
+    const dialog = screen.getByRole("dialog", { name: "herbalistPage.title" });
+    expect(dialog.className).toContain("max-md:hidden");
+    expect(dialog.className).toContain("no-print");
+
+    act(() => {
+      Object.defineProperty(window, "innerWidth", {
+        value: 390,
+        configurable: true,
+        writable: true,
+      });
+      window.dispatchEvent(new Event("resize"));
+    });
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText("herbalistPage.title")).toBeNull();
   });
 });

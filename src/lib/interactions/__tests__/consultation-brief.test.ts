@@ -64,6 +64,142 @@ describe("formatSinglePairPharmacistQuestions", () => {
     );
     expect(foundText).not.toContain("Aggregatio");
   });
+
+  it("omits citation lines when found pair has no source or sourceUrl (EN & FR)", () => {
+    const enNoSource = formatSinglePairPharmacistQuestions({
+      herb: "Turmeric",
+      drug: "Warfarin",
+      locale: "en",
+      status: "found",
+      pair: {
+        severity: "severe",
+        description: "May potentiate anticoagulation.",
+        mechanism: "CYP2C9 inhibition.",
+        source: null,
+        sourceUrl: null,
+        publicationStatus: "legacy_unreviewed",
+      },
+    });
+    expect(enNoSource).not.toContain("Source:");
+    expect(enNoSource).not.toContain("Primary source");
+
+    const frNoSource = formatSinglePairPharmacistQuestions({
+      herb: "Curcuma",
+      drug: "Warfarine",
+      locale: "fr",
+      status: "found",
+      pair: {
+        severity: "contraindicated",
+        description: "Peut potentialiser l'effet anticoagulant.",
+        mechanism: null,
+        source: "",
+        sourceUrl: "",
+        publicationStatus: "legacy_unreviewed",
+      },
+    });
+    expect(frNoSource).not.toContain("Source :");
+    expect(frNoSource).not.toContain("Source primaire");
+    expect(frNoSource).toContain("Contre-indiqué");
+    expect(frNoSource).not.toContain("contraindicated");
+  });
+
+  it("explicitly identifies quarantined_collision for a single pair instead of flattening to unreviewed legacy (EN & FR)", () => {
+    const enQuarantined = formatSinglePairPharmacistQuestions({
+      herb: "Sage",
+      drug: "Warfarin",
+      locale: "en",
+      status: "found",
+      pair: {
+        severity: "moderate",
+        description: "Conflicting clinical record in quarantine.",
+        publicationStatus: "quarantined_collision",
+      },
+    });
+    expect(enQuarantined).toMatch(/quarantined collision/i);
+    expect(enQuarantined).not.toContain("Unreviewed legacy record");
+
+    const frQuarantined = formatSinglePairPharmacistQuestions({
+      herb: "Sauge",
+      drug: "Warfarine",
+      locale: "fr",
+      status: "found",
+      pair: {
+        severity: "moderate",
+        description: "Fiche en conflit en quarantaine.",
+        publicationStatus: "quarantined_collision",
+      },
+    });
+    expect(frQuarantined).toMatch(/conflit en quarantaine/i);
+    expect(frQuarantined).not.toContain("Fiche héritée non révisée");
+  });
+
+  it("formats mixed-record conflicts per entry with mixed status instead of inheriting activeConflicts[0] (EN & FR)", () => {
+    const conflictsInput = [
+      {
+        drugName: "Anticonvulsants (published entry)",
+        severity: "mild" as const,
+        description: "Published low-risk note.",
+        mechanism: "Minor CYP effect.",
+        source: "NCCIH",
+        sourceUrl: "https://www.nccih.nih.gov/example",
+        publicationStatus: "published",
+      },
+      {
+        drugName: "Carbamazepine",
+        severity: "severe" as const,
+        description: "Legacy severe seizure threshold warning.",
+        mechanism: null,
+        source: "EMA HMPC Monograph",
+        sourceUrl: null,
+        publicationStatus: "legacy_unreviewed",
+      },
+      {
+        drugName: "Phenytoin",
+        severity: "contraindicated" as const,
+        description: "Quarantined collision entry without source.",
+        mechanism: null,
+        source: null,
+        sourceUrl: null,
+        publicationStatus: "quarantined_collision",
+      },
+    ];
+
+    const enConflict = formatSinglePairPharmacistQuestions({
+      herb: "Sage",
+      drug: "Anticonvulsants",
+      locale: "en",
+      status: "conflict",
+      conflicts: conflictsInput,
+    } as Parameters<typeof formatSinglePairPharmacistQuestions>[0]);
+    expect(enConflict).toMatch(
+      /mixed publication status|multiple conflicting/i
+    );
+    expect(enConflict).not.toMatch(
+      /^Editorial status: Published · Clinician-reviewed$/im
+    );
+    expect(enConflict).toContain("1. Sage + Anticonvulsants (published entry)");
+    expect(enConflict).toContain("Published · Clinician-reviewed");
+    expect(enConflict).toContain("Published low-risk note.");
+    expect(enConflict).toContain("2. Sage + Carbamazepine");
+    expect(enConflict).toContain("Unreviewed legacy record");
+    expect(enConflict).toContain("Legacy severe seizure threshold warning.");
+    expect(enConflict).toContain("3. Sage + Phenytoin");
+    expect(enConflict).toMatch(/Quarantined collision/i);
+    expect(enConflict).toContain("Contraindicated");
+    expect(enConflict).not.toContain("Primary source");
+
+    const frConflict = formatSinglePairPharmacistQuestions({
+      herb: "Sauge",
+      drug: "Anticonvulsivants",
+      locale: "fr",
+      status: "conflict",
+      conflicts: conflictsInput,
+    } as Parameters<typeof formatSinglePairPharmacistQuestions>[0]);
+    expect(frConflict).toMatch(/statut mixte|fiches.*conflit/i);
+    expect(frConflict).toContain("Contre-indiqué");
+    expect(frConflict).not.toContain("contraindicated");
+    expect(frConflict).not.toContain("Source primaire");
+  });
 });
 
 describe("formatConsultationBriefText", () => {
@@ -127,5 +263,184 @@ describe("formatConsultationBriefText", () => {
     expect(text).toMatch(
       /No record does not mean safe\. This is not clinical clearance\./i
     );
+  });
+
+  it("places full no-record warning immediately after title and before timestamp/counts for unrecorded-only and mixed stacks (EN & FR)", () => {
+    const enUnrecordedText = formatConsultationBriefText(
+      {
+        checkedAt: "2026-11-30T13:00:00.000Z",
+        locale: "en",
+        herbs: [
+          {
+            input: "Basil",
+            found: true,
+            slug: "basil",
+            name: "Basil",
+            scientificName: "Ocimum basilicum",
+            pairCount: 0,
+          },
+        ],
+        drugs: ["Acetaminophen"],
+        summary: {
+          totalCombinations: 1,
+          matchedCount: 0,
+          unrecordedCount: 1,
+          highestSeverity: null,
+        },
+        matches: [],
+        unrecorded: [
+          {
+            herbInput: "Basil",
+            herbSlug: "basil",
+            herbName: "Basil",
+            drugInput: "Acetaminophen",
+          },
+        ],
+        stackAlerts: [],
+      },
+      "en"
+    );
+
+    const enTitleIdx = enUnrecordedText.indexOf(
+      "HERBALLY — EDUCATIONAL SCREENING SUMMARY"
+    );
+    const enWarnIdx = enUnrecordedText.indexOf(
+      "No record does not mean safe. This is not clinical clearance."
+    );
+    const enTimestampIdx = enUnrecordedText.indexOf("Generated (UTC):");
+    const enCountsIdx = enUnrecordedText.indexOf("COMBINATIONS EVALUATED:");
+    expect(enTitleIdx).toBeGreaterThanOrEqual(0);
+    expect(enWarnIdx).toBeGreaterThan(enTitleIdx);
+    expect(enWarnIdx).toBeLessThan(enTimestampIdx);
+    expect(enWarnIdx).toBeLessThan(enCountsIdx);
+
+    const frMixedText = formatConsultationBriefText(
+      {
+        checkedAt: "2026-11-30T13:00:00.000Z",
+        locale: "fr",
+        herbs: [
+          {
+            input: "Millepertuis",
+            found: true,
+            slug: "st-johns-wort",
+            name: "Millepertuis",
+            scientificName: "Hypericum perforatum",
+            pairCount: 1,
+          },
+        ],
+        drugs: ["Sertraline", "Acétaminophène"],
+        summary: {
+          totalCombinations: 2,
+          matchedCount: 1,
+          unrecordedCount: 1,
+          highestSeverity: "contraindicated",
+        },
+        matches: [
+          {
+            herbInput: "Millepertuis",
+            herbSlug: "st-johns-wort",
+            herbName: "Millepertuis",
+            drugInput: "Sertraline",
+            drugName: "Sertraline",
+            drugSlug: "sertraline",
+            severity: "contraindicated",
+            description: "Risque sérotoninergique majeur.",
+            mechanism: "Inhibition recapture sérotonine.",
+            evidenceLevel: "well-documented",
+            source: null,
+            sourceUrl: null,
+            pairUrl: "/fr/interactions/st-johns-wort/sertraline",
+            publicationStatus: "legacy_unreviewed",
+          },
+        ],
+        unrecorded: [
+          {
+            herbInput: "Millepertuis",
+            herbSlug: "st-johns-wort",
+            herbName: "Millepertuis",
+            drugInput: "Acétaminophène",
+          },
+        ],
+        stackAlerts: [
+          {
+            code: "serotonin_overlap",
+            severity: "severe",
+            title: "Chevauchement sérotoninergique",
+            herbs: ["Millepertuis"],
+            message: "Risque cumulatif.",
+          },
+        ],
+      },
+      "fr"
+    );
+
+    const frTitleIdx = frMixedText.indexOf(
+      "HERBALLY — RÉSUMÉ ÉDUCATIF POUR CONSULTATION CLINIQUE"
+    );
+    const frWarnIdx = frMixedText.indexOf(
+      "L'absence de fiche ne signifie pas que c'est sécuritaire. Ceci n'est pas une validation clinique."
+    );
+    const frTimestampIdx = frMixedText.indexOf("Horodatage UTC:");
+    const frCountsIdx = frMixedText.indexOf("COMBINAISONS ÉVALUÉES:");
+    expect(frTitleIdx).toBeGreaterThanOrEqual(0);
+    expect(frWarnIdx).toBeGreaterThan(frTitleIdx);
+    expect(frWarnIdx).toBeLessThan(frTimestampIdx);
+    expect(frWarnIdx).toBeLessThan(frCountsIdx);
+    expect(frMixedText).toContain("[CONTRE-INDIQUÉ");
+    expect(frMixedText).toContain("[GRAVE]");
+    expect(frMixedText).not.toContain("[CONTRAINDICATED");
+  });
+
+  it("does not prepend the unrecorded warning banner when unrecordedCount is 0", () => {
+    const cleanText = formatConsultationBriefText(
+      {
+        checkedAt: "2026-11-30T13:00:00.000Z",
+        locale: "en",
+        herbs: [
+          {
+            input: "Ginkgo",
+            found: true,
+            slug: "ginkgo-biloba",
+            name: "Ginkgo biloba",
+            scientificName: "Ginkgo biloba",
+            pairCount: 1,
+          },
+        ],
+        drugs: ["Aspirin"],
+        summary: {
+          totalCombinations: 1,
+          matchedCount: 1,
+          unrecordedCount: 0,
+          highestSeverity: "moderate",
+        },
+        matches: [
+          {
+            herbInput: "Ginkgo",
+            herbSlug: "ginkgo-biloba",
+            herbName: "Ginkgo biloba",
+            drugInput: "Aspirin",
+            drugName: "Aspirin",
+            drugSlug: "aspirin",
+            severity: "moderate",
+            description: "Increased bleeding risk.",
+            mechanism: null,
+            evidenceLevel: "moderate-evidence",
+            source: null,
+            sourceUrl: null,
+            pairUrl: "/interactions/ginkgo-biloba/aspirin",
+            publicationStatus: "published",
+          },
+        ],
+        unrecorded: [],
+        stackAlerts: [],
+      },
+      "en"
+    );
+
+    const warnIdx = cleanText.indexOf(
+      "No record does not mean safe. This is not clinical clearance."
+    );
+    const timestampIdx = cleanText.indexOf("Generated (UTC):");
+    expect(warnIdx).toBeGreaterThan(timestampIdx);
   });
 });

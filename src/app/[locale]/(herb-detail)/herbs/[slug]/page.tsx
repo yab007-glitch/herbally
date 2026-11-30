@@ -72,7 +72,7 @@ import { DangerousHerbBanner } from "@/components/herbs/dangerous-herb-banner";
 import { ToxicBotanicalQuarantineCard } from "@/components/herbs/toxic-botanical-quarantine-card";
 import { ToxicQuarantineShell } from "@/components/herbs/toxic-quarantine-shell";
 import { MainPageShell } from "@/components/layout/main-page-shell";
-import { ClinicianSignOffBanner } from "@/components/review/clinician-signoff-banner";
+import { ClinicianReviewDisclosure } from "@/components/review/clinician-review-disclosure";
 import { Badge } from "@/components/ui/badge";
 import { HerbNarrative } from "@/components/herbs/herb-narrative";
 import { InteractionsTable } from "@/components/herbs/interactions-table";
@@ -1024,12 +1024,12 @@ export default async function HerbDetailPage({ params }: Props) {
           {!isDangerous && <HerbFaqSection faqs={resolvedFaqs} />}
 
           {!isDangerous && !isClinicallyReviewed && (
-            <ClinicianSignOffBanner
+            <ClinicianReviewDisclosure
               locale={copyLocale}
               targetType="herb"
               herbSlug={slug}
               recordTitle={herb.name}
-              compact
+              showBanner
             />
           )}
 

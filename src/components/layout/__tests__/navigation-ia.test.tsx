@@ -85,6 +85,8 @@ vi.mock("@/components/ui/sheet", () => ({
 
 import { UnifiedNavbar, toolGroups } from "../unified-navbar";
 import { MobileNavSheet } from "../mobile-nav-sheet";
+import { UnifiedMobileBar } from "../unified-mobile-bar";
+import { SAFETY_GUIDES } from "@/lib/guides/safety-guides";
 import { ShieldAlert, Compass, MessageCircle, Sprout } from "lucide-react";
 
 const SAMPLE_PRIMARY = [
@@ -277,5 +279,58 @@ describe("Navigation IA, deduplication, canonical naming, and pluralization", ()
     expect(screen.getByTestId("none-many")).toHaveTextContent(
       "Aucune interaction répertoriée sur 4 combinaisons vérifiées."
     );
+  });
+
+  it("uses canonical Adult Dose Reference / Référence posologique adulte across mobile bar accessible names, safety guides, and EN/FR dictionaries", () => {
+    // 1. UnifiedMobileBar exposes full canonical accessible name on /calculator link in EN and FR
+    const { unmount: unmountBarEn } = render(
+      <NextIntlClientProvider
+        locale="en"
+        messages={en as unknown as AbstractIntlMessages}
+        timeZone="America/Toronto"
+      >
+        <UnifiedMobileBar />
+      </NextIntlClientProvider>
+    );
+    const calcTabEn = screen.getByRole("link", {
+      name: "Adult Dose Reference",
+    });
+    expect(calcTabEn).toHaveAttribute("href", "/calculator");
+    unmountBarEn();
+
+    const { unmount: unmountBarFr } = render(
+      <NextIntlClientProvider
+        locale="fr"
+        messages={fr as unknown as AbstractIntlMessages}
+        timeZone="America/Toronto"
+      >
+        <UnifiedMobileBar />
+      </NextIntlClientProvider>
+    );
+    const calcTabFr = screen.getByRole("link", {
+      name: "Référence posologique adulte",
+    });
+    expect(calcTabFr).toHaveAttribute("href", "/calculator");
+    unmountBarFr();
+
+    // 2. Safety guide links to /calculator use canonical naming
+    const calcRelatedLinks = SAFETY_GUIDES.flatMap((g) => g.related).filter(
+      (r) => r.href === "/calculator"
+    );
+    expect(calcRelatedLinks.length).toBeGreaterThan(0);
+    for (const rel of calcRelatedLinks) {
+      expect(rel.en).toBe("Adult Dose Reference");
+      expect(rel.fr).toBe("Référence posologique adulte");
+    }
+
+    // 3. Dictionary public labels avoid legacy dosage/dose calculator wording
+    const legacyRe =
+      /\b(?:dosage calculator|dose calculator|calculateur de posologie|calculateur de dose)\b/i;
+    expect(en.errors.calculatorErrorMsg).not.toMatch(legacyRe);
+    expect(fr.errors.calculatorErrorMsg).not.toMatch(legacyRe);
+    expect(en.profile.noProfiles).not.toMatch(legacyRe);
+    expect(fr.profile.noProfiles).not.toMatch(legacyRe);
+    expect(en.aboutContent.freeText1).not.toMatch(legacyRe);
+    expect(fr.aboutContent.freeText1).not.toMatch(legacyRe);
   });
 });

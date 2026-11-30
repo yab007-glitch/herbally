@@ -548,10 +548,21 @@ export function StackChecker() {
 
   async function copyPharmacistSummary() {
     if (!previewBriefText) return;
+    setCopiedBrief(false);
+    if (
+      typeof navigator === "undefined" ||
+      typeof navigator.clipboard?.writeText !== "function"
+    ) {
+      setShowBriefPreview(true);
+      setLiveAnnouncement(
+        locale === "fr"
+          ? "Impossible de copier automatiquement ; ouvrez l'aperçu ou téléchargez le résumé."
+          : "Could not copy automatically; open the preview or download instead."
+      );
+      return;
+    }
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(previewBriefText);
-      }
+      await navigator.clipboard.writeText(previewBriefText);
       setCopiedBrief(true);
       setLiveAnnouncement(
         locale === "fr"
@@ -561,10 +572,12 @@ export function StackChecker() {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedBrief(false), 2500);
     } catch {
+      setCopiedBrief(false);
+      setShowBriefPreview(true);
       setLiveAnnouncement(
         locale === "fr"
-          ? "Impossible de copier automatiquement ; utilisez l'aperçu ou le téléchargement."
-          : "Could not copy automatically; use Preview or Download instead."
+          ? "Impossible de copier automatiquement ; ouvrez l'aperçu ou téléchargez le résumé."
+          : "Could not copy automatically; open the preview or download instead."
       );
     }
   }
@@ -579,11 +592,13 @@ export function StackChecker() {
       : ["Warfarin", "Rivaroxaban", "Sertraline"];
 
   const previewBriefText = result
-    ? [
-        `Preparation / formulation context: ${prepLabelMap[preparationContext]}`,
-        "",
-        formatConsultationBriefText(result, locale),
-      ].join("\n")
+    ? formatConsultationBriefText(
+        {
+          ...result,
+          preparationContextLabel: prepLabelMap[preparationContext],
+        },
+        locale
+      )
     : "";
 
   return (
@@ -1393,7 +1408,7 @@ export function StackChecker() {
                         m.publicationStatus,
                         locale
                       );
-                      return `${m.herbName} + ${m.drugName} (${m.severity} · ${statusBadge.label})`;
+                      return `${m.herbName} + ${m.drugName} (${severityText(m.severity)} · ${statusBadge.label})`;
                     })
                     .join(" · ")}
                 </div>
@@ -1649,7 +1664,7 @@ export function StackChecker() {
                     {h.found && h.slug ? (
                       <Link
                         href={`/herbs/${h.slug}`}
-                        className="text-foreground underline-offset-2 hover:underline"
+                        className="inline-flex min-h-11 items-center text-foreground underline-offset-2 hover:underline sm:min-h-0"
                       >
                         {h.name} ({h.scientificName})
                       </Link>
@@ -1797,7 +1812,7 @@ export function StackChecker() {
                             <p className="font-semibold text-foreground">
                               <Link
                                 href={`/herbs/${m.herbSlug}`}
-                                className="hover:text-primary hover:underline"
+                                className="inline-flex min-h-11 items-center hover:text-primary hover:underline sm:min-h-0"
                               >
                                 {m.herbName}
                               </Link>

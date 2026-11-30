@@ -160,6 +160,7 @@ export function HomeSearchClient({
   } | null>(null);
   const [resultFocusNonce, setResultFocusNonce] = useState(0);
   const [copiedQuestions, setCopiedQuestions] = useState(false);
+  const [showCopyPreview, setShowCopyPreview] = useState(false);
   const [liveStatus, setLiveStatus] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "published" | "quarantined" | "unreviewed"
@@ -171,10 +172,15 @@ export function HomeSearchClient({
   const searchTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const searchAbort = useRef<AbortController | null>(null);
   const justSelected = useRef<string | null>(null);
+  const herbSearchGenRef = useRef(0);
+  const latestHerbInputRef = useRef("");
+  const herbSuggestionsDismissedRef = useRef(false);
   const checkGenRef = useRef(0);
   const checkAbortRef = useRef<AbortController | null>(null);
 
   const closeHerbSuggestions = useCallback(() => {
+    herbSearchGenRef.current += 1;
+    herbSuggestionsDismissedRef.current = true;
     if (searchTimeout.current) {
       clearTimeout(searchTimeout.current);
       searchTimeout.current = undefined;
@@ -193,20 +199,39 @@ export function HomeSearchClient({
       setActiveHerbIndex(-1);
       return;
     }
+    if (herbSuggestionsDismissedRef.current) {
+      setShowHerbResults(false);
+      setActiveHerbIndex(-1);
+      return;
+    }
     if (justSelected.current !== null && clean === justSelected.current) {
       setShowHerbResults(false);
       setActiveHerbIndex(-1);
       return;
     }
     justSelected.current = null;
+    const gen = ++herbSearchGenRef.current;
+    const focusedAtStart =
+      typeof document !== "undefined" &&
+      document.activeElement === herbRef.current;
     searchAbort.current?.abort();
     const controller = new AbortController();
     searchAbort.current = controller;
+
+    const isStaleOrDismissed = () =>
+      gen !== herbSearchGenRef.current ||
+      herbSuggestionsDismissedRef.current ||
+      latestHerbInputRef.current.trim() !== clean ||
+      (focusedAtStart &&
+        typeof document !== "undefined" &&
+        document.activeElement !== herbRef.current);
+
     try {
       const res = await fetch(
         `/api/herbs/search?q=${encodeURIComponent(clean)}`,
         { signal: controller.signal }
       );
+      if (isStaleOrDismissed()) return;
       if (!res.ok) {
         setHerbResults([]);
         setShowHerbResults(false);
@@ -214,12 +239,14 @@ export function HomeSearchClient({
         return;
       }
       const data = await res.json();
+      if (isStaleOrDismissed()) return;
       const sliced = Array.isArray(data) ? data.slice(0, 5) : [];
       setHerbResults(sliced);
       setShowHerbResults(sliced.length > 0);
       setActiveHerbIndex(-1);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
+      if (isStaleOrDismissed()) return;
       setHerbResults([]);
       setShowHerbResults(false);
       setActiveHerbIndex(-1);
@@ -281,25 +308,26 @@ export function HomeSearchClient({
     setCheckResult(null);
     setCheckedPair(null);
     setCopiedQuestions(false);
+    setShowCopyPreview(false);
     setStatusFilter("all");
     setCheckError(null);
   }
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
+      const target = e.target as Node | null;
       if (
-        resultsRef.current &&
-        !resultsRef.current.contains(e.target as Node) &&
-        herbRef.current &&
-        !herbRef.current.contains(e.target as Node)
+        !target ||
+        herbRef.current?.contains(target) ||
+        resultsRef.current?.contains(target)
       ) {
-        setShowHerbResults(false);
-        setActiveHerbIndex(-1);
+        return;
       }
+      closeHerbSuggestions();
     }
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
+  }, [closeHerbSuggestions]);
 
   async function handleCheck(herbOverride?: string, medOverride?: string) {
     invalidateCheck();
@@ -338,8 +366,11 @@ export function HomeSearchClient({
     setChecking(true);
     try {
       const res = await fetch(
-        `/api/interactions/check?herb=${encodeURIComponent(herbName)}&drug=${encodeURIComponent(medName)}`,
-        { signal: controller.signal }
+        `/api/interactions/check?herb=${encodeURIComponent(herbName)}&drug=${encodeURIComponent(medName)}&locale=${locale}`,
+        {
+          signal: controller.signal,
+          headers: { "x-locale": locale },
+        }
       );
       if (gen !== checkGenRef.current) return;
       const data = (await res.json()) as CheckResult & {
@@ -370,6 +401,7 @@ export function HomeSearchClient({
 
   function selectHerb(herb: HerbResult) {
     justSelected.current = herb.name;
+    latestHerbInputRef.current = herb.name;
     setHerbInput(herb.name);
     closeHerbSuggestions();
     invalidateCheck();
@@ -386,6 +418,7 @@ export function HomeSearchClient({
       if (herbResults.length > 0) {
         e.preventDefault();
         if (!showHerbResults) {
+          herbSuggestionsDismissedRef.current = false;
           setShowHerbResults(true);
           setActiveHerbIndex(0);
           return;
@@ -423,10 +456,21 @@ export function HomeSearchClient({
   }
 
   async function copyPharmacistText(text: string) {
+    setCopiedQuestions(false);
+    if (
+      typeof navigator === "undefined" ||
+      typeof navigator.clipboard?.writeText !== "function"
+    ) {
+      setShowCopyPreview(true);
+      setLiveStatus(
+        fr
+          ? "Impossible de copier automatiquement ; ouvrez l'aperçu ci-dessous."
+          : "Could not copy automatically; open the preview below."
+      );
+      return;
+    }
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      }
+      await navigator.clipboard.writeText(text);
       setCopiedQuestions(true);
       setLiveStatus(
         fr
@@ -434,12 +478,31 @@ export function HomeSearchClient({
           : "Pharmacist questions and summary copied to clipboard."
       );
     } catch {
+      setCopiedQuestions(false);
+      setShowCopyPreview(true);
       setLiveStatus(
         fr
           ? "Impossible de copier automatiquement ; ouvrez l'aperçu ci-dessous."
           : "Could not copy automatically; open the preview below."
       );
     }
+  }
+
+  function renderPharmacistPreview(text: string, summaryLabel: string) {
+    return (
+      <details
+        open={showCopyPreview}
+        onToggle={(e) => setShowCopyPreview(e.currentTarget.open)}
+        className="mt-2.5 text-xs"
+      >
+        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground sm:min-h-9">
+          {summaryLabel}
+        </summary>
+        <pre className="mt-2 max-h-52 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap select-text text-foreground">
+          {text}
+        </pre>
+      </details>
+    );
   }
 
   const severityLabel: Record<CheckPair["severity"], string> = {
@@ -476,7 +539,7 @@ export function HomeSearchClient({
             closeHerbSuggestions();
             herbRef.current?.focus();
           }}
-          className="inline-flex min-h-9 items-center rounded-md px-2 font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+          className="inline-flex min-h-11 items-center rounded-md px-2 font-medium text-primary underline underline-offset-4 hover:text-primary/80 sm:min-h-9"
         >
           {fr ? "Modifier" : "Edit pair"}
         </button>
@@ -513,11 +576,14 @@ export function HomeSearchClient({
               value={herbInput}
               onChange={(e) => {
                 justSelected.current = null;
+                herbSuggestionsDismissedRef.current = false;
+                latestHerbInputRef.current = e.target.value;
                 setHerbInput(e.target.value);
                 invalidateCheck();
               }}
               onKeyDown={handleKeyDown}
               onFocus={() => {
+                herbSuggestionsDismissedRef.current = false;
                 const clean = herbInput.trim();
                 if (clean.length < 2 || justSelected.current === clean) return;
                 if (herbResults.length > 0) {
@@ -534,8 +600,7 @@ export function HomeSearchClient({
               onBlur={(e) => {
                 const related = e.relatedTarget as Node | null;
                 if (related && resultsRef.current?.contains(related)) return;
-                setShowHerbResults(false);
-                setActiveHerbIndex(-1);
+                closeHerbSuggestions();
               }}
               placeholder={labels.herbPlaceholder}
               className="w-full rounded-md border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-colors"
@@ -663,14 +728,16 @@ export function HomeSearchClient({
                 herb: checkResult.herb.name,
                 drug: displayMed,
                 locale,
-                status: "found",
-                pair: {
-                  severity: activeConflicts[0]?.severity,
-                  description: activeConflicts
-                    .map((c) => `${c.drugName}: ${c.description}`)
-                    .join(" | "),
-                  publicationStatus: activeConflicts[0]?.publicationStatus,
-                },
+                status: "conflict",
+                conflicts: activeConflicts.map((c) => ({
+                  drugName: c.drugName,
+                  severity: c.severity,
+                  description: c.description,
+                  mechanism: c.mechanism,
+                  source: c.source,
+                  sourceUrl: c.sourceUrl,
+                  publicationStatus: c.publicationStatus,
+                })),
               });
               return (
                 <div
@@ -684,8 +751,9 @@ export function HomeSearchClient({
                     tabIndex={-1}
                     className="rounded-sm text-sm font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {checkResult.herb.name}: Multiple interaction records match
-                    this medication — review all entries with a pharmacist.
+                    {fr
+                      ? `${checkResult.herb.name} : Plusieurs fiches d'interaction correspondent à ce médicament — vérifiez toutes les fiches avec un pharmacien.`
+                      : `${checkResult.herb.name}: Multiple interaction records match this medication — review all entries with a pharmacist.`}
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -705,10 +773,16 @@ export function HomeSearchClient({
                           ? "Questions copiées"
                           : "Copier les questions pour mon pharmacien"
                         : copiedQuestions
-                          ? "Copied for pharmacist"
+                          ? "Questions copied"
                           : "Copy questions for my pharmacist"}
                     </Button>
                   </div>
+                  {renderPharmacistPreview(
+                    conflictSummaryText,
+                    fr
+                      ? "Aperçu du résumé des fiches pour votre pharmacien"
+                      : "Preview pharmacist conflict summary"
+                  )}
                   <p className="rounded-md border border-amber-200/80 bg-background/80 px-3 py-2 text-xs text-muted-foreground">
                     {pubSummary.banner}
                   </p>
@@ -991,6 +1065,12 @@ export function HomeSearchClient({
                             : "Copy pharmacist summary"}
                       </Button>
                     </div>
+                    {renderPharmacistPreview(
+                      pharmacistSummaryText,
+                      fr
+                        ? "Aperçu du résumé pour votre pharmacien"
+                        : "Preview pharmacist summary"
+                    )}
                   </div>
 
                   {/* 3. Unreviewed / status caveats & filter */}
@@ -1192,6 +1272,12 @@ export function HomeSearchClient({
                           : "Copy questions for my pharmacist"}
                     </Button>
                   </div>
+                  {renderPharmacistPreview(
+                    withheldQuestions,
+                    fr
+                      ? "Aperçu des questions pour votre pharmacien"
+                      : "Preview pharmacist questions"
+                  )}
                   <div className="border-t border-border/70 pt-3">
                     <p className="text-xs font-medium text-muted-foreground">
                       {fr
@@ -1291,16 +1377,12 @@ export function HomeSearchClient({
                             : "Copy questions for my pharmacist"}
                       </Button>
                     </div>
-                    <details className="mt-2.5 text-xs">
-                      <summary className="flex min-h-11 cursor-pointer items-center font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground sm:min-h-9">
-                        {fr
-                          ? "Aperçu de la liste pour votre pharmacien"
-                          : "Preview pharmacist question checklist"}
-                      </summary>
-                      <pre className="mt-2 max-h-52 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
-                        {noRecordQuestions}
-                      </pre>
-                    </details>
+                    {renderPharmacistPreview(
+                      noRecordQuestions,
+                      fr
+                        ? "Aperçu de la liste pour votre pharmacien"
+                        : "Preview pharmacist question checklist"
+                    )}
                   </div>
 
                   {/* Secondary action: AI clearly separated from structured DB evidence */}
@@ -1345,6 +1427,7 @@ export function HomeSearchClient({
                 disabled={checking}
                 onClick={() => {
                   justSelected.current = s.herb;
+                  latestHerbInputRef.current = s.herb;
                   closeHerbSuggestions();
                   setHerbInput(s.herb);
                   setMedInput(s.med);
