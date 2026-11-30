@@ -7,7 +7,7 @@ Reads all verified slug -> EMA monograph PDF URLs from:
   3. verified HTTP 200 additions
 
 Downloads PDFs to a scratch cache directory (never inside the git repo),
-extracts text with `pdftotext -layout`, parses sections 4.1 (claims),
+extracts text with `pdftotext -raw`, parses sections 4.1 (claims),
 4.2 (adult-only posology, stripped of any pediatric mentions), 4.3-4.8 (safety),
 and adoption/revision dates, cross-checks against `src/lib/data/dangerous-herb-slugs.ts`,
 and writes idempotent SQL migration:
@@ -149,7 +149,7 @@ def download_pdf(url: str) -> Path | None:
 
 def extract_text(pdf_path: Path) -> str:
     res = subprocess.run(
-        ["pdftotext", "-layout", str(pdf_path), "-"],
+        ["pdftotext", "-raw", str(pdf_path), "-"],
         capture_output=True,
         text=True,
         timeout=30,
@@ -158,45 +158,85 @@ def extract_text(pdf_path: Path) -> str:
 
 
 def clean_pdf_noise(raw: str) -> str:
-    lines: list[str] = []
-    for line in raw.splitlines():
-        s = re.sub(r"\s+", " ", line).strip()
-        if not s:
-            continue
-        if re.match(
-            r"^(?:European Union herbal monograph|Community herbal monograph|"
-            r"EMA/HMPC/\d+|EMEA/HMPC/\d+|©\s*European Medicines Agency|"
-            r"Page \d+/\d+|Well-established use\s+Traditional use|"
-            r"Well-established use$|Traditional use$)",
-            s,
-            re.IGNORECASE,
-        ):
-            continue
-        if re.match(
-            r"^\d+\s+(?:The\s+(?:declaration|material\s+complies)|"
-            r"Detailed\s+specifications|"
-            r"For\s+guidance\s+on\s+herbal\s+substance|"
-            r"According\s+to\s+the\s+‘Guideline)",
-            s,
-            re.IGNORECASE,
-        ):
-            continue
-        lines.append(s)
-    return "\n".join(lines)
+    pages = raw.split("\x0c")
+    started = False
+    cleaned_pages: list[str] = []
+    for page in pages:
+        if not started:
+            if re.search(
+                r"(?m)^\s*(?:1\.?\s+Name\s+of\b|4\.?\s+Clinical\s+particulars\b)",
+                page,
+                re.IGNORECASE,
+            ):
+                started = True
+            else:
+                continue
+        p = page
+        # Strip EMA monograph title + EMA/HMPC ref + Page X/Y running headers/footers (single or multi-line)
+        p = re.sub(
+            r"(?im)^\s*(?:European Union|Community)\s+herbal\s+monograph\s+on\b[\s\S]*?Page\s+\d+/\d+\s*",
+            "",
+            p,
+        )
+        # Strip section-1 top monograph title block before "1. Name of the medicinal product"
+        p = re.sub(
+            r"(?is)^\s*(?:European Union|Community)\s+herbal\s+monograph\s+on\b[\s\S]*?(?=^\s*[12]\.\s+(?:Name|Qualitative))",
+            "",
+            p,
+        )
+        # Strip bottom-of-page numbered quality/Ph.Eur./guideline footnote blocks (ASCII or PUA symbol numeral)
+        p = re.sub(
+            r"(?im)^\s*(?:\d+|[\uf020-\uf0ff])\s*(?:\n+\s*|\s+)(?:The\s+(?:declaration|material\s+complies)|"
+            r"Detailed\s+specifications|For\s+guidance\s+on\s+herbal\s+substance|"
+            r"According\s+to\s+the)[\s\S]*$",
+            "",
+            p,
+        )
+        out_lines: list[str] = []
+        for line in p.splitlines():
+            s = re.sub(r"\s+", " ", line).strip()
+            if not s:
+                out_lines.append("")
+                continue
+            # Drop standalone footnote index lines like "1", "2", or PUA symbol glyph
+            if re.match(r"^(?:\d{1,2}|[\uf020-\uf0ff])$", s):
+                continue
+            if re.match(
+                r"^(?:EMA/HMPC/\d+|EMEA/HMPC/\d+|©\s*European Medicines Agency|"
+                r"Page \d+/\d+|Well-established use\s+Traditional use|"
+                r"Well-established use$|Traditional use$)",
+                s,
+                re.IGNORECASE,
+            ):
+                continue
+            if re.match(
+                r"^(?:\d+|[\uf020-\uf0ff])\s+(?:The\s+(?:declaration|material\s+complies)|"
+                r"Detailed\s+specifications|"
+                r"For\s+guidance\s+on\s+herbal\s+substance|"
+                r"According\s+to\s+the)",
+                s,
+                re.IGNORECASE,
+            ):
+                continue
+            out_lines.append(s)
+        page_txt = re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines)).strip()
+        if page_txt:
+            cleaned_pages.append(page_txt)
+    return "\n".join(cleaned_pages)
 
 
 SECTION_TITLES = {
-    "4.1": r"4\.1\.?\s+Therapeutic\s+indication",
-    "4.2": r"4\.2\.?\s+Posology",
-    "4.3": r"4\.3\.?\s+Contraindication",
-    "4.4": r"4\.4\.?\s+Special\s+warning",
-    "4.5": r"4\.5\.?\s+Interaction",
-    "4.6": r"4\.6\.?\s+Fertility",
-    "4.7": r"4\.7\.?\s+Effects\s+on\s+ability",
-    "4.8": r"4\.8\.?\s+Undesirable\s+effect",
-    "4.9": r"4\.9\.?\s+Overdose",
-    "5.": r"5\.1?\.?\s+Pharmacological",
-    "5 ": r"5\.1?\.?\s+Pharmacological",
+    "4.1": r"(?m)^\s*4\.1\.?\s+Therapeutic\s+indications?\b[^\n]*",
+    "4.2": r"(?m)^\s*4\.2\.?\s+Posology[^\n]*(?:\n+\s*(?:and\s+method\s+of\s+administration|method\s+of\s+administration|of\s+administration)\b[^\n]*)*",
+    "4.3": r"(?m)^\s*4\.3\.?\s+Contraindications?\b[^\n]*",
+    "4.4": r"(?m)^\s*4\.4\.?\s+Special\s+warnings[^\n]*(?:\n+\s*(?:and\s+precautions(?:\s+for\s+use)?|precautions\s+for\s+use|for\s+use)\b[^\n]*)*",
+    "4.5": r"(?m)^\s*4\.5\.?\s+Interactions?[^\n]*(?:\n+\s*(?:with\s+other\s+medicinal\s+products[^\n]*|and\s+other\s+forms\s+of\s+interaction[^\n]*|other\s+forms\s+of\s+interaction[^\n]*|of\s+interaction[^\n]*))*",
+    "4.6": r"(?m)^\s*4\.6\.?\s+Fertility[^\n]*(?:\n+\s*(?:pregnancy\s+and\s+lactation|and\s+lactation)\b[^\n]*)*",
+    "4.7": r"(?m)^\s*4\.7\.?\s+Effects\s+on\s+ability[^\n]*(?:\n+\s*(?:to\s+drive\s+and\s+use\s+machines|drive\s+and\s+use\s+machines|use\s+machines)\b[^\n]*)*",
+    "4.8": r"(?m)^\s*4\.8\.?\s+Undesirable\s+effects?\b[^\n]*",
+    "4.9": r"(?m)^\s*4\.9\.?\s+Overdose\b[^\n]*",
+    "5.": r"(?m)^\s*5\.?\s+(?:Pharmacological\s+properties|5\.1\.?\s+Pharmacodynamic)[^\n]*",
+    "5 ": r"(?m)^\s*5\.1\.?\s+Pharmacological\s+properties[^\n]*",
 }
 
 
@@ -215,25 +255,69 @@ def slice_section(text: str, section_num: str, next_nums: list[str]) -> str:
     return text[start:end]
 
 
+TRAILING_STOPWORDS = frozenset(
+    {"for", "of", "in", "to", "and", "or", "the", "a", "an", "with", "as", "by", "on", "at"}
+)
+
+
+def trim_cleanly(text: str, max_len: int, suffix: str = "…") -> str:
+    if len(text) <= max_len:
+        return text
+    cut = text[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:")
+    words = cut.split()
+    while len(words) > 4 and words[-1].lower().strip(".,;:") in TRAILING_STOPWORDS:
+        words.pop()
+    return " ".join(words).rstrip(" ,;:") + suffix
+
+
+def clean_inline_artifacts(raw: str) -> str:
+    s = re.sub(r"[\uf020-\uf0ff]", " ", raw)
+    s = re.sub(r"\s+", " ", s).strip()
+    s = re.sub(
+        r"(?:\b\d+\s+)?(?:The\s+declaration\s+of\s+the\s+active\s+substance\(s\).*?quality\s+guidance\.?|"
+        r"The\s+material\s+complies\s+with\s+the\s+Ph\.\s*Eur\..*?\)\.?|"
+        r"For\s+guidance\s+on\s+herbal\s+substance.*?(?:Rev\.?\s*\d*\)\.?|$))",
+        " ",
+        s,
+        flags=re.IGNORECASE,
+    )
+    s = re.sub(
+        r"\b4\.[1-9]\.?\s+(?:Therapeutic\s+indications?|Posology(?:\s+and\s+method\s+of\s+administration)?|"
+        r"Contraindications?|Special\s+warnings(?:\s+and\s+precautions\s+for\s+use)?|"
+        r"Interactions?\s+with\s+other\s+medicinal\s+products(?:\s+and\s+other\s+forms\s+of\s+interaction)?|"
+        r"Fertility,\s+pregnancy\s+and\s+lactation|Undesirable\s+effects?|Overdose)\b",
+        " ",
+        s,
+        flags=re.IGNORECASE,
+    )
+    # Remove trailing orphan footnote numerals left after "to aid 1" or "mouth 1"
+    s = re.sub(r"\s+\d{1,2}\s*$", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def split_clean_items(block: str, max_items: int, min_len: int = 25, max_len: int = 360) -> list[str]:
     if not block:
         return []
-    text = re.sub(r"\s+", " ", block).strip()
-    # Strip trailing boilerplate about strictly long-standing use if attached to end
-    parts = re.split(
-        r"(?<=\.)\s+(?=(?:Indication\s*\d+\)|[a-z]\)|Traditional\s+herbal|Herbal\s+medicinal|Patients\b|Concomitant\b|The\s+use\b|Use\s+is\b|Hypersensitivity\b|Gastrointestinal\b|If\s+symptoms\b|Allergic\b|Adverse\b|Safety\b))",
-        text,
-    )
+    paragraphs = [clean_inline_artifacts(p) for p in re.split(r"\n\s*\n+", block) if p.strip()]
+    parts: list[str] = []
+    for para in paragraphs:
+        if not para:
+            continue
+        subparts = re.split(
+            r"(?<=\.)\s+(?=(?:Indication\s*\d+\)|[a-z]\)|Traditional\s+herbal|Herbal\s+medicinal|Patients\b|Concomitant\b|The\s+use\b|Use\s+is\b|Hypersensitivity\b|Gastrointestinal\b|If\s+symptoms\b|Allergic\b|Adverse\b|Safety\b))",
+            para,
+        )
+        parts.extend(subparts)
     items: list[str] = []
     seen: set[str] = set()
     for p in parts:
-        cleaned = p.strip(" ;,-•’'")
+        cleaned = clean_inline_artifacts(p.strip(" ;,-•’'"))
         cleaned = re.sub(
             r"^(?:Therapeutic\s+indications?|Contraindications?|Special\s+warnings(?:\s+and\s+precautions\s+for\s+use)?|"
             r"and\s+precautions\s+for\s+use|"
             r"Interactions?\s+with\s+other\s+medicinal\s+products(?:\s+and\s+other\s+forms\s+of\s+interaction)?|"
             r"(?:with\s+other\s+medicinal\s+products(?:\s+and\s+other\s+forms\s+of\s+interaction)?)|"
-            r"Fertility,\s+pregnancy\s+and\s+lactation|(?:pregnancy\s+and\s+lactation)|Undesirable\s+effects?|of\s+interaction|s)\s*",
+            r"Fertility,\s+pregnancy\s+and\s+lactation|(?:pregnancy\s+and\s+lactation)|Undesirable\s+effects?|of\s+interaction|and\s+method\s+of\s+administration)\s*",
             "",
             cleaned,
             flags=re.IGNORECASE,
@@ -241,16 +325,13 @@ def split_clean_items(block: str, max_items: int, min_len: int = 25, max_len: in
         cleaned = re.sub(r"\s+‘[^’]+’\)?\s*$", "", cleaned).strip()
         if len(cleaned) < min_len:
             continue
-        if BOILERPLATE_RE.match(cleaned) or re.search(r"\bNone\s+reported\s*\.?$", cleaned, re.I):
+        if cleaned.startswith(")"):
             continue
-        if re.search(r"For\s+guidance\s+on\s+herbal\s+substance", cleaned, re.I):
-            cleaned = re.sub(r"\d*\s*For\s+guidance\s+on\s+herbal\s+substance.*?(?:Rev\.\s*\d+\)\.?|$)", "", cleaned, flags=re.I).strip()
-        if len(cleaned) < min_len:
+        if re.match(r"^[a-z]", cleaned) and not re.match(r"^[a-f]\d?\)\s+", cleaned):
             continue
-        if len(cleaned) > max_len:
-            # Cut cleanly on word boundary
-            cut = cleaned[: max_len - 1].rsplit(" ", 1)[0]
-            cleaned = cut.rstrip(" ,;:") + "…"
+        if BOILERPLATE_RE.match(cleaned) or re.search(r"\bNone\s+(?:reported|known)\s*\.?$", cleaned, re.I):
+            continue
+        cleaned = trim_cleanly(cleaned, max_len, "…")
         key = cleaned.lower()[:60]
         if key in seen:
             continue
@@ -264,39 +345,32 @@ def split_clean_items(block: str, max_items: int, min_len: int = 25, max_len: in
 def parse_posology(block: str) -> list[str]:
     if not block:
         return []
-    flat = re.sub(r"\s+", " ", block).strip()
+    flat = clean_inline_artifacts(block)
     flat = re.sub(
-        r"^(?:\d+\s+)?(?:and\s+method\s+of\s+administration\s*)?(?:\d+\s+)?Posology\s*",
+        r"^(?:and\s+method\s+of\s+administration\s*)?(?:\d+\s+)?Posology\s*",
         "",
-        flat,
-        flags=re.IGNORECASE,
-    )
-    flat = re.sub(
-        r"\d*\s*For\s+guidance\s+on\s+herbal\s+substance.*?(?:Rev\.?\s*\d*\)\.?)",
-        " ",
         flat,
         flags=re.IGNORECASE,
     )
     sentences = re.split(r"(?<=[.!?])\s+|\s+(?=[a-z]\)\s+)", flat)
     kept: list[str] = []
     for s in sentences:
-        st = s.strip()
+        st = clean_inline_artifacts(s)
         if len(st) < 12:
             continue
         if PEDIATRIC_RE.search(st):
             continue
         if re.match(r"^(?:Method\s+of\s+administration|Duration\s+of\s+use)\s*$", st, re.I):
             continue
+        if re.match(r"^See\s+section\s+\d", st, re.I) and not re.search(r"\b\d+(?:\.\d+)?\s*(?:mg|g|ml|µg|drops?|capsules?|tablets?)\b", st, re.I):
+            continue
         kept.append(st)
     if not kept:
         return []
-    joined = " ".join(kept)
-    joined = re.sub(r"\s+", " ", joined).strip()
+    joined = re.sub(r"\s+", " ", " ".join(kept)).strip()
     if len(joined) > 420:
-        cut = joined[:419].rsplit(" ", 1)[0].rstrip(" ,;:")
-        # Drop dangling item label like "d) Dry"
-        cut = re.sub(r"\s+[a-f]\)\s*\S{0,15}$", "", cut).strip(" ,;:")
-        joined = cut + "."
+        joined = trim_cleanly(joined, 420, ".")
+        joined = re.sub(r"\s+[a-f]\)\s*\S{0,15}\.?$", ".", joined).strip()
     return [joined] if len(joined) >= 15 and not PEDIATRIC_RE.search(joined) else []
 
 
@@ -372,7 +446,7 @@ def process_one(args: tuple[str, str, bool]) -> dict:
     contra_items = split_clean_items(sec_43, max_items=5, min_len=15, max_len=200)
     se_items = split_clean_items(sec_48, max_items=5, min_len=15, max_len=200)
     trad_items = [
-        (c[:175].rsplit(" ", 1)[0] if len(c) > 175 else c).rstrip(" ,;:…")
+        trim_cleanly(c, 175, "").rstrip(" ,;:…")
         for c in claims[:5]
     ]
 
@@ -493,7 +567,7 @@ def main() -> None:
     lines.append(",\n".join(value_rows))
     lines.extend([
         "),",
-        "-- Update existing EMA HMPC rows that had empty safety or stale truncated claims",
+        "-- Update existing EMA HMPC rows only where claims/safety/doses are empty or footnote-corrupted",
         "updated_existing AS (",
         "  UPDATE public.herb_monograph_sources t",
         "  SET",
@@ -501,9 +575,20 @@ def main() -> None:
         "    licence = 'ema-reproduction-with-attribution',",
         "    attribution = 'European Medicines Agency (EMA). Reproduced with attribution under the EMA legal notice.',",
         "    monograph_date = COALESCE(s.monograph_date, t.monograph_date),",
-        "    claims = CASE WHEN jsonb_array_length(s.claims) > 0 THEN s.claims ELSE t.claims END,",
+        "    claims = CASE",
+        "      WHEN (",
+        "        jsonb_array_length(COALESCE(t.claims, '[]'::jsonb)) = 0",
+        "        OR t.claims::text ~* 'declaration of the active substance|material complies with the Ph\\. Eur\\.'",
+        "      ) AND jsonb_array_length(s.claims) > 0",
+        "      THEN s.claims",
+        "      ELSE t.claims",
+        "    END,",
         "    safety = CASE WHEN jsonb_array_length(COALESCE(t.safety, '[]'::jsonb)) = 0 AND jsonb_array_length(s.safety) > 0 THEN s.safety ELSE t.safety END,",
-        "    doses = CASE WHEN s.allow_dose AND jsonb_array_length(s.doses) > 0 THEN s.doses WHEN NOT s.allow_dose THEN '[]'::jsonb ELSE t.doses END,",
+        "    doses = CASE",
+        "      WHEN NOT s.allow_dose THEN '[]'::jsonb",
+        "      WHEN jsonb_array_length(COALESCE(t.doses, '[]'::jsonb)) = 0 AND jsonb_array_length(s.doses) > 0 THEN s.doses",
+        "      ELSE t.doses",
+        "    END,",
         "    generation_method = 'imported-ema-licensed',",
         f"    retrieved_at = '{today_iso}'::date",
         "  FROM ema_seed s",
