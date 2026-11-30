@@ -93,7 +93,9 @@ export function HerbRegulatorExcerpts({
                 claimsHeading: copy.healthCanada.claimsHeading,
                 safetyHeading: copy.healthCanada.safetyHeading,
               }
-            : source.source === "European Medicines Agency (HMPC)"
+            : source.source === "European Medicines Agency (HMPC)" ||
+                source.source === "EMA" ||
+                source.source === "EMA HMPC"
               ? {
                   heading: copy.ema.heading(herbName),
                   sourceLabel: copy.ema.sourceLabel,

@@ -418,9 +418,13 @@ DECLARE
   v_rev_by TEXT;
   v_last_rev TIMESTAMPTZ;
   v_rev_status TEXT;
+  v_rev_before INT;
   v_rev_count INT;
   v_rev_count_after_view INT;
 BEGIN
+  SELECT count(*) INTO v_rev_before
+  FROM public.clinical_content_revisions WHERE record_slug = 'chamomile';
+
   -- AAL1 admin must be blocked by 00097 policy
   PERFORM set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
   PERFORM set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","aal":"aal1"}', true);
@@ -428,9 +432,10 @@ BEGIN
   UPDATE public.herbs SET description = 'Should not match RLS at AAL1' WHERE slug = 'chamomile';
   RESET ROLE;
 
-  -- Confirm description was NOT changed at AAL1
-  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'chamomile' AND description = 'Should not match RLS at AAL1') THEN
-    RAISE EXCEPTION 'AAL1 admin unexpectedly updated herbs';
+  -- Confirm description was NOT changed at AAL1 and no revision was logged
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'chamomile' AND description = 'Should not match RLS at AAL1')
+     OR (SELECT count(*) FROM public.clinical_content_revisions WHERE record_slug = 'chamomile') <> v_rev_before THEN
+    RAISE EXCEPTION 'AAL1 admin unexpectedly updated herbs or logged revision';
   END IF;
 
   -- Now AAL2 admin updates clinical field
@@ -452,8 +457,8 @@ BEGIN
 
   SELECT count(*) INTO v_rev_count
   FROM public.clinical_content_revisions WHERE record_slug = 'chamomile';
-  IF v_rev_count <> 1 THEN
-    RAISE EXCEPTION 'Expected 1 clinical_content_revisions row, got %', v_rev_count;
+  IF v_rev_count <> v_rev_before + 1 THEN
+    RAISE EXCEPTION 'Expected % clinical_content_revisions rows after AAL2 edit, got %', v_rev_before + 1, v_rev_count;
   END IF;
 
   -- view_count-only update must NOT add a revision row
