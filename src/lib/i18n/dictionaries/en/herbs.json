@@ -92,7 +92,7 @@
     "askHerbalist": "Ask Herbalist",
     "calculatorCtaTitle": "Calculate a safe dose of {name}",
     "calculatorCtaBody": "Free adult monograph reference checker (18+ — unscaled adult reference doses).",
-    "adultOnlyNote": "Dose calculator: adults aged 18 and older only.",
+    "adultOnlyNote": "Adult Dose Reference: adults aged 18 and older only.",
     "noStatedDose": "The licensing records behind this entry ({source}) do not state a quantity. Use the product label or ask a pharmacist — no amount has been invented here."
   },
   "herbDetailContent": {

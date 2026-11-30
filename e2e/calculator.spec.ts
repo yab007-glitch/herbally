@@ -19,7 +19,7 @@ test.describe("Dosage Calculator", () => {
       /Dose Reference|Dosage|Calculator|HerbAlly/i
     );
     await expect(
-      page.getByRole("heading", { name: /Adult Herbal Dose Reference/i })
+      page.getByRole("heading", { name: /Adult Dose Reference/i })
     ).toBeVisible();
   });
 

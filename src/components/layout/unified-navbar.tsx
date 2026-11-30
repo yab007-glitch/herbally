@@ -23,6 +23,8 @@ import {
   BookOpen,
   FileEdit,
   ChevronDown,
+  Code2,
+  Database,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useTheme } from "@/components/theme/use-theme";
@@ -50,8 +52,8 @@ const primaryNavLinks = [
   { href: "/garden", labelKey: "nav.garden", icon: Sprout },
 ] as const;
 
-type ToolNavGroup = {
-  id: "explore" | "safety" | "reference" | "governance";
+export type ToolNavGroup = {
+  id: "patient" | "clinicians" | "developers";
   titleEn: string;
   titleFr: string;
   items: Array<{
@@ -63,14 +65,21 @@ type ToolNavGroup = {
   }>;
 };
 
-const toolGroups: ToolNavGroup[] = [
+export const toolGroups: ToolNavGroup[] = [
   {
-    id: "explore",
-    titleEn: "Explore",
-    titleFr: "Explorer",
+    id: "patient",
+    titleEn: "Patient Tools",
+    titleFr: "Outils patients",
     items: [
-      { href: "/herbs", labelKey: "nav.explore", icon: Compass },
+      { href: "/medications", labelKey: "nav.medications", icon: Pill },
       { href: "/symptoms", labelKey: "nav.symptoms", icon: Stethoscope },
+      { href: "/calculator", labelKey: "nav.calculator", icon: Calculator },
+      {
+        href: "/surgery-planner",
+        labelKey: "nav.surgeryPlanner",
+        icon: CalendarClock,
+      },
+      { href: "/npn-checker", labelKey: "nav.npnChecker", icon: ShieldCheck },
       {
         href: "/compare",
         labelEn: "Compare Herbs",
@@ -80,37 +89,16 @@ const toolGroups: ToolNavGroup[] = [
     ],
   },
   {
-    id: "safety",
-    titleEn: "Medication Safety",
-    titleFr: "Sécurité médicamenteuse",
+    id: "clinicians",
+    titleEn: "For clinicians",
+    titleFr: "Pour les cliniciens",
     items: [
       {
-        href: "/herb-drug-interactions",
-        labelKey: "nav.interactions",
-        icon: ShieldAlert,
+        href: "/clinical-review",
+        labelEn: "Clinical Review & Sign-Off",
+        labelFr: "Révision clinique & validation",
+        icon: FileEdit,
       },
-      { href: "/medications", labelKey: "nav.medications", icon: Pill },
-      { href: "/npn-checker", labelKey: "nav.npnChecker", icon: ShieldCheck },
-    ],
-  },
-  {
-    id: "reference",
-    titleEn: "Reference Tools",
-    titleFr: "Outils de référence",
-    items: [
-      { href: "/calculator", labelKey: "nav.calculator", icon: Calculator },
-      {
-        href: "/surgery-planner",
-        labelKey: "nav.surgeryPlanner",
-        icon: CalendarClock,
-      },
-    ],
-  },
-  {
-    id: "governance",
-    titleEn: "Governance & Review",
-    titleFr: "Gouvernance & Révision",
-    items: [
       {
         href: "/methodology",
         labelEn: "Methodology & Coverage",
@@ -123,11 +111,24 @@ const toolGroups: ToolNavGroup[] = [
         labelFr: "Politique éditoriale",
         icon: ShieldCheck,
       },
+    ],
+  },
+  {
+    id: "developers",
+    titleEn: "For developers",
+    titleFr: "Pour les développeurs",
+    items: [
       {
-        href: "/clinical-review",
-        labelEn: "Clinician Sign-Off & Edits",
-        labelFr: "Validation clinique & édits",
-        icon: FileEdit,
+        href: "/open-data",
+        labelEn: "Open Data & API",
+        labelFr: "Données ouvertes & API",
+        icon: Database,
+      },
+      {
+        href: "/widgets",
+        labelEn: "Embed Widget",
+        labelFr: "Widget intégrable",
+        icon: Code2,
       },
     ],
   },
@@ -336,7 +337,7 @@ export function UnifiedNavbar() {
           mobileTheme={mobileTheme}
           handleMobileThemeChange={handleMobileThemeChange}
           primaryNavLinks={primaryNavLinks}
-          toolLinks={toolLinks}
+          toolGroups={toolGroups}
         />
       )}
     </>

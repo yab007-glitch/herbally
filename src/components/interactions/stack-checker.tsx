@@ -32,6 +32,10 @@ import {
   getInteractionStatusBadge,
   summarizeInteractionPublicationStatus,
 } from "@/lib/interactions/evidence";
+import {
+  formatCitationLabel,
+  formatMatchedDrugDisplay,
+} from "@/lib/interactions/format-display";
 import { cn } from "@/lib/utils";
 import type {
   StackAlert,
@@ -258,7 +262,9 @@ export function StackChecker() {
   const [drugFocused, setDrugFocused] = useState(false);
   const [activeDrugIndex, setActiveDrugIndex] = useState(-1);
   const [copiedBrief, setCopiedBrief] = useState(false);
+  const [resultFocusNonce, setResultFocusNonce] = useState(0);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const hasHydratedRef = useRef(false);
   const requestGenRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -269,6 +275,28 @@ export function StackChecker() {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (resultFocusNonce > 0) {
+      resultHeadingRef.current?.focus();
+    }
+  }, [resultFocusNonce]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(
+      new CustomEvent("herbally:interaction-result-change", {
+        detail: { active: Boolean(result) },
+      })
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent("herbally:interaction-result-change", {
+          detail: { active: false },
+        })
+      );
+    };
+  }, [result]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -458,6 +486,7 @@ export function StackChecker() {
         return;
       }
       setResult(data);
+      setResultFocusNonce((n) => n + 1);
     } catch {
       if (gen !== requestGenRef.current) return;
       setError(t("errorGeneric"));
@@ -992,125 +1021,14 @@ export function StackChecker() {
       )}
 
       <div className="no-print mt-5 flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" onClick={runCheck} disabled={loading}>
+        <Button
+          type="button"
+          className="min-h-11"
+          onClick={runCheck}
+          disabled={loading}
+        >
           {loading ? t("checkingButton") : t("checkButton")}
         </Button>
-
-        {result && (
-          <div className="flex flex-col items-start gap-1.5 sm:items-end">
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={copyPharmacistSummary}
-              >
-                {copiedBrief ? (
-                  <Check
-                    className="mr-1.5 size-4 text-primary"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Copy className="mr-1.5 size-4" aria-hidden="true" />
-                )}
-                {locale === "fr"
-                  ? copiedBrief
-                    ? "Copié"
-                    : "Copier le résumé pharmacien"
-                  : copiedBrief
-                    ? "Copied"
-                    : "Copy pharmacist summary"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowBriefPreview((prev) => !prev)}
-              >
-                <Eye className="mr-1.5 size-4" aria-hidden="true" />
-                {locale === "fr"
-                  ? showBriefPreview
-                    ? "Masquer l'aperçu du résumé"
-                    : "Aperçu du résumé clinique"
-                  : showBriefPreview
-                    ? "Hide brief preview"
-                    : "Preview consultation summary"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  const blob = new Blob([previewBriefText], {
-                    type: "text/plain;charset=utf-8",
-                  });
-                  const url = URL.createObjectURL(blob);
-                  const link = document.createElement("a");
-                  link.href = url;
-                  link.download = `herbally-consultation-brief-${result.checkedAt.slice(0, 10)}.txt`;
-                  link.click();
-                  setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }}
-              >
-                <Download className="mr-1.5 size-4" />
-                {locale === "fr"
-                  ? "Télécharger le résumé de consultation"
-                  : "Download consultation summary"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setShowWalletCard((prev) => !prev);
-                }}
-              >
-                <Printer className="mr-1.5 size-4" />
-                {locale === "fr"
-                  ? showWalletCard
-                    ? "Masquer carte portefeuille"
-                    : "Carte portefeuille (pharmacien)"
-                  : showWalletCard
-                    ? "Hide wallet card"
-                    : "Foldable Wallet Card"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => window.print()}
-              >
-                <Printer className="mr-1.5 size-4" />
-                {t("printButton")}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  const payload = {
-                    preparationContext: prepLabelMap[preparationContext],
-                    ...buildConsultationBriefJson(result, locale),
-                  };
-                  const blob = new Blob([JSON.stringify(payload, null, 2)], {
-                    type: "application/json;charset=utf-8",
-                  });
-                  const url = URL.createObjectURL(blob);
-                  const link = document.createElement("a");
-                  link.href = url;
-                  link.download = `herbally-consultation-brief-${result.checkedAt.slice(0, 10)}.json`;
-                  link.click();
-                  setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }}
-              >
-                <FileJson className="mr-1.5 size-4" />
-                {locale === "fr"
-                  ? "Données structurées (JSON)"
-                  : "Download structured data (JSON)"}
-              </Button>
-            </div>
-            <p className="text-[11px] text-muted-foreground">
-              {locale === "fr"
-                ? "Généré localement dans votre navigateur — jamais envoyé aux serveurs HerbAlly · Pas une validation clinique"
-                : "Generated locally in your browser — never uploaded to HerbAlly servers · Not a clinical clearance"}
-            </p>
-          </div>
-        )}
       </div>
 
       {loading && !result && (
@@ -1132,237 +1050,510 @@ export function StackChecker() {
         </div>
       )}
 
-      {result && showBriefPreview && (
-        <div
-          aria-label={
-            locale === "fr"
-              ? "Aperçu du résumé de consultation"
-              : "Consultation brief preview"
-          }
-          className="no-print mt-5 rounded-xl border border-border bg-muted/20 p-4"
-        >
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
-              {locale === "fr"
-                ? "Aperçu avant téléchargement · Résumé de consultation"
-                : "Pre-download preview · Consultation summary"}
-            </p>
-            <span className="text-[11px] text-muted-foreground">
-              {locale === "fr"
-                ? `Préparation : ${prepLabelMap[preparationContext]}`
-                : `Preparation: ${prepLabelMap[preparationContext]}`}
-            </span>
-          </div>
-          <pre className="max-h-72 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
-            {previewBriefText}
-          </pre>
-        </div>
-      )}
-
-      {result && showWalletCard && (
-        <div className="print-sheet mt-5 rounded-xl border-2 border-dashed border-primary/50 bg-background p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                {locale === "fr"
-                  ? "Carte portefeuille HerbAlly — Suppléments & Médicaments"
-                  : "HerbAlly Pocket Wallet Card — Supplements & Medications"}
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                {locale === "fr"
-                  ? "Présentez cette carte à votre pharmacien, médecin ou dentiste avant toute nouvelle ordonnance."
-                  : "Show this foldable card to your pharmacist, physician, or surgeon at every appointment."}
-              </p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              className="no-print"
-              onClick={() => window.print()}
-            >
-              <Printer className="mr-1 size-3.5" />
-              {locale === "fr" ? "Imprimer la carte" : "Print card"}
-            </Button>
-          </div>
-          <div className="mt-3 grid gap-3 text-xs sm:grid-cols-2">
-            <div>
-              <p className="font-semibold text-foreground">
-                {t("herbsHeading")}
-              </p>
-              <p className="mt-0.5 text-muted-foreground">
-                {result.herbs.map((h) => h.name ?? h.input).join(", ") || "—"}
-              </p>
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">
-                {t("drugsHeading")}
-              </p>
-              <p className="mt-0.5 text-muted-foreground">
-                {result.drugs.join(", ") || "—"}
-              </p>
-            </div>
-          </div>
-          {(result.matches.length > 0 ||
-            (result.conflicts?.length ?? 0) > 0) && (
-            <div className="mt-3 border-t border-border/60 pt-2 text-[11px] text-muted-foreground">
-              <span className="font-semibold text-foreground">
-                {locale === "fr"
-                  ? "Alertes répertoriées : "
-                  : "Flagged pairs: "}
-              </span>
-              {[
-                ...result.matches,
-                ...(result.conflicts ?? []).flatMap((c) => c.records),
-              ]
-                .map((m) => {
-                  const statusBadge = getInteractionStatusBadge(
-                    m.publicationStatus,
-                    locale
-                  );
-                  return `${m.herbName} + ${m.drugName} (${m.severity} · ${statusBadge.label})`;
-                })
-                .join(" · ")}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Results */}
+      {/* Results — ordered: highest concern -> immediate safe next step -> unreviewed/no-record caveats -> individual pairs -> sources/details */}
       {result && (
         <div
           aria-live="polite"
+          data-interaction-result-active="true"
           className="mt-6 space-y-5 border-t border-border pt-6"
         >
-          {/* Persistent 5-Metric Screening Summary Strip */}
-          <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-muted/20 p-3.5 text-xs tabular-nums sm:grid-cols-5">
-            <div>
-              <dt className="text-muted-foreground">
-                {locale === "fr" ? "Plantes" : "Herbs"}
-              </dt>
-              <dd className="mt-0.5 text-lg font-bold text-foreground">
-                {result.herbs.length}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground">
-                {locale === "fr" ? "Médicaments" : "Medications"}
-              </dt>
-              <dd className="mt-0.5 text-lg font-bold text-foreground">
-                {result.drugs.length}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground">
-                {locale === "fr" ? "Gravité max." : "Highest severity"}
-              </dt>
-              <dd className="mt-0.5 text-sm font-bold text-foreground">
-                {result.summary.highestSeverity
-                  ? severityText(result.summary.highestSeverity)
+          {/* 1. Highest concern heading & summary */}
+          <div className="space-y-3">
+            <h3
+              ref={resultHeadingRef}
+              tabIndex={-1}
+              className="rounded-sm text-lg font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {result.summary.highestSeverity
+                ? locale === "fr"
+                  ? `Préoccupation principale : ${severityText(result.summary.highestSeverity)} — vérifiez avant d'associer`
+                  : `Highest concern: ${severityText(result.summary.highestSeverity)} — confirm before combining`
+                : (result.conflicts?.length ?? 0) > 0 ||
+                    (result.withheld?.length ?? 0) > 0
+                  ? locale === "fr"
+                    ? "Préoccupation principale : Fiches conflictuelles ou retenues — vérifiez auprès d'un pharmacien"
+                    : "Highest concern: Conflicting or withheld records — verify with a pharmacist"
                   : locale === "fr"
-                    ? "Aucun signal"
-                    : "None recorded"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground">
-                {locale === "fr" ? "Paires trouvées" : "Pairwise signals"}
-              </dt>
-              <dd className="mt-0.5 text-lg font-bold text-foreground">
-                {result.summary.matchedCount + (result.conflicts?.length ?? 0)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground">
-                {locale === "fr" ? "Voies cumulatives" : "Cumulative alerts"}
-              </dt>
-              <dd className="mt-0.5 text-lg font-bold text-foreground">
-                {result.stackAlerts.length}
-              </dd>
-            </div>
-          </dl>
+                    ? "L'absence de fiche ne signifie pas que c'est sécuritaire. Ceci n'est pas une validation clinique."
+                    : "No record does not mean safe. This is not clinical clearance."}
+            </h3>
 
-          {/* Summary header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4">
-            <div className="flex items-start gap-3">
-              {result.summary.highestSeverity ||
-              (result.conflicts?.length ?? 0) > 0 ||
-              (result.withheld?.length ?? 0) > 0 ? (
-                <AlertTriangle
-                  className="mt-0.5 size-5 shrink-0 text-amber-600"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Info
-                  data-testid="stack-empty-info-icon"
-                  className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              )}
-              <div>
-                <p className="font-semibold text-foreground">
-                  {result.summary.matchedCount > 0 ||
-                  (result.conflicts?.length ?? 0) > 0
-                    ? t("summaryFound", {
-                        matched:
-                          result.summary.matchedCount +
-                          (result.conflicts?.length ?? 0),
-                        total: result.summary.totalCombinations,
-                      })
-                    : t("summaryNone", {
-                        total: result.summary.totalCombinations,
-                      })}
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {t("summaryDisclaimer")}
-                </p>
+            {/* Summary header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4">
+              <div className="flex items-start gap-3">
+                {result.summary.highestSeverity ||
+                (result.conflicts?.length ?? 0) > 0 ||
+                (result.withheld?.length ?? 0) > 0 ? (
+                  <AlertTriangle
+                    className="mt-0.5 size-5 shrink-0 text-amber-600"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Info
+                    data-testid="stack-empty-info-icon"
+                    className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                )}
+                <div>
+                  <p className="font-semibold text-foreground">
+                    {result.summary.matchedCount > 0 ||
+                    (result.conflicts?.length ?? 0) > 0
+                      ? t("summaryFound", {
+                          matched:
+                            result.summary.matchedCount +
+                            (result.conflicts?.length ?? 0),
+                          total: result.summary.totalCombinations,
+                        })
+                      : t("summaryNone", {
+                          total: result.summary.totalCombinations,
+                        })}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t("summaryDisclaimer")}
+                  </p>
+                </div>
               </div>
+              {result.summary.highestSeverity && (
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${SEVERITY_BADGE[result.summary.highestSeverity]}`}
+                >
+                  {t("highestSeverityLabel")}:{" "}
+                  {severityText(result.summary.highestSeverity)}
+                </span>
+              )}
             </div>
-            {result.summary.highestSeverity && (
-              <span
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${SEVERITY_BADGE[result.summary.highestSeverity]}`}
-              >
-                {t("highestSeverityLabel")}:{" "}
-                {severityText(result.summary.highestSeverity)}
-              </span>
-            )}
+
+            {/* Persistent 5-Metric Screening Summary Strip */}
+            <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-muted/20 p-3.5 text-xs tabular-nums sm:grid-cols-5">
+              <div>
+                <dt className="text-muted-foreground">
+                  {locale === "fr" ? "Plantes" : "Herbs"}
+                </dt>
+                <dd className="mt-0.5 text-lg font-bold text-foreground">
+                  {result.herbs.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">
+                  {locale === "fr" ? "Médicaments" : "Medications"}
+                </dt>
+                <dd className="mt-0.5 text-lg font-bold text-foreground">
+                  {result.drugs.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">
+                  {locale === "fr" ? "Gravité max." : "Highest severity"}
+                </dt>
+                <dd className="mt-0.5 text-sm font-bold text-foreground">
+                  {result.summary.highestSeverity
+                    ? severityText(result.summary.highestSeverity)
+                    : locale === "fr"
+                      ? "Aucun signal"
+                      : "None recorded"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">
+                  {locale === "fr" ? "Paires trouvées" : "Pairwise signals"}
+                </dt>
+                <dd className="mt-0.5 text-lg font-bold text-foreground">
+                  {result.summary.matchedCount +
+                    (result.conflicts?.length ?? 0)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">
+                  {locale === "fr" ? "Voies cumulatives" : "Cumulative alerts"}
+                </dt>
+                <dd className="mt-0.5 text-lg font-bold text-foreground">
+                  {result.stackAlerts.length}
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Checked items summary (useful both on screen & printed sheet) */}
-          <div className="grid gap-3 text-xs sm:grid-cols-2">
-            <div className="rounded-lg border border-border/70 p-3">
-              <p className="font-semibold text-foreground">
-                {t("checkedHerbsTitle")}
+          {/* 2. Immediate safe next step + single primary pharmacist handoff + secondary exports disclosure */}
+          <div className="no-print space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
+            <p className="text-sm font-medium text-foreground">
+              {locale === "fr"
+                ? "Prochaine étape recommandée : n'interrompez jamais un médicament prescrit de votre propre initiative. Partagez ce résumé avec votre pharmacien ou médecin avant tout changement."
+                : "Recommended next step: do not stop prescribed medications on your own. Share this summary with your pharmacist or prescriber before making changes."}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                className="min-h-11 gap-1.5"
+                onClick={copyPharmacistSummary}
+              >
+                {copiedBrief ? (
+                  <Check className="size-4" aria-hidden="true" />
+                ) : (
+                  <Copy className="size-4" aria-hidden="true" />
+                )}
+                {locale === "fr"
+                  ? copiedBrief
+                    ? "Copié"
+                    : "Copier le résumé pharmacien"
+                  : copiedBrief
+                    ? "Copied"
+                    : "Copy pharmacist summary"}
+              </Button>
+              <span className="text-[11px] text-muted-foreground">
+                {locale === "fr"
+                  ? "Généré localement dans votre navigateur — jamais envoyé aux serveurs HerbAlly · Pas une validation clinique"
+                  : "Generated locally in your browser — never uploaded to HerbAlly servers · Not a clinical clearance"}
+              </span>
+            </div>
+
+            <details className="rounded-lg border border-border/80 bg-background/80 px-3 py-2">
+              <summary className="flex min-h-11 cursor-pointer items-center text-xs font-medium text-foreground">
+                {locale === "fr"
+                  ? "Autres options d'exportation et d'impression"
+                  : "More export & print options"}
+              </summary>
+              <div className="mt-2.5 flex flex-wrap gap-2 pb-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => window.print()}
+                >
+                  <Printer className="mr-1.5 size-4" />
+                  {t("printButton")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => setShowBriefPreview((prev) => !prev)}
+                >
+                  <Eye className="mr-1.5 size-4" aria-hidden="true" />
+                  {locale === "fr"
+                    ? showBriefPreview
+                      ? "Masquer l'aperçu du résumé"
+                      : "Aperçu du résumé clinique"
+                    : showBriefPreview
+                      ? "Hide brief preview"
+                      : "Preview consultation summary"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => {
+                    const blob = new Blob([previewBriefText], {
+                      type: "text/plain;charset=utf-8",
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = `herbally-consultation-brief-${result.checkedAt.slice(0, 10)}.txt`;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  }}
+                >
+                  <Download className="mr-1.5 size-4" />
+                  {locale === "fr"
+                    ? "Télécharger le résumé (.txt)"
+                    : "Download consultation summary"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => {
+                    setShowWalletCard((prev) => !prev);
+                  }}
+                >
+                  <Printer className="mr-1.5 size-4" />
+                  {locale === "fr"
+                    ? showWalletCard
+                      ? "Masquer carte portefeuille"
+                      : "Carte portefeuille (pharmacien)"
+                    : showWalletCard
+                      ? "Hide wallet card"
+                      : "Foldable Wallet Card"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="min-h-11"
+                  onClick={() => {
+                    const payload = {
+                      preparationContext: prepLabelMap[preparationContext],
+                      ...buildConsultationBriefJson(result, locale),
+                    };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+                      type: "application/json;charset=utf-8",
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = `herbally-consultation-brief-${result.checkedAt.slice(0, 10)}.json`;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  }}
+                >
+                  <FileJson className="mr-1.5 size-4" />
+                  {locale === "fr"
+                    ? "Données structurées (JSON)"
+                    : "Download structured data (JSON)"}
+                </Button>
+              </div>
+            </details>
+          </div>
+
+          {showBriefPreview && (
+            <div
+              aria-label={
+                locale === "fr"
+                  ? "Aperçu du résumé de consultation"
+                  : "Consultation brief preview"
+              }
+              className="no-print rounded-xl border border-border bg-muted/20 p-4"
+            >
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                  {locale === "fr"
+                    ? "Aperçu avant téléchargement · Résumé de consultation"
+                    : "Pre-download preview · Consultation summary"}
+                </p>
+                <span className="text-[11px] text-muted-foreground">
+                  {locale === "fr"
+                    ? `Préparation : ${prepLabelMap[preparationContext]}`
+                    : `Preparation: ${prepLabelMap[preparationContext]}`}
+                </span>
+              </div>
+              <pre className="max-h-72 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
+                {previewBriefText}
+              </pre>
+            </div>
+          )}
+
+          {showWalletCard && (
+            <div className="print-sheet rounded-xl border-2 border-dashed border-primary/50 bg-background p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                    {locale === "fr"
+                      ? "Carte portefeuille HerbAlly — Suppléments & Médicaments"
+                      : "HerbAlly Pocket Wallet Card — Supplements & Medications"}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {locale === "fr"
+                      ? "Présentez cette carte à votre pharmacien, médecin ou dentiste avant toute nouvelle ordonnance."
+                      : "Show this foldable card to your pharmacist, physician, or surgeon at every appointment."}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="no-print min-h-11"
+                  onClick={() => window.print()}
+                >
+                  <Printer className="mr-1 size-3.5" />
+                  {locale === "fr" ? "Imprimer la carte" : "Print card"}
+                </Button>
+              </div>
+              <div className="mt-3 grid gap-3 text-xs sm:grid-cols-2">
+                <div>
+                  <p className="font-semibold text-foreground">
+                    {t("herbsHeading")}
+                  </p>
+                  <p className="mt-0.5 text-muted-foreground">
+                    {result.herbs.map((h) => h.name ?? h.input).join(", ") ||
+                      "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground">
+                    {t("drugsHeading")}
+                  </p>
+                  <p className="mt-0.5 text-muted-foreground">
+                    {result.drugs.join(", ") || "—"}
+                  </p>
+                </div>
+              </div>
+              {(result.matches.length > 0 ||
+                (result.conflicts?.length ?? 0) > 0) && (
+                <div className="mt-3 border-t border-border/60 pt-2 text-[11px] text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    {locale === "fr"
+                      ? "Alertes répertoriées : "
+                      : "Flagged pairs: "}
+                  </span>
+                  {[
+                    ...result.matches,
+                    ...(result.conflicts ?? []).flatMap((c) => c.records),
+                  ]
+                    .map((m) => {
+                      const statusBadge = getInteractionStatusBadge(
+                        m.publicationStatus,
+                        locale
+                      );
+                      return `${m.herbName} + ${m.drugName} (${m.severity} · ${statusBadge.label})`;
+                    })
+                    .join(" · ")}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 3. Unreviewed / withheld / no-record caveats & cumulative overlap warnings */}
+          {(result.withheld?.length ?? 0) > 0 && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-300/80 bg-red-50/60 p-4 dark:border-red-900 dark:bg-red-950/30"
+            >
+              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <AlertTriangle className="size-4 text-red-600" />
+                <span>
+                  {locale === "fr"
+                    ? "Fiches retenues (citation retirée)"
+                    : "Withheld interaction records (retracted citation)"}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {locale === "fr"
+                  ? "Une fiche correspondante pour ces associations est temporairement retenue en raison d'une citation retirée et fait l'objet d'une révision clinique. Consultez un pharmacien."
+                  : "A matching interaction record for these combinations is currently withheld due to a retracted citation and is under clinical review. Do not assume safety — consult a pharmacist."}
               </p>
-              <ul className="mt-1 space-y-0.5 text-muted-foreground">
-                {result.herbs.map((h) => (
-                  <li key={h.input}>
-                    {h.found && h.slug ? (
-                      <Link
-                        href={`/herbs/${h.slug}`}
-                        className="text-foreground underline-offset-2 hover:underline"
-                      >
-                        {h.name} ({h.scientificName})
-                      </Link>
-                    ) : (
-                      <span>
-                        {h.input} — {t("herbNotInDb")}
-                      </span>
-                    )}
+              <ul className="mt-2 flex flex-wrap gap-2 text-xs text-foreground">
+                {(result.withheld ?? []).map((w, idx) => (
+                  <li
+                    key={`${w.herbSlug}-${w.drugInput}-${idx}`}
+                    className="rounded-md border border-red-300/70 bg-background px-2 py-1 font-medium dark:border-red-900"
+                  >
+                    {w.herbName} + {w.drugInput}
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-lg border border-border/70 p-3">
-              <p className="font-semibold text-foreground">
-                {t("checkedDrugsTitle")}
-              </p>
-              <p className="mt-1 text-muted-foreground">
-                {result.drugs.join(", ")}
-              </p>
-            </div>
-          </div>
+          )}
 
-          {/* Distinct Section: Cross-herb cumulative pathway warnings with contributing substances */}
+          {(() => {
+            const allRecords = [
+              ...result.matches,
+              ...(result.conflicts ?? []).flatMap((c) => c.records),
+            ].filter((r) => r.publicationStatus !== "retracted_hold");
+            if (allRecords.length === 0) return null;
+            const pubSummary = summarizeInteractionPublicationStatus(
+              allRecords,
+              locale
+            );
+            const publishedCount = allRecords.filter(
+              (r) => r.publicationStatus === "published"
+            ).length;
+            const quarantinedCount = allRecords.filter(
+              (r) => r.publicationStatus === "quarantined_collision"
+            ).length;
+            const unreviewedCount = allRecords.filter(
+              (r) =>
+                r.publicationStatus !== "published" &&
+                r.publicationStatus !== "quarantined_collision"
+            ).length;
+            return (
+              <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-3">
+                <p className="text-xs text-muted-foreground">
+                  {pubSummary.banner}
+                </p>
+                <div className="no-print flex flex-wrap gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter("all")}
+                    className={cn(
+                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                      statusFilter === "all"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {locale === "fr"
+                      ? `Toutes (${allRecords.length})`
+                      : `All (${allRecords.length})`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter("published")}
+                    className={cn(
+                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                      statusFilter === "published"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {locale === "fr"
+                      ? `Révisées par clinicien (${publishedCount})`
+                      : `Clinician-reviewed (${publishedCount})`}
+                  </button>
+                  {quarantinedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setStatusFilter("quarantined")}
+                      className={cn(
+                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                        statusFilter === "quarantined"
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {locale === "fr"
+                        ? `Conflits en quarantaine (${quarantinedCount})`
+                        : `Quarantined collision (${quarantinedCount})`}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter("unreviewed")}
+                    className={cn(
+                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                      statusFilter === "unreviewed"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {locale === "fr"
+                      ? `Héritées non révisées (${unreviewedCount})`
+                      : `Unreviewed legacy (${unreviewedCount})`}
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Unrecorded pairs (explicitly states absence ≠ safety, never green safe badge) */}
+          {result.unrecorded.length > 0 && (
+            <div className="rounded-xl border border-amber-300/70 bg-amber-50/40 p-4 dark:border-amber-800/70 dark:bg-amber-950/20">
+              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <AlertTriangle className="size-4 text-amber-600" />
+                <span>
+                  {locale === "fr"
+                    ? "L'absence de fiche ne signifie pas que c'est sécuritaire. Ceci n'est pas une validation clinique."
+                    : "No record does not mean safe. This is not clinical clearance."}
+                </span>
+              </div>
+              <p className="mt-1 text-xs font-medium text-foreground">
+                {t("unrecordedHeading")}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("unrecordedNote")}
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                {result.unrecorded.map((u, idx) => (
+                  <li
+                    key={`${u.herbName}-${u.drugInput}-${idx}`}
+                    className="rounded-md border border-border/70 bg-card px-2 py-1"
+                  >
+                    {u.herbName} + {u.drugInput}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Cross-herb cumulative pathway warnings */}
           {result.stackAlerts.length > 0 && (
             <section
               aria-labelledby="cumulative-pathway-heading"
@@ -1374,8 +1565,8 @@ export function StackChecker() {
                   className="text-base font-semibold text-foreground"
                 >
                   {locale === "fr"
-                    ? `Alertes de voies cumulatives (${result.stackAlerts.length}) — risque additif multi-substances`
-                    : `Cumulative Pathway Warnings (${result.stackAlerts.length}) — multi-substance overlap`}
+                    ? `Signaux cumulatifs multi-plantes (${result.stackAlerts.length})`
+                    : `Combined supplement overlap alerts (${result.stackAlerts.length})`}
                 </h3>
                 <span className="text-[11px] font-medium text-muted-foreground">
                   {locale === "fr"
@@ -1412,8 +1603,8 @@ export function StackChecker() {
                         <div className="flex flex-wrap items-center gap-1.5 text-xs">
                           <span className="font-medium text-amber-950 dark:text-amber-200">
                             {locale === "fr"
-                              ? "Substances contributrices :"
-                              : "Contributing substances:"}
+                              ? "Plantes concernées :"
+                              : "Contributing supplements:"}
                           </span>
                           {alert.herbs.map((h) => (
                             <span
@@ -1430,10 +1621,10 @@ export function StackChecker() {
                         </div>
                       )}
                       <details className="text-xs text-amber-950 dark:text-amber-200">
-                        <summary className="cursor-pointer font-medium underline underline-offset-2">
+                        <summary className="flex min-h-11 cursor-pointer items-center font-medium underline underline-offset-2 sm:min-h-9">
                           {locale === "fr"
-                            ? "Voir le mécanisme et la justification"
-                            : "View pathway mechanism & details"}
+                            ? "Détails pharmacologiques et justification"
+                            : "View pharmacology details"}
                         </summary>
                         <p className="mt-1.5 leading-relaxed">
                           {alert.message}
@@ -1446,98 +1637,41 @@ export function StackChecker() {
             </section>
           )}
 
-          {/* Publication status banner & filter */}
-          {(() => {
-            const allRecords = [
-              ...result.matches,
-              ...(result.conflicts ?? []).flatMap((c) => c.records),
-            ].filter((r) => r.publicationStatus !== "retracted_hold");
-            if (allRecords.length === 0) return null;
-            const pubSummary = summarizeInteractionPublicationStatus(
-              allRecords,
-              locale
-            );
-            const publishedCount = allRecords.filter(
-              (r) => r.publicationStatus === "published"
-            ).length;
-            const quarantinedCount = allRecords.filter(
-              (r) => r.publicationStatus === "quarantined_collision"
-            ).length;
-            const unreviewedCount = allRecords.filter(
-              (r) =>
-                r.publicationStatus !== "published" &&
-                r.publicationStatus !== "quarantined_collision"
-            ).length;
-            return (
-              <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-3">
-                <p className="text-xs text-muted-foreground">
-                  {pubSummary.banner}
-                </p>
-                <div className="no-print flex flex-wrap gap-1.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("all")}
-                    className={cn(
-                      "rounded-full border px-2.5 py-1 font-medium transition-colors",
-                      statusFilter === "all"
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+          {/* 4. Individual pairs + checked items summary */}
+          <div className="grid gap-3 text-xs sm:grid-cols-2">
+            <div className="rounded-lg border border-border/70 p-3">
+              <p className="font-semibold text-foreground">
+                {t("checkedHerbsTitle")}
+              </p>
+              <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                {result.herbs.map((h) => (
+                  <li key={h.input}>
+                    {h.found && h.slug ? (
+                      <Link
+                        href={`/herbs/${h.slug}`}
+                        className="text-foreground underline-offset-2 hover:underline"
+                      >
+                        {h.name} ({h.scientificName})
+                      </Link>
+                    ) : (
+                      <span>
+                        {h.input} — {t("herbNotInDb")}
+                      </span>
                     )}
-                  >
-                    {locale === "fr"
-                      ? `Toutes (${allRecords.length})`
-                      : `All (${allRecords.length})`}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("published")}
-                    className={cn(
-                      "rounded-full border px-2.5 py-1 font-medium transition-colors",
-                      statusFilter === "published"
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {locale === "fr"
-                      ? `Révisées par clinicien (${publishedCount})`
-                      : `Clinician-reviewed (${publishedCount})`}
-                  </button>
-                  {quarantinedCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("quarantined")}
-                      className={cn(
-                        "rounded-full border px-2.5 py-1 font-medium transition-colors",
-                        statusFilter === "quarantined"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {locale === "fr"
-                        ? `Conflits en quarantaine (${quarantinedCount})`
-                        : `Quarantined collision (${quarantinedCount})`}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("unreviewed")}
-                    className={cn(
-                      "rounded-full border px-2.5 py-1 font-medium transition-colors",
-                      statusFilter === "unreviewed"
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {locale === "fr"
-                      ? `Héritées non révisées (${unreviewedCount})`
-                      : `Unreviewed legacy (${unreviewedCount})`}
-                  </button>
-                </div>
-              </div>
-            );
-          })()}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-lg border border-border/70 p-3">
+              <p className="font-semibold text-foreground">
+                {t("checkedDrugsTitle")}
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                {result.drugs.join(", ")}
+              </p>
+            </div>
+          </div>
 
-          {/* Conflicting records requiring editorial disambiguation */}
           {(() => {
             const matchesStatus = (status?: string | null) => {
               if (status === "retracted_hold") return false;
@@ -1621,7 +1755,7 @@ export function StackChecker() {
                               <div className="no-print mt-2 flex flex-wrap items-center gap-3 text-xs">
                                 <Link
                                   href={rec.pairUrl}
-                                  className="font-medium text-primary hover:underline"
+                                  className="inline-flex min-h-11 items-center font-medium text-primary hover:underline sm:min-h-9"
                                 >
                                   {t("viewFullPair")} →
                                 </Link>
@@ -1645,6 +1779,15 @@ export function StackChecker() {
                         m.publicationStatus,
                         locale
                       );
+                      const drugDisplay = formatMatchedDrugDisplay(
+                        m.drugName,
+                        m.drugInput
+                      );
+                      const citationLabel = m.source
+                        ? formatCitationLabel(m.source, m.sourceUrl, locale)
+                        : m.sourceUrl
+                          ? formatCitationLabel(null, m.sourceUrl, locale)
+                          : null;
                       return (
                         <div
                           key={`${m.herbSlug}-${m.drugSlug}-${m.drugInput}`}
@@ -1659,11 +1802,10 @@ export function StackChecker() {
                                 {m.herbName}
                               </Link>
                               {" + "}
-                              <span>{m.drugName}</span>
-                              {(m.drugInput ?? "").toLowerCase() !==
-                                (m.drugName ?? "").toLowerCase() && (
+                              <span>{drugDisplay.primary}</span>
+                              {drugDisplay.inputNote && (
                                 <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-                                  ({m.drugInput})
+                                  ({drugDisplay.inputNote})
                                 </span>
                               )}
                             </p>
@@ -1684,17 +1826,27 @@ export function StackChecker() {
                             {m.description}
                           </p>
                           {m.mechanism && (
-                            <p className="mt-1.5 text-xs text-muted-foreground">
-                              <span className="font-medium text-foreground">
-                                {t("mechanismLabel")}:{" "}
-                              </span>
-                              {m.mechanism}
-                            </p>
+                            <>
+                              <details className="no-print mt-2 rounded-lg border border-border/60 bg-muted/20 px-3 py-1.5 text-xs text-muted-foreground">
+                                <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground sm:min-h-9">
+                                  {t("mechanismLabel")}
+                                </summary>
+                                <p className="pb-1.5 pt-1 leading-relaxed">
+                                  {m.mechanism}
+                                </p>
+                              </details>
+                              <p className="print-only mt-1.5 text-xs text-muted-foreground">
+                                <span className="font-medium text-foreground">
+                                  {t("mechanismLabel")}:{" "}
+                                </span>
+                                {m.mechanism}
+                              </p>
+                            </>
                           )}
                           <div className="no-print mt-3 flex flex-wrap items-center gap-3 text-xs">
                             <Link
                               href={m.pairUrl}
-                              className="font-medium text-primary hover:underline"
+                              className="inline-flex min-h-11 items-center font-medium text-primary hover:underline sm:min-h-9"
                             >
                               {t("viewFullPair")} →
                             </Link>
@@ -1703,15 +1855,15 @@ export function StackChecker() {
                                 href={m.sourceUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-muted-foreground underline hover:text-foreground"
+                                className="inline-flex min-h-11 items-center break-words text-muted-foreground underline hover:text-foreground sm:min-h-9"
                               >
-                                {m.source || t("sourceLink")}
+                                {citationLabel || t("sourceLink")}
                               </a>
                             )}
                           </div>
                           {m.sourceUrl && (
-                            <p className="print-only mt-1 text-[11px] text-muted-foreground">
-                              Source: {m.source || m.sourceUrl}
+                            <p className="print-only mt-1 break-words text-[11px] text-muted-foreground">
+                              Source: {citationLabel || m.sourceUrl}
                             </p>
                           )}
                         </div>
@@ -1723,61 +1875,7 @@ export function StackChecker() {
             );
           })()}
 
-          {/* Withheld records (retracted_hold under clinical review) */}
-          {(result.withheld?.length ?? 0) > 0 && (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-300/80 bg-red-50/60 p-4 dark:border-red-900 dark:bg-red-950/30"
-            >
-              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <AlertTriangle className="size-4 text-red-600" />
-                <span>
-                  {locale === "fr"
-                    ? "Fiches retenues (citation retirée)"
-                    : "Withheld interaction records (retracted citation)"}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {locale === "fr"
-                  ? "Une fiche correspondante pour ces associations est temporairement retenue en raison d'une citation retirée et fait l'objet d'une révision clinique. Consultez un pharmacien."
-                  : "A matching interaction record for these combinations is currently withheld due to a retracted citation and is under clinical review. Do not assume safety — consult a pharmacist."}
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-2 text-xs text-foreground">
-                {(result.withheld ?? []).map((w, idx) => (
-                  <li
-                    key={`${w.herbSlug}-${w.drugInput}-${idx}`}
-                    className="rounded-md border border-red-300/70 bg-background px-2 py-1 font-medium dark:border-red-900"
-                  >
-                    {w.herbName} + {w.drugInput}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Unrecorded pairs (neutral/caution framing, never green safe badge) */}
-          {result.unrecorded.length > 0 && (
-            <div className="rounded-xl border border-amber-300/70 bg-amber-50/40 p-4 dark:border-amber-800/70 dark:bg-amber-950/20">
-              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <AlertTriangle className="size-4 text-amber-600" />
-                <span>{t("unrecordedHeading")}</span>
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("unrecordedNote")}
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                {result.unrecorded.map((u, idx) => (
-                  <li
-                    key={`${u.herbName}-${u.drugInput}-${idx}`}
-                    className="rounded-md border border-border/70 bg-card px-2 py-1"
-                  >
-                    {u.herbName} + {u.drugInput}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
+          {/* 5. Sources & clinical disclaimer footer */}
           <p className="text-xs leading-relaxed text-muted-foreground">
             <Info className="mr-1 inline size-3.5" aria-hidden="true" />
             {t("clinicalFooterNote")}

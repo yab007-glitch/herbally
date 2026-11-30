@@ -40,6 +40,7 @@ import type {
   InteractionSeverity,
 } from "@/lib/interactions/pairs";
 import { pairPath } from "@/lib/interactions/pair-url";
+import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { cn } from "@/lib/utils";
 import { ClinicianSignOffBanner } from "@/components/review/clinician-signoff-banner";
 import { PrintPageButton } from "@/components/shared/print-page-button";
@@ -553,24 +554,28 @@ export default async function MedicationDetailPage({ params }: Props) {
                       </p>
 
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
-                        <div className="text-muted-foreground">
+                        <div className="min-w-0 break-words text-muted-foreground">
                           {pair.sourceUrl ? (
                             <a
                               href={pair.sourceUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 py-1 underline hover:text-foreground"
+                              className="inline-flex items-center gap-1 break-words py-1 underline hover:text-foreground"
                             >
-                              <span>
+                              <span className="break-words">
                                 {fr ? "Source : " : "Source: "}
-                                {pair.source || pair.sourceUrl}
+                                {formatCitationLabel(
+                                  pair.source,
+                                  pair.sourceUrl,
+                                  fr ? "fr" : "en"
+                                )}
                               </span>
-                              <StaticExternalLinkIcon className="size-3" />
+                              <StaticExternalLinkIcon className="size-3 shrink-0" />
                             </a>
                           ) : (
-                            <span>
+                            <span className="break-words">
                               {pair.source
-                                ? `${fr ? "Source : " : "Source: "}${pair.source}`
+                                ? `${fr ? "Source : " : "Source: "}${formatCitationLabel(pair.source, null, fr ? "fr" : "en")}`
                                 : fr
                                   ? "Pharmacologie clinique répertoriée"
                                   : "Recorded clinical pharmacology"}

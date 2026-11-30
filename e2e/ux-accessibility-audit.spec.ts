@@ -606,7 +606,7 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
     for (const theme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.goto("/herb-drug-interactions", {
-        waitUntil: "domcontentloaded",
+        waitUntil: "load",
       });
       await page.evaluate((mode) => {
         try {
@@ -1022,7 +1022,7 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/herb-drug-interactions", {
-      waitUntil: "domcontentloaded",
+      waitUntil: "load",
     });
 
     // 1. Verify keyboard Tab produces a genuinely VISIBLE focus indicator (outline or ring)
@@ -1219,7 +1219,7 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
     });
 
     await page.goto("/herb-drug-interactions", {
-      waitUntil: "domcontentloaded",
+      waitUntil: "load",
     });
 
     // Load sample stack and run check

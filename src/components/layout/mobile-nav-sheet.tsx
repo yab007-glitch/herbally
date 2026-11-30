@@ -5,7 +5,7 @@ import {
   isActivePath,
 } from "@/components/i18n/localized-link";
 import type { ElementType } from "react";
-import { Leaf, Globe, Moon, Sun, Monitor } from "lucide-react";
+import { Leaf, Globe, Moon, Sun, Monitor, ChevronDown } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -34,6 +34,13 @@ export type MobileNavToolLink = {
   icon: ElementType;
 };
 
+export type MobileNavToolGroup = {
+  id: "patient" | "clinicians" | "developers";
+  titleEn: string;
+  titleFr: string;
+  items: readonly MobileNavToolLink[];
+};
+
 function isPrimaryActive(pathname: string, href: string): boolean {
   const clean = stripLocalePrefix(pathname);
   if (href === "/herb-drug-interactions") {
@@ -60,7 +67,7 @@ export function MobileNavSheet({
   mobileTheme,
   handleMobileThemeChange,
   primaryNavLinks,
-  toolLinks,
+  toolGroups,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -71,15 +78,43 @@ export function MobileNavSheet({
   mobileTheme: Theme;
   handleMobileThemeChange: (theme: Theme) => void;
   primaryNavLinks: readonly MobileNavPrimaryLink[];
-  toolLinks: readonly MobileNavToolLink[];
+  toolGroups: readonly MobileNavToolGroup[];
 }) {
   const t = useTranslations();
   const currentLang = LANGUAGES.find((l) => l.code === locale);
+  const patientGroup = toolGroups.find((g) => g.id === "patient");
+  const audienceGroups = toolGroups.filter((g) => g.id !== "patient");
+
+  function renderToolLink(tool: MobileNavToolLink) {
+    const Icon = tool.icon;
+    const isActive = isActivePath(pathname, tool.href, false);
+    return (
+      <Link
+        key={tool.href}
+        href={tool.href}
+        prefetch={false}
+        onClick={() => onOpenChange(false)}
+        className={cn(
+          "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+          isActive
+            ? "bg-accent text-accent-foreground font-medium"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        )}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+        {tool.labelKey
+          ? t(tool.labelKey)
+          : locale === "fr"
+            ? tool.labelFr
+            : tool.labelEn}
+      </Link>
+    );
+  }
 
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="w-72">
+        <SheetContent side="right" className="w-72 overflow-y-auto">
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -89,7 +124,7 @@ export function MobileNavSheet({
             </SheetTitle>
           </SheetHeader>
           <nav
-            className="flex flex-col gap-1 px-2 pt-6"
+            className="flex flex-col gap-1 px-2 pt-6 pb-6"
             aria-label={t("common.navMobile")}
           >
             {primaryNavLinks.map((link) => {
@@ -114,36 +149,37 @@ export function MobileNavSheet({
               );
             })}
 
-            <div className="mt-2 border-t pt-2">
-              <p className="px-3 py-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                {t("nav.tools")}
-              </p>
-              {toolLinks.map((tool) => {
-                const Icon = tool.icon;
-                const isActive = isActivePath(pathname, tool.href, false);
-                return (
-                  <Link
-                    key={tool.href}
-                    href={tool.href}
-                    prefetch={false}
-                    onClick={() => onOpenChange(false)}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
-                      isActive
-                        ? "bg-accent text-accent-foreground font-medium"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    <Icon className="size-4" aria-hidden="true" />
-                    {tool.labelKey
-                      ? t(tool.labelKey)
-                      : locale === "fr"
-                        ? tool.labelFr
-                        : tool.labelEn}
-                  </Link>
-                );
-              })}
-            </div>
+            {patientGroup && (
+              <div className="mt-2 border-t pt-2">
+                <p className="px-3 py-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  {locale === "fr"
+                    ? patientGroup.titleFr
+                    : patientGroup.titleEn}
+                </p>
+                {patientGroup.items.map(renderToolLink)}
+              </div>
+            )}
+
+            {audienceGroups.length > 0 && (
+              <div className="mt-2 space-y-1 border-t pt-2">
+                {audienceGroups.map((group) => (
+                  <details key={group.id} className="group">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-xs font-medium uppercase tracking-wider text-muted-foreground hover:bg-muted hover:text-foreground">
+                      <span>
+                        {locale === "fr" ? group.titleFr : group.titleEn}
+                      </span>
+                      <ChevronDown
+                        className="size-3.5 transition-transform group-open:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <div className="mt-0.5 space-y-0.5 pl-1">
+                      {group.items.map(renderToolLink)}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
 
             <div className="mt-4 space-y-2 border-t pt-4">
               <div className="px-3 py-1">
@@ -155,7 +191,7 @@ export function MobileNavSheet({
                   onOpenChange(false);
                   setShowLangDrawer(true);
                 }}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <Globe className="size-4" />
                 <span className="flex-1 text-left">{t("common.language")}</span>
@@ -179,7 +215,7 @@ export function MobileNavSheet({
                         type="button"
                         onClick={() => handleMobileThemeChange(th)}
                         className={cn(
-                          "inline-flex size-8 items-center justify-center rounded-sm transition-colors",
+                          "inline-flex size-9 items-center justify-center rounded-sm transition-colors",
                           mobileTheme === th
                             ? "bg-primary text-primary-foreground"
                             : "text-muted-foreground hover:bg-muted"

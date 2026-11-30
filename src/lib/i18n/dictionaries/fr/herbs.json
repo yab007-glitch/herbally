@@ -92,7 +92,7 @@
     "askHerbalist": "Demander à l'herboriste",
     "calculatorCtaTitle": "Calculer une dose sûre pour {name}",
     "calculatorCtaBody": "Vérificateur gratuit de référence adulte de monographie (18+ — sans formule pondérale).",
-    "adultOnlyNote": "Calculateur de dose : adultes de 18 ans et plus seulement.",
+    "adultOnlyNote": "Référence posologique adulte : adultes de 18 ans et plus seulement.",
     "noStatedDose": "Les dossiers d'homologation à l'origine de cette fiche ({source}) n'indiquent aucune quantité. Consultez l'étiquette du produit ou un pharmacien — aucun dosage n'a été inventé ici."
   },
   "herbDetailContent": {

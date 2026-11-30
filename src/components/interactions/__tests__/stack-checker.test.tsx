@@ -153,7 +153,8 @@ describe("StackChecker edit-after-result invalidation", () => {
   it("invalidates stale results and wallet card when removing an herb or medication", async () => {
     await renderAndRunSample();
 
-    // Open wallet card
+    // Open More export & print options disclosure, then open wallet card
+    fireEvent.click(screen.getByText(/More export & print options/i));
     fireEvent.click(
       screen.getByRole("button", { name: /Foldable Wallet Card/i })
     );
@@ -859,6 +860,248 @@ describe("StackChecker in-flight request generation & ordering", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /^Copied$/i })
+    ).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
+
+  it("orders stack results as highest concern -> safe next step -> caveats -> pairs -> details, focuses result heading, collapses extra exports, and fixes copy issues", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          checkedAt: "2026-11-30T13:00:00.000Z",
+          locale: "en",
+          herbs: [
+            {
+              input: "St. John's Wort",
+              found: true,
+              slug: "st-johns-wort",
+              name: "St. John's Wort",
+              scientificName: "Hypericum perforatum",
+              pairCount: 1,
+            },
+            {
+              input: "Ginkgo",
+              found: true,
+              slug: "ginkgo-biloba",
+              name: "Ginkgo biloba",
+              scientificName: "Ginkgo biloba",
+              pairCount: 1,
+            },
+          ],
+          drugs: ["sertraline", "aspirin"],
+          summary: {
+            totalCombinations: 4,
+            matchedCount: 2,
+            unrecordedCount: 2,
+            highestSeverity: "contraindicated",
+            unresolvedHerbs: [],
+          },
+          matches: [
+            {
+              herbInput: "St. John's Wort",
+              herbSlug: "st-johns-wort",
+              herbName: "St. John's Wort",
+              drugInput: "sertraline",
+              drugName: "Sertraline (Zoloft)",
+              drugSlug: "sertraline",
+              severity: "contraindicated",
+              description: "Serotonin syndrome hazard.",
+              mechanism: "Additive serotonin reuptake inhibition.",
+              evidenceLevel: "well-documented",
+              source:
+                "PubMed — Br J Clin Pharmacol 2004: Effect of St John's wort and ginseng on the pharmacokinetics and pharmacodynamics of warfa",
+              sourceUrl: "https://pubmed.ncbi.nlm.nih.gov/15089812/",
+              pairUrl: "/interactions/st-johns-wort/sertraline",
+              publicationStatus: "legacy_unreviewed",
+            },
+            {
+              herbInput: "Ginkgo",
+              herbSlug: "ginkgo-biloba",
+              herbName: "Ginkgo biloba",
+              drugInput: "aspirin",
+              drugName: "Aspirin",
+              drugSlug: "aspirin",
+              severity: "moderate",
+              description: "Additive bleeding risk.",
+              mechanism: "PAF antagonism.",
+              evidenceLevel: "moderate-evidence",
+              source:
+                "PubMed — Drug Des Devel Ther 2021: The Synergistic Effect of Ginkgo biloba Extract 50 and Aspirin Against Platelet Aggregatio",
+              sourceUrl: "https://pubmed.ncbi.nlm.nih.gov/34429584/",
+              pairUrl: "/interactions/ginkgo-biloba/aspirin",
+              publicationStatus: "legacy_unreviewed",
+            },
+          ],
+          conflicts: [],
+          withheld: [],
+          unrecorded: [
+            {
+              herbInput: "Ginkgo",
+              herbSlug: "ginkgo-biloba",
+              herbName: "Ginkgo biloba",
+              drugInput: "sertraline",
+            },
+          ],
+          stackAlerts: [
+            {
+              code: "bleeding_overlap",
+              severity: "severe",
+              title: "Cumulative bleeding / antiplatelet load",
+              herbs: ["Ginkgo"],
+              message: "Additive antiplatelet mechanism.",
+            },
+          ],
+        }),
+      })
+    );
+
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    // Editing inputs does not steal focus
+    const herbInput = screen.getByPlaceholderText("herbPlaceholder");
+    act(() => {
+      herbInput.focus();
+    });
+    fireEvent.change(herbInput, { target: { value: "Ginkgo" } });
+    expect(document.activeElement).toBe(herbInput);
+
+    fireEvent.click(screen.getByRole("button", { name: "loadSample" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const heading = screen.getByRole("heading", {
+      name: /Highest concern:/i,
+    });
+    expect(heading).toHaveAttribute("tabindex", "-1");
+    expect(document.activeElement).toBe(heading);
+
+    const copyBtn = screen.getByRole("button", {
+      name: /Copy pharmacist summary/i,
+    });
+    const moreExportsSummary = screen.getByText(/More export & print options/i);
+    const moreExportsDetails = moreExportsSummary.closest("details");
+    expect(moreExportsDetails).not.toBeNull();
+    expect(moreExportsDetails).not.toHaveAttribute("open");
+    expect(copyBtn.className).toContain("min-h-11");
+    expect(moreExportsSummary.className).toContain("min-h-11");
+
+    const unrecordedHeading = screen.getByText(
+      /No record does not mean safe\. This is not clinical clearance\./i
+    );
+    const pairsHeading = screen.getByRole("heading", {
+      name: "matchesHeading",
+    });
+    const footerNote = screen.getByText("clinicalFooterNote");
+
+    // Verify strict order: highest concern -> primary handoff -> more exports -> caveats -> pairs -> footer
+    expect(
+      heading.compareDocumentPosition(copyBtn) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      copyBtn.compareDocumentPosition(moreExportsSummary) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      moreExportsSummary.compareDocumentPosition(unrecordedHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      unrecordedHeading.compareDocumentPosition(pairsHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      pairsHeading.compareDocumentPosition(footerNote) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    // No duplicated medication text Sertraline (Zoloft) (sertraline)
+    expect(screen.getByText("Sertraline (Zoloft)")).toBeInTheDocument();
+    expect(screen.queryByText("(sertraline)")).not.toBeInTheDocument();
+
+    // No truncated citations
+    expect(
+      screen.getByText("PubMed — Drug Des Devel Ther 2021 (PMID 34429584)")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("PubMed — Br J Clin Pharmacol 2004 (PMID 15089812)")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Aggregatio/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/warfa\b/)).not.toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
+
+  it("leads unrecorded-only stack result with 'No record does not mean safe. This is not clinical clearance.' and primary Copy action", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          checkedAt: "2026-11-30T13:00:00.000Z",
+          locale: "en",
+          herbs: [
+            {
+              input: "Basil",
+              found: true,
+              slug: "basil",
+              name: "Basil",
+              scientificName: "Ocimum basilicum",
+              pairCount: 0,
+            },
+          ],
+          drugs: ["Acetaminophen"],
+          summary: {
+            totalCombinations: 1,
+            matchedCount: 0,
+            unrecordedCount: 1,
+            highestSeverity: null,
+            unresolvedHerbs: [],
+          },
+          matches: [],
+          conflicts: [],
+          withheld: [],
+          unrecorded: [
+            {
+              herbInput: "Basil",
+              herbSlug: "basil",
+              herbName: "Basil",
+              drugInput: "Acetaminophen",
+            },
+          ],
+          stackAlerts: [],
+        }),
+      })
+    );
+
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "loadSample" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const heading = screen.getByRole("heading", {
+      name: /No record does not mean safe\. This is not clinical clearance\./i,
+    });
+    expect(heading).toHaveAttribute("tabindex", "-1");
+    expect(document.activeElement).toBe(heading);
+    expect(
+      screen.getByRole("button", { name: /Copy pharmacist summary/i })
     ).toBeInTheDocument();
 
     vi.unstubAllGlobals();

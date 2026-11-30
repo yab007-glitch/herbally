@@ -132,76 +132,88 @@ export function MarketingFooter() {
             </ul>
           </div>
 
-          {/* Column 3: Clinical Review & Governance */}
-          <div className="space-y-3 border-t border-border/50 pt-5 sm:border-t-0 sm:pt-0">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-foreground">
-              {fr ? "Révision & Gouvernance" : "Clinical Review"}
-            </h2>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>
-                <Link
-                  href="/clinical-review?intent=signoff"
-                  prefetch={false}
-                  className="font-medium text-primary hover:underline"
-                >
-                  {t("footer.clinicalReview")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/clinical-review?intent=advisory"
-                  prefetch={false}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {fr ? "Comité consultatif (0/3)" : "Advisory Board (0/3)"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/methodology"
-                  prefetch={false}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {t("footer.methodology")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/editorial-policy"
-                  prefetch={false}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {t("footer.editorialPolicy")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/trust"
-                  prefetch={false}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {t("footer.trust")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/open-data"
-                  prefetch={false}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {fr ? "Données ouvertes (Open Data)" : "Open Data & API"}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/widgets"
-                  prefetch={false}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {t("footer.widgets")}
-                </Link>
-              </li>
-            </ul>
+          {/* Column 3: For Clinicians & Developers */}
+          <div className="space-y-4 border-t border-border/50 pt-5 sm:border-t-0 sm:pt-0">
+            <div className="space-y-2.5">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-foreground">
+                {fr ? "Pour les cliniciens" : "For clinicians"}
+              </h2>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>
+                  <Link
+                    href="/clinical-review?intent=signoff"
+                    prefetch={false}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    {t("footer.clinicalReview")}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/clinical-review?intent=advisory"
+                    prefetch={false}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {fr
+                      ? "Comité consultatif fondateur (recrutement)"
+                      : "Founding Advisory Board (recruiting clinicians)"}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/methodology"
+                    prefetch={false}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {t("footer.methodology")}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/editorial-policy"
+                    prefetch={false}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {t("footer.editorialPolicy")}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/trust"
+                    prefetch={false}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {t("footer.trust")}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5 border-t border-border/40 pt-3">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-foreground">
+                {fr ? "Pour les développeurs" : "For developers"}
+              </h2>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>
+                  <Link
+                    href="/open-data"
+                    prefetch={false}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {fr ? "Données ouvertes (Open Data)" : "Open Data & API"}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/widgets"
+                    prefetch={false}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {t("footer.widgets")}
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
 
           {/* Column 4: About & Support */}

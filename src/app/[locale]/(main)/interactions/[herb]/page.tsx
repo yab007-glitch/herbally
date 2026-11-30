@@ -38,6 +38,7 @@ import {
   summarizeInteractionPublicationStatus,
 } from "@/lib/interactions/evidence";
 import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
+import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
@@ -385,26 +386,35 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
                 )}
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
-                  <div className="text-muted-foreground">
+                  <div className="min-w-0 break-words text-muted-foreground">
                     {pair.sourceUrl ? (
                       <a
                         href={pair.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 py-1 underline hover:text-foreground"
+                        className="inline-flex items-center gap-1 break-words py-1 underline hover:text-foreground"
                       >
-                        <span>
+                        <span className="break-words">
                           {fr ? "Source : " : "Source: "}
-                          {pair.source || pair.sourceUrl}
+                          {formatCitationLabel(
+                            pair.source,
+                            pair.sourceUrl,
+                            fr ? "fr" : "en"
+                          )}
                         </span>
-                        <StaticExternalLinkIcon className="size-3" />
+                        <StaticExternalLinkIcon className="size-3 shrink-0" />
                       </a>
                     ) : (
-                      <span>
-                        {pair.source ||
-                          (fr
+                      <span className="break-words">
+                        {pair.source
+                          ? formatCitationLabel(
+                              pair.source,
+                              null,
+                              fr ? "fr" : "en"
+                            )
+                          : fr
                             ? "Pharmacologie clinique répertoriée"
-                            : "Recorded clinical pharmacology")}
+                            : "Recorded clinical pharmacology"}
                       </span>
                     )}
                   </div>
@@ -463,7 +473,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
             className={buttonVariants({ variant: "ghost" })}
           >
             <StaticCalculatorIcon className="mr-1.5 size-4" />
-            {fr ? "Calculateur de dose" : "Dosage Calculator"}
+            {fr ? "Référence posologique adulte" : "Adult Dose Reference"}
           </Link>
         )}
       </div>

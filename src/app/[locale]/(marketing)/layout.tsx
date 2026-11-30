@@ -11,7 +11,7 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col pb-bottom-nav">
       <FDADisclaimerBanner />
       <UnifiedNavbar />
       <main id="main-content" className="flex-1">

@@ -1,6 +1,6 @@
 {
   "calculator": {
-    "title": "Référence de posologie adulte (18+)",
+    "title": "Référence posologique adulte (18+)",
     "subtitle": "Vérifiez une référence posologique adulte non ajustée (18 ans et plus uniquement)",
     "selectProfile": "Sélectionner un Profil",
     "or": "ou",
@@ -72,7 +72,7 @@
       "warnings": "Avertissements",
       "consult": "Consultez toujours un professionnel de santé avant de commencer toute cure phytothérapique."
     },
-    "cardTitle": "Vérificateur de référence adulte",
+    "cardTitle": "Référence posologique adulte",
     "cardDesc": "Confirmez une dose de référence adulte non ajustée issue d'une source revue (18 ans et plus uniquement).",
     "calculatingFor": "Vérification de la référence adulte pour {name}",
     "standardAdultDose": "Dose adulte standard : {dose}",
@@ -334,8 +334,8 @@
     "checkingButton": "Vérification en cours...",
     "checkButton": "Vérifier toute ma liste",
     "printButton": "Imprimer / Enregistrer PDF pour médecin ou pharmacien",
-    "summaryFound": "{matched} interaction(s) répertoriée(s) sur {total} combinaison(s) vérifiée(s).",
-    "summaryNone": "Aucune interaction répertoriée sur {total} combinaison(s) vérifiée(s).",
+    "summaryFound": "{matched, plural, one {# interaction répertoriée} other {# interactions répertoriées}} sur {total, plural, one {# combinaison vérifiée} other {# combinaisons vérifiées}}.",
+    "summaryNone": "Aucune interaction répertoriée sur {total, plural, one {# combinaison vérifiée} other {# combinaisons vérifiées}}.",
     "summaryDisclaimer": "L'absence d'enregistrement indique que la paire ne figure pas dans notre table — jamais qu'elle est sans danger.",
     "highestSeverityLabel": "Niveau maximal",
     "checkedHerbsTitle": "Plantes vérifiées",
