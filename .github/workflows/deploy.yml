@@ -50,14 +50,15 @@ jobs:
           CHANGED="$(git diff --name-only "$PREV_SHA" HEAD)"
           echo "Changed files since $PREV_SHA:"
           echo "$CHANGED"
+          NON_RUNTIME_RE='^(docs/|artifacts/|e2e/|\.github/dependabot\.yml$|\.github/workflows/(ci|db-dump|live-accessibility-audit|prod-restore-drill|security-pentest|source-monitor|uptime-watch)\.yml$|[^/]+\.md$|src/(.*/)?__tests__/|src/.*\.(test|spec)\.(ts|tsx|js|jsx)$)'
           if [ -z "$CHANGED" ]; then
             echo "deploy_needed=false" >> "$GITHUB_OUTPUT"
             echo "No changed files since $PREV_SHA; skipping container rebuild."
-          elif printf '%s\n' "$CHANGED" | sed '/^$/d' | grep -qvE '^(docs/|artifacts/|e2e/|\.github/workflows/uptime-watch\.yml|[^/]+\.md$)'; then
+          elif printf '%s\n' "$CHANGED" | sed '/^$/d' | grep -qvE "$NON_RUNTIME_RE"; then
             echo "deploy_needed=true" >> "$GITHUB_OUTPUT"
           else
             echo "deploy_needed=false" >> "$GITHUB_OUTPUT"
-            echo "Only docs/artifacts/non-runtime files changed; skipping container rebuild."
+            echo "Only docs/artifacts/tests/non-deploy workflows changed; skipping container rebuild."
           fi
           if printf '%s\n' "$CHANGED" | grep -qE '^supabase/migrations/'; then
             echo "migrations_changed=true" >> "$GITHUB_OUTPUT"
@@ -229,8 +230,8 @@ jobs:
           ROLLBACK;
           SQL
 
-          # Re-run full public smoke post-00104
-          for path in "/" "/herbs" "/herbs/aloe-vera" "/calculator?herb=ginger" "/trust" "/embed.js" "/open-data/manifest.json" "/open-data/privacy-manifest.json" "/open-data/review-queue.json" "/open-data/v3-15-0.json"; do
+          # Re-run full public smoke post-00104 (including all Open Data exports)
+          for path in "/" "/herbs" "/herbs/aloe-vera" "/calculator?herb=ginger" "/trust" "/embed.js" "/open-data/catalog.json" "/open-data/medications.json" "/open-data/interactions.json" "/open-data/quarantine.json" "/open-data/schema.json" "/open-data/manifest.json" "/open-data/privacy-manifest.json" "/open-data/review-queue.json" "/open-data/v3-15-0.json"; do
             code=$(curl -fsS -o /dev/null -w '%{http_code}' "https://herbally.app${path}")
             echo "post-contract ${path} -> ${code}"
             [ "$code" = "200" ]
@@ -238,8 +239,43 @@ jobs:
           curl -fsS 'https://herbally.app/api/interactions/check?herb=ginger&drug=warfarin' | grep -q '"found":true'
           curl -fsS 'https://herbally.app/api/herbs/search?q=ginger' | grep -qi 'ginger'
 
-          # Publish audit-verifiable migration & smoke summary without shell backtick expansion
+          # Record deployed SHA only after post-contract smoke passes
           DEPLOYED_SHA="$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)"
+          printf '%s\n' "$DEPLOYED_SHA" > /srv/herbally/.last-deployed-sha
+
+          # Best-effort Cloudflare edge cache purge when secrets are configured
+          CF_PURGE_STATUS="skipped (secrets not configured)"
+          if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ZONE_ID:-}" ]; then
+            if cf_resp=$(curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d '{"purge_everything":true}' 2>/dev/null) && printf '%s' "$cf_resp" | grep -q '"success":true'; then
+              CF_PURGE_STATUS="purged"
+              echo "Cloudflare edge cache purged"
+            else
+              CF_PURGE_STATUS="failed (see warning)"
+              echo "::warning::Cloudflare edge cache purge failed; edge HTML may stay cached until TTL expires."
+            fi
+          else
+            echo "::notice::Cloudflare edge cache purge skipped: CLOUDFLARE_API_TOKEN and/or CLOUDFLARE_ZONE_ID secrets are not configured."
+          fi
+
+          # Best-effort IndexNow notification for Bing/DuckDuckGo/ChatGPT Search
+          INDEXNOW_STATUS="skipped (no key)"
+          idx_key=$(tr -d '\r\n' < /srv/herbally/public/indexnow-key.txt 2>/dev/null || true)
+          if [ -n "$idx_key" ]; then
+            if curl -fsS -X POST "https://api.indexnow.org/indexnow" \
+              -H "Content-Type: application/json; charset=utf-8" \
+              -d "{\"host\":\"herbally.app\",\"key\":\"${idx_key}\",\"keyLocation\":\"https://herbally.app/${idx_key}.txt\",\"urlList\":[\"https://herbally.app/\",\"https://herbally.app/llms.txt\",\"https://herbally.app/llms-full.txt\",\"https://herbally.app/herbs\",\"https://herbally.app/herbs/turmeric\",\"https://herbally.app/herbs/ginger\",\"https://herbally.app/herbs/abrus-precatorius\",\"https://herbally.app/compare/turmeric/vs/ginger\",\"https://herbally.app/medications\",\"https://herbally.app/medications/rivaroxaban\",\"https://herbally.app/medications/dabigatran\",\"https://herbally.app/medications/edoxaban\",\"https://herbally.app/herb-drug-interactions\",\"https://herbally.app/interactions/ginger/warfarin\",\"https://herbally.app/surgery-planner\",\"https://herbally.app/npn-checker\",\"https://herbally.app/calculator\",\"https://herbally.app/guides\",\"https://herbally.app/guides/how-the-dosage-calculator-works\",\"https://herbally.app/compare\",\"https://herbally.app/methodology\",\"https://herbally.app/privacy\",\"https://herbally.app/trust\",\"https://herbally.app/widgets\",\"https://herbally.app/clinical-review\",\"https://herbally.app/about\",\"https://herbally.app/sponsors\",\"https://herbally.app/fr\",\"https://herbally.app/fr/herbs/turmeric\",\"https://herbally.app/fr/medications\",\"https://herbally.app/fr/surgery-planner\",\"https://herbally.app/fr/guides\",\"https://herbally.app/fr/methodology\",\"https://herbally.app/fr/privacy\",\"https://herbally.app/fr/trust\",\"https://herbally.app/rss.xml\"]}" >/dev/null; then
+              INDEXNOW_STATUS="pinged"
+              echo "IndexNow pinged"
+            else
+              INDEXNOW_STATUS="failed (non-blocking)"
+              echo "::warning::IndexNow ping failed (non-blocking)."
+            fi
+          fi
+
+          # Publish audit-verifiable migration & smoke summary without shell backtick expansion
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
             {
               printf '### Production Deploy & Migration Verification\n'
@@ -247,28 +283,9 @@ jobs:
               printf -- '- **Expand migrations verified (`--phase expand`)**: `00097–latest` (excluding `00104`)\n'
               printf -- '- **Contract migration verified (`--phase contract`)**: `00104_pediatric_boundary_contract.sql`\n'
               printf -- '- **Post-switch smoke & Open Data checks**: PASS\n'
+              printf -- '- **Cloudflare edge cache**: %s\n' "$CF_PURGE_STATUS"
+              printf -- '- **IndexNow ping**: %s\n' "$INDEXNOW_STATUS"
             } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-          # Record deployed SHA only after post-contract smoke passes
-          printf '%s\n' "$DEPLOYED_SHA" > /srv/herbally/.last-deployed-sha
-
-          # Best-effort Cloudflare edge cache purge when secrets are configured
-          if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ZONE_ID:-}" ]; then
-            curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
-              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-              -H "Content-Type: application/json" \
-              -d '{"purge_everything":true}' >/dev/null || true
-            echo "Cloudflare edge cache purged"
-          fi
-
-          # Best-effort IndexNow notification for Bing/DuckDuckGo/ChatGPT Search
-          idx_key=$(tr -d '\r\n' < /srv/herbally/public/indexnow-key.txt 2>/dev/null || true)
-          if [ -n "$idx_key" ]; then
-            curl -fsS -X POST "https://api.indexnow.org/indexnow" \
-              -H "Content-Type: application/json; charset=utf-8" \
-              -d "{\"host\":\"herbally.app\",\"key\":\"${idx_key}\",\"keyLocation\":\"https://herbally.app/${idx_key}.txt\",\"urlList\":[\"https://herbally.app/\",\"https://herbally.app/llms.txt\",\"https://herbally.app/llms-full.txt\",\"https://herbally.app/herbs\",\"https://herbally.app/herbs/turmeric\",\"https://herbally.app/herbs/ginger\",\"https://herbally.app/herbs/abrus-precatorius\",\"https://herbally.app/compare/turmeric/vs/ginger\",\"https://herbally.app/medications\",\"https://herbally.app/medications/rivaroxaban\",\"https://herbally.app/medications/dabigatran\",\"https://herbally.app/medications/edoxaban\",\"https://herbally.app/herb-drug-interactions\",\"https://herbally.app/interactions/ginger/warfarin\",\"https://herbally.app/surgery-planner\",\"https://herbally.app/npn-checker\",\"https://herbally.app/calculator\",\"https://herbally.app/guides\",\"https://herbally.app/guides/how-the-dosage-calculator-works\",\"https://herbally.app/compare\",\"https://herbally.app/methodology\",\"https://herbally.app/privacy\",\"https://herbally.app/trust\",\"https://herbally.app/widgets\",\"https://herbally.app/clinical-review\",\"https://herbally.app/about\",\"https://herbally.app/sponsors\",\"https://herbally.app/fr\",\"https://herbally.app/fr/herbs/turmeric\",\"https://herbally.app/fr/medications\",\"https://herbally.app/fr/surgery-planner\",\"https://herbally.app/fr/guides\",\"https://herbally.app/fr/methodology\",\"https://herbally.app/fr/privacy\",\"https://herbally.app/fr/trust\",\"https://herbally.app/rss.xml\"]}" >/dev/null || true
-            echo "IndexNow pinged"
           fi
 
       - name: Prune stale Docker images and build cache

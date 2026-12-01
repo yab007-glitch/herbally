@@ -18,7 +18,9 @@ import {
 import sourceMonitorBaseline from "@/lib/open-data/source-monitor-latest.json";
 import { siteUrl } from "@/lib/seo/site-url";
 
-export const revalidate = 3600;
+// Snapshot caching is owned centrally by getOpenDataSnapshot() (unstable_cache, 3600s);
+// avoid per-route ISR drift across sibling /open-data/*.json exports.
+export const dynamic = "force-dynamic";
 
 function digestSummary(payload: unknown, recordCount: number | null) {
   const serialized = serializeOpenDataJson(payload);
