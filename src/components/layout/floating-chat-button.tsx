@@ -224,7 +224,7 @@ export function FloatingChatButton() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 right-4 z-40 w-[calc(100vw-2rem)] max-w-[17rem] rounded-2xl rounded-br-md border border-border/90 bg-card p-4 shadow-[0_12px_36px_-10px_oklch(0.18_0.02_70/0.22)] transition-all duration-300 motion-reduce:transition-none md:bottom-[4.5rem] max-md:hidden no-print"
+          className="glass-popover fixed bottom-24 right-4 z-40 w-[calc(100vw-2rem)] max-w-[17rem] rounded-2xl rounded-br-md p-4 transition-all duration-300 motion-reduce:transition-none md:bottom-[4.5rem] max-md:hidden no-print"
         >
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -285,7 +285,7 @@ export function FloatingChatButton() {
             teaser && !open && "hidden",
             open
               ? "bg-muted text-foreground rotate-90"
-              : "bg-primary text-primary-foreground hover:scale-105 hover:shadow-xl"
+              : "bg-primary bg-[linear-gradient(135deg,rgba(255,255,255,0.22),transparent)] text-primary-foreground ring-1 ring-white/25 shadow-[0_12px_32px_-6px_var(--glass-glow)] hover:scale-105 hover:shadow-xl"
           )}
           aria-label={
             open
@@ -306,7 +306,7 @@ export function FloatingChatButton() {
         <div
           role="dialog"
           aria-label={t("herbalistPage.title")}
-          className="fixed bottom-36 right-4 z-40 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-border bg-background shadow-2xl md:bottom-20 max-md:hidden no-print"
+          className="glass-popover fixed bottom-36 right-4 z-40 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl md:bottom-20 max-md:hidden no-print"
         >
           {/* Header */}
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">

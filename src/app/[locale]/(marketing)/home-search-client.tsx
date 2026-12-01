@@ -626,7 +626,7 @@ export function HomeSearchClient({
                 closeHerbSuggestions();
               }}
               placeholder={labels.herbPlaceholder}
-              className="h-11 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground backdrop-blur-md shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               autoComplete="off"
             />
             {isHerbListboxOpen && (
@@ -635,7 +635,7 @@ export function HomeSearchClient({
                 ref={resultsRef}
                 role="listbox"
                 aria-label={fr ? "Suggestions de plantes" : "Herb suggestions"}
-                className="absolute left-0 right-0 top-full z-20 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg"
+                className="glass-popover absolute left-0 right-0 top-full z-20 mt-1.5 max-h-60 overflow-y-auto rounded-2xl p-1.5 text-popover-foreground"
               >
                 {herbResults.map((herb, i) => {
                   const isActive = i === activeHerbIndex;
@@ -691,7 +691,7 @@ export function HomeSearchClient({
               }}
               onFocus={() => closeHerbSuggestions()}
               placeholder={labels.medPlaceholder}
-              className="h-11 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground backdrop-blur-md shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             />
           </div>
 
@@ -699,7 +699,7 @@ export function HomeSearchClient({
             type="submit"
             disabled={checking}
             aria-busy={checking}
-            className="h-12 w-full rounded-lg text-sm font-medium shadow-xs"
+            className="h-12 w-full rounded-xl text-sm font-medium"
             size="lg"
           >
             <ShieldCheck className="size-4" />
@@ -1457,7 +1457,7 @@ export function HomeSearchClient({
                   setMedInput(s.med);
                   void handleCheck(s.herb, s.med);
                 }}
-                className="min-h-11 rounded-lg border border-border/80 bg-secondary/45 px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent hover:text-primary disabled:opacity-50"
+                className="glass-pill min-h-11 rounded-full px-3.5 py-2 text-left text-xs font-medium text-foreground disabled:opacity-50"
               >
                 {labels[`suggestion${i + 1}` as keyof Labels] || s.query}
               </button>

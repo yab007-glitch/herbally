@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Leaf } from "lucide-react";
 import { FDADisclaimerBanner } from "@/components/layout/fda-disclaimer-banner";
 import { UnifiedNavbar } from "@/components/layout/unified-navbar";
+import { AmbientGlassCanvas } from "@/components/layout/ambient-glass-canvas";
 import { MarketingFooter } from "@/components/layout/marketing-footer";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { getTranslations } from "next-intl/server";
@@ -26,7 +27,8 @@ export default async function AuthLayout({
   const t = await getTranslations({ locale });
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="relative flex min-h-dvh flex-col">
+      <AmbientGlassCanvas />
       <FDADisclaimerBanner />
       <UnifiedNavbar />
       <main
@@ -38,7 +40,7 @@ export default async function AuthLayout({
           className="mb-8 flex items-center gap-2"
           aria-label="HerbAlly home"
         >
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="flex size-8 items-center justify-center rounded-xl bg-primary bg-[linear-gradient(135deg,rgba(255,255,255,0.24),transparent)] text-primary-foreground shadow-[0_0_20px_-4px_var(--glass-glow)] ring-1 ring-white/25">
             <Leaf className="size-4" aria-hidden="true" />
           </div>
           <span className="text-base font-semibold">

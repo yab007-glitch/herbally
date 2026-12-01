@@ -10,16 +10,16 @@ import { cva, type VariantProps } from "class-variance-authority";
  * crawlable links is a dead end for visitors and crawlers alike.
  */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:shadow-sm [a]:hover:bg-primary/90",
+          "bg-primary text-primary-foreground bg-[linear-gradient(180deg,rgba(255,255,255,0.2)_0%,rgba(255,255,255,0)_100%)] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_22px_-8px_var(--glass-glow)] hover:brightness-105 [a]:hover:bg-primary/90",
         outline:
-          "border-border bg-card/80 text-foreground shadow-[0_1px_0_rgba(0,0,0,0.02)] hover:border-primary/40 hover:bg-accent/60 hover:text-foreground aria-expanded:bg-accent/70 aria-expanded:text-foreground dark:border-input dark:bg-card/60 dark:hover:bg-accent/60",
+          "border-[var(--glass-border-outer)] bg-[var(--glass-bg)] text-foreground backdrop-blur-md shadow-[inset_0_1px_0_0_var(--glass-highlight)] hover:border-primary/45 hover:bg-accent/70 hover:text-foreground aria-expanded:bg-accent/70 aria-expanded:text-foreground dark:hover:bg-accent/60",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "border border-[var(--glass-border)] bg-secondary text-secondary-foreground backdrop-blur-md shadow-[inset_0_1px_0_0_var(--glass-highlight)] hover:bg-secondary/90 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/60",
         destructive:

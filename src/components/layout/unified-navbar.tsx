@@ -193,7 +193,7 @@ export function UnifiedNavbar() {
     <>
       <LanguageAnnouncement />
       <FirstVisitBanner />
-      <header className="paper-surface sticky top-0 z-50 w-full border-b border-border/80 shadow-[0_1px_0_oklch(0.22_0.02_70/0.03)]">
+      <header className="glass-nav sticky top-0 z-50 w-full border-b border-[var(--glass-border)]">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
           {/* Logo */}
           <Link
@@ -202,7 +202,7 @@ export function UnifiedNavbar() {
             className="group inline-flex min-h-11 items-center gap-2.5"
             aria-label="HerbAlly home"
           >
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs ring-1 ring-primary/20 transition-transform duration-200 group-hover:scale-105">
+            <div className="flex size-8 items-center justify-center rounded-xl bg-primary bg-[linear-gradient(135deg,rgba(255,255,255,0.24),transparent)] text-primary-foreground shadow-[0_0_20px_-4px_var(--glass-glow)] ring-1 ring-white/25 transition-transform duration-200 group-hover:scale-105">
               <Leaf className="size-4" aria-hidden="true" />
             </div>
             <span className="font-display text-[1.125rem] font-semibold tracking-tight text-foreground">
@@ -224,10 +224,10 @@ export function UnifiedNavbar() {
                   prefetch={false}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-sm transition-colors",
+                    "relative inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-sm transition-all",
                     isActive
-                      ? "bg-accent/80 font-medium text-foreground"
-                      : "text-muted-foreground hover:bg-accent/45 hover:text-foreground"
+                      ? "bg-primary/12 font-medium text-foreground ring-1 ring-primary/25 shadow-[inset_0_1px_0_0_var(--glass-highlight)]"
+                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                   )}
                 >
                   {t(link.labelKey)}
@@ -247,10 +247,10 @@ export function UnifiedNavbar() {
                   )
                 }
                 className={cn(
-                  "inline-flex min-h-10 items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "inline-flex min-h-10 items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   isToolsActive(pathname)
-                    ? "bg-accent/80 font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-accent/45 hover:text-foreground"
+                    ? "bg-primary/12 font-medium text-foreground ring-1 ring-primary/25 shadow-[inset_0_1px_0_0_var(--glass-highlight)]"
+                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                 )}
               >
                 {t("nav.tools")}
@@ -266,7 +266,7 @@ export function UnifiedNavbar() {
                 <div
                   id="nav-tools-menu"
                   role="menu"
-                  className="absolute right-0 top-full z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-xl border border-border/90 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_36px_-12px_oklch(0.18_0.02_70/0.22)] dark:shadow-[0_14px_40px_-10px_oklch(0.03_0.01_150/0.7)] lg:left-0 lg:right-auto"
+                  className="glass-popover absolute right-0 top-full z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-2xl p-1.5 text-popover-foreground lg:left-0 lg:right-auto"
                 >
                   {toolGroups.map((group, idx) => (
                     <div key={group.id}>

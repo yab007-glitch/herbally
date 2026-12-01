@@ -1,4 +1,5 @@
 import { UnifiedNavbar } from "@/components/layout/unified-navbar";
+import { AmbientGlassCanvas } from "@/components/layout/ambient-glass-canvas";
 import { FDADisclaimerBanner } from "@/components/layout/fda-disclaimer-banner";
 import { UnifiedMobileBar } from "@/components/layout/unified-mobile-bar";
 import { MarketingFooter } from "@/components/layout/marketing-footer";
@@ -12,7 +13,8 @@ import { BackToTop } from "@/components/shared/back-to-top";
  */
 export function MainPageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col pb-bottom-nav">
+    <div className="relative flex min-h-dvh flex-col pb-bottom-nav">
+      <AmbientGlassCanvas />
       <FDADisclaimerBanner />
       <UnifiedNavbar />
       <main id="main-content" className="flex-1">

@@ -89,7 +89,7 @@ export function UnifiedMobileBar() {
       aria-label={t("common.navQuick")}
       className={cn(
         "fixed bottom-0 left-0 right-0 z-50 md:hidden",
-        "paper-surface border-t",
+        "glass-nav border-t border-[var(--glass-border)]",
         "pb-[env(safe-area-inset-bottom)]"
       )}
     >
@@ -113,7 +113,9 @@ export function UnifiedMobileBar() {
               <div
                 className={cn(
                   "flex items-center justify-center rounded-xl transition-all duration-200",
-                  active ? "bg-primary/10 size-9" : "size-8"
+                  active
+                    ? "size-9 bg-primary/14 ring-1 ring-primary/30 shadow-[0_0_16px_-4px_var(--glass-glow)]"
+                    : "size-8"
                 )}
               >
                 <Icon className="size-5" aria-hidden="true" />

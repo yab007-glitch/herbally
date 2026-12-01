@@ -135,7 +135,7 @@ export function HerbCard({ herb, className }: HerbCardProps) {
     <article className="h-full">
       <Card
         className={cn(
-          "herbarium-card group h-full py-0 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45",
+          "herbarium-card glass-card-interactive group h-full py-0",
           className
         )}
       >

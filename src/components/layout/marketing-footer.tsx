@@ -9,7 +9,7 @@ export function MarketingFooter() {
   const fr = useLocale() === "fr";
 
   return (
-    <footer className="no-print border-t border-border/80 bg-secondary/30 dark:bg-card/40">
+    <footer className="no-print glass-footer border-t border-[var(--glass-border)]">
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <nav
           aria-label={t("common.navFooter")}
@@ -287,7 +287,7 @@ export function MarketingFooter() {
             className="group inline-flex min-h-11 items-center gap-2.5"
             aria-label="HerbAlly home"
           >
-            <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs transition-transform group-hover:scale-105">
+            <div className="flex size-7 items-center justify-center rounded-xl bg-primary bg-[linear-gradient(135deg,rgba(255,255,255,0.24),transparent)] text-primary-foreground shadow-[0_0_14px_-3px_var(--glass-glow)] ring-1 ring-white/25 transition-transform group-hover:scale-105">
               <Leaf className="size-3.5" aria-hidden="true" />
             </div>
             <span className="font-display text-base font-semibold tracking-tight text-foreground">
