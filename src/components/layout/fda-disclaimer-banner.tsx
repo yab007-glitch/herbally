@@ -18,7 +18,7 @@ export function FDADisclaimerBanner() {
     <div
       role="region"
       aria-label={t("common.medicalDisclaimerLabel")}
-      className="w-full border-b border-border/50 bg-[var(--glass-bg-strong)] px-4 py-1.5 text-center backdrop-blur-md"
+      className="w-full border-b border-border/50 bg-[var(--glass-bg-strong)] px-4 py-1.5 text-center"
     >
       <p className="mx-auto max-w-5xl text-[11px] leading-snug text-muted-foreground sm:text-xs sm:leading-relaxed">
         {t("fda.disclaimer")}
