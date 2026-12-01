@@ -159,13 +159,15 @@ export default async function HomePage() {
                 No logo mark here: the header already carries it, and a second
                 leaf on the same screen pushed the form below the fold on a
                 phone. */}
-            <p className="eyebrow mb-3 hidden sm:inline-flex sm:items-center sm:gap-2">
-              <span
-                aria-hidden="true"
-                className="inline-block size-1.5 rounded-full bg-primary"
-              />
-              {t("home.eyebrow")}
-            </p>
+            <div className="mb-4 hidden justify-center sm:flex lg:justify-start">
+              <p className="eyebrow glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-foreground/85">
+                <span
+                  aria-hidden="true"
+                  className="inline-block size-2 rounded-full bg-primary shadow-[0_0_8px_var(--glass-glow)]"
+                />
+                {t("home.eyebrow")}
+              </p>
+            </div>
             <h1 className="break-words text-balance text-3xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
               {t("home.heroTitle")}
             </h1>
@@ -183,7 +185,7 @@ export default async function HomePage() {
               <Link
                 href="/medications"
                 prefetch={false}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-4 py-2 font-medium text-primary transition-colors hover:border-primary/50 hover:bg-primary/15"
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full border-primary/35 bg-primary/12 px-4 py-2 font-medium text-primary hover:bg-primary/18"
               >
                 {fr
                   ? "Commencer par mon médicament"
@@ -193,7 +195,7 @@ export default async function HomePage() {
               <Link
                 href="/herb-drug-interactions#stack-checker"
                 prefetch={false}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card/85 px-4 py-2 font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 font-medium text-foreground hover:text-primary"
               >
                 {fr
                   ? "Vérifier plusieurs plantes"
@@ -203,7 +205,7 @@ export default async function HomePage() {
               <Link
                 href="/herbs"
                 prefetch={false}
-                className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-2 font-medium text-muted-foreground transition-colors hover:text-primary"
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 font-medium text-muted-foreground hover:text-primary"
               >
                 {t("home.heroButton")}
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -289,11 +291,11 @@ export default async function HomePage() {
                 <Link
                   href={f.href}
                   prefetch={false}
-                  className="herbarium-card group flex h-full flex-col justify-between p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 sm:p-6"
+                  className="herbarium-card glass-card-interactive group flex h-full flex-col justify-between p-5 text-left sm:p-6"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary ring-1 ring-primary/25 shadow-[0_6px_16px_-6px_var(--glass-glow)] transition-all group-hover:bg-primary group-hover:text-primary-foreground">
                         <f.icon className="size-5" aria-hidden="true" />
                       </span>
                       <ArrowRight
@@ -313,7 +315,7 @@ export default async function HomePage() {
             ))}
           </ul>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-border/80 bg-secondary/45 px-5 py-3.5 text-xs sm:text-sm">
+          <div className="glass-card mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl px-5 py-3.5 text-xs sm:text-sm">
             <Link
               href="/herb-drug-interactions#stack-checker"
               prefetch={false}
@@ -361,7 +363,7 @@ export default async function HomePage() {
                   <Link
                     href={`/herbs/${h.slug}`}
                     prefetch={false}
-                    className="herbarium-card group flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45"
+                    className="herbarium-card glass-card-interactive group flex h-full flex-col overflow-hidden"
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-border/60 bg-accent">
                       {photo ? (

@@ -89,7 +89,7 @@ export function HerbJumpNav({
   return (
     <nav
       aria-label={copy.aria}
-      className="paper-surface sticky top-14 z-20 -mx-4 flex items-center gap-1.5 overflow-x-auto border-b border-border/75 px-4 py-2 sm:-mx-6 sm:px-6 no-print"
+      className="glass-nav sticky top-14 z-20 -mx-4 flex items-center gap-1.5 overflow-x-auto border-b border-[var(--glass-border)] px-4 py-2 sm:-mx-6 sm:px-6 no-print"
     >
       <span className="hidden shrink-0 pr-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:inline">
         {copy.aria}:
@@ -103,10 +103,10 @@ export function HerbJumpNav({
             onClick={() => setActiveHref(item.href)}
             aria-current={active ? "location" : undefined}
             className={cn(
-              "inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+              "inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
               active
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-muted/60 hover:text-foreground"
+                ? "border-primary bg-primary text-primary-foreground shadow-[0_4px_14px_-4px_var(--glass-glow)]"
+                : "border-[var(--glass-border-outer)] bg-[var(--glass-bg)] text-muted-foreground backdrop-blur-sm hover:border-primary/40 hover:bg-accent/70 hover:text-foreground"
             )}
           >
             {item.label}

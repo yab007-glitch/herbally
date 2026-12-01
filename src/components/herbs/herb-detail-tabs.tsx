@@ -167,11 +167,11 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
     <div ref={rootRef} className="scroll-mt-24">
       {/* Desktop: WAI-ARIA tab bar */}
       <div className="hidden sm:block">
-        <div className="paper-surface sticky top-14 z-30 -mx-4 border-b border-border/70 px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="glass-nav sticky top-14 z-30 -mx-4 rounded-b-2xl border-b border-[var(--glass-border)] px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div
             role="tablist"
             aria-label={t("herbTabs.overview")}
-            className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide"
+            className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide"
           >
             {tabConfig.map((tab, idx) => {
               const selected = active === tab.key;
@@ -209,8 +209,8 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
                   className={cn(
                     "relative min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all",
                     selected
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-primary text-primary-foreground shadow-[0_6px_18px_-6px_var(--glass-glow)]"
+                      : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
                   )}
                 >
                   {t(tab.labelKey)}
@@ -226,7 +226,7 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
         {tabConfig.map((tab) => {
           const isOpen = active === tab.key;
           return (
-            <div key={tab.key} className="rounded-xl border border-border">
+            <div key={tab.key} className="glass-card rounded-2xl">
               <button
                 type="button"
                 onClick={() => {

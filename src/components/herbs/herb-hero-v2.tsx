@@ -135,7 +135,7 @@ export function HerbHeroV2({
   const nursingSafeTopical = safetyStatus.nursingRouteSplit?.topical ?? null;
 
   return (
-    <div className="herbarium-card relative overflow-hidden border-t-2 border-t-primary/75">
+    <div className="glass-panel-hero relative overflow-hidden rounded-3xl">
       <div className="relative flex flex-col gap-5 p-5 sm:gap-6 sm:p-7">
         {/* Identity block: monogram, chips, title. The safety panel below is
             full width on purpose — it is the point of the card. */}
@@ -147,16 +147,16 @@ export function HerbHeroV2({
               sizePx={112}
               loading="eager"
               fetchPriority="high"
-              className="size-24 rounded-xl ring-1 ring-border/75 sm:size-28"
+              className="size-24 rounded-2xl ring-2 ring-[var(--glass-border)] shadow-[0_8px_24px_-8px_var(--glass-glow)] sm:size-28"
             />
             <button
               type="button"
               onClick={handleSave}
               className={cn(
-                "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card transition-transform hover:scale-105",
+                "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card backdrop-blur-md transition-transform hover:scale-105",
                 saved
                   ? "bg-rose-600 text-white"
-                  : "bg-background text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
+                  : "bg-[var(--glass-bg-strong)] text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
               )}
               aria-label={saved ? t("garden.remove") : t("garden.save")}
               aria-pressed={saved}

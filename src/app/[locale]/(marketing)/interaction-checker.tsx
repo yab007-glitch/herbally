@@ -25,12 +25,7 @@ export async function InteractionChecker({
   const locale = rawLocale === "fr" ? "fr" : "en";
 
   return (
-    <div
-      className={cn(
-        "herbarium-card border-t-2 border-t-primary/80 p-5 sm:p-6",
-        className
-      )}
-    >
+    <div className={cn("glass-panel-hero rounded-3xl p-5 sm:p-6", className)}>
       <HomeSearchClient
         locale={locale}
         labels={{

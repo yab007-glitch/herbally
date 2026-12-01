@@ -22,10 +22,10 @@ export function HeroVisual() {
       {/* A museum botanical specimen plate inside the editorial grid: warm matte
           border, gentle panoramic crop, nocturnal toning in dark mode, and an
           engraved archival caption below. */}
-      <figure className="herbarium-card overflow-hidden p-2 sm:p-3">
+      <figure className="glass-panel-hero overflow-hidden rounded-3xl p-2 sm:p-3">
         <div
           aria-hidden="true"
-          className="relative overflow-hidden rounded-xl ring-1 ring-inset ring-black/8 dark:ring-white/10"
+          className="relative overflow-hidden rounded-2xl ring-1 ring-inset ring-white/25 dark:ring-white/15"
         >
           <div className="hero-kenburns">
             <Image
@@ -34,7 +34,7 @@ export function HeroVisual() {
               width={1280}
               height={720}
               sizes="(max-width: 768px) 100vw, 992px"
-              className="aspect-[16/9] w-full object-cover object-[center_44%] sm:aspect-[21/9] dark:brightness-[0.78] dark:contrast-[1.08] dark:saturate-[0.92]"
+              className="aspect-[16/9] w-full object-cover object-[center_44%] sm:aspect-[21/9] dark:brightness-[0.82] dark:contrast-[1.06] dark:saturate-[0.95]"
             />
           </div>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent dark:from-black/35" />

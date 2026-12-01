@@ -117,7 +117,7 @@ export function MobileNavSheet({
         <SheetContent side="right" className="w-72 overflow-y-auto">
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <div className="flex size-7 items-center justify-center rounded-xl bg-primary bg-[linear-gradient(135deg,rgba(255,255,255,0.24),transparent)] text-primary-foreground shadow-[0_0_16px_-4px_var(--glass-glow)] ring-1 ring-white/25">
                 <Leaf className="size-3.5" />
               </div>
               HerbAlly

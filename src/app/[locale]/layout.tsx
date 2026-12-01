@@ -41,7 +41,10 @@ const fraunces = Fraunces({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#3f5c46",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#edf6f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b141c" },
+  ],
 };
 
 export async function generateMetadata(): Promise<Metadata> {
