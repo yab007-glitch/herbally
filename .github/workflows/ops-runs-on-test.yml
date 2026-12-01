@@ -1,0 +1,14 @@
+﻿name: Ops Runs-On Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  label-match:
+    runs-on: ${{ 'herbally' }}
+    timeout-minutes: 5
+    steps:
+      - run: echo "label matched on $RUNNER_NAME"
