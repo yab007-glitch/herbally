@@ -85,9 +85,21 @@ async function checkRetractedPmids(pmids: string[]): Promise<string[]> {
   for (let i = 0; i < pmids.length; i += 50) {
     const batch = pmids.slice(i, i + 50);
     const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=${batch.join(",")}`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) {
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      if (res.ok) break;
+      if ((res.status === 429 || res.status >= 500) && attempt < 2) {
+        const retryAfterSec = Number(res.headers.get("retry-after") || "1");
+        await sleep(Math.min(5_000, Math.max(1_000, retryAfterSec * 1_000)));
+        continue;
+      }
       throw new Error(`NCBI esummary returned HTTP ${res.status}`);
+    }
+    if (!res || !res.ok) {
+      throw new Error(
+        `NCBI esummary failed after retries (HTTP ${res?.status ?? "unknown"})`
+      );
     }
     const payload = (await res.json()) as {
       result?: Record<string, { pubtype?: string[] }>;
@@ -101,6 +113,10 @@ async function checkRetractedPmids(pmids: string[]): Promise<string[]> {
       ) {
         retracted.push(pmid);
       }
+    }
+    // NCBI E-utilities allows up to 3 req/s without an API key.
+    if (i + 50 < pmids.length) {
+      await sleep(400);
     }
   }
   return retracted;
@@ -212,15 +228,21 @@ async function probeUrlsWithHostPacing(urls: string[]): Promise<{
   return { nonPubmedOk, botBlocked, brokenUrls };
 }
 
-async function main() {
-  const baseUrl = (parseArg("--base-url") ?? "https://herbally.app").replace(
-    /\/+$/,
-    ""
-  );
-  const jsonOut = parseArg("--json-out");
+async function fetchConsistentOpenDataBundle(baseUrl: string) {
+  const maxAttempts = 3;
+  let lastDriftError: Error | null = null;
 
-  const [catalogR, medsR, ixR, qR, privacyR, reviewQueueR, schemaR, manifestR] =
-    await Promise.all([
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const [
+      catalogR,
+      medsR,
+      ixR,
+      qR,
+      privacyR,
+      reviewQueueR,
+      schemaR,
+      manifestR,
+    ] = await Promise.all([
       fetchJsonRaw<{
         datasetVersion: string;
         snapshotId: string;
@@ -273,74 +295,122 @@ async function main() {
       }>(`${baseUrl}/open-data/manifest.json`),
     ]);
 
-  for (const r of [
-    catalogR,
-    medsR,
-    ixR,
-    qR,
-    privacyR,
-    reviewQueueR,
-    schemaR,
-    manifestR,
-  ]) {
-    if (r.res.headers.get("access-control-allow-origin") !== "*") {
-      throw new Error(`Missing CORS * header on ${r.res.url}`);
+    for (const r of [
+      catalogR,
+      medsR,
+      ixR,
+      qR,
+      privacyR,
+      reviewQueueR,
+      schemaR,
+      manifestR,
+    ]) {
+      if (r.res.headers.get("access-control-allow-origin") !== "*") {
+        throw new Error(`Missing CORS * header on ${r.res.url}`);
+      }
+      const cc = r.res.headers.get("cache-control") ?? "";
+      if (!cc.includes("s-maxage=60") || !cc.includes("must-revalidate")) {
+        throw new Error(
+          `Unexpected Cache-Control "${cc}" on ${r.res.url} (expected s-maxage=60, must-revalidate)`
+        );
+      }
     }
-    const cc = r.res.headers.get("cache-control") ?? "";
-    if (!cc.includes("s-maxage=60") || !cc.includes("must-revalidate")) {
-      throw new Error(
-        `Unexpected Cache-Control "${cc}" on ${r.res.url} (expected s-maxage=60, must-revalidate)`
-      );
-    }
-  }
 
-  const snapshotId = catalogR.data.snapshotId;
-  if (
-    medsR.data.snapshotId !== snapshotId ||
-    ixR.data.snapshotId !== snapshotId ||
-    qR.data.snapshotId !== snapshotId ||
-    privacyR.data.snapshotId !== snapshotId ||
-    reviewQueueR.data.snapshotId !== snapshotId ||
-    manifestR.data.snapshotId !== snapshotId
-  ) {
-    throw new Error(
-      `Snapshot mismatch: catalog=${snapshotId}, meds=${medsR.data.snapshotId}, ix=${ixR.data.snapshotId}, q=${qR.data.snapshotId}, privacy=${privacyR.data.snapshotId}, reviewQueue=${reviewQueueR.data.snapshotId}, manifest=${manifestR.data.snapshotId}`
-    );
-  }
-
-  const rawByPath: Record<string, string> = {
-    "/open-data/catalog.json": catalogR.rawText,
-    "/open-data/medications.json": medsR.rawText,
-    "/open-data/interactions.json": ixR.rawText,
-    "/open-data/quarantine.json": qR.rawText,
-    "/open-data/privacy-manifest.json": privacyR.rawText,
-    "/open-data/review-queue.json": reviewQueueR.rawText,
-    "/open-data/schema.json": schemaR.rawText,
-  };
-  const manifestFiles: Record<
-    string,
-    { sha256: string; bytes: number; verified: boolean }
-  > = {};
-  for (const [filePath, rawText] of Object.entries(rawByPath)) {
-    const entry = manifestR.data.files[filePath];
-    if (!entry) {
-      throw new Error(`Missing ${filePath} in /open-data/manifest.json`);
-    }
-    const actualHash = createHash("sha256")
-      .update(rawText, "utf8")
-      .digest("hex");
-    const actualBytes = Buffer.byteLength(rawText, "utf8");
-    if (actualHash !== entry.sha256) {
-      throw new Error(
-        `SHA-256 mismatch for ${filePath}: manifest=${entry.sha256}, live=${actualHash}`
+    const snapshotId = catalogR.data.snapshotId;
+    if (
+      medsR.data.snapshotId !== snapshotId ||
+      ixR.data.snapshotId !== snapshotId ||
+      qR.data.snapshotId !== snapshotId ||
+      privacyR.data.snapshotId !== snapshotId ||
+      reviewQueueR.data.snapshotId !== snapshotId ||
+      manifestR.data.snapshotId !== snapshotId
+    ) {
+      lastDriftError = new Error(
+        `Snapshot mismatch: catalog=${snapshotId}, meds=${medsR.data.snapshotId}, ix=${ixR.data.snapshotId}, q=${qR.data.snapshotId}, privacy=${privacyR.data.snapshotId}, reviewQueue=${reviewQueueR.data.snapshotId}, manifest=${manifestR.data.snapshotId}`
       );
+      if (attempt < maxAttempts) {
+        console.warn(
+          `Transient snapshot boundary drift on attempt ${attempt}/${maxAttempts}; retrying in 2.5s...`
+        );
+        await sleep(2_500);
+        continue;
+      }
+      throw lastDriftError;
     }
-    manifestFiles[filePath] = {
-      sha256: actualHash,
-      bytes: actualBytes,
-      verified: true,
+
+    const rawByPath: Record<string, string> = {
+      "/open-data/catalog.json": catalogR.rawText,
+      "/open-data/medications.json": medsR.rawText,
+      "/open-data/interactions.json": ixR.rawText,
+      "/open-data/quarantine.json": qR.rawText,
+      "/open-data/privacy-manifest.json": privacyR.rawText,
+      "/open-data/review-queue.json": reviewQueueR.rawText,
+      "/open-data/schema.json": schemaR.rawText,
+    };
+    const manifestFiles: Record<
+      string,
+      { sha256: string; bytes: number; verified: boolean }
+    > = {};
+    let hashDriftError: Error | null = null;
+    for (const [filePath, rawText] of Object.entries(rawByPath)) {
+      const entry = manifestR.data.files[filePath];
+      if (!entry) {
+        throw new Error(`Missing ${filePath} in /open-data/manifest.json`);
+      }
+      const actualHash = createHash("sha256")
+        .update(rawText, "utf8")
+        .digest("hex");
+      const actualBytes = Buffer.byteLength(rawText, "utf8");
+      if (actualHash !== entry.sha256) {
+        hashDriftError = new Error(
+          `SHA-256 mismatch for ${filePath}: manifest=${entry.sha256}, live=${actualHash}`
+        );
+        break;
+      }
+      manifestFiles[filePath] = {
+        sha256: actualHash,
+        bytes: actualBytes,
+        verified: true,
+      };
+    }
+
+    if (hashDriftError) {
+      lastDriftError = hashDriftError;
+      if (attempt < maxAttempts) {
+        console.warn(
+          `Transient manifest digest drift on attempt ${attempt}/${maxAttempts}; retrying in 2.5s...`
+        );
+        await sleep(2_500);
+        continue;
+      }
+      throw hashDriftError;
+    }
+
+    return {
+      catalogR,
+      medsR,
+      ixR,
+      qR,
+      schemaR,
+      snapshotId,
+      manifestFiles,
     };
   }
+
+  throw (
+    lastDriftError ?? new Error("Failed to fetch consistent Open Data bundle")
+  );
+}
+
+async function main() {
+  const baseUrl = (parseArg("--base-url") ?? "https://herbally.app").replace(
+    /\/+$/,
+    ""
+  );
+  const jsonOut = parseArg("--json-out");
+
+  const { catalogR, medsR, ixR, qR, schemaR, snapshotId, manifestFiles } =
+    await fetchConsistentOpenDataBundle(baseUrl);
 
   if (
     catalogR.data.counts.publishedInteractionPairs !== ixR.data.totalPairs ||

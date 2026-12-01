@@ -6,7 +6,10 @@ import {
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
 import { siteUrl } from "@/lib/seo/site-url";
 
-export const revalidate = 3600;
+// Snapshot caching is owned centrally by getOpenDataSnapshot() (unstable_cache, 3600s)
+// and CDN caching by OPEN_DATA_RESPONSE_HEADERS (s-maxage=60, must-revalidate).
+// Avoid per-route ISR so sibling /open-data/*.json endpoints never drift across snapshotId buckets.
+export const dynamic = "force-dynamic";
 
 /**
  * Serves unified CC BY 4.0 catalog linking /open-data/medications.json,
