@@ -6,6 +6,25 @@ export type Theme = "light" | "dark" | "system";
 
 const THEME_STORAGE_KEY = "theme";
 
+let pendingFrameA: number | null = null;
+let pendingFrameB: number | null = null;
+
+function clearThemeSwitchingAfterPaint(root: HTMLElement): void {
+  if (typeof window.requestAnimationFrame !== "function") {
+    root.classList.remove("theme-switching");
+    return;
+  }
+  if (pendingFrameA !== null) window.cancelAnimationFrame(pendingFrameA);
+  if (pendingFrameB !== null) window.cancelAnimationFrame(pendingFrameB);
+  pendingFrameA = window.requestAnimationFrame(() => {
+    pendingFrameA = null;
+    pendingFrameB = window.requestAnimationFrame(() => {
+      pendingFrameB = null;
+      root.classList.remove("theme-switching");
+    });
+  });
+}
+
 /**
  * Apply a theme to <html> by toggling the `light`/`dark` class. "system"
  * resolves via the prefers-color-scheme media query.
@@ -13,16 +32,22 @@ const THEME_STORAGE_KEY = "theme";
 export function applyTheme(theme: Theme): void {
   if (typeof window === "undefined") return;
   const root = document.documentElement;
-  root.classList.remove("light", "dark");
-  if (theme === "system") {
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-      .matches
-      ? "dark"
-      : "light";
-    root.classList.add(systemTheme);
-  } else {
-    root.classList.add(theme);
+  const resolved =
+    theme === "system"
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"
+      : theme;
+  const opposite = resolved === "dark" ? "light" : "dark";
+
+  if (root.classList.contains(resolved) && !root.classList.contains(opposite)) {
+    return;
   }
+
+  root.classList.add("theme-switching");
+  root.classList.remove(opposite);
+  root.classList.add(resolved);
+  clearThemeSwitchingAfterPaint(root);
 }
 
 function getSnapshot(): Theme {
