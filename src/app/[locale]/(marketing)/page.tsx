@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { buildPageMetadata } from "@/lib/i18n/metadata";
@@ -6,7 +7,17 @@ import { InteractionChecker } from "./interaction-checker";
 import { HeroVisual } from "./hero-visual";
 import { HowItWorks } from "./how-it-works";
 import { WelcomeToast } from "@/components/auth/welcome-toast";
-import { BookOpen, Calculator, ShieldAlert, MessageCircle } from "lucide-react";
+import { HerbImage } from "@/components/herbs/HerbImage";
+import { HERB_PHOTOS } from "@/lib/herbs/photo-credits";
+import {
+  ArrowRight,
+  BookOpen,
+  Calculator,
+  Layers,
+  MessageCircle,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 
 // M10 (audit 2026-06-22): the homepage previously had no generateMetadata, so
@@ -44,221 +55,391 @@ const FEATURES = [
 ] as const;
 
 const POPULAR_HERBS = [
-  { slug: "turmeric", nameKey: "herbDrugInteractionsPage.cTurmeric" },
-  { slug: "garlic", nameKey: "herbDrugInteractionsPage.cGarlic" },
-  { slug: "ginger", nameKey: "herbDrugInteractionsPage.cGinger" },
-  { slug: "ginkgo-biloba", nameKey: "herbDrugInteractionsPage.cGinkgo" },
-  { slug: "st-johns-wort", nameKey: "herbDrugInteractionsPage.cStJohnsWort" },
-  { slug: "kava", nameKey: "herbDrugInteractionsPage.cKava" },
-  { slug: "milk-thistle", nameKey: "herbDrugInteractionsPage.cMilkThistle" },
-  { slug: "ashwagandha", nameKey: "herbDrugInteractionsPage.cAshwagandha" },
+  {
+    slug: "turmeric",
+    nameKey: "herbDrugInteractionsPage.cTurmeric",
+    binomial: "Curcuma longa",
+  },
+  {
+    slug: "garlic",
+    nameKey: "herbDrugInteractionsPage.cGarlic",
+    binomial: "Allium sativum",
+  },
+  {
+    slug: "ginger",
+    nameKey: "herbDrugInteractionsPage.cGinger",
+    binomial: "Zingiber officinale",
+  },
+  {
+    slug: "ginkgo-biloba",
+    nameKey: "herbDrugInteractionsPage.cGinkgo",
+    binomial: "Ginkgo biloba",
+  },
+  {
+    slug: "st-johns-wort",
+    nameKey: "herbDrugInteractionsPage.cStJohnsWort",
+    binomial: "Hypericum perforatum",
+  },
+  {
+    slug: "kava",
+    nameKey: "herbDrugInteractionsPage.cKava",
+    binomial: "Piper methysticum",
+  },
+  {
+    slug: "milk-thistle",
+    nameKey: "herbDrugInteractionsPage.cMilkThistle",
+    binomial: "Silybum marianum",
+  },
+  {
+    slug: "ashwagandha",
+    nameKey: "herbDrugInteractionsPage.cAshwagandha",
+    binomial: "Withania somnifera",
+  },
 ] as const;
 
 export default async function HomePage() {
   const locale = await getLocale();
   const t = await getTranslations({ locale });
+  const fr = locale === "fr";
+
+  const safetyPrinciples = [
+    {
+      num: "01",
+      title: fr ? "Absence ≠ sécurité" : "Missing record ≠ safe",
+      body: fr
+        ? "Un couple absent de la base ne prouve jamais qu'il est sûr — vérifiez avec un pharmacien."
+        : "If an herb–drug pair is absent from our table, that never proves it is safe to combine.",
+    },
+    {
+      num: "02",
+      title: fr ? "Base vs explication IA" : "Curated DB vs AI help",
+      body: fr
+        ? "Les fiches sourcées viennent des monographies ; l'Herboriste Virtuel est un assistant IA éducatif."
+        : "Structured records cite regulatory & PubMed sources; the Virtual Herbalist is an educational AI assistant.",
+    },
+    {
+      num: "03",
+      title: fr ? "Statut de révision affiché" : "Review status upfront",
+      body: fr
+        ? "Chaque fiche indique si elle a été vérifiée par sources ou approuvée par un clinicien agréé."
+        : "Legacy interactions clearly flag when they await independent licensed clinician sign-off.",
+    },
+    {
+      num: "04",
+      title: fr ? "Alimentaire vs extrait" : "Culinary vs extracts",
+      body: fr
+        ? "Épices culinaires et extraits concentrés diffèrent — destiné au public préparant une visite médicale."
+        : "Food-level amounts differ from concentrated extracts; built to prepare pharmacist/doctor questions.",
+    },
+  ];
+
+  const creditedPopularPhotos = POPULAR_HERBS.map((h) => ({
+    herb: h,
+    credit: HERB_PHOTOS[h.slug],
+  })).filter(
+    (
+      entry
+    ): entry is {
+      herb: (typeof POPULAR_HERBS)[number];
+      credit: NonNullable<(typeof HERB_PHOTOS)[string]>;
+    } => Boolean(entry.credit)
+  );
 
   return (
     <>
       <Suspense fallback={null}>
         <WelcomeToast />
       </Suspense>
-      <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 pt-6 pb-4 sm:gap-10 sm:pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-16 lg:pt-20">
-        <div className="min-w-0 text-center lg:text-left">
-          {/* Server-rendered hero — this is the LCP element.
-              No logo mark here: the header already carries it, and a second
-              leaf on the same screen pushed the form below the fold on a
-              phone. */}
-          <p className="eyebrow mb-3 hidden sm:block">{t("home.eyebrow")}</p>
-          <h1 className="break-words text-balance text-3xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem] lg:leading-[1.04]">
-            {t("home.heroTitle")}
-          </h1>
-          <p className="mx-auto mt-4 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base lg:mx-0">
-            {t("home.heroSubtitle")}
-          </p>
-          <p className="mt-3 text-xs font-medium text-muted-foreground">
-            {locale === "fr"
-              ? "Référence éducative · Pas une validation clinique · Aucun compte requis · EN & FR"
-              : "Educational screening reference · Not clinical clearance · No account required · EN & FR"}
-          </p>
-          <div className="rule mt-5 hidden max-w-xs lg:block" />
-          {/* Task-oriented secondary entry points: medication-first, full-stack, and herb library */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm lg:justify-start">
-            <Link
-              href="/medications"
-              prefetch={false}
-              className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
-            >
-              {locale === "fr"
-                ? "Commencer par mon médicament"
-                : "Start with my medication"}{" "}
-              →
-            </Link>
-            <Link
-              href="/herb-drug-interactions#stack-checker"
-              prefetch={false}
-              className="inline-flex min-h-11 items-center gap-1 font-medium text-foreground transition-colors hover:text-primary"
-            >
-              {locale === "fr"
-                ? "Vérifier plusieurs plantes"
-                : "Check full supplement stack"}{" "}
-              →
-            </Link>
-            <Link
-              href="/herbs"
-              prefetch={false}
-              className="inline-flex min-h-11 items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {t("home.heroButton")} →
-            </Link>
-          </div>
-        </div>
 
-        {/* The checker reads as one tool, not a stack of loose fields:
-            a hairline panel groups the labels, inputs and the button, and its
-            top edge now aligns with the headline instead of sitting 24px
-            below it. */}
-        <InteractionChecker className="w-full" showBrowseLink={false} />
+      {/* Atmospheric botanical hero band */}
+      <div className="botanical-hero-wash border-b border-border/50">
+        <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 pt-8 pb-10 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-14 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14 lg:pt-16 lg:pb-16">
+          <div className="min-w-0 text-center lg:pt-2 lg:text-left">
+            {/* Server-rendered hero — this is the LCP element.
+                No logo mark here: the header already carries it, and a second
+                leaf on the same screen pushed the form below the fold on a
+                phone. */}
+            <p className="eyebrow mb-3 hidden sm:inline-flex sm:items-center sm:gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block size-1.5 rounded-full bg-primary"
+              />
+              {t("home.eyebrow")}
+            </p>
+            <h1 className="break-words text-balance text-3xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
+              {t("home.heroTitle")}
+            </h1>
+            <p className="mx-auto mt-4 max-w-lg text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[1.0625rem] lg:mx-0">
+              {t("home.heroSubtitle")}
+            </p>
+            <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground lg:justify-start">
+              {fr
+                ? "Référence éducative · Pas une validation clinique · Aucun compte requis · EN & FR"
+                : "Educational screening reference · Not clinical clearance · No account required · EN & FR"}
+            </p>
+            <div className="rule mt-6 hidden max-w-xs lg:block" />
+            {/* Task-oriented secondary entry points: medication-first, full-stack, and herb library */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-sm lg:justify-start">
+              <Link
+                href="/medications"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-4 py-2 font-medium text-primary transition-colors hover:border-primary/50 hover:bg-primary/15"
+              >
+                {fr
+                  ? "Commencer par mon médicament"
+                  : "Start with my medication"}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/herb-drug-interactions#stack-checker"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card/85 px-4 py-2 font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+              >
+                {fr
+                  ? "Vérifier plusieurs plantes"
+                  : "Check full supplement stack"}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/herbs"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-2 font-medium text-muted-foreground transition-colors hover:text-primary"
+              >
+                {t("home.heroButton")}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          {/* The checker reads as one tool, not a stack of loose fields:
+              a hairline panel groups the labels, inputs and the button, and its
+              top edge aligns cleanly with the headline. */}
+          <InteractionChecker className="w-full" showBrowseLink={false} />
+        </div>
       </div>
 
-      {/* Clear Safety & Evidence Orientation upfront */}
+      {/* Clear Safety & Evidence Orientation upfront — archival numbered ledger */}
       <section
         aria-labelledby="how-to-read-heading"
-        className="mx-auto w-full max-w-5xl px-4 pb-2 sm:px-6"
+        className="mx-auto w-full max-w-5xl px-4 pt-8 pb-2 sm:px-6 sm:pt-10"
       >
-        <h2
-          id="how-to-read-heading"
-          className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-        >
-          {locale === "fr"
-            ? "Comment interpréter HerbAlly en toute sécurité"
-            : "How to Read HerbAlly Safely"}
-        </h2>
-        <div className="grid gap-3 rounded-2xl border border-border/70 bg-muted/20 p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p className="font-semibold text-foreground">
-              {locale === "fr"
-                ? "1. Absence ≠ sécurité"
-                : "1. Missing record ≠ safe"}
-            </p>
-            <p className="mt-0.5 text-muted-foreground">
-              {locale === "fr"
-                ? "Un couple absent de la base ne prouve jamais qu'il est sûr — vérifiez avec un pharmacien."
-                : "If an herb–drug pair is absent from our table, that never proves it is safe to combine."}
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold text-foreground">
-              {locale === "fr"
-                ? "2. Base vs explication IA"
-                : "2. Curated DB vs AI help"}
-            </p>
-            <p className="mt-0.5 text-muted-foreground">
-              {locale === "fr"
-                ? "Les fiches sourcées viennent des monographies ; l'Herboriste Virtuel est un assistant IA éducatif."
-                : "Structured records cite regulatory & PubMed sources; the Virtual Herbalist is an educational AI assistant."}
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold text-foreground">
-              {locale === "fr"
-                ? "3. Statut de révision affiché"
-                : "3. Review status upfront"}
-            </p>
-            <p className="mt-0.5 text-muted-foreground">
-              {locale === "fr"
-                ? "Chaque fiche indique si elle a été vérifiée par sources ou approuvée par un clinicien agréé."
-                : "Legacy interactions clearly flag when they await independent licensed clinician sign-off."}
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold text-foreground">
-              {locale === "fr"
-                ? "4. Alimentaire vs extrait"
-                : "4. Culinary vs extracts"}
-            </p>
-            <p className="mt-0.5 text-muted-foreground">
-              {locale === "fr"
-                ? "Épices culinaires et extraits concentrés diffèrent — destiné au public préparant une visite médicale."
-                : "Food-level amounts differ from concentrated extracts; built to prepare pharmacist/doctor questions."}
-            </p>
-          </div>
+        <div className="mb-3 flex items-center gap-3">
+          <h2
+            id="how-to-read-heading"
+            className="eyebrow text-muted-foreground"
+          >
+            {fr
+              ? "Comment interpréter HerbAlly en toute sécurité"
+              : "How to Read HerbAlly Safely"}
+          </h2>
+          <div className="rule flex-1" aria-hidden="true" />
         </div>
+        <ol className="herbarium-card grid gap-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border/70">
+          {safetyPrinciples.map((item, idx) => (
+            <li
+              key={item.num}
+              className={
+                idx === 0
+                  ? "lg:pr-5"
+                  : idx === safetyPrinciples.length - 1
+                    ? "lg:pl-5"
+                    : "lg:px-5"
+              }
+            >
+              <span
+                aria-hidden="true"
+                className="font-serif text-lg leading-none text-primary"
+              >
+                {item.num}
+              </span>
+              <p className="mt-2 text-sm font-semibold text-foreground">
+                {item.title}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {item.body}
+              </p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <HeroVisual />
 
-      {/* Phase 2 explainer — previously the page ended at the checker,
-          leaving a first-time visitor with no picture of the library. */}
-      <section className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-        <h2 className="text-center text-2xl font-bold tracking-tight text-foreground">
-          {t("home.explainerTitle")}
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {t("home.explainerBody")}
-        </p>
-
-        <h3 className="mt-10 text-center text-lg font-semibold text-foreground">
-          {t("home.featuresTitle")}
-        </h3>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {FEATURES.map((f) => (
-            <li key={f.href}>
-              <Link
-                href={f.href}
-                prefetch={false}
-                className="block h-full rounded-2xl border bg-card p-4 text-left transition-colors hover:border-primary/40"
-              >
-                <f.icon className="size-5 text-primary" aria-hidden="true" />
-                <p className="mt-2 font-semibold text-foreground">
-                  {t(f.titleKey)}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {t(f.descKey)}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-border/80 bg-muted/30 px-4 py-3 text-xs sm:text-sm">
-          <Link
-            href="/herb-drug-interactions#stack-checker"
-            prefetch={false}
-            className="font-medium text-primary hover:underline"
-          >
-            {t("home.stackLinkLabel")} →
-          </Link>
-          <span className="text-border" aria-hidden="true">
-            •
-          </span>
-          <Link
-            href="/npn-checker"
-            prefetch={false}
-            className="font-medium text-primary hover:underline"
-          >
-            {t("home.npnLinkLabel")} →
-          </Link>
+      {/* Phase 2 explainer — library overview, 4 flagship tools, and Botanical Specimen Gallery */}
+      <section className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+            {t("home.explainerTitle")}
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {t("home.explainerBody")}
+          </p>
         </div>
 
-        <h3 className="mt-10 text-center text-lg font-semibold text-foreground">
-          {t("home.popularTitle")}
-        </h3>
-        <ul className="mt-4 flex flex-wrap justify-center gap-2">
-          {POPULAR_HERBS.map((h) => (
-            <li key={h.slug}>
-              <Link
-                href={`/herbs/${h.slug}`}
-                prefetch={false}
-                className="inline-block rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors"
-              >
-                {t(h.nameKey)}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-12">
+          <div className="mb-5 flex items-center gap-3">
+            <h3 className="font-serif text-xl font-medium text-foreground">
+              {t("home.featuresTitle")}
+            </h3>
+            <div className="rule flex-1" aria-hidden="true" />
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {FEATURES.map((f) => (
+              <li key={f.href}>
+                <Link
+                  href={f.href}
+                  prefetch={false}
+                  className="herbarium-card group flex h-full flex-col justify-between p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 sm:p-6"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                        <f.icon className="size-5" aria-hidden="true" />
+                      </span>
+                      <ArrowRight
+                        className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-4 font-serif text-lg font-medium text-foreground transition-colors group-hover:text-primary">
+                      {t(f.titleKey)}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                      {t(f.descKey)}
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-        <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-border/80 bg-secondary/45 px-5 py-3.5 text-xs sm:text-sm">
+            <Link
+              href="/herb-drug-interactions#stack-checker"
+              prefetch={false}
+              className="inline-flex min-h-10 items-center gap-1.5 font-medium text-primary hover:underline"
+            >
+              <Layers className="size-4" aria-hidden="true" />
+              {t("home.stackLinkLabel")} →
+            </Link>
+            <span className="hidden text-border sm:inline" aria-hidden="true">
+              •
+            </span>
+            <Link
+              href="/npn-checker"
+              prefetch={false}
+              className="inline-flex min-h-10 items-center gap-1.5 font-medium text-primary hover:underline"
+            >
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              {t("home.npnLinkLabel")} →
+            </Link>
+          </div>
+        </div>
+
+        {/* Popular herbs — Botanical Specimen Gallery */}
+        <div className="mt-14">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <h3 className="font-serif text-xl font-medium text-foreground">
+              {t("home.popularTitle")}
+            </h3>
+            <div className="rule hidden flex-1 sm:block" aria-hidden="true" />
+            <Link
+              href="/herbs"
+              prefetch={false}
+              className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-primary hover:underline sm:text-sm"
+            >
+              {fr ? "Explorer toutes les plantes" : "Explore all herbs"}
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
+            {POPULAR_HERBS.map((h) => {
+              const photo = HERB_PHOTOS[h.slug];
+              const herbLabel = t(h.nameKey);
+              return (
+                <li key={h.slug}>
+                  <Link
+                    href={`/herbs/${h.slug}`}
+                    prefetch={false}
+                    className="herbarium-card group flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45"
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-border/60 bg-accent">
+                      {photo ? (
+                        <Image
+                          src={photo.src}
+                          alt=""
+                          fill
+                          sizes="(max-width: 640px) 46vw, 240px"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105 dark:brightness-[0.88] dark:contrast-[1.06]"
+                        />
+                      ) : (
+                        <HerbImage
+                          name={herbLabel}
+                          className="size-full border-0 transition-transform duration-500 group-hover:scale-105"
+                        />
+                      )}
+                    </div>
+                    <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-3.5">
+                      <div className="min-w-0">
+                        <p className="font-serif text-[15px] font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+                          {herbLabel}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] italic text-muted-foreground">
+                          {h.binomial}
+                        </p>
+                      </div>
+                      <ArrowRight
+                        className="mt-1 size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          {/* Required CC BY / CC BY-SA photo attribution for local botanical plates */}
+          <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
+            {fr
+              ? "Crédits photographiques (Wikimedia Commons) : "
+              : "Botanical photograph credits (Wikimedia Commons): "}
+            {creditedPopularPhotos.map(({ herb, credit }, idx) => (
+              <span key={herb.slug}>
+                {idx > 0 ? " · " : ""}
+                {t(herb.nameKey)} —{" "}
+                {credit.commonsPage ? (
+                  <a
+                    href={credit.commonsPage}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="underline underline-offset-2 hover:text-foreground"
+                  >
+                    {credit.artist}
+                  </a>
+                ) : (
+                  credit.artist
+                )}{" "}
+                (
+                {credit.licenceUrl ? (
+                  <a
+                    href={credit.licenceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="underline underline-offset-2 hover:text-foreground"
+                  >
+                    {credit.licence}
+                  </a>
+                ) : (
+                  credit.licence
+                )}
+                )
+              </span>
+            ))}
+            .
+          </p>
+        </div>
+
+        <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
           {t("home.explainerNote")}
         </p>
       </section>

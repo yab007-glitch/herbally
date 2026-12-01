@@ -1,5 +1,5 @@
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { Sun, Sparkles } from "lucide-react";
+import { ArrowRight, Sun } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { getDailyHerb } from "@/lib/actions/herbs";
@@ -22,23 +22,23 @@ export async function DailyHerbBanner() {
     <div className="w-full">
       <Link
         href={`/herbs/${slug}`}
-        className="group flex items-center gap-4 rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/[0.03] to-teal-500/[0.03] p-4 transition-all hover:shadow-md hover:border-primary/25"
+        className="herbarium-card group flex items-center gap-4 border-l-4 border-l-primary bg-gradient-to-r from-primary/[0.06] via-card to-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 sm:p-5"
       >
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <Sun className="size-6" aria-hidden />
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+          <Sun className="size-5" aria-hidden="true" />
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium text-primary">
-            {t("herbOfTheDay")}
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow text-primary">{t("herbOfTheDay")}</p>
+          <p className="mt-0.5 font-serif text-lg font-medium text-foreground transition-colors group-hover:text-primary">
+            {name}
           </p>
-          <p className="font-semibold text-foreground">{name}</p>
-          <p className="text-xs text-muted-foreground line-clamp-2">
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground line-clamp-2">
             {benefit}
           </p>
         </div>
-        <Sparkles
-          className="size-4 text-primary opacity-0 transition-opacity group-hover:opacity-100 shrink-0"
-          aria-hidden
+        <ArrowRight
+          className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+          aria-hidden="true"
         />
       </Link>
     </div>

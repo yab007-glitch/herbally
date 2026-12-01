@@ -44,19 +44,22 @@ export function ChatComposer({
 
   return (
     <>
-      <div className="shrink-0 border-t border-border/50 px-4 py-1.5 text-center">
-        <p className="text-[10px] text-muted-foreground">
-          <AlertCircle className="inline size-2.5 -mt-0.5 mr-1" />
+      <div className="shrink-0 border-t border-border/60 bg-secondary/30 px-4 py-2 text-center">
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <AlertCircle
+            className="mr-1 -mt-0.5 inline size-3 text-primary"
+            aria-hidden="true"
+          />
           {t("pharmacist.disclaimer")} {t("common.citationsDisclaimer")} · Do
           not enter personal identifiers (relayed without name/email to Ollama
           Cloud).
         </p>
       </div>
 
-      <div className="shrink-0 border-t border-border/50 px-4 py-3">
+      <div className="shrink-0 border-t border-border/60 bg-card px-4 py-3.5">
         <form
           onSubmit={onSubmit}
-          className="flex items-end gap-2 mx-auto max-w-2xl"
+          className="mx-auto flex max-w-2xl items-end gap-2.5"
         >
           <div className="relative flex-1">
             <textarea
@@ -65,7 +68,7 @@ export function ChatComposer({
               onChange={(e) => onInputChange(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder={t("pharmacist.placeholder")}
-              className="w-full resize-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 transition-colors"
+              className="scrollbar-hide block min-h-11 w-full resize-none overflow-y-auto rounded-xl border border-input bg-background px-4 py-2.5 text-sm leading-6 text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               rows={1}
               disabled={isLoading || isRestoring || isDeleting}
               aria-label={t("common.chatInputlabel")}
@@ -75,7 +78,7 @@ export function ChatComposer({
             <button
               type="button"
               onClick={onStop}
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive/15 text-destructive transition-colors hover:bg-destructive/25"
               aria-label={t("common.stopGeneratingLabel")}
             >
               <div className="size-3 rounded-sm bg-destructive" />
@@ -84,10 +87,10 @@ export function ChatComposer({
             <button
               type="submit"
               disabled={!input.trim() || isRestoring || isDeleting}
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-30 transition-all"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs transition-all hover:bg-primary/90 disabled:opacity-45"
               aria-label={t("common.sendMessageLabel")}
             >
-              <Send className="size-4" />
+              <Send className="size-4" aria-hidden="true" />
             </button>
           )}
         </form>

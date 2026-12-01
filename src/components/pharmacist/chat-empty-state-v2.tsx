@@ -40,20 +40,20 @@ export function ChatEmptyStateV2({ onSendMessage }: ChatEmptyStateV2Props) {
   ] as const;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-start gap-2.5">
-        <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <Leaf className="size-4" />
+    <div className="flex flex-col gap-5 py-2 sm:py-4">
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+          <Leaf className="size-4" aria-hidden="true" />
         </div>
-        <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-muted/60 px-4 py-3 text-sm leading-relaxed text-foreground">
+        <div className="max-w-[88%] rounded-2xl rounded-tl-sm border border-border/70 bg-secondary/50 px-4 py-3.5 text-sm leading-relaxed text-foreground">
           <p>{t("herbalistPage.greeting.intro")}</p>
-          <p className="mt-2 font-medium">
+          <p className="mt-2 font-medium text-foreground">
             {t("herbalistPage.greeting.question")}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 pl-10">
+      <div className="flex flex-wrap gap-2 pl-12">
         {quickReplies.map((key) => (
           <Button
             key={key}
@@ -62,31 +62,31 @@ export function ChatEmptyStateV2({ onSendMessage }: ChatEmptyStateV2Props) {
             onClick={() =>
               onSendMessage(t(`herbalistPage.greeting.${key}Prompt`))
             }
-            className="h-auto rounded-full px-3 py-1.5 text-xs font-normal"
+            className="min-h-10 rounded-full border-border/80 bg-card px-4 py-2 text-xs font-medium text-foreground hover:border-primary/50 hover:bg-accent hover:text-primary"
           >
             {t(`herbalistPage.greeting.${key}`)}
           </Button>
         ))}
       </div>
 
-      <p className="pl-10 text-xs text-muted-foreground">
+      <p className="pl-12 text-xs text-muted-foreground">
         <Link
           href="/herbs"
-          className="underline underline-offset-2 hover:text-foreground"
+          className="underline underline-offset-4 hover:text-primary"
         >
           {t("herbalistPage.browseHerbs")}
         </Link>
         {" · "}
         <Link
           href="/calculator"
-          className="underline underline-offset-2 hover:text-foreground"
+          className="underline underline-offset-4 hover:text-primary"
         >
           {t("nav.calculator")}
         </Link>
         {" · "}
         <Link
           href="/herb-drug-interactions"
-          className="underline underline-offset-2 hover:text-foreground"
+          className="underline underline-offset-4 hover:text-primary"
         >
           {t("herbalistPage.learnInteractions")}
         </Link>

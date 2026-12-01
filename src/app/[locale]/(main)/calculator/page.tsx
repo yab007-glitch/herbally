@@ -14,6 +14,7 @@ import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider";
 import { parseProvenance, isVerified } from "@/lib/types/provenance";
+import { ChevronDown } from "lucide-react";
 import { ContinueExploring } from "@/components/shared/continue-exploring";
 
 export const generateMetadata = () =>
@@ -162,14 +163,19 @@ export default async function CalculatorPage({
             },
           ]}
         />
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <header className="space-y-2">
+          <p className="eyebrow">
+            {locale === "fr"
+              ? "Posologie adulte · 18+"
+              : "Adult reference · 18+"}
+          </p>
+          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("calculator.title")}
           </h1>
-          <p className="mt-2 text-muted-foreground">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {t("calculator.subtitle")}
           </p>
-        </div>
+        </header>
         {blockedDangerousSlug ? (
           <div className="space-y-4">
             <DangerousHerbBanner
@@ -192,19 +198,26 @@ export default async function CalculatorPage({
           <DoseCalculatorForm prefill={prefill} />
         )}
         <section aria-labelledby="calculator-faq-heading" className="pt-4">
-          <h2
-            id="calculator-faq-heading"
-            className="mb-3 text-xl font-semibold text-foreground"
-          >
-            {t("calculator.faq.heading")}
-          </h2>
-          <div className="divide-y rounded-2xl border">
+          <div className="mb-4 flex items-center gap-3">
+            <h2
+              id="calculator-faq-heading"
+              className="font-serif text-xl font-medium text-foreground"
+            >
+              {t("calculator.faq.heading")}
+            </h2>
+            <div className="rule flex-1" aria-hidden="true" />
+          </div>
+          <div className="herbarium-card divide-y divide-border/70 overflow-hidden">
             {(["1", "2", "3"] as const).map((n) => (
-              <details key={n} className="px-4 py-3">
-                <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground">
-                  {t(`calculator.faq.q${n}`)}
+              <details key={n} className="group px-5 py-3.5">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                  <span>{t(`calculator.faq.q${n}`)}</span>
+                  <ChevronDown
+                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 group-open:text-primary"
+                    aria-hidden="true"
+                  />
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 pb-1 text-sm leading-relaxed text-muted-foreground">
                   {t(`calculator.faq.a${n}`)}
                 </p>
               </details>

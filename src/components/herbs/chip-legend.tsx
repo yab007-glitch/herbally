@@ -71,13 +71,13 @@ export function ChipLegend({
   return (
     <details
       open={defaultOpen}
-      className={`group rounded-lg border border-border bg-card ${className ?? ""}`}
+      className={`herbarium-card group overflow-hidden ${className ?? ""}`}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm text-foreground [&::-webkit-details-marker]:hidden">
-        <Info className="size-3.5 text-muted-foreground" aria-hidden="true" />
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
+        <Info className="size-4 text-primary" aria-hidden="true" />
         {t("title")}
         <ChevronDown
-          className="ml-auto size-3.5 text-muted-foreground transition-transform group-open:rotate-180"
+          className="ml-auto size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180 group-open:text-primary"
           aria-hidden="true"
         />
       </summary>

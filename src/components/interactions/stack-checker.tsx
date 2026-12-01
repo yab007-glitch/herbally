@@ -604,15 +604,15 @@ export function StackChecker() {
   return (
     <section
       id="stack-checker"
-      className="print-sheet scroll-mt-24 rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className="print-sheet herbarium-card scroll-mt-24 p-5 sm:p-6"
     >
       <div className="no-print flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-primary">
+          <div className="eyebrow inline-flex items-center gap-1.5 text-primary">
             <Layers className="size-4" aria-hidden="true" />
             <span>{t("eyebrow")}</span>
           </div>
-          <h2 className="mt-1 text-xl font-semibold text-foreground sm:text-2xl">
+          <h2 className="mt-1.5 font-serif text-xl font-medium text-foreground sm:text-2xl">
             {t("title")}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
@@ -678,7 +678,7 @@ export function StackChecker() {
       {/* Inputs */}
       <div className="no-print mt-3 grid gap-5 md:grid-cols-2">
         {/* Herbs column */}
-        <div className="rounded-xl border border-border/80 bg-background/60 p-4">
+        <div className="rounded-xl border border-border/80 bg-secondary/35 p-4">
           <label
             htmlFor="stack-herb-input"
             className="text-sm font-medium text-foreground"
@@ -744,7 +744,7 @@ export function StackChecker() {
                       onClick={() =>
                         addTerm(qh, herbs, setHerbs, () => setHerbDraft(""))
                       }
-                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed border-primary/40 bg-primary/5 px-3 py-2 text-[11px] font-medium text-foreground transition-colors hover:border-primary"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-primary/30 bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary"
                     >
                       <Plus
                         className="size-3 text-primary"
@@ -790,7 +790,7 @@ export function StackChecker() {
         </div>
 
         {/* Medications column */}
-        <div className="rounded-xl border border-border/80 bg-background/60 p-4">
+        <div className="rounded-xl border border-border/80 bg-secondary/35 p-4">
           <label
             htmlFor="stack-drug-input"
             className="text-sm font-medium text-foreground"
@@ -950,7 +950,7 @@ export function StackChecker() {
                       onClick={() =>
                         addTerm(qd, drugs, setDrugs, () => setDrugDraft(""))
                       }
-                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed border-sky-600/40 bg-sky-500/5 px-3 py-2 text-[11px] font-medium text-foreground transition-colors hover:border-sky-600"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-sky-600/30 bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition-colors hover:border-sky-600 hover:bg-sky-500/10 dark:border-sky-400/35"
                     >
                       <Plus
                         className="size-3 text-sky-700 dark:text-sky-400"

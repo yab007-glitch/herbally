@@ -236,8 +236,8 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             {/* Adult-only notice — shown before any field is filled, so the
                 under-18 block is never a surprise after the user has done
                 the work. The calculator refuses anyone under 18. */}
-            <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
-              <p className="text-sm font-medium text-foreground">
+            <div className="rounded-xl border border-primary/25 border-l-4 border-l-primary bg-primary/5 p-4">
+              <p className="text-sm font-medium leading-relaxed text-foreground">
                 {t("calculatorForm.adultOnlyNotice")}
               </p>
             </div>
@@ -457,16 +457,6 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
               </p>
             </div>
 
-            {/* Adult Reference Scope (replaces legacy weight/age scaling radios) */}
-            <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
-              <div className="font-medium text-foreground">
-                {t("calculatorForm.adultReferenceTitle")}
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("calculatorForm.adultReferenceDesc")}
-              </p>
-            </div>
-
             {/* Error */}
             {error && (
               <div
@@ -677,10 +667,12 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             </CardContent>
           </Card>
         ) : (
-          <Card>
+          <Card className="border-dashed border-border">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <Calculator className="mb-3 size-10 text-muted-foreground/40" />
-              <p className="text-sm font-medium text-muted-foreground">
+              <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+                <Calculator className="size-6" aria-hidden="true" />
+              </span>
+              <p className="max-w-xs text-sm font-medium leading-relaxed text-muted-foreground">
                 {t("calculatorForm.enterDetailsPrompt")}
               </p>
             </CardContent>
@@ -690,13 +682,15 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
         {/* Formula Info */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">
+            <CardTitle className="font-serif text-base font-medium">
               {t("calculatorForm.adultReferenceTitle")}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
-            <p>{t("calculatorForm.adultReferenceDesc")}</p>
-            <p className="font-mono text-xs">
+          <CardContent className="space-y-3 text-sm text-muted-foreground">
+            <p className="leading-relaxed">
+              {t("calculatorForm.adultReferenceDesc")}
+            </p>
+            <p className="rounded-lg border border-border/70 bg-secondary/50 px-3 py-2 font-mono text-[11px] leading-relaxed text-foreground">
               {DOSAGE_FORMULAS.adult_reference.formula}
             </p>
             <Badge variant="secondary">

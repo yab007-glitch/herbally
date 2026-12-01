@@ -89,22 +89,19 @@ export function NccihSummary({
 
   return (
     <section className="container mx-auto px-4 py-8" aria-labelledby={id}>
-      <div className="mx-auto max-w-4xl rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
-        <div className="mb-4 flex items-center gap-2">
-          <BookOpen
-            className="h-5 w-5 text-emerald-700 dark:text-emerald-400"
-            aria-hidden="true"
-          />
+      <div className="herbarium-card mx-auto max-w-4xl p-6">
+        <div className="mb-4 flex items-center gap-2.5">
+          <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" />
           <h2
             id={id}
-            className="text-xl font-semibold text-neutral-900 dark:text-neutral-100"
+            className="font-serif text-xl font-medium text-foreground"
           >
             {heading ?? `What the NIH says about ${title}`}
           </h2>
         </div>
 
         {notice && (
-          <p className="mb-5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <p className="mb-5 rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-sm leading-relaxed text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
             {notice}
           </p>
         )}
@@ -114,20 +111,20 @@ export function NccihSummary({
             <>
               {background.length > 0 && (
                 <div className="mb-5">
-                  <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                  <h3 className="eyebrow mb-2 text-muted-foreground">
                     {claimsHeading}
                   </h3>
                   {renderAs === "prose" ? (
                     <div
                       lang={verbatimNote ? "en" : undefined}
-                      className="text-neutral-700 dark:text-neutral-300"
+                      className="text-foreground/90"
                     >
                       {background.map((line, i) => {
                         const previous = background[i - 1]?.section;
                         return (
                           <div key={i} className="mb-4">
                             {line.section && line.section !== previous && (
-                              <h4 className="mb-1 text-sm font-semibold text-neutral-600 dark:text-neutral-400">
+                              <h4 className="mb-1 text-sm font-semibold text-foreground">
                                 {line.section}
                               </h4>
                             )}
@@ -139,7 +136,7 @@ export function NccihSummary({
                   ) : (
                     <ul
                       lang={verbatimNote ? "en" : undefined}
-                      className="list-disc space-y-2 pl-5 text-neutral-700 dark:text-neutral-300"
+                      className="list-disc space-y-2 pl-5 leading-relaxed text-foreground/90"
                     >
                       {background.map((line, i) => (
                         <li key={i}>{line.text}</li>
@@ -151,13 +148,16 @@ export function NccihSummary({
 
               {safetyNotes.length > 0 && (
                 <div className="mb-5">
-                  <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-                    <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                  <h3 className="eyebrow mb-2 flex items-center gap-1.5 text-muted-foreground">
+                    <ShieldAlert
+                      className="h-4 w-4 text-primary"
+                      aria-hidden="true"
+                    />
                     {safetyHeading}
                   </h3>
                   <ul
                     lang={verbatimNote ? "en" : undefined}
-                    className="list-disc space-y-2 pl-5 text-neutral-700 dark:text-neutral-300"
+                    className="list-disc space-y-2 pl-5 leading-relaxed text-foreground/90"
                   >
                     {safetyNotes.map((line, i) => (
                       <li key={i}>{line}</li>
@@ -174,28 +174,28 @@ export function NccihSummary({
           return (
             <>
               {verbatimNote && (
-                <p className="mb-3 rounded-lg bg-neutral-100 px-3 py-2 text-xs leading-relaxed text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                <p className="mb-3 rounded-lg bg-secondary/55 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
                   {verbatimNote}
                 </p>
               )}
-              <details className="mb-5 rounded-lg border border-neutral-200 dark:border-neutral-800">
-                <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              <details className="mb-5 rounded-xl border border-border/80 bg-secondary/25">
+                <summary className="cursor-pointer px-3.5 py-2.5 text-sm font-medium text-foreground">
                   {collapseSummary ?? expandLabel}
                 </summary>
-                <div className="px-3 pb-1">{lists}</div>
+                <div className="px-3.5 pb-1">{lists}</div>
               </details>
             </>
           );
         })()}
 
-        <p className="border-t border-neutral-200 pt-4 text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+        <p className="border-t border-border/70 pt-4 text-sm text-muted-foreground">
           {reproducedLabel}{" "}
           {url ? (
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex items-center gap-1 text-emerald-700 underline hover:text-emerald-800 dark:text-emerald-400"
+              className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4 hover:text-primary/80"
             >
               {sourceLabel}
               <ExternalLink className="h-3 w-3" aria-hidden="true" />

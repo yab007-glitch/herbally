@@ -157,30 +157,30 @@ export default async function MedicationsIndexPage() {
       />
 
       <header className="space-y-3">
-        <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-primary">
+        <p className="eyebrow inline-flex items-center gap-1.5 text-primary">
           <StaticPillIcon className="size-4" />
           <span>
             {fr
               ? "Recherche inverse par médicament"
               : "Reverse Medication Lookup"}
           </span>
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        </p>
+        <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {title}
         </h1>
-        <p className="max-w-2xl text-base text-muted-foreground">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {description}
         </p>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-2.5 py-1 font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200">
-            <StaticShieldCheckIcon className="size-3.5 text-slate-600 dark:text-slate-400" />
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1 font-medium text-foreground">
+            <StaticShieldCheckIcon className="size-3.5 text-primary" />
             <span>
               {fr
                 ? "Compilation éditoriale : Yasser Bheekun — MLT, OPTMQ · CSMLS (non une validation clinique)"
                 : "Editorial compilation: Yasser Bheekun — MLT, OPTMQ · CSMLS (not clinical sign-off)"}
             </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 font-medium text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 font-medium text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
             {fr
               ? "Validation par clinicien indépendant : en attente"
               : "Independent licensed clinician sign-off: Pending"}
@@ -188,32 +188,32 @@ export default async function MedicationsIndexPage() {
         </div>
       </header>
 
-      <dl className="grid grid-cols-1 gap-3 rounded-2xl border bg-muted/30 p-4 sm:grid-cols-3">
-        <div>
+      <dl className="herbarium-card grid grid-cols-1 gap-4 p-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-border/70">
+        <div className="sm:pr-5">
           <dt className="text-xs font-medium text-muted-foreground">
             {fr
               ? "Médicaments et classes couverts"
               : "Medications & drug classes"}
           </dt>
-          <dd className="mt-1 text-2xl font-bold text-foreground">
+          <dd className="mt-1 font-serif text-3xl font-medium tabular-nums text-foreground">
             {medications.length}
           </dd>
         </div>
-        <div>
+        <div className="sm:px-5">
           <dt className="text-xs font-medium text-muted-foreground">
             {fr ? "Associations documentées" : "Documented herb–drug pairs"}
           </dt>
-          <dd className="mt-1 text-2xl font-bold text-foreground">
+          <dd className="mt-1 font-serif text-3xl font-medium tabular-nums text-primary">
             {totalPairs}
           </dd>
         </div>
-        <div>
+        <div className="sm:pl-5">
           <dt className="text-xs font-medium text-muted-foreground">
             {fr
               ? "Avec alerte grave ou contre-indication"
               : "With severe or contraindicated alerts"}
           </dt>
-          <dd className="mt-1 text-2xl font-bold text-foreground">
+          <dd className="mt-1 font-serif text-3xl font-medium tabular-nums text-foreground">
             {criticalCount}
           </dd>
         </div>
@@ -262,9 +262,9 @@ export default async function MedicationsIndexPage() {
         />
       </Suspense>
 
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center">
+      <section className="herbarium-card flex flex-col justify-between gap-4 border-l-4 border-l-primary p-5 sm:flex-row sm:items-center sm:p-6">
         <div>
-          <h2 className="text-base font-semibold text-foreground">
+          <h2 className="font-serif text-lg font-medium text-foreground">
             {fr
               ? "Vous prenez plusieurs plantes et plusieurs médicaments ?"
               : "Taking multiple herbs alongside your prescriptions?"}

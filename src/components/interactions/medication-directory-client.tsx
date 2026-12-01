@@ -18,12 +18,19 @@ const SEVERITY_ORDER: InteractionSeverity[] = [
 
 const SEVERITY_BADGE: Record<InteractionSeverity, string> = {
   contraindicated:
-    "border-red-300 bg-red-100 text-red-900 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200",
+    "border-red-300 bg-red-100 text-red-950 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200",
   severe:
-    "border-red-200 bg-red-50 text-red-800 dark:border-red-800/70 dark:bg-red-950/40 dark:text-red-300",
+    "border-red-200 bg-red-50 text-red-900 dark:border-red-800/70 dark:bg-red-950/40 dark:text-red-200",
   moderate:
-    "border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800/70 dark:bg-orange-950/40 dark:text-orange-300",
-  mild: "border-yellow-200 bg-yellow-50 text-yellow-800 dark:border-yellow-800/70 dark:bg-yellow-950/40 dark:text-yellow-300",
+    "border-orange-200 bg-orange-50 text-orange-900 dark:border-orange-800/70 dark:bg-orange-950/40 dark:text-orange-200",
+  mild: "border-yellow-200 bg-yellow-50 text-yellow-900 dark:border-yellow-800/70 dark:bg-yellow-950/40 dark:text-yellow-200",
+};
+
+const SEVERITY_TOP_STRIPE: Record<InteractionSeverity, string> = {
+  contraindicated: "border-t-red-700/80 dark:border-t-red-500/75",
+  severe: "border-t-red-500/70 dark:border-t-red-400/65",
+  moderate: "border-t-amber-500/70 dark:border-t-amber-400/65",
+  mild: "border-t-border",
 };
 
 function severityLabel(severity: InteractionSeverity, fr: boolean): string {
@@ -145,120 +152,127 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              fr
-                ? "Filtrer par médicament ou plante (ex. warfarine, metformine)..."
-                : "Filter by medication or herb (e.g. warfarin, metformin)..."
-            }
-            aria-label={fr ? "Filtrer les médicaments" : "Filter medications"}
-            className="h-11 w-full rounded-lg border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 focus:outline-none"
-          />
-        </div>
+      <div className="herbarium-card space-y-3.5 p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                fr
+                  ? "Filtrer par médicament ou plante (ex. warfarine, metformine)..."
+                  : "Filter by medication or herb (e.g. warfarin, metformin)..."
+              }
+              aria-label={fr ? "Filtrer les médicaments" : "Filter medications"}
+              className="h-11 w-full rounded-lg border border-input bg-background pr-3 pl-10 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            />
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSortBy(sortBy === "count" ? "az" : "count")}
-            className="inline-flex min-h-11 items-center rounded-lg border px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            {sortBy === "count"
-              ? fr
-                ? "Tri : Plus d'interactions"
-                : "Sort: Most herbs"
-              : fr
-                ? "Tri : A–Z"
-                : "Sort: A–Z"}
-          </button>
-        </div>
-      </div>
-
-      <div
-        className="flex flex-wrap items-center gap-2"
-        role="group"
-        aria-label={fr ? "Filtrer par gravité" : "Filter by severity"}
-      >
-        <button
-          type="button"
-          onClick={() => setSeverityFilter("all")}
-          className={cn(
-            "inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
-            severityFilter === "all"
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-background text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {fr ? `Tous (${medications.length})` : `All (${medications.length})`}
-        </button>
-        {SEVERITY_ORDER.map((sev) => {
-          const count = medications.filter(
-            (m) => m.highestSeverity === sev
-          ).length;
-          if (count === 0) return null;
-          return (
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={sev}
               type="button"
-              onClick={() => setSeverityFilter(sev)}
-              className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
-                severityFilter === sev
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : cn("hover:opacity-80", SEVERITY_BADGE[sev])
-              )}
+              onClick={() => setSortBy(sortBy === "count" ? "az" : "count")}
+              className="inline-flex min-h-11 items-center rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
             >
-              {severityLabel(sev, fr)} ({count})
+              {sortBy === "count"
+                ? fr
+                  ? "Tri : Plus d'interactions"
+                  : "Sort: Most herbs"
+                : fr
+                  ? "Tri : A–Z"
+                  : "Sort: A–Z"}
             </button>
-          );
-        })}
-        <span className="mx-1 text-border" aria-hidden="true">
-          |
-        </span>
-        {(["all", "molecule", "class"] as const).map((sc) => (
+          </div>
+        </div>
+
+        <div
+          className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3.5"
+          role="group"
+          aria-label={fr ? "Filtrer par gravité" : "Filter by severity"}
+        >
           <button
-            key={sc}
             type="button"
-            onClick={() => setScopeFilter(sc)}
+            onClick={() => setSeverityFilter("all")}
             className={cn(
-              "inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
-              scopeFilter === sc
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-background text-muted-foreground hover:text-foreground"
+              "inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+              severityFilter === "all"
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
             )}
           >
-            {sc === "all"
-              ? fr
-                ? "Molécules + classes"
-                : "Molecules + classes"
-              : sc === "molecule"
-                ? fr
-                  ? "Molécule précise"
-                  : "Single molecule"
-                : fr
-                  ? "Classe thérapeutique"
-                  : "Drug class"}
+            {fr
+              ? `Tous (${medications.length})`
+              : `All (${medications.length})`}
           </button>
-        ))}
+          {SEVERITY_ORDER.map((sev) => {
+            const count = medications.filter(
+              (m) => m.highestSeverity === sev
+            ).length;
+            if (count === 0) return null;
+            return (
+              <button
+                key={sev}
+                type="button"
+                onClick={() => setSeverityFilter(sev)}
+                className={cn(
+                  "inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                  severityFilter === sev
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : cn("hover:opacity-85", SEVERITY_BADGE[sev])
+                )}
+              >
+                {severityLabel(sev, fr)} ({count})
+              </button>
+            );
+          })}
+          <span
+            className="mx-1 hidden text-border sm:inline"
+            aria-hidden="true"
+          >
+            |
+          </span>
+          {(["all", "molecule", "class"] as const).map((sc) => (
+            <button
+              key={sc}
+              type="button"
+              onClick={() => setScopeFilter(sc)}
+              className={cn(
+                "inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                scopeFilter === sc
+                  ? "border-primary/50 bg-primary/12 text-primary"
+                  : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              )}
+            >
+              {sc === "all"
+                ? fr
+                  ? "Molécules + classes"
+                  : "Molecules + classes"
+                : sc === "molecule"
+                  ? fr
+                    ? "Molécule précise"
+                    : "Single molecule"
+                  : fr
+                    ? "Classe thérapeutique"
+                    : "Drug class"}
+            </button>
+          ))}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
           {fr
             ? "Aucun médicament ne correspond à ce filtre."
             : "No medications match this filter."}
         </div>
       ) : (
         <>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visibleMedications.map((med, idx) => {
               const highestCount =
                 med.countsBySeverity?.[med.highestSeverity] ??
@@ -279,62 +293,67 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
                       fr ? "fr" : "en"
                     )}
                     prefetch={false}
-                    className="group flex h-full flex-col justify-between rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/30"
+                    className={cn(
+                      "herbarium-card group flex h-full flex-col justify-between border-t-2 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 sm:p-5",
+                      SEVERITY_TOP_STRIPE[med.highestSeverity]
+                    )}
                   >
-                    <div className="min-w-0 space-y-2">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h2 className="min-w-0 text-base font-semibold text-foreground group-hover:text-primary">
+                    <div className="min-w-0 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="min-w-0 font-serif text-lg font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
                           {med.drugName}
                         </h2>
                         <span
                           className={cn(
-                            "inline-flex max-w-full flex-wrap items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+                            "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
                             SEVERITY_BADGE[med.highestSeverity]
                           )}
                         >
                           <ShieldAlert className="size-3" aria-hidden="true" />
                           {isMixed
                             ? fr
-                              ? `Jusqu'à ${severityLabel(med.highestSeverity, fr)} (plus élevé — pas tous les cas)`
-                              : `Up to ${severityLabel(med.highestSeverity, fr)} (highest recorded — not all records)`
+                              ? `Jusqu'à ${severityLabel(med.highestSeverity, fr)}`
+                              : `Up to ${severityLabel(med.highestSeverity, fr)}`
                             : severityLabel(med.highestSeverity, fr)}
                         </span>
                       </div>
 
                       <div className="space-y-1 text-xs text-muted-foreground">
-                        <p className="font-medium text-foreground/90">
+                        <p className="font-medium text-foreground">
                           {fr
-                            ? `Gravité max. enregistrée : ${severityLabel(med.highestSeverity, fr)} · ${med.totalInteractions} fiche${med.totalInteractions > 1 ? "s" : ""}`
-                            : `Highest recorded severity: ${severityLabel(med.highestSeverity, fr)} · ${med.totalInteractions} total record${med.totalInteractions === 1 ? "" : "s"}`}
+                            ? `Gravité max. : ${severityLabel(med.highestSeverity, fr)}${isMixed ? " (pas tous les cas)" : ""} · ${med.totalInteractions} fiche${med.totalInteractions > 1 ? "s" : ""}`
+                            : `Highest recorded: ${severityLabel(med.highestSeverity, fr)}${isMixed ? " (not all records)" : ""} · ${med.totalInteractions} record${med.totalInteractions === 1 ? "" : "s"}`}
                         </p>
                         {breakdown && (
                           <p className="text-[11px] text-muted-foreground">
                             {breakdown}
                           </p>
                         )}
-                        {med.publishedCount === 0 && (
-                          <span className="inline-block rounded-md border border-amber-300/70 bg-amber-50/70 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200">
-                            {fr
-                              ? "En attente de révision clinique"
-                              : "Awaiting clinical review"}
+                        <div className="flex flex-wrap gap-1.5 pt-0.5">
+                          {med.publishedCount === 0 && (
+                            <span className="inline-block rounded-md border border-amber-300/80 bg-amber-50/80 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200">
+                              {fr
+                                ? "En attente de révision clinique"
+                                : "Awaiting clinical review"}
+                            </span>
+                          )}
+                          <span className="inline-block rounded-md border border-border/80 bg-secondary/50 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                            {classifyMedicationScope(med.enDrugName) === "class"
+                              ? fr
+                                ? "Classe thérapeutique"
+                                : "Drug class"
+                              : fr
+                                ? "Molécule précise"
+                                : "Single molecule"}
                           </span>
-                        )}
-                        <span className="ml-1 inline-block rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                          {classifyMedicationScope(med.enDrugName) === "class"
-                            ? fr
-                              ? "Classe thérapeutique"
-                              : "Drug class"
-                            : fr
-                              ? "Molécule précise"
-                              : "Single molecule"}
-                        </span>
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {med.sampleHerbs.slice(0, 4).map((h) => (
                           <span
                             key={h.slug}
-                            className="rounded-md bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                            className="rounded-full border border-border/60 bg-secondary/45 px-2.5 py-0.5 text-[11px] text-foreground"
                           >
                             {h.name}
                           </span>
@@ -342,14 +361,14 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t pt-2.5 text-xs font-medium text-primary">
+                    <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-medium text-primary">
                       <span>
                         {fr
                           ? "Voir les plantes concernées"
                           : "View interacting herbs"}
                       </span>
                       <ArrowRight
-                        className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
                     </div>

@@ -250,14 +250,17 @@ export default async function HerbsPage({
         />
 
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <header className="mb-7 space-y-2">
+          <p className="eyebrow">
+            {locale === "fr" ? "Herbier & monographies" : "Botanical herbarium"}
+          </p>
+          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("herbs.title")}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {t("herbs.subtitle")}
           </p>
-        </div>
+        </header>
 
         {/* Search. SmartSearch reads `useSearchParams()`, which needs an ancestor
           Suspense boundary during prerendering. The boundary used to come from
@@ -286,32 +289,12 @@ export default async function HerbsPage({
           </div>
         )}
 
-        {/* Categories — search AND category combine: a category pill keeps
-          the current search (and sort) and only resets the page. */}
-        <div className="mb-6 flex flex-wrap gap-2">
-          <Link
-            href={buildHerbListUrl({
-              q: query || undefined,
-              sort: sort === "evidence" ? sort : undefined,
-              evidence,
-              review,
-              anchor: null,
-            })}
-            className="inline-flex min-h-11 items-center"
-          >
-            <Badge
-              variant={!category ? "default" : "outline"}
-              className="min-h-11 cursor-pointer px-3.5"
-            >
-              {t("herbs.all")}
-            </Badge>
-          </Link>
-          {categories.slice(0, 8).map((cat: { slug: string; name: string }) => (
+        {/* Categories & filters grouped inside a calm archival toolbar */}
+        <div className="mb-6 space-y-3 rounded-2xl border border-border/75 bg-secondary/30 p-4">
+          <div className="flex flex-wrap gap-2">
             <Link
-              key={cat.slug}
               href={buildHerbListUrl({
                 q: query || undefined,
-                category: cat.slug,
                 sort: sort === "evidence" ? sort : undefined,
                 evidence,
                 review,
@@ -320,122 +303,171 @@ export default async function HerbsPage({
               className="inline-flex min-h-11 items-center"
             >
               <Badge
-                variant={category === cat.slug ? "default" : "outline"}
-                className="min-h-11 cursor-pointer px-3.5"
+                variant={!category ? "default" : "outline"}
+                className={
+                  !category
+                    ? "min-h-10 cursor-pointer px-3.5"
+                    : "min-h-10 cursor-pointer bg-card px-3.5 hover:border-primary/50"
+                }
               >
-                {cat.name}
+                {t("herbs.all")}
               </Badge>
             </Link>
-          ))}
-        </div>
+            {categories
+              .slice(0, 8)
+              .map((cat: { slug: string; name: string }) => (
+                <Link
+                  key={cat.slug}
+                  href={buildHerbListUrl({
+                    q: query || undefined,
+                    category: cat.slug,
+                    sort: sort === "evidence" ? sort : undefined,
+                    evidence,
+                    review,
+                    anchor: null,
+                  })}
+                  className="inline-flex min-h-11 items-center"
+                >
+                  <Badge
+                    variant={category === cat.slug ? "default" : "outline"}
+                    className={
+                      category === cat.slug
+                        ? "min-h-10 cursor-pointer px-3.5"
+                        : "min-h-10 cursor-pointer bg-card px-3.5 hover:border-primary/50"
+                    }
+                  >
+                    {cat.name}
+                  </Badge>
+                </Link>
+              ))}
+          </div>
 
-        {/* Sort & clinical evidence filter */}
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">
-            {t("herbs.sortLabel")}:
-          </span>
-          <Link
-            href={buildHerbListUrl({
-              q: query || undefined,
-              category: category || undefined,
-              evidence,
-              review,
-              anchor: null,
-            })}
-            className="inline-flex min-h-11 items-center"
-          >
-            <Badge
-              variant={sort === "name" ? "default" : "outline"}
-              className="min-h-11 cursor-pointer px-3"
-            >
-              {t("herbs.sortName")}
-            </Badge>
-          </Link>
-          <Link
-            href={buildHerbListUrl({
-              q: query || undefined,
-              category: category || undefined,
-              sort: "evidence",
-              evidence,
-              review,
-              anchor: null,
-            })}
-            className="inline-flex min-h-11 items-center"
-          >
-            <Badge
-              variant={sort === "evidence" ? "default" : "outline"}
-              className="min-h-11 cursor-pointer px-3"
-            >
-              {t("herbs.sortEvidence")}
-            </Badge>
-          </Link>
-          <Link
-            href={buildHerbListUrl({
-              q: query || undefined,
-              category: category || undefined,
-              sort: sort === "evidence" ? sort : undefined,
-              evidence: evidence === "clinical" ? undefined : "clinical",
-              review,
-              anchor: null,
-            })}
-            className="inline-flex min-h-11 items-center"
-          >
-            <Badge
-              variant={evidence === "clinical" ? "default" : "outline"}
-              className="min-h-11 cursor-pointer px-3"
-            >
-              {locale === "fr"
-                ? "Preuves cliniques (A–C)"
-                : "Clinical evidence (A–C)"}
-            </Badge>
-          </Link>
-          <span className="mx-1 text-border" aria-hidden="true">
-            |
-          </span>
-          {(
-            [
-              {
-                key: "source_checked",
-                en: "Source-checked",
-                fr: "Sources vérifiées",
-              },
-              {
-                key: "clinically_reviewed",
-                en: "Clinician-signed",
-                fr: "Révisé par clinicien",
-              },
-              {
-                key: "needs_review",
-                en: "Needs re-review",
-                fr: "À réviser",
-              },
-              {
-                key: "ai_generated",
-                en: "AI-generated draft",
-                fr: "Ébauche IA",
-              },
-            ] as const
-          ).map((item) => (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
+            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t("herbs.sortLabel")}:
+            </span>
             <Link
-              key={item.key}
               href={buildHerbListUrl({
                 q: query || undefined,
                 category: category || undefined,
-                sort: sort === "evidence" ? sort : undefined,
                 evidence,
-                review: review === item.key ? undefined : item.key,
+                review,
                 anchor: null,
               })}
               className="inline-flex min-h-11 items-center"
             >
               <Badge
-                variant={review === item.key ? "default" : "outline"}
-                className="min-h-11 cursor-pointer px-3"
+                variant={sort === "name" ? "default" : "outline"}
+                className={
+                  sort === "name"
+                    ? "min-h-10 cursor-pointer px-3"
+                    : "min-h-10 cursor-pointer bg-card px-3 hover:border-primary/50"
+                }
               >
-                {locale === "fr" ? item.fr : item.en}
+                {t("herbs.sortName")}
               </Badge>
             </Link>
-          ))}
+            <Link
+              href={buildHerbListUrl({
+                q: query || undefined,
+                category: category || undefined,
+                sort: "evidence",
+                evidence,
+                review,
+                anchor: null,
+              })}
+              className="inline-flex min-h-11 items-center"
+            >
+              <Badge
+                variant={sort === "evidence" ? "default" : "outline"}
+                className={
+                  sort === "evidence"
+                    ? "min-h-10 cursor-pointer px-3"
+                    : "min-h-10 cursor-pointer bg-card px-3 hover:border-primary/50"
+                }
+              >
+                {t("herbs.sortEvidence")}
+              </Badge>
+            </Link>
+            <Link
+              href={buildHerbListUrl({
+                q: query || undefined,
+                category: category || undefined,
+                sort: sort === "evidence" ? sort : undefined,
+                evidence: evidence === "clinical" ? undefined : "clinical",
+                review,
+                anchor: null,
+              })}
+              className="inline-flex min-h-11 items-center"
+            >
+              <Badge
+                variant={evidence === "clinical" ? "default" : "outline"}
+                className={
+                  evidence === "clinical"
+                    ? "min-h-10 cursor-pointer px-3"
+                    : "min-h-10 cursor-pointer bg-card px-3 hover:border-primary/50"
+                }
+              >
+                {locale === "fr"
+                  ? "Preuves cliniques (A–C)"
+                  : "Clinical evidence (A–C)"}
+              </Badge>
+            </Link>
+            <span
+              className="mx-1 hidden text-border sm:inline"
+              aria-hidden="true"
+            >
+              |
+            </span>
+            {(
+              [
+                {
+                  key: "source_checked",
+                  en: "Source-checked",
+                  fr: "Sources vérifiées",
+                },
+                {
+                  key: "clinically_reviewed",
+                  en: "Clinician-signed",
+                  fr: "Révisé par clinicien",
+                },
+                {
+                  key: "needs_review",
+                  en: "Needs re-review",
+                  fr: "À réviser",
+                },
+                {
+                  key: "ai_generated",
+                  en: "AI-generated draft",
+                  fr: "Ébauche IA",
+                },
+              ] as const
+            ).map((item) => (
+              <Link
+                key={item.key}
+                href={buildHerbListUrl({
+                  q: query || undefined,
+                  category: category || undefined,
+                  sort: sort === "evidence" ? sort : undefined,
+                  evidence,
+                  review: review === item.key ? undefined : item.key,
+                  anchor: null,
+                })}
+                className="inline-flex min-h-11 items-center"
+              >
+                <Badge
+                  variant={review === item.key ? "default" : "outline"}
+                  className={
+                    review === item.key
+                      ? "min-h-10 cursor-pointer px-3"
+                      : "min-h-10 cursor-pointer bg-card px-3 hover:border-primary/50"
+                  }
+                >
+                  {locale === "fr" ? item.fr : item.en}
+                </Badge>
+              </Link>
+            ))}
+          </div>
         </div>
 
         {/* Results info — the total is the count for the current

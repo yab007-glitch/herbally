@@ -135,33 +135,36 @@ export function HerbHeroV2({
   const nursingSafeTopical = safetyStatus.nursingRouteSplit?.topical ?? null;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border bg-card">
-      <div className="relative flex flex-col gap-5 p-5 sm:gap-6 sm:p-6">
+    <div className="herbarium-card relative overflow-hidden border-t-2 border-t-primary/75">
+      <div className="relative flex flex-col gap-5 p-5 sm:gap-6 sm:p-7">
         {/* Identity block: monogram, chips, title. The safety panel below is
             full width on purpose — it is the point of the card. */}
-        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:gap-5 sm:text-left">
+        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:gap-6 sm:text-left">
           <div className="relative shrink-0">
             <HerbImage
               name={herb.name}
               imageUrl={herb.image_url}
-              sizePx={96}
+              sizePx={112}
               loading="eager"
               fetchPriority="high"
-              className="size-20 rounded-lg sm:size-24"
+              className="size-24 rounded-xl ring-1 ring-border/75 sm:size-28"
             />
             <button
               type="button"
               onClick={handleSave}
               className={cn(
-                "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card transition-transform hover:scale-110",
+                "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card transition-transform hover:scale-105",
                 saved
-                  ? "bg-rose-500 text-white"
-                  : "bg-background text-muted-foreground hover:text-rose-500"
+                  ? "bg-rose-600 text-white"
+                  : "bg-background text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
               )}
               aria-label={saved ? t("garden.remove") : t("garden.save")}
               aria-pressed={saved}
             >
-              <Heart className={cn("size-4", saved && "fill-white")} />
+              <Heart
+                className={cn("size-4", saved && "fill-white")}
+                aria-hidden="true"
+              />
             </button>
           </div>
 
@@ -201,7 +204,7 @@ export function HerbHeroV2({
               )}
             </div>
 
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="mt-2.5 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {herb.name}
             </h1>
             {/* Half the library is catalogued under its botanical name, so

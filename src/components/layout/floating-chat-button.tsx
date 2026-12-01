@@ -224,7 +224,7 @@ export function FloatingChatButton() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 right-4 z-40 w-[calc(100vw-2rem)] max-w-[16rem] rounded-2xl rounded-br-md border border-border bg-background p-3.5 shadow-xl transition-all duration-300 motion-reduce:transition-none md:bottom-[4.25rem] max-md:hidden no-print"
+          className="fixed bottom-24 right-4 z-40 w-[calc(100vw-2rem)] max-w-[17rem] rounded-2xl rounded-br-md border border-border/90 bg-card p-4 shadow-[0_12px_36px_-10px_oklch(0.18_0.02_70/0.22)] transition-all duration-300 motion-reduce:transition-none md:bottom-[4.5rem] max-md:hidden no-print"
         >
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">

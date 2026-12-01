@@ -557,7 +557,11 @@ export function ChatInterface({
   return (
     <div
       data-chat-ready={isHydrated ? "true" : "false"}
-      className="flex flex-col h-[calc(100dvh-12rem)] sm:h-[calc(100dvh-10rem)] rounded-2xl border border-border bg-card overflow-hidden"
+      className={
+        isEmpty
+          ? "herbarium-card relative flex min-h-[25rem] flex-col overflow-hidden sm:min-h-[27rem]"
+          : "herbarium-card relative flex h-[calc(100dvh-13rem)] flex-col overflow-hidden sm:h-[calc(100dvh-10rem)]"
+      }
     >
       <div
         ref={scrollRef}

@@ -97,7 +97,7 @@ export function HerbCard({ herb, className }: HerbCardProps) {
     return value
       ? {
           text: `${label}: ${t("herbHero.generallySafe")}`,
-          tone: "text-green-600",
+          tone: "text-emerald-800 dark:text-emerald-300",
           Icon: ShieldCheck,
         }
       : {
@@ -132,100 +132,109 @@ export function HerbCard({ herb, className }: HerbCardProps) {
     : null;
 
   return (
-    <article>
+    <article className="h-full">
       <Card
         className={cn(
-          "group transition-colors hover:border-primary/30",
+          "herbarium-card group h-full py-0 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45",
           className
         )}
       >
-        <CardContent className="p-4">
-          <div className="flex items-start gap-3">
+        <CardContent className="flex h-full flex-col p-4 sm:p-5">
+          <div className="flex flex-1 items-start gap-3">
             <Link
               href={`/herbs/${herb.slug}`}
               onClick={() => trackEvent("herb_viewed", { slug: herb.slug })}
-              className="flex min-w-0 flex-1 items-start gap-3"
+              className="flex h-full min-w-0 flex-1 flex-col"
             >
-              {/* HerbImage already renders the photo when image_url exists
-                and only falls back to the coloured initial tile otherwise. */}
-              <HerbImage
-                name={herb.name}
-                imageUrl={herb.image_url}
-                sizePx={48}
-                className="size-12 shrink-0 rounded-lg"
-              />
-              <div className="min-w-0 flex-1">
-                {/* Names wrap instead of truncating mid-word: the full name
-                  is always visible (up to two lines) and also in title. */}
-                <h2
-                  title={herb.name}
-                  className="font-medium text-foreground break-words line-clamp-2"
-                >
-                  {herb.name}
-                </h2>
-                {/* Half the library is catalogued under its botanical name, so
-                  the italic line repeated the title verbatim ("Abies alba" /
-                  "Abies alba"). Print it only when it adds something. */}
-                {herb.scientific_name?.trim().toLowerCase() !==
-                  herb.name.trim().toLowerCase() && (
-                  <p
-                    title={herb.scientific_name}
-                    className="text-xs italic text-muted-foreground line-clamp-1"
+              <div className="flex items-start gap-3.5">
+                {/* HerbImage already renders the photo when image_url exists
+                  and only falls back to the engraved specimen plate otherwise. */}
+                <HerbImage
+                  name={herb.name}
+                  imageUrl={herb.image_url}
+                  sizePx={56}
+                  className="size-14 shrink-0 rounded-xl ring-1 ring-border/60"
+                />
+                <div className="min-w-0 flex-1">
+                  {/* Names wrap instead of truncating mid-word: the full name
+                    is always visible (up to two lines) and also in title. */}
+                  <h2
+                    title={herb.name}
+                    className="font-serif text-[1.0625rem] font-medium leading-snug text-foreground break-words line-clamp-2 transition-colors group-hover:text-primary"
                   >
-                    {herb.scientific_name}
-                  </p>
-                )}
-                {herb.traditional_uses?.[0] && (
-                  <p
-                    title={herb.traditional_uses[0]}
-                    className="mt-1 text-xs text-muted-foreground line-clamp-2"
-                  >
-                    {herb.traditional_uses[0]}
-                  </p>
-                )}
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  {/* The category badge explains why a herb appears under a
-                    filter: the card's one-line use is the first traditional
-                    use, which need not match the category name. The default
-                    bucket is suppressed — it is true of almost every card. */}
-                  {categoryName && !categoryIsBucket && (
-                    <Badge variant="secondary" className="text-xs">
-                      {categoryName}
-                    </Badge>
-                  )}
-                  {dangerous ? (
-                    <Badge variant="destructive" className="text-xs">
-                      {t("safetyGlance.toxicBadgeShort")}
-                    </Badge>
-                  ) : (
-                    evidenceLevel && (
-                      <EvidenceGradeBadge level={evidenceLevel} />
-                    )
-                  )}
-                  {herb.provenance !== undefined && (
-                    <ProvenanceBadge
-                      provenance={parseProvenance(herb.provenance)}
-                    />
+                    {herb.name}
+                  </h2>
+                  {/* Half the library is catalogued under its botanical name, so
+                    the italic line repeated the title verbatim ("Abies alba" /
+                    "Abies alba"). Print it only when it adds something. */}
+                  {herb.scientific_name?.trim().toLowerCase() !==
+                    herb.name.trim().toLowerCase() && (
+                    <p
+                      title={herb.scientific_name}
+                      className="mt-0.5 text-xs italic text-muted-foreground line-clamp-1"
+                    >
+                      {herb.scientific_name}
+                    </p>
                   )}
                 </div>
-                {safetyLines.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-                    {safetyLines.map(({ key, text, tone, Icon }) => (
-                      <span
-                        key={key}
-                        className={cn(
-                          "inline-flex items-center gap-1 text-[11px]",
-                          tone
-                        )}
-                      >
-                        <Icon className="size-3" aria-hidden="true" />
-                        {text}
-                      </span>
-                    ))}
-                  </div>
+              </div>
+
+              {herb.traditional_uses?.[0] && (
+                <p
+                  title={herb.traditional_uses[0]}
+                  className="mt-3 text-xs leading-relaxed text-muted-foreground line-clamp-2"
+                >
+                  {herb.traditional_uses[0]}
+                </p>
+              )}
+
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                {/* The category badge explains why a herb appears under a
+                  filter: the card's one-line use is the first traditional
+                  use, which need not match the category name. The default
+                  bucket is suppressed — it is true of almost every card. */}
+                {categoryName && !categoryIsBucket && (
+                  <Badge variant="secondary" className="text-[11px]">
+                    {categoryName}
+                  </Badge>
+                )}
+                {dangerous ? (
+                  <Badge variant="destructive" className="text-[11px]">
+                    {t("safetyGlance.toxicBadgeShort")}
+                  </Badge>
+                ) : (
+                  evidenceLevel && <EvidenceGradeBadge level={evidenceLevel} />
+                )}
+                {herb.provenance !== undefined && (
+                  <ProvenanceBadge
+                    provenance={parseProvenance(herb.provenance)}
+                  />
                 )}
               </div>
-              <ArrowRight className="size-4 shrink-0 self-center text-muted-foreground/40 group-hover:text-primary transition-colors" />
+
+              {safetyLines.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1">
+                  {safetyLines.map(({ key, text, tone, Icon }) => (
+                    <span
+                      key={key}
+                      className={cn(
+                        "inline-flex items-center gap-1 text-[11px] font-medium",
+                        tone
+                      )}
+                    >
+                      <Icon className="size-3 shrink-0" aria-hidden="true" />
+                      {text}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-auto flex items-center justify-end pt-3">
+                <ArrowRight
+                  className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+                  aria-hidden="true"
+                />
+              </div>
             </Link>
             {/* Save heart on the card itself, so the garden empty state's
               "tap the heart icon on any herb card" instruction is true.
@@ -236,13 +245,16 @@ export function HerbCard({ herb, className }: HerbCardProps) {
               aria-label={saved ? t("garden.remove") : t("garden.save")}
               aria-pressed={saved}
               className={cn(
-                "flex size-10 shrink-0 items-center justify-center rounded-full transition-colors",
+                "flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors",
                 saved
-                  ? "bg-rose-500 text-white"
-                  : "text-muted-foreground hover:text-rose-500"
+                  ? "border-rose-600 bg-rose-600 text-white"
+                  : "border-transparent text-muted-foreground hover:border-border hover:bg-accent hover:text-rose-600 dark:hover:text-rose-400"
               )}
             >
-              <Heart className={cn("size-4", saved && "fill-white")} />
+              <Heart
+                className={cn("size-4", saved && "fill-white")}
+                aria-hidden="true"
+              />
             </button>
           </div>
         </CardContent>
