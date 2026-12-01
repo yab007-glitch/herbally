@@ -1,0 +1,31 @@
+﻿name: Ops Authorize Operator Key
+
+# Manual, one-shot: appends the operator workstation public key to the Windows
+# OpenSSH administrators_authorized_keys file so the operator can reach the host
+# directly. Idempotent. Remove the workflow and the key line to revoke.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  authorize:
+    runs-on: [self-hosted, linux, herbally]
+    timeout-minutes: 5
+    steps:
+      - name: Append operator key
+        run: |
+          set -euo pipefail
+          KEY='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKTNcHES8Mbaax8+SteYyl0z3Ouy05czEvJbbw4/AWRI windows-desktop-brain-sync'
+          FILE=/mnt/c/ProgramData/ssh/administrators_authorized_keys
+          touch "$FILE"
+          if grep -qxF "$KEY" "$FILE"; then
+            echo "already present"
+          else
+            printf '%s\n' "$KEY" >> "$FILE"
+            echo "appended"
+          fi
+          echo "matching lines: $(grep -cxF "$KEY" "$FILE")"
+          ls -l "$FILE"
