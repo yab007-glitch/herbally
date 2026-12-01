@@ -73,53 +73,55 @@ export function HerbPhoto({
 
   return (
     <figure className={className}>
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-xl border bg-muted/30">
-        <Image
-          src={photo.src}
-          alt={
-            locale === "fr"
-              ? `${name} — photographie botanique`
-              : `${name} — botanical photograph`
-          }
-          fill
-          sizes="(max-width: 480px) calc(100vw - 32px), 448px"
-          className="object-cover"
-          onError={() =>
-            setFailedSrcs((prev) =>
-              prev.includes(photo.src) ? prev : [...prev, photo.src]
-            )
-          }
-        />
+      <div className="herbarium-card mx-auto w-full max-w-md overflow-hidden p-2 sm:p-2.5">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-accent ring-1 ring-inset ring-black/6 dark:ring-white/10">
+          <Image
+            src={photo.src}
+            alt={
+              locale === "fr"
+                ? `${name} — photographie botanique`
+                : `${name} — botanical photograph`
+            }
+            fill
+            sizes="(max-width: 480px) calc(100vw - 32px), 448px"
+            className="object-cover dark:brightness-[0.9] dark:contrast-[1.05]"
+            onError={() =>
+              setFailedSrcs((prev) =>
+                prev.includes(photo.src) ? prev : [...prev, photo.src]
+              )
+            }
+          />
+        </div>
+        <figcaption className="mt-2 px-1 text-[11px] leading-relaxed text-muted-foreground">
+          {photo.commonsPage ? (
+            <a
+              href={photo.commonsPage}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              {photo.artist}
+            </a>
+          ) : (
+            photo.artist
+          )}
+          {" · "}
+          {photo.licenceUrl ? (
+            <a
+              href={photo.licenceUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              {photo.licence}
+            </a>
+          ) : (
+            photo.licence
+          )}
+          {" · via "}
+          {publisher || "Wikimedia Commons"}
+        </figcaption>
       </div>
-      <figcaption className="mx-auto mt-2 max-w-md text-[11px] leading-relaxed text-muted-foreground">
-        {photo.commonsPage ? (
-          <a
-            href={photo.commonsPage}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="underline hover:text-foreground"
-          >
-            {photo.artist}
-          </a>
-        ) : (
-          photo.artist
-        )}
-        {" · "}
-        {photo.licenceUrl ? (
-          <a
-            href={photo.licenceUrl}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="underline hover:text-foreground"
-          >
-            {photo.licence}
-          </a>
-        ) : (
-          photo.licence
-        )}
-        {" · via "}
-        {publisher || "Wikimedia Commons"}
-      </figcaption>
     </figure>
   );
 }

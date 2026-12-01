@@ -47,55 +47,69 @@
  *   primary    0.420 + paper   ≈  8:1
  */
 :root {
-  --background: oklch(0.973 0.011 85); /* warm paper stock */
-  --foreground: oklch(0.245 0.014 60); /* ink */
-  --card: oklch(0.988 0.008 85);
-  --card-foreground: oklch(0.245 0.014 60);
-  --popover: oklch(0.988 0.008 85);
-  --popover-foreground: oklch(0.245 0.014 60);
-  --primary: oklch(0.42 0.075 150); /* pressed botanical green */
-  --primary-foreground: oklch(0.985 0.008 85);
-  --secondary: oklch(0.945 0.014 85);
-  --secondary-foreground: oklch(0.3 0.02 60);
-  --muted: oklch(0.945 0.012 85);
-  --muted-foreground: oklch(0.47 0.015 70);
-  --accent: oklch(0.935 0.022 75); /* dried herb wash */
-  --accent-foreground: oklch(0.32 0.03 60);
-  --destructive: oklch(0.5 0.15 30); /* terracotta, never crimson */
-  --border: oklch(0.885 0.014 80);
-  --input: oklch(0.885 0.014 80);
-  --ring: oklch(0.42 0.075 150);
+  --background: oklch(0.974 0.011 85); /* warm cold-press archival paper */
+  --foreground: oklch(0.22 0.014 60); /* espresso ink */
+  --card: oklch(0.992 0.006 85); /* crisp parchment sheet */
+  --card-foreground: oklch(0.22 0.014 60);
+  --popover: oklch(0.994 0.005 85);
+  --popover-foreground: oklch(0.22 0.014 60);
+  --primary: oklch(0.39 0.082 150); /* deep pressed botanical green */
+  --primary-foreground: oklch(0.985 0.007 85);
+  --secondary: oklch(0.946 0.014 84); /* warm linen wash */
+  --secondary-foreground: oklch(0.27 0.018 65);
+  --muted: oklch(0.942 0.013 84);
+  --muted-foreground: oklch(0.45 0.016 70);
+  --accent: oklch(0.938 0.022 130); /* soft sage-linen wash */
+  --accent-foreground: oklch(0.26 0.03 145);
+  --destructive: oklch(0.47 0.16 28); /* botanical terracotta */
+  --border: oklch(0.878 0.015 80); /* warm stone hairline */
+  --input: oklch(0.855 0.016 80);
+  --ring: oklch(0.39 0.082 150);
 
-  /* Print, not SaaS: 4px reads as a rule on paper; 10px reads as a
-     floating card. */
-  --radius: 0.25rem;
+  /* Editorial bookplate curvature: refined without feeling like generic SaaS. */
+  --radius: 0.5rem;
 }
 
 /*
- * ─── Dark theme: night herbarium ───────────────────────────────────
+ * ─── Dark theme: nocturnal botanical herbarium ─────────────────────
  *
- * Warm ink rather than neutral black — a lampshade, not a void. The green
- * lifts to sage so it stays legible without glowing.
+ * Deep forest-obsidian ink with clearly lifted botanical-slate cards and
+ * luminous sage accents — never muddy brown, never cold blue-black.
  */
 .dark {
-  --background: oklch(0.185 0.012 60);
-  --foreground: oklch(0.93 0.012 85);
-  --card: oklch(0.215 0.012 60);
-  --card-foreground: oklch(0.93 0.012 85);
-  --popover: oklch(0.215 0.012 60);
-  --popover-foreground: oklch(0.93 0.012 85);
-  --primary: oklch(0.72 0.08 148);
-  --primary-foreground: oklch(0.17 0.012 60);
-  --secondary: oklch(0.255 0.012 60);
-  --secondary-foreground: oklch(0.92 0.012 85);
-  --muted: oklch(0.255 0.012 60);
-  --muted-foreground: oklch(0.7 0.013 80);
-  --accent: oklch(0.28 0.015 70);
-  --accent-foreground: oklch(0.9 0.015 85);
-  --destructive: oklch(0.72 0.14 30);
-  --border: oklch(0.31 0.012 60);
-  --input: oklch(0.31 0.012 60);
-  --ring: oklch(0.72 0.08 148);
+  --background: oklch(0.15 0.014 152);
+  --foreground: oklch(0.945 0.01 86);
+  --card: oklch(0.195 0.015 152);
+  --card-foreground: oklch(0.945 0.01 86);
+  --popover: oklch(0.205 0.015 152);
+  --popover-foreground: oklch(0.945 0.01 86);
+  --primary: oklch(0.75 0.095 148);
+  --primary-foreground: oklch(0.145 0.016 152);
+  --secondary: oklch(0.245 0.016 150);
+  --secondary-foreground: oklch(0.935 0.01 86);
+  --muted: oklch(0.235 0.015 150);
+  --muted-foreground: oklch(0.74 0.013 88);
+  --accent: oklch(0.265 0.024 148);
+  --accent-foreground: oklch(0.94 0.012 86);
+  --destructive: oklch(0.74 0.145 28);
+  --border: oklch(0.305 0.018 150);
+  --input: oklch(0.33 0.018 150);
+  --ring: oklch(0.75 0.095 148);
+}
+
+/*
+ * Tailwind v4 defaults bare `border` to `currentColor` (foreground ink) unless
+ * reset in @layer base. Setting `border-color: var(--border)` restores warm
+ * archival hairlines across every card, table, and disclosure automatically.
+ */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
 }
 
 /* ─── Base Elements ───────────────────────────────────────────────── */
@@ -103,64 +117,66 @@ body {
   font-family: var(--font-sans);
   letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
-}
-
-/*
- * ─── Paper grain ──────────────────────────────────────────────────
- *
- * One generated cold-press scan, 36 KB at 1024², blended into the paper
- * colour rather than laid over it: `background-blend-mode` keeps the token
- * colour authoritative, so changing --background still changes the page and
- * the texture only adds tooth. Multiply in light mode (grain darkens the
- * paper slightly); in dark mode the same image is screened at low opacity,
- * where it reads as the tooth of a blackened page instead of dirt.
- *
- * `background-attachment: fixed` keeps the sheet still while the page
- * scrolls, which is what paper does — and it avoids the seam that any tiled
- * generated texture shows.
- */
-body {
   background-color: var(--background);
 }
 
+/*
+ * ─── Paper grain (light mode) & nocturnal canopy wash (dark mode) ──
+ *
+ * Light mode blends the cold-press paper scan with `multiply` so the sheet
+ * gains tactile tooth while keeping --background authoritative.
+ * Dark mode drops the bright cream scan (which lifted dark ink to muddy brown
+ * under soft-light) and applies a quiet nocturnal forest-canopy radial wash
+ * that merges seamlessly with the sticky header and lifted cards.
+ */
 @media (min-width: 768px) {
   body {
-    background-image: url("/media/paper-grain.webp");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background-image:
+      linear-gradient(
+        oklch(0.974 0.011 85 / 0.52),
+        oklch(0.974 0.011 85 / 0.52)
+      ),
+      url("/media/paper-grain.webp");
+    background-size:
+      100% 100%,
+      640px 640px;
+    background-position: top center;
+    background-repeat: no-repeat, repeat;
     background-attachment: scroll;
-    background-blend-mode: multiply;
-  }
-}
-
-@media (min-width: 1024px) {
-  body {
-    background-attachment: fixed;
+    background-blend-mode: normal, multiply;
   }
 }
 
 .dark body {
-  background-blend-mode: soft-light;
+  background-image: radial-gradient(
+    ellipse 85% 42% at 50% -6%,
+    oklch(0.265 0.038 150 / 0.34),
+    transparent 70%
+  );
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  background-blend-mode: normal;
 }
 
 /*
- * Chrome bars (sticky header, bottom tab bar) sit on their own opaque
- * surface. Without the same grain they read as flat bands pasted over the
- * paper — visible as a hard seam where they meet the page. Same stack, so
- * `background-attachment: fixed` keeps the grain continuous across all three.
+ * Chrome bars (sticky header, bottom tab bar) use a high-opacity frosted
+ * archival wash so scrolling content softens cleanly beneath the rule without
+ * visually colliding with navigation labels on desktop or mobile.
  */
 .paper-surface {
-  background-color: var(--background);
+  background-color: color-mix(in oklch, var(--background) 95%, transparent);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+}
+
+.dark .paper-surface {
+  background-color: color-mix(in oklch, var(--background) 93%, transparent);
 }
 
 /*
- * Headings are set in the display serif. This is the load-bearing decision
- * of the reskin: it is what makes these pages read as a printed herbal
- * rather than an app with rounded corners.
- *
- * Sizes are left to the components; only the face, weight and tracking
- * change, so nothing reflows unexpectedly.
+ * Headings are set in Fraunces with optical sizing enabled so display titles
+ * carry crisp editorial serifs and refined subhead weight.
  */
 h1,
 h2,
@@ -168,7 +184,8 @@ h3,
 h4 {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.018em;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
   overflow-wrap: break-word;
 }
 
@@ -185,7 +202,44 @@ h4 {
 /* A hairline rule, as on a specimen sheet. */
 .rule {
   height: 1px;
-  background: var(--border);
+  background: linear-gradient(
+    90deg,
+    var(--border),
+    color-mix(in oklch, var(--border) 40%, transparent)
+  );
+}
+
+/* Elevated archival paper card surface with warm ambient shadow. */
+.herbarium-card {
+  background-color: var(--card);
+  border: 1px solid color-mix(in oklch, var(--border) 88%, transparent);
+  box-shadow:
+    0 1px 2px oklch(0.22 0.02 70 / 0.04),
+    0 10px 28px -16px oklch(0.22 0.02 70 / 0.1);
+}
+
+.dark .herbarium-card {
+  border-color: var(--border);
+  box-shadow:
+    0 1px 2px oklch(0.05 0.01 150 / 0.35),
+    0 14px 34px -18px oklch(0.03 0.01 150 / 0.55);
+}
+
+/* Subtle atmospheric botanical wash behind major page heroes. */
+.botanical-hero-wash {
+  background-image: radial-gradient(
+    ellipse 72% 55% at 20% 0%,
+    oklch(0.86 0.035 148 / 0.22),
+    transparent 68%
+  );
+}
+
+.dark .botanical-hero-wash {
+  background-image: radial-gradient(
+    ellipse 72% 55% at 20% 0%,
+    oklch(0.32 0.05 148 / 0.22),
+    transparent 68%
+  );
 }
 
 /* ─── Gradient text (logo only) ──────────────────────────────────── */

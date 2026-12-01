@@ -52,22 +52,27 @@ export default async function PharmacistPage({
   return (
     <ToolsMessagesProvider locale={locale}>
       <div>
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <header className="mb-6 space-y-2">
+          <p className="eyebrow">
+            {locale === "fr"
+              ? "Assistant IA éducatif"
+              : "Educational AI assistant"}
+          </p>
+          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("herbalistPage.title")}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {t("herbalistPage.subtitle")}
           </p>
           <p
             role="note"
-            className="mt-3 rounded-xl border border-border/80 bg-muted/30 px-4 py-2.5 text-xs leading-relaxed text-muted-foreground"
+            className="mt-3 rounded-xl border border-border/80 bg-secondary/45 px-4 py-3 text-xs leading-relaxed text-muted-foreground"
           >
             {locale === "fr"
               ? "Assistant IA éducatif (non un clinicien) : interroge d'abord la base structurée HerbAlly, refuse les urgences médicales ou posologies pédiatriques et relaie votre question à Ollama Cloud sans identifiant nominatif (n'inscrivez aucun nom ni dossier médical)."
               : "Educational AI assistant (not a licensed clinician): retrieves HerbAlly database records first, blocks medical emergencies and pediatric dosing, and relays prompts to Ollama Cloud without personal identifiers — do not enter names or health-record IDs."}
           </p>
-        </div>
+        </header>
 
         <ChatInterface
           herbContext={herbContext}

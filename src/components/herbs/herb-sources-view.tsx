@@ -40,8 +40,8 @@ function SourcePillList({
       {names.map((name) => {
         const href = SOURCE_URLS[name];
         const cls = muted
-          ? "inline-flex min-h-11 items-center gap-1 rounded-full border border-neutral-200/80 px-3 py-2 text-xs text-neutral-500 hover:border-emerald-600 hover:text-emerald-800 dark:border-neutral-700/80 dark:text-neutral-400"
-          : "inline-flex min-h-11 items-center gap-1 rounded-full border border-neutral-200 px-3.5 py-2 text-sm text-neutral-700 hover:border-emerald-600 hover:text-emerald-800 dark:border-neutral-700 dark:text-neutral-300";
+          ? "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border/80 bg-secondary/40 px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+          : "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary";
         return (
           <li key={name}>
             {href ? (
@@ -92,15 +92,12 @@ export function HerbSourcesView({
       className="container mx-auto px-4 py-8"
       aria-labelledby="sources-heading"
     >
-      <div className="mx-auto max-w-4xl rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="herbarium-card mx-auto max-w-4xl p-6">
         <div className="mb-3 flex items-center gap-2">
-          <CheckCircle2
-            className="h-5 w-5 text-emerald-700 dark:text-emerald-400"
-            aria-hidden="true"
-          />
+          <CheckCircle2 className="h-5 w-5 text-primary" aria-hidden="true" />
           <h2
             id="sources-heading"
-            className="text-lg font-semibold text-neutral-900 dark:text-neutral-100"
+            className="font-serif text-lg font-medium text-foreground"
           >
             {label}
           </h2>
@@ -112,14 +109,14 @@ export function HerbSourcesView({
           </div>
         )}
 
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        <p className="text-sm text-muted-foreground">
           {countText}
           {date ? ` · ${checkedLabel} ${date}` : null}
         </p>
 
         {taxonomySources.length > 0 && (
-          <div className="mt-3 border-t border-neutral-100 pt-3 dark:border-neutral-800">
-            <p className="mb-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          <div className="mt-4 border-t border-border/70 pt-3.5">
+            <p className="mb-2 text-xs font-medium text-muted-foreground">
               {taxonomyLabel}
             </p>
             <SourcePillList names={taxonomySources} muted />
@@ -127,15 +124,15 @@ export function HerbSourcesView({
         )}
 
         {historicalSources.length > 0 && (
-          <div className="mt-3 border-t border-neutral-100 pt-3 dark:border-neutral-800">
-            <p className="mb-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          <div className="mt-4 border-t border-border/70 pt-3.5">
+            <p className="mb-2 text-xs font-medium text-muted-foreground">
               {historicalLabel}
             </p>
             <SourcePillList names={historicalSources} muted />
           </div>
         )}
 
-        <p className="mt-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
           {note}
         </p>
       </div>

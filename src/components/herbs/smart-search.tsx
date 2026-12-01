@@ -165,16 +165,22 @@ export function SmartSearch({
   };
 
   return (
-    <div className="space-y-4">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
+    <div className="herbarium-card space-y-3 p-3.5 sm:p-4">
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-2.5 sm:flex-row"
+      >
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             type="text"
             placeholder={t("search.placeholder")}
             value={query}
             onChange={handleChange}
-            className="h-12 pl-10 pr-10 transition-all"
+            className="h-11 rounded-lg pl-10 pr-10 transition-all"
             aria-label={t("search.placeholder")}
           />
           {query && (
@@ -184,18 +190,22 @@ export function SmartSearch({
               aria-label={t("common.clearSearch")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
             </button>
           )}
         </div>
-        <Button type="submit" className="h-12" disabled={isPending}>
+        <Button
+          type="submit"
+          className="h-11 rounded-lg px-5"
+          disabled={isPending}
+        >
           {isPending && <Loader2 className="size-4 animate-spin" />}
           {isPending ? t("search.searching") : t("search.search")}
         </Button>
         <Button
           type="button"
           variant="outline"
-          className="h-12 gap-2"
+          className="h-11 gap-2 rounded-lg"
           disabled={isPending || randomLoading}
           aria-busy={randomLoading}
           onClick={handleRandom}
@@ -203,7 +213,7 @@ export function SmartSearch({
           {randomLoading ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
-            <Shuffle className="size-4" />
+            <Shuffle className="size-4" aria-hidden="true" />
           )}
           {t("search.surpriseMe")}
         </Button>

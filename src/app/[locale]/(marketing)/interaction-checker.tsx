@@ -27,7 +27,7 @@ export async function InteractionChecker({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border/70 bg-card/70 p-4 shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:p-5",
+        "herbarium-card border-t-2 border-t-primary/80 p-5 sm:p-6",
         className
       )}
     >

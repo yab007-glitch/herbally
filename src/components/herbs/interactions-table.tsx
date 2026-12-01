@@ -224,23 +224,23 @@ export function InteractionsTable({
             ? "Tableau des interactions plantes-médicaments"
             : "Herb-drug interactions table"
         }
-        className="overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring"
+        className="herbarium-card overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
       >
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/50">
-              <th className="px-4 py-3 text-left font-medium text-foreground">
+            <tr className="border-b border-border/75 bg-secondary/50">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {t("interactions.headers.drug")}
               </th>
-              <th className="px-4 py-3 text-left font-medium text-foreground">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {t("interactions.headers.severity")}
               </th>
-              <th className="px-4 py-3 text-left font-medium text-foreground">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {t("interactions.headers.description")}
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border/60">
             {displayInteractions
               .filter((i) => i.publication_status !== "retracted_hold")
               .map((interaction) => {
@@ -249,7 +249,10 @@ export function InteractionsTable({
                   locale === "fr" ? "fr" : "en"
                 );
                 return (
-                  <tr key={interaction.id} className="border-b last:border-0">
+                  <tr
+                    key={interaction.id}
+                    className="transition-colors hover:bg-accent/35"
+                  >
                     <td className="px-4 py-3 font-medium text-foreground">
                       {herbSlug ? (
                         <div className="space-y-1">

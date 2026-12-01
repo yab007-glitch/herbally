@@ -18,25 +18,37 @@ import Image from "next/image";
  */
 export function HeroVisual() {
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 pt-10 sm:px-6">
-      {/* A plate on the page, not a floating card: square corners, a hairline
-          rule and a paper matte, so it sits inside the editorial grid instead
-          of hovering above it. */}
-      <div
-        aria-hidden="true"
-        className="relative overflow-hidden rounded-sm border border-border bg-accent p-1.5 sm:p-2"
-      >
-        <div className="hero-kenburns">
-          <Image
-            src="/media/herbally-hero-still.webp"
-            alt=""
-            width={1280}
-            height={720}
-            sizes="(max-width: 768px) 100vw, 768px"
-            className="aspect-[16/9] w-full rounded-[1px] object-cover"
-          />
+    <section className="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 sm:pt-10">
+      {/* A museum botanical specimen plate inside the editorial grid: warm matte
+          border, gentle panoramic crop, nocturnal toning in dark mode, and an
+          engraved archival caption below. */}
+      <figure className="herbarium-card overflow-hidden p-2 sm:p-3">
+        <div
+          aria-hidden="true"
+          className="relative overflow-hidden rounded-xl ring-1 ring-inset ring-black/8 dark:ring-white/10"
+        >
+          <div className="hero-kenburns">
+            <Image
+              src="/media/herbally-hero-still.webp"
+              alt=""
+              width={1280}
+              height={720}
+              sizes="(max-width: 768px) 100vw, 992px"
+              className="aspect-[16/9] w-full object-cover object-[center_44%] sm:aspect-[21/9] dark:brightness-[0.78] dark:contrast-[1.08] dark:saturate-[0.92]"
+            />
+          </div>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent dark:from-black/35" />
         </div>
-      </div>
+        <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
+          <span className="font-serif italic">
+            Fig. I — Rosmarinus officinalis, Matricaria chamomilla, Curcuma
+            longa &amp; Illicium verum
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-wider">
+            HerbAlly · Herbarium
+          </span>
+        </figcaption>
+      </figure>
     </section>
   );
 }

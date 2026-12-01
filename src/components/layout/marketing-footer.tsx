@@ -9,15 +9,15 @@ export function MarketingFooter() {
   const fr = useLocale() === "fr";
 
   return (
-    <footer className="no-print border-t border-border/60 bg-muted/15">
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <footer className="no-print border-t border-border/80 bg-secondary/30 dark:bg-card/40">
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <nav
           aria-label={t("common.navFooter")}
           className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
         >
           {/* Column 1: Check Safety */}
           <div className="space-y-3">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-foreground">
+            <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
               {fr ? "Vérifier la sécurité" : "Check Safety"}
             </h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
@@ -281,16 +281,16 @@ export function MarketingFooter() {
           </div>
         </nav>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-6 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border/70 pt-6 sm:flex-row">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2"
+            className="group inline-flex min-h-11 items-center gap-2.5"
             aria-label="HerbAlly home"
           >
-            <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Leaf className="size-3" aria-hidden="true" />
+            <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs transition-transform group-hover:scale-105">
+              <Leaf className="size-3.5" aria-hidden="true" />
             </div>
-            <span className="text-sm font-semibold text-foreground">
+            <span className="font-display text-base font-semibold tracking-tight text-foreground">
               Herb<span className="gradient-text">Ally</span>
             </span>
           </Link>

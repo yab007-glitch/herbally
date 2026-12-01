@@ -151,13 +151,13 @@ export function SafetyGlance({
     <section
       aria-labelledby="safety-glance-heading"
       className={cn(
-        "overflow-hidden rounded-lg border border-border bg-accent/40 text-left",
+        "overflow-hidden rounded-xl border border-border/80 bg-secondary/40 text-left",
         className
       )}
     >
       <h2
         id="safety-glance-heading"
-        className="eyebrow border-b border-border/70 px-4 py-2.5"
+        className="eyebrow border-b border-border/70 bg-card/50 px-4 py-2.5"
       >
         {t("title")}
       </h2>

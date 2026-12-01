@@ -193,26 +193,26 @@ export function UnifiedNavbar() {
     <>
       <LanguageAnnouncement />
       <FirstVisitBanner />
-      <header className="paper-surface sticky top-0 z-50 w-full border-b border-border">
-        <div className="mx-auto flex h-12 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <header className="paper-surface sticky top-0 z-50 w-full border-b border-border/80 shadow-[0_1px_0_oklch(0.22_0.02_70/0.03)]">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
           {/* Logo */}
           <Link
             href="/"
             prefetch={false}
-            className="inline-flex min-h-11 items-center gap-2"
+            className="group inline-flex min-h-11 items-center gap-2.5"
             aria-label="HerbAlly home"
           >
-            <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Leaf className="size-3.5" />
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs ring-1 ring-primary/20 transition-transform duration-200 group-hover:scale-105">
+              <Leaf className="size-4" aria-hidden="true" />
             </div>
-            <span className="font-display text-[1.05rem] font-semibold tracking-tight text-foreground">
+            <span className="font-display text-[1.125rem] font-semibold tracking-tight text-foreground">
               Herb<span className="gradient-text">Ally</span>
             </span>
           </Link>
 
           {/* Desktop links */}
           <nav
-            className="hidden items-center gap-4 md:flex lg:gap-6"
+            className="hidden items-center gap-1 md:flex lg:gap-2"
             aria-label={t("common.navPrimary")}
           >
             {primaryNavLinks.map((link) => {
@@ -224,10 +224,10 @@ export function UnifiedNavbar() {
                   prefetch={false}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "inline-flex min-h-10 items-center px-1.5 py-2 text-sm transition-colors",
+                    "relative inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-sm transition-colors",
                     isActive
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? "bg-accent/80 font-medium text-foreground"
+                      : "text-muted-foreground hover:bg-accent/45 hover:text-foreground"
                   )}
                 >
                   {t(link.labelKey)}
@@ -247,25 +247,33 @@ export function UnifiedNavbar() {
                   )
                 }
                 className={cn(
-                  "inline-flex min-h-10 items-center gap-1 rounded-md px-1.5 py-2 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "inline-flex min-h-10 items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   isToolsActive(pathname)
-                    ? "font-medium text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-accent/80 font-medium text-foreground"
+                    : "text-muted-foreground hover:bg-accent/45 hover:text-foreground"
                 )}
               >
                 {t("nav.tools")}
-                <ChevronDown className="size-3.5" aria-hidden="true" />
+                <ChevronDown
+                  className={cn(
+                    "size-3.5 transition-transform duration-200",
+                    toolsOpen && "rotate-180"
+                  )}
+                  aria-hidden="true"
+                />
               </button>
               {toolsOpen && (
                 <div
                   id="nav-tools-menu"
                   role="menu"
-                  className="absolute left-0 top-full z-50 mt-1.5 max-h-[80vh] w-64 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
+                  className="absolute right-0 top-full z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-xl border border-border/90 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_36px_-12px_oklch(0.18_0.02_70/0.22)] dark:shadow-[0_14px_40px_-10px_oklch(0.03_0.01_150/0.7)] lg:left-0 lg:right-auto"
                 >
                   {toolGroups.map((group, idx) => (
                     <div key={group.id}>
-                      {idx > 0 && <div className="-mx-1 my-1 h-px bg-border" />}
-                      <div className="px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                      {idx > 0 && (
+                        <div className="mx-2 my-1.5 h-px bg-border/70" />
+                      )}
+                      <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                         {locale === "fr" ? group.titleFr : group.titleEn}
                       </div>
                       {group.items.map((tool) => {
@@ -279,13 +287,13 @@ export function UnifiedNavbar() {
                             role="menuitem"
                             onClick={() => setToolsOpenPath(null)}
                             className={cn(
-                              "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground",
+                              "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors hover:bg-accent/80 hover:text-accent-foreground",
                               active &&
                                 "bg-accent font-medium text-accent-foreground"
                             )}
                           >
                             <Icon
-                              className="size-4 shrink-0"
+                              className="size-4 shrink-0 text-primary"
                               aria-hidden="true"
                             />
                             <span>
@@ -306,7 +314,7 @@ export function UnifiedNavbar() {
           </nav>
 
           {/* Right side */}
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-2.5 md:flex">
             <AccountMenu />
             <LanguageSelector />
             <ThemeToggle />

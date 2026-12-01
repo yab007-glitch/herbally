@@ -167,7 +167,7 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
     <div ref={rootRef} className="scroll-mt-24">
       {/* Desktop: WAI-ARIA tab bar */}
       <div className="hidden sm:block">
-        <div className="sticky top-12 z-30 -mx-4 bg-background/90 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="paper-surface sticky top-14 z-30 -mx-4 border-b border-border/70 px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div
             role="tablist"
             aria-label={t("herbTabs.overview")}

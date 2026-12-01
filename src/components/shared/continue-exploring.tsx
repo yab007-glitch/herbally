@@ -1,5 +1,5 @@
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { Leaf, ShieldAlert, Stethoscope } from "lucide-react";
+import { ArrowRight, Leaf, ShieldAlert, Stethoscope } from "lucide-react";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
   formatBrowseAllHerbsLabel,
@@ -118,34 +118,49 @@ export async function ContinueExploring() {
   ];
 
   return (
-    <section aria-labelledby="continue-exploring" className="space-y-4">
-      <h2
-        id="continue-exploring"
-        className="text-xl font-semibold text-foreground"
-      >
-        {fr ? "Continuer l'exploration" : "Continue exploring"}
-      </h2>
+    <section aria-labelledby="continue-exploring" className="space-y-5">
+      <div className="flex items-center gap-3">
+        <h2
+          id="continue-exploring"
+          className="font-serif text-xl font-medium text-foreground"
+        >
+          {fr ? "Continuer l'exploration" : "Continue exploring"}
+        </h2>
+        <div className="rule flex-1" aria-hidden="true" />
+      </div>
 
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-3.5 sm:grid-cols-3">
         {clusters.map(({ href, icon: Icon, label, hint }) => (
           <li key={href}>
             <Link
               href={href}
-              className="flex h-full flex-col gap-1 rounded-xl border p-4 transition-colors hover:border-primary/40"
+              className="herbarium-card group flex h-full flex-col justify-between gap-2 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 sm:p-5"
             >
-              <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <Icon className="size-4 text-primary" />
-                {label}
-              </span>
-              <span className="text-xs text-muted-foreground">{hint}</span>
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <ArrowRight
+                    className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </div>
+                <span className="mt-3 block font-serif text-base font-medium text-foreground transition-colors group-hover:text-primary">
+                  {label}
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                  {hint}
+                </span>
+              </div>
             </Link>
           </li>
         ))}
       </ul>
 
       {popular.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground">
+        <div className="space-y-2.5">
+          <h3 className="eyebrow text-muted-foreground">
             {fr ? "Les plantes les plus consultées" : "Most-read herbs"}
           </h3>
           <ul className="flex flex-wrap gap-2">
@@ -153,7 +168,7 @@ export async function ContinueExploring() {
               <li key={herb.slug}>
                 <Link
                   href={`/herbs/${herb.slug}`}
-                  className="inline-flex rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+                  className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent hover:text-primary"
                 >
                   {herb.name}
                 </Link>

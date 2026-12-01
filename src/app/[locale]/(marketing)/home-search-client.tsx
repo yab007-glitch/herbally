@@ -106,13 +106,36 @@ type CheckResult =
     };
 
 const SEVERITY_STYLES: Record<CheckPair["severity"], string> = {
-  mild: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+  mild: "border border-yellow-300/80 bg-yellow-100/90 text-yellow-900 dark:border-yellow-700/60 dark:bg-yellow-900/35 dark:text-yellow-200",
   moderate:
-    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-  severe: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+    "border border-orange-300/80 bg-orange-100/90 text-orange-900 dark:border-orange-700/60 dark:bg-orange-900/35 dark:text-orange-200",
+  severe:
+    "border border-red-300/80 bg-red-100/90 text-red-900 dark:border-red-800/60 dark:bg-red-900/35 dark:text-red-200",
   contraindicated:
-    "bg-red-200 text-red-900 dark:bg-red-900/50 dark:text-red-200",
+    "border border-red-400/80 bg-red-200/90 text-red-950 dark:border-red-700/70 dark:bg-red-900/55 dark:text-red-100",
 };
+
+function formatEvidenceLevel(level: string | null, fr: boolean): string {
+  if (!level) return fr ? "Non précisé" : "Unspecified";
+  const normalized = level.trim().toLowerCase();
+  const known: Record<string, { en: string; fr: string }> = {
+    "strong-evidence": { en: "Strong evidence", fr: "Preuves solides" },
+    "moderate-evidence": { en: "Moderate evidence", fr: "Preuves modérées" },
+    "limited-evidence": { en: "Limited evidence", fr: "Preuves limitées" },
+    "theoretical-evidence": {
+      en: "Theoretical evidence",
+      fr: "Preuves théoriques",
+    },
+    "case-report": { en: "Case report", fr: "Étude de cas" },
+  };
+  if (known[normalized])
+    return fr ? known[normalized].fr : known[normalized].en;
+  if (level.includes("-") && level.length > 3) {
+    const cleaned = level.replace(/-/g, " ");
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  }
+  return level;
+}
 
 const SUGGESTIONS = [
   {
@@ -603,7 +626,7 @@ export function HomeSearchClient({
                 closeHerbSuggestions();
               }}
               placeholder={labels.herbPlaceholder}
-              className="w-full rounded-md border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-colors"
+              className="h-11 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               autoComplete="off"
             />
             {isHerbListboxOpen && (
@@ -612,7 +635,7 @@ export function HomeSearchClient({
                 ref={resultsRef}
                 role="listbox"
                 aria-label={fr ? "Suggestions de plantes" : "Herb suggestions"}
-                className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-background p-1 shadow-lg"
+                className="absolute left-0 right-0 top-full z-20 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg"
               >
                 {herbResults.map((herb, i) => {
                   const isActive = i === activeHerbIndex;
@@ -627,20 +650,22 @@ export function HomeSearchClient({
                       }}
                       onClick={() => selectHerb(herb)}
                       className={cn(
-                        "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
+                        "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                         isActive
                           ? "bg-accent text-accent-foreground"
-                          : "hover:bg-muted"
+                          : "hover:bg-accent/65"
                       )}
                     >
-                      <span className="font-medium text-foreground">
-                        {herb.name}
-                      </span>
-                      <span className="text-xs italic text-muted-foreground">
-                        {herb.scientific_name}
-                      </span>
+                      <div className="min-w-0">
+                        <span className="block truncate font-medium text-foreground">
+                          {herb.name}
+                        </span>
+                        <span className="block truncate text-xs italic text-muted-foreground">
+                          {herb.scientific_name}
+                        </span>
+                      </div>
                       {herb.isDangerous && (
-                        <span className="ml-auto rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">
+                        <span className="shrink-0 rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">
                           {fr ? "Toxique" : "Toxic — do not use"}
                         </span>
                       )}
@@ -666,7 +691,7 @@ export function HomeSearchClient({
               }}
               onFocus={() => closeHerbSuggestions()}
               placeholder={labels.medPlaceholder}
-              className="w-full rounded-md border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-colors"
+              className="h-11 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             />
           </div>
 
@@ -674,7 +699,7 @@ export function HomeSearchClient({
             type="submit"
             disabled={checking}
             aria-busy={checking}
-            className="h-12 w-full rounded-md text-sm font-medium"
+            className="h-12 w-full rounded-lg text-sm font-medium shadow-xs"
             size="lg"
           >
             <ShieldCheck className="size-4" />
@@ -967,19 +992,19 @@ export function HomeSearchClient({
                 <div
                   role="status"
                   data-interaction-result-active="true"
-                  className="space-y-3 rounded-xl border bg-card p-4 text-left shadow-sm"
+                  className="space-y-4 rounded-xl border border-border bg-card p-4 text-left shadow-xs sm:p-5"
                 >
                   {renderCheckedSummaryBar()}
 
                   {/* 1. Highest concern */}
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="eyebrow text-muted-foreground">
                       {labels.checkerFoundTitle}
                     </p>
                     <h3
                       ref={resultHeadingRef}
                       tabIndex={-1}
-                      className="mt-1 rounded-sm text-base font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="mt-1 rounded-sm font-serif text-lg font-medium text-foreground focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       {checkResult.herb.name} + {drugDisplay.primary}
                       {drugDisplay.inputNote
@@ -988,14 +1013,14 @@ export function HomeSearchClient({
                     </h3>
                   </div>
 
-                  <dl className="grid gap-2 rounded-lg border bg-muted/30 p-2.5 text-xs sm:grid-cols-3">
+                  <dl className="grid gap-3 rounded-xl border border-border/70 bg-secondary/45 p-3 text-xs sm:grid-cols-3">
                     <div>
                       <dt className="font-medium text-muted-foreground">
                         {fr ? "Gravité potentielle" : "Potential severity"}
                       </dt>
-                      <dd className="mt-1">
+                      <dd className="mt-1.5">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${SEVERITY_STYLES[pair.severity]}`}
+                          className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${SEVERITY_STYLES[pair.severity]}`}
                         >
                           {severityLabel[pair.severity]}
                         </span>
@@ -1005,16 +1030,15 @@ export function HomeSearchClient({
                       <dt className="font-medium text-muted-foreground">
                         {labels.checkerEvidence}
                       </dt>
-                      <dd className="mt-1 text-foreground">
-                        {pair.evidenceLevel ||
-                          (fr ? "Non précisé" : "Unspecified")}
+                      <dd className="mt-1.5 font-medium text-foreground">
+                        {formatEvidenceLevel(pair.evidenceLevel, fr)}
                       </dd>
                     </div>
                     <div>
                       <dt className="font-medium text-muted-foreground">
                         {fr ? "Statut éditorial" : "Editorial status"}
                       </dt>
-                      <dd className="mt-1">
+                      <dd className="mt-1.5">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${statusBadge.toneClass}`}
                         >
@@ -1025,7 +1049,7 @@ export function HomeSearchClient({
                   </dl>
 
                   {/* 2. Immediate safe next step + primary action */}
-                  <div className="rounded-lg border border-primary/25 bg-primary/5 p-3">
+                  <div className="rounded-xl border border-primary/25 border-l-4 border-l-primary bg-primary/5 p-3.5">
                     <p className="text-xs leading-relaxed text-foreground">
                       <span className="font-semibold">
                         {fr ? "Que faire : " : "What to do: "}
@@ -1417,9 +1441,9 @@ export function HomeSearchClient({
             })()}
         </form>
 
-        <div className="mt-8">
-          <p className="eyebrow mb-3">{labels.suggestionsTitle}</p>
-          <div className="flex flex-wrap justify-start gap-2">
+        <div className="mt-6 border-t border-border/60 pt-5">
+          <p className="eyebrow mb-2.5">{labels.suggestionsTitle}</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {SUGGESTIONS.map((s, i) => (
               <button
                 key={i}
@@ -1433,7 +1457,7 @@ export function HomeSearchClient({
                   setMedInput(s.med);
                   void handleCheck(s.herb, s.med);
                 }}
-                className="min-h-11 rounded-md border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent disabled:opacity-50"
+                className="min-h-11 rounded-lg border border-border/80 bg-secondary/45 px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent hover:text-primary disabled:opacity-50"
               >
                 {labels[`suggestion${i + 1}` as keyof Labels] || s.query}
               </button>
@@ -1441,21 +1465,23 @@ export function HomeSearchClient({
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
           <button
             type="button"
             onClick={() => router.push("/symptoms")}
-            className="inline-flex min-h-11 items-center gap-1.5 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
           >
-            <Sparkles className="size-3.5" />
+            <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
             {labels.symptomsLink}
           </button>
+          <p className="text-xs text-muted-foreground">
+            <ShieldCheck
+              className="mr-1 -mt-0.5 inline size-3.5 text-primary"
+              aria-hidden="true"
+            />
+            {labels.trustLine}
+          </p>
         </div>
-
-        <p className="mt-8 text-xs text-muted-foreground">
-          <ShieldCheck className="inline size-3 -mt-0.5 mr-1" />
-          {labels.trustLine}
-        </p>
       </div>
     </div>
   );

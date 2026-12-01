@@ -124,59 +124,81 @@ export function HowItWorks({ locale }: { locale: Locale }) {
   return (
     <section
       aria-labelledby="how-it-works-title"
-      className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6"
+      className="mx-auto w-full max-w-5xl px-4 pb-20 sm:px-6"
     >
-      <div className="rule mb-10" />
-      <h2
-        id="how-it-works-title"
-        className="text-2xl font-bold tracking-tight text-foreground"
-      >
-        {c.title}
-      </h2>
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-        {c.intro}
-      </p>
+      <div className="rule mb-12" />
+      <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-14">
+        {/* Left editorial column: headline, framing, quick links & disclaimer */}
+        <div className="lg:sticky lg:top-20">
+          <p className="eyebrow mb-3">
+            {locale === "fr" ? "Méthode & limites" : "Method & boundaries"}
+          </p>
+          <h2
+            id="how-it-works-title"
+            className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
+          >
+            {c.title}
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {c.intro}
+          </p>
 
-      <div className="mt-8 space-y-7">
-        {c.blocks.map((block) => (
-          <div key={block.title}>
-            <h3 className="text-base font-semibold text-foreground">
-              {block.title}
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {block.body}
-            </p>
-            {block.link ? (
-              <Link
-                href={block.link.href}
-                className="mt-2 inline-block text-sm text-primary hover:underline"
-              >
-                {block.link.label} →
-              </Link>
-            ) : null}
+          <div className="mt-8">
+            <h3 className="eyebrow text-muted-foreground">{c.nextTitle}</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {c.nextLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        ))}
-      </div>
 
-      <h3 className="mt-10 text-base font-semibold text-foreground">
-        {c.nextTitle}
-      </h3>
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {c.nextLinks.map((link) => (
-          <li key={link.href}>
-            <Link
-              href={link.href}
-              className="inline-block rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+          <p className="mt-8 rounded-xl border border-border/80 bg-secondary/45 p-4 text-xs leading-relaxed text-muted-foreground">
+            {c.disclaimer}
+          </p>
+        </div>
+
+        {/* Right numbered editorial ledger */}
+        <ol className="divide-y divide-border/70 border-t border-border/70 lg:border-t-0">
+          {c.blocks.map((block, index) => (
+            <li
+              key={block.title}
+              className="py-6 first:pt-6 lg:first:pt-0 last:pb-0"
             >
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-        {c.disclaimer}
-      </p>
+              <div className="flex items-baseline gap-3">
+                <span
+                  aria-hidden="true"
+                  className="font-serif text-base text-primary"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="font-serif text-lg font-medium text-foreground">
+                  {block.title}
+                </h3>
+              </div>
+              <p className="mt-2 pl-7 text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
+                {block.body}
+              </p>
+              {block.link ? (
+                <div className="mt-2.5 pl-7">
+                  <Link
+                    href={block.link.href}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
+                  >
+                    {block.link.label} →
+                  </Link>
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }

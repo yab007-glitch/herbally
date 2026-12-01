@@ -1,6 +1,14 @@
 import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Layers,
+  Pill,
+  Search,
+  ShieldCheck,
+  Stethoscope,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider";
@@ -49,7 +57,7 @@ export default async function HerbDrugInteractionsPage() {
 
   return (
     <ToolsMessagesProvider locale={locale}>
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <WebPageSchema
           type="WebPage"
           title={t("heading")}
@@ -149,25 +157,25 @@ export default async function HerbDrugInteractionsPage() {
           ]}
         />
 
-        <header className="mt-4 space-y-3">
-          <div className="flex items-center gap-2 text-amber-800 dark:text-amber-400">
-            <AlertTriangle className="size-6" aria-hidden="true" />
-            <span className="text-sm font-medium uppercase tracking-wide">
-              {t("heading")}
-            </span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <header className="mt-5 space-y-3">
+          <p className="eyebrow inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
+            <AlertTriangle className="size-4" aria-hidden="true" />
+            <span>{t("heading")}</span>
+          </p>
+          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("heading")}
           </h1>
-          <p className="text-lg text-muted-foreground">{t("intro")}</p>
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {t("intro")}
+          </p>
           <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <AlertTriangle
-              className="size-3.5 text-amber-600"
+              className="size-3.5 shrink-0 text-amber-700 dark:text-amber-400"
               aria-hidden="true"
             />
             <Link
               href="/methodology"
-              className="hover:text-foreground hover:underline"
+              className="underline underline-offset-4 hover:text-foreground"
             >
               {fr
                 ? "Référence éducative issue de monographies publiques — fiches héritées non révisées par un clinicien"
@@ -183,19 +191,28 @@ export default async function HerbDrugInteractionsPage() {
               ? "Choisir un mode de vérification"
               : "Choose interaction check mode"
           }
-          className="mt-6 grid gap-3 sm:grid-cols-2"
+          className="mt-7 grid gap-3.5 sm:grid-cols-2"
         >
           <a
             href="#single-checker"
-            className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50"
+            className="herbarium-card group flex flex-col justify-between p-4 transition-all hover:-translate-y-0.5 hover:border-primary/50 sm:p-5"
           >
-            <span className="text-xs font-semibold uppercase tracking-wide text-primary">
-              {fr ? "Mode 1 · Paire unique" : "Mode 1 · Single Pair Lookup"}
-            </span>
-            <span className="mt-1 text-sm font-semibold text-foreground">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Search className="size-3.5" aria-hidden="true" />
+                </span>
+                {fr ? "Mode 1 · Paire unique" : "Mode 1 · Single Pair Lookup"}
+              </span>
+              <ArrowRight
+                className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </div>
+            <span className="mt-3 font-serif text-base font-medium text-foreground">
               {fr ? "1 plante + 1 médicament" : "1 herb + 1 medication"}
             </span>
-            <span className="mt-0.5 text-xs text-muted-foreground">
+            <span className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {fr
                 ? "Recherche structurée immédiate dans nos 515 paires sourcées."
                 : "Instant structured lookup across 515 cited pairs."}
@@ -203,19 +220,28 @@ export default async function HerbDrugInteractionsPage() {
           </a>
           <a
             href="#stack-checker"
-            className="flex flex-col justify-between rounded-xl border border-primary/35 bg-primary/5 p-4 transition-colors hover:border-primary"
+            className="herbarium-card group flex flex-col justify-between p-4 transition-all hover:-translate-y-0.5 hover:border-primary/50 sm:p-5"
           >
-            <span className="text-xs font-semibold uppercase tracking-wide text-primary">
-              {fr
-                ? "Mode 2 · Bilan multi-plantes"
-                : "Mode 2 · Full Supplement Stack"}
-            </span>
-            <span className="mt-1 text-sm font-semibold text-foreground">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Layers className="size-3.5" aria-hidden="true" />
+                </span>
+                {fr
+                  ? "Mode 2 · Bilan multi-plantes"
+                  : "Mode 2 · Full Supplement Stack"}
+              </span>
+              <ArrowRight
+                className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </div>
+            <span className="mt-3 font-serif text-base font-medium text-foreground">
               {fr
                 ? "Plusieurs plantes + plusieurs médicaments"
                 : "Multiple herbs + multiple medications"}
             </span>
-            <span className="mt-0.5 text-xs text-muted-foreground">
+            <span className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {fr
                 ? "Détecte les risques cumulatifs + résumé local imprimable."
                 : "Checks combined overlap warnings + printable local summary."}
@@ -227,83 +253,106 @@ export default async function HerbDrugInteractionsPage() {
           This used to be a card explaining that the checker lives on the
           homepage, with a button that sent the visitor there — on the one page
           whose subject is checking a combination. */}
-        <section id="single-checker" className="mt-8 scroll-mt-24">
-          <h2 className="mb-3 text-xl font-semibold text-foreground">
+        <section id="single-checker" className="mt-10 scroll-mt-24">
+          <h2 className="mb-3 font-serif text-xl font-medium text-foreground">
             {t("checkerCtaTitle")}
           </h2>
           <InteractionChecker showBrowseLink={false} />
         </section>
 
-        <div className="mt-8">
+        <div className="mt-10">
           <StackChecker />
         </div>
 
-        <section className="mt-8 flex flex-col justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              {t("npnBannerTitle")}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("npnBannerBody")}
-            </p>
-          </div>
-          <Link
-            href="/npn-checker"
-            className={buttonVariants({ className: "shrink-0" })}
-          >
-            {t("npnBannerButton")}
-            <ArrowRight className="ml-1 size-4" />
-          </Link>
-        </section>
+        {/* Companion clinical safety tools in a balanced 3-column strip */}
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <section className="herbarium-card flex flex-col justify-between p-5">
+            <div>
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <ShieldCheck className="size-4" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 font-serif text-base font-medium text-foreground">
+                {t("npnBannerTitle")}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                {t("npnBannerBody")}
+              </p>
+            </div>
+            <div className="mt-4">
+              <Link
+                href="/npn-checker"
+                className={buttonVariants({
+                  size: "sm",
+                  className: "min-h-10 w-full justify-between",
+                })}
+              >
+                {t("npnBannerButton")}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
 
-        <section className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border bg-muted/30 p-5 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              {t("medicationsBannerTitle")}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("medicationsBannerBody")}
-            </p>
-          </div>
-          <Link
-            href="/medications"
-            className={buttonVariants({
-              variant: "outline",
-              className: "shrink-0",
-            })}
-          >
-            {t("medicationsBannerButton")}
-            <ArrowRight className="ml-1 size-4" />
-          </Link>
-        </section>
+          <section className="herbarium-card flex flex-col justify-between p-5">
+            <div>
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Pill className="size-4" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 font-serif text-base font-medium text-foreground">
+                {t("medicationsBannerTitle")}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                {t("medicationsBannerBody")}
+              </p>
+            </div>
+            <div className="mt-4">
+              <Link
+                href="/medications"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "min-h-10 w-full justify-between",
+                })}
+              >
+                {t("medicationsBannerButton")}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
 
-        <section className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border bg-muted/30 p-5 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              {t("surgeryBannerTitle")}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("surgeryBannerBody")}
-            </p>
-          </div>
-          <Link
-            href="/surgery-planner"
-            className={buttonVariants({
-              variant: "outline",
-              className: "shrink-0",
-            })}
-          >
-            {t("surgeryBannerButton")}
-            <ArrowRight className="ml-1 size-4" />
-          </Link>
-        </section>
+          <section className="herbarium-card flex flex-col justify-between p-5">
+            <div>
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Stethoscope className="size-4" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 font-serif text-base font-medium text-foreground">
+                {t("surgeryBannerTitle")}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                {t("surgeryBannerBody")}
+              </p>
+            </div>
+            <div className="mt-4">
+              <Link
+                href="/surgery-planner"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "min-h-10 w-full justify-between",
+                })}
+              >
+                {t("surgeryBannerButton")}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        </div>
 
-        <div className="mt-8">
+        <div className="mt-10">
           <InteractionExplainer />
         </div>
 
         <section className="mt-10 space-y-3">
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="font-serif text-xl font-medium text-foreground">
             {t("commonHeading")}
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -311,7 +360,7 @@ export default async function HerbDrugInteractionsPage() {
               <Link
                 key={h.slug}
                 href={`/herbs/${h.slug}`}
-                className="rounded-full border border-amber-200 bg-amber-50/60 px-3 py-1.5 text-sm font-medium text-amber-900 transition-colors hover:border-amber-400 hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/20 dark:text-amber-200"
+                className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent hover:text-primary"
               >
                 {t(h.nameKey)}
               </Link>
@@ -319,18 +368,20 @@ export default async function HerbDrugInteractionsPage() {
           </div>
         </section>
 
-        <section className="mt-10 rounded-2xl border bg-muted/30 p-6">
-          <h2 className="text-xl font-semibold text-foreground">
+        <section className="herbarium-card mt-10 p-6">
+          <h2 className="font-serif text-xl font-medium text-foreground">
             {t("ctaTitle")}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("ctaBody")}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            {t("ctaBody")}
+          </p>
           <div className="mt-4">
             <Link
               href="/herbalist"
               className={buttonVariants({ className: "min-h-11" })}
             >
               {t("ctaButton")}
-              <ArrowRight className="ml-1 size-4" />
+              <ArrowRight className="ml-1 size-4" aria-hidden="true" />
             </Link>
           </div>
         </section>
