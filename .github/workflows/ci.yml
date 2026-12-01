@@ -9,17 +9,18 @@ on:
 permissions:
   contents: read
 
-# The repository is public. Pull requests (including forks) must never run on the
-# self-hosted box: the runner has Docker socket access and shares the host with
-# /srv/herbally/deploy, which holds production secrets. Only pushes to main —
-# already-reviewed, merged code — execute on the laptop.
+# The repository is public, so no CI job runs on the self-hosted box. A workflow
+# file is editable by any PR, which means a PR could always point itself at the
+# runner; the runner shares the host with /srv/herbally/deploy and the Docker
+# socket, so that would be root on the production machine. CI stays on GitHub;
+# only deploy.yml runs on the laptop, and it cannot be reached from a PR.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   secrets:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -30,7 +31,7 @@ jobs:
 
   supply-chain-audit:
     name: Production Dependency Security Audit
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -43,7 +44,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
   verify-migrations:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -57,7 +58,7 @@ jobs:
 
   targeted-migration-fixture:
     name: Targeted PG16 Migration Fixture (00097â€“latest)
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
       postgres:
@@ -88,7 +89,7 @@ jobs:
 
   full-migration-replay:
     name: Full Migration Replay (00001â€“latest)
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
       postgres:
@@ -119,7 +120,7 @@ jobs:
 
   backup-restore-drill:
     name: PG16 Backup & Restore Drill
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
       postgres:
@@ -151,7 +152,7 @@ jobs:
         run: bash scripts/test-backup-restore-drill.sh
 
   verify-db:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       VERIFY_DB_SUPABASE_URL: ${{ secrets.VERIFY_DB_SUPABASE_URL }}
@@ -177,7 +178,7 @@ jobs:
           fi
 
   lint:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -189,7 +190,7 @@ jobs:
       - run: npm run lint
 
   typecheck:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -201,7 +202,7 @@ jobs:
       - run: npm run typecheck
 
   test:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -213,7 +214,7 @@ jobs:
       - run: npm run test:run
 
   coverage:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -225,7 +226,7 @@ jobs:
       - run: npm run test:coverage
 
   format:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -237,7 +238,7 @@ jobs:
       - run: npm run format:check
 
   test-e2e:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -286,7 +287,7 @@ jobs:
   postgrest-and-migrated-e2e:
     name: PostgREST Smoke & Migrated-DB E2E (post-00104/latest)
     needs: [targeted-migration-fixture]
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 75
     services:
       postgres:
@@ -448,7 +449,7 @@ jobs:
           retention-days: 30
 
   build:
-    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     needs:
       [
