@@ -6,9 +6,18 @@ on:
   pull_request:
     branches: [main]
 
+# The repository is public. Pull requests (including forks) must never run on the
+# self-hosted box: the runner has Docker socket access and shares the host with
+# /srv/herbally/deploy, which holds production secrets. Only pushes to main —
+# already-reviewed, merged code — execute on the laptop.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   secrets:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -18,7 +27,8 @@ jobs:
 
   supply-chain-audit:
     name: Production Dependency Security Audit
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,7 +40,8 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
   verify-migrations:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,8 +53,9 @@ jobs:
         run: npx tsx scripts/verify-herb-database.ts --migrations-only
 
   targeted-migration-fixture:
-    name: Targeted PG16 Migration Fixture (00097–latest)
-    runs-on: ubuntu-latest
+    name: Targeted PG16 Migration Fixture (00097â€“latest)
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -72,8 +84,9 @@ jobs:
         run: bash scripts/test-migrations-postgres.sh
 
   full-migration-replay:
-    name: Full Migration Replay (00001–latest)
-    runs-on: ubuntu-latest
+    name: Full Migration Replay (00001â€“latest)
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -103,7 +116,8 @@ jobs:
 
   backup-restore-drill:
     name: PG16 Backup & Restore Drill
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -134,7 +148,8 @@ jobs:
         run: bash scripts/test-backup-restore-drill.sh
 
   verify-db:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     env:
       VERIFY_DB_SUPABASE_URL: ${{ secrets.VERIFY_DB_SUPABASE_URL }}
       VERIFY_DB_SUPABASE_ANON_KEY: ${{ secrets.VERIFY_DB_SUPABASE_ANON_KEY }}
@@ -159,7 +174,8 @@ jobs:
           fi
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -170,7 +186,8 @@ jobs:
       - run: npm run lint
 
   typecheck:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -181,7 +198,8 @@ jobs:
       - run: npm run typecheck
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -192,7 +210,8 @@ jobs:
       - run: npm run test:run
 
   coverage:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -203,7 +222,8 @@ jobs:
       - run: npm run test:coverage
 
   format:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -214,7 +234,8 @@ jobs:
       - run: npm run format:check
 
   test-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -262,7 +283,8 @@ jobs:
   postgrest-and-migrated-e2e:
     name: PostgREST Smoke & Migrated-DB E2E (post-00104/latest)
     needs: [targeted-migration-fixture]
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 75
     services:
       postgres:
         image: postgres:16
@@ -363,7 +385,7 @@ jobs:
             NULL,
             'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1',
             true,
-            ARRAY['Lethal abrin toxin — strictly prohibited for human use'],
+            ARRAY['Lethal abrin toxin â€” strictly prohibited for human use'],
             '{"fr":{"name":"Pois rouge","description":"Plante toxique en quarantaine permanente contenant de l''abrine."}}'::jsonb
           ),
           (
@@ -376,7 +398,7 @@ jobs:
             'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1',
             true,
             ARRAY['Gallstones or bile duct obstruction', 'Pre-surgery (stop 2 weeks before)'],
-            '{"fr":{"name":"Curcuma","description":"Rhizome riche en curcuminoïdes."}}'::jsonb
+            '{"fr":{"name":"Curcuma","description":"Rhizome riche en curcuminoÃ¯des."}}'::jsonb
           ),
           (
             '33333333-3333-3333-3333-333333333343',
@@ -423,7 +445,8 @@ jobs:
           retention-days: 30
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'push' && 'herbally' || 'ubuntu-latest' }}
+    timeout-minutes: 45
     needs:
       [
         lint,
