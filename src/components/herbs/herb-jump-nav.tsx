@@ -106,7 +106,7 @@ export function HerbJumpNav({
               "inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
               active
                 ? "border-primary bg-primary text-primary-foreground shadow-[0_4px_14px_-4px_var(--glass-glow)]"
-                : "border-[var(--glass-border-outer)] bg-[var(--glass-bg)] text-muted-foreground backdrop-blur-sm hover:border-primary/40 hover:bg-accent/70 hover:text-foreground"
+                : "border-[var(--glass-border-outer)] bg-[var(--glass-bg)] text-muted-foreground hover:border-primary/40 hover:bg-accent/70 hover:text-foreground"
             )}
           >
             {item.label}

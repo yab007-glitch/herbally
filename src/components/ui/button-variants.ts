@@ -17,9 +17,9 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground bg-[linear-gradient(180deg,rgba(255,255,255,0.2)_0%,rgba(255,255,255,0)_100%)] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_22px_-8px_var(--glass-glow)] hover:brightness-105 [a]:hover:bg-primary/90",
         outline:
-          "border-[var(--glass-border-outer)] bg-[var(--glass-bg)] text-foreground backdrop-blur-md shadow-[inset_0_1px_0_0_var(--glass-highlight)] hover:border-primary/45 hover:bg-accent/70 hover:text-foreground aria-expanded:bg-accent/70 aria-expanded:text-foreground dark:hover:bg-accent/60",
+          "border-[var(--glass-border-outer)] bg-[var(--glass-bg)] text-foreground shadow-[inset_0_1px_0_0_var(--glass-highlight)] hover:border-primary/45 hover:bg-accent/70 hover:text-foreground aria-expanded:bg-accent/70 aria-expanded:text-foreground dark:hover:bg-accent/60",
         secondary:
-          "border border-[var(--glass-border)] bg-secondary text-secondary-foreground backdrop-blur-md shadow-[inset_0_1px_0_0_var(--glass-highlight)] hover:bg-secondary/90 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "border border-[var(--glass-border)] bg-secondary text-secondary-foreground shadow-[inset_0_1px_0_0_var(--glass-highlight)] hover:bg-secondary/90 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/60",
         destructive:

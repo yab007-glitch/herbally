@@ -626,7 +626,7 @@ export function HomeSearchClient({
                 closeHerbSuggestions();
               }}
               placeholder={labels.herbPlaceholder}
-              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground backdrop-blur-md shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               autoComplete="off"
             />
             {isHerbListboxOpen && (
@@ -691,7 +691,7 @@ export function HomeSearchClient({
               }}
               onFocus={() => closeHerbSuggestions()}
               placeholder={labels.medPlaceholder}
-              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground backdrop-blur-md shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             />
           </div>
 

@@ -153,7 +153,7 @@ export function HerbHeroV2({
               type="button"
               onClick={handleSave}
               className={cn(
-                "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card backdrop-blur-md transition-transform hover:scale-105",
+                "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card md:backdrop-blur-md transition-transform hover:scale-105",
                 saved
                   ? "bg-rose-600 text-white"
                   : "bg-[var(--glass-bg-strong)] text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
