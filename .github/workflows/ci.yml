@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 # The repository is public. Pull requests (including forks) must never run on the
 # self-hosted box: the runner has Docker socket access and shares the host with
 # /srv/herbally/deploy, which holds production secrets. Only pushes to main —

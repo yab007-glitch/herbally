@@ -2,7 +2,7 @@ name: Deploy
 
 # Deploys to the self-hosted runner on the laptop (WSL). The repo is public,
 # so this workflow must never run for pull_request events: only a successful
-# CI run for a push to main, or a manual dispatch, may execute on that host.
+# CI run for a push to main, or a manual dispatch from main, may execute on that host.
 on:
   workflow_run:
     workflows: [CI]
@@ -20,11 +20,15 @@ permissions:
 jobs:
   deploy:
     if: >
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/main') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_branch == 'main')
     runs-on: [self-hosted, linux, herbally]
+    environment:
+      name: Production
+      url: https://herbally.app
     timeout-minutes: 45
     steps:
       - name: Check out the deployed commit
@@ -33,8 +37,25 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
 
+      # A workflow_run deploy targets that CI run's head_sha, but queued main
+      # runs can finish out of order. Refuse to deploy anything but the tip.
+      - name: Guard against out-of-order deploys
+        id: guard
+        if: github.event_name == 'workflow_run'
+        env:
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/main
+          TIP_SHA="$(git rev-parse FETCH_HEAD)"
+          if [ "$TIP_SHA" != "$TRIGGER_SHA" ]; then
+            echo "superseded by $TIP_SHA; skipping deploy"
+            echo "superseded=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Detect runtime and schema changes
         id: changes
+        if: steps.guard.outputs.superseded != 'true'
         run: |
           set -euo pipefail
           PREV_SHA=""
