@@ -2,7 +2,13 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { ArrowLeft, Leaf } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Leaf,
+  XCircle,
+} from "lucide-react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { Card, CardContent } from "@/components/ui/card";
@@ -434,26 +440,52 @@ export default async function ComparePage({ params }: Props) {
             kind: "pregnancy" | "nursing"
           ) => {
             if (verdict === "safe") {
-              return `✅ ${
-                kind === "pregnancy"
-                  ? t("compare.safeInPregnancy")
-                  : t("compare.safeNursing")
-              }`;
+              return (
+                <span className="inline-flex items-start gap-1.5">
+                  <CheckCircle2
+                    className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {kind === "pregnancy"
+                      ? t("compare.safeInPregnancy")
+                      : t("compare.safeNursing")}
+                  </span>
+                </span>
+              );
             }
             if (verdict === "not_recommended") {
-              return `❌ ${
-                kind === "pregnancy"
-                  ? t("compare.notRecommendedPregnancy")
-                  : t("compare.notRecommendedNursing")
-              }`;
+              return (
+                <span className="inline-flex items-start gap-1.5">
+                  <XCircle
+                    className="mt-0.5 size-4 shrink-0 text-destructive"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {kind === "pregnancy"
+                      ? t("compare.notRecommendedPregnancy")
+                      : t("compare.notRecommendedNursing")}
+                  </span>
+                </span>
+              );
             }
-            return fr
-              ? kind === "pregnancy"
-                ? "⚠️ Grossesse : inconnu — données insuffisantes"
-                : "⚠️ Allaitement : inconnu — données insuffisantes"
-              : kind === "pregnancy"
-                ? "⚠️ Pregnancy: Unknown — insufficient data"
-                : "⚠️ Nursing: Unknown — insufficient data";
+            return (
+              <span className="inline-flex items-start gap-1.5">
+                <AlertTriangle
+                  className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  aria-hidden="true"
+                />
+                <span>
+                  {fr
+                    ? kind === "pregnancy"
+                      ? "Grossesse : inconnu — données insuffisantes"
+                      : "Allaitement : inconnu — données insuffisantes"
+                    : kind === "pregnancy"
+                      ? "Pregnancy: Unknown — insufficient data"
+                      : "Nursing: Unknown — insufficient data"}
+                </span>
+              </span>
+            );
           };
           const renderRouteSplit = (
             split: { oral: boolean; topical: boolean } | null
@@ -482,21 +514,21 @@ export default async function ComparePage({ params }: Props) {
           return (
             <SafetyAlert
               severity={hasExplicitUnsafe ? "critical" : "warning"}
-              title={`⚠️ ${t("compare.pregnancyWarnings")}`}
+              title={t("compare.pregnancyWarnings")}
             >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
+                <div className="space-y-1.5">
                   <p className="font-medium">{herbA.name}</p>
-                  <p>{renderVerdict(statusA.pregnancy, "pregnancy")}</p>
+                  <div>{renderVerdict(statusA.pregnancy, "pregnancy")}</div>
                   {renderRouteSplit(statusA.pregnancyRouteSplit)}
-                  <p>{renderVerdict(statusA.nursing, "nursing")}</p>
+                  <div>{renderVerdict(statusA.nursing, "nursing")}</div>
                   {renderRouteSplit(statusA.nursingRouteSplit)}
                 </div>
-                <div>
+                <div className="space-y-1.5">
                   <p className="font-medium">{herbB.name}</p>
-                  <p>{renderVerdict(statusB.pregnancy, "pregnancy")}</p>
+                  <div>{renderVerdict(statusB.pregnancy, "pregnancy")}</div>
                   {renderRouteSplit(statusB.pregnancyRouteSplit)}
-                  <p>{renderVerdict(statusB.nursing, "nursing")}</p>
+                  <div>{renderVerdict(statusB.nursing, "nursing")}</div>
                   {renderRouteSplit(statusB.nursingRouteSplit)}
                 </div>
               </div>
@@ -505,7 +537,7 @@ export default async function ComparePage({ params }: Props) {
         })()}
 
         {/* Comparison Table */}
-        <Card>
+        <Card className="glass-panel-hero overflow-hidden rounded-2xl">
           <CardContent
             tabIndex={0}
             role="region"

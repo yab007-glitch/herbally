@@ -43,6 +43,7 @@
  * muted-fg ≈ 6.8:1, primary ≈ 6.5:1).
  */
 :root {
+  color-scheme: light;
   --background: oklch(0.972 0.008 195); /* opaque crystal alabaster */
   --foreground: oklch(0.175 0.022 215); /* deep slate ink */
   --card: oklch(0.992 0.004 195 / 0.78); /* translucent frosted crystal */
@@ -67,6 +68,8 @@
   /* Specular Glass Tokens */
   --glass-bg: oklch(0.994 0.004 195 / 0.72);
   --glass-bg-strong: oklch(0.994 0.004 195 / 0.88);
+  --glass-nav-bg: oklch(0.994 0.004 195 / 0.92);
+  --glass-popover-bg: oklch(0.996 0.003 195 / 0.985);
   --glass-border: oklch(1 0 0 / 0.76);
   --glass-border-outer: oklch(0.76 0.035 190 / 0.36);
   --glass-highlight: oklch(1 0 0 / 0.9);
@@ -88,6 +91,7 @@
  * scan in low light.
  */
 .dark {
+  color-scheme: dark;
   --background: oklch(0.135 0.02 225); /* opaque obsidian-slate */
   --foreground: oklch(0.96 0.008 195);
   --card: oklch(0.195 0.024 220 / 0.74);
@@ -109,6 +113,8 @@
 
   --glass-bg: oklch(0.19 0.024 220 / 0.68);
   --glass-bg-strong: oklch(0.18 0.024 220 / 0.88);
+  --glass-nav-bg: oklch(0.155 0.022 222 / 0.91);
+  --glass-popover-bg: oklch(0.165 0.022 222 / 0.975);
   --glass-border: oklch(0.95 0.04 185 / 0.16);
   --glass-border-outer: oklch(0.75 0.14 168 / 0.24);
   --glass-highlight: oklch(0.98 0.03 185 / 0.16);
@@ -126,11 +132,13 @@
   :root {
     --glass-bg: oklch(0.994 0.004 195 / 0.82);
     --glass-bg-strong: oklch(0.994 0.004 195 / 0.94);
+    --glass-nav-bg: oklch(0.994 0.004 195 / 0.95);
   }
 
   .dark {
     --glass-bg: oklch(0.19 0.024 220 / 0.8);
     --glass-bg-strong: oklch(0.18 0.024 220 / 0.93);
+    --glass-nav-bg: oklch(0.155 0.022 222 / 0.94);
   }
 }
 
@@ -160,7 +168,7 @@ body {
 /* ─── Futuristic Glass Surfaces ───────────────────────────────────── */
 .paper-surface,
 .glass-nav {
-  background-color: var(--glass-bg-strong);
+  background-color: var(--glass-nav-bg);
   box-shadow:
     inset 0 -1px 0 0 var(--glass-border),
     0 8px 24px -16px oklch(0.2 0.04 210 / 0.16);
@@ -263,13 +271,34 @@ body {
 }
 
 .glass-popover {
-  background-color: var(--glass-bg-strong);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid var(--glass-border);
+  background-color: var(--glass-popover-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border-outer);
   box-shadow:
     inset 0 1px 0 0 var(--glass-highlight),
     var(--glass-shadow-lg);
+}
+
+.glass-callout {
+  background: linear-gradient(
+    135deg,
+    oklch(0.41 0.115 164 / 0.08),
+    oklch(0.66 0.12 205 / 0.04) 65%,
+    var(--glass-bg)
+  );
+  border: 1px solid oklch(0.41 0.115 164 / 0.24);
+  box-shadow: inset 0 1px 0 0 var(--glass-highlight);
+}
+
+.dark .glass-callout {
+  background: linear-gradient(
+    135deg,
+    oklch(0.75 0.135 165 / 0.11),
+    oklch(0.72 0.14 205 / 0.05) 65%,
+    var(--glass-bg)
+  );
+  border-color: oklch(0.75 0.135 165 / 0.28);
 }
 
 .glass-pill {
@@ -670,6 +699,7 @@ h4 {
   .herbarium-card,
   .glass-panel-hero,
   .glass-popover,
+  .glass-callout,
   .glass-pill,
   .paper-surface,
   .glass-nav,

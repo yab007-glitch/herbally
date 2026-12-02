@@ -289,8 +289,8 @@ export default async function HerbsPage({
           </div>
         )}
 
-        {/* Categories & filters grouped inside a calm archival toolbar */}
-        <div className="mb-6 space-y-3 rounded-2xl border border-border/75 bg-secondary/30 p-4">
+        {/* Categories & filters grouped inside a calm frosted glass toolbar */}
+        <div className="glass-card mb-6 space-y-3 p-4">
           <div className="flex flex-wrap gap-2">
             <Link
               href={buildHerbListUrl({
@@ -413,11 +413,11 @@ export default async function HerbsPage({
                   : "Clinical evidence (A–C)"}
               </Badge>
             </Link>
-            <span
-              className="mx-1 hidden text-border sm:inline"
-              aria-hidden="true"
-            >
-              |
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
+            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {locale === "fr" ? "Révision :" : "Review:"}
             </span>
             {(
               [

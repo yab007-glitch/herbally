@@ -56,7 +56,7 @@ export function ChatComposer({
         </p>
       </div>
 
-      <div className="shrink-0 border-t border-border/60 bg-card px-4 py-3.5">
+      <div className="shrink-0 border-t border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3.5">
         <form
           onSubmit={onSubmit}
           className="mx-auto flex max-w-2xl items-end gap-2.5"

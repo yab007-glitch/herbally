@@ -96,11 +96,7 @@ export default async function SponsorsPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
-      <header className="relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-primary/10 via-background to-background px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-primary/10 blur-3xl"
-        />
+      <header className="glass-panel-hero relative overflow-hidden rounded-3xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2">
             <Badge

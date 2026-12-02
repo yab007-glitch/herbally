@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
 import {
+  StaticAlertTriangleIcon,
   StaticArrowRightIcon,
   StaticShieldIcon,
   StaticStethoscopeIcon,
@@ -305,11 +306,11 @@ export default async function SymptomDetailPage({ params }: Props) {
                   prefetch={false}
                   className={cn("group", idx >= 4 && "cv-auto")}
                 >
-                  <Card className="h-full transition-all hover:border-primary/50 hover:shadow-md">
-                    <CardContent className="p-4">
+                  <Card className="herbarium-card glass-card-interactive h-full">
+                    <CardContent className="p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                          <h3 className="font-serif text-base font-medium text-foreground group-hover:text-primary transition-colors">
                             {herb.name}
                           </h3>
                           <p className="text-sm italic text-muted-foreground">
@@ -334,24 +335,59 @@ export default async function SymptomDetailPage({ params }: Props) {
                           label={t(`evidence.${level}.label`)}
                         />
                       </div>
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {(!herb.pregnancy_safe || !herb.nursing_safe) && (
-                          <Badge variant="destructive" className="text-xs">
-                            ⚠️ {t("herbBadges.pregnancyRisk")}
-                          </Badge>
-                        )}
-                        {(herb.traditional_uses || herb.modern_uses || [])
-                          .slice(0, 3)
-                          .map((use: string) => (
-                            <Badge
-                              key={use}
-                              variant="outline"
-                              className="text-xs"
-                            >
-                              {use}
-                            </Badge>
-                          ))}
-                      </div>
+                      {(() => {
+                        const rawUses = (
+                          herb.traditional_uses ||
+                          herb.modern_uses ||
+                          []
+                        ).slice(0, 3);
+                        const shortUses = rawUses.filter((u) => u.length <= 42);
+                        const longUses = rawUses.filter((u) => u.length > 42);
+                        const showRisk =
+                          !herb.pregnancy_safe || !herb.nursing_safe;
+                        return (
+                          <>
+                            {(showRisk || shortUses.length > 0) && (
+                              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                {showRisk && (
+                                  <Badge
+                                    variant="destructive"
+                                    className="gap-1 text-xs"
+                                  >
+                                    <StaticAlertTriangleIcon className="size-3 shrink-0" />
+                                    {t("herbBadges.pregnancyRisk")}
+                                  </Badge>
+                                )}
+                                {shortUses.map((use: string) => (
+                                  <Badge
+                                    key={use}
+                                    variant="outline"
+                                    className="text-xs"
+                                  >
+                                    {use}
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
+                            {longUses.length > 0 && (
+                              <ul className="mt-2.5 space-y-1 text-xs leading-relaxed text-muted-foreground">
+                                {longUses.map((use: string) => (
+                                  <li
+                                    key={use}
+                                    className="flex items-start gap-2"
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary/70"
+                                    />
+                                    <span className="line-clamp-2">{use}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </>
+                        );
+                      })()}
                       <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
                         {t("symptomsPage.viewDetails")}{" "}
                         <StaticArrowRightIcon className="size-3" />

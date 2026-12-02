@@ -819,25 +819,27 @@ export default async function HerbDetailPage({ params }: Props) {
             />
           )}
 
-          <Breadcrumbs
-            items={[
-              { name: t("common.breadcrumbHome"), href: "/" },
-              { name: t("nav.herbs"), href: "/herbs" },
-              { name: herb.name },
-            ]}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Breadcrumbs
+              items={[
+                { name: t("common.breadcrumbHome"), href: "/" },
+                { name: t("nav.herbs"), href: "/herbs" },
+                { name: herb.name },
+              ]}
+            />
 
-          <Link
-            href="/herbs"
-            className={buttonVariants({
-              variant: "ghost",
-              size: "sm",
-              className: "min-h-11",
-            })}
-          >
-            <ArrowLeft className="size-4" />
-            {t("herbDetail.backToHerbs")}
-          </Link>
+            <Link
+              href="/herbs"
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                className: "min-h-11",
+              })}
+            >
+              <ArrowLeft className="size-4" />
+              {t("herbDetail.backToHerbs")}
+            </Link>
+          </div>
 
           {!isDangerous && (
             <p className="text-xs text-muted-foreground italic">
@@ -871,18 +873,20 @@ export default async function HerbDetailPage({ params }: Props) {
             </p>
           )}
 
-          <AuthorByline
-            locale={copyLocale}
-            lastReviewed={isClinicallyReviewed ? latestModified : null}
-            lastUpdated={herb.updated_at ?? null}
-            isReviewed={isClinicallyReviewed}
-            isManualMonograph={isManualMonograph}
-            sourceCount={verifiedSources.length}
-            reviewerName={reviewedBy}
-            reviewerCredentials={reviewerCredentials}
-            herbSlug={slug}
-            isDangerous={isDangerous}
-          />
+          <div className="glass-card px-4 py-1.5">
+            <AuthorByline
+              locale={copyLocale}
+              lastReviewed={isClinicallyReviewed ? latestModified : null}
+              lastUpdated={herb.updated_at ?? null}
+              isReviewed={isClinicallyReviewed}
+              isManualMonograph={isManualMonograph}
+              sourceCount={verifiedSources.length}
+              reviewerName={reviewedBy}
+              reviewerCredentials={reviewerCredentials}
+              herbSlug={slug}
+              isDangerous={isDangerous}
+            />
+          </div>
 
           <HerbJumpNav
             locale={copyLocale}

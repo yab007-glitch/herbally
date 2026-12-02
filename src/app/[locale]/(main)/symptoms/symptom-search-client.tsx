@@ -160,7 +160,7 @@ export function SymptomSearchClient() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("symptomsPage.searchPlaceholder")}
             aria-label={t("symptomsPage.searchPlaceholder")}
-            className="w-full rounded-xl border border-border bg-background px-5 py-4 text-base text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all"
+            className="h-14 w-full rounded-2xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] pl-5 pr-28 text-base text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] outline-none transition-colors focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20"
           />
           <Button
             type="submit"
@@ -199,7 +199,7 @@ export function SymptomSearchClient() {
                   setQuery(example);
                   search(example);
                 }}
-                className="rounded-full border border-border px-4 py-2 text-sm text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors text-left"
+                className="glass-pill rounded-full px-4 py-2 text-left text-sm text-muted-foreground hover:text-foreground"
               >
                 {example}
               </button>

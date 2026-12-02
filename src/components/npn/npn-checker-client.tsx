@@ -291,7 +291,7 @@ export function NpnCheckerClient() {
           e.preventDefault();
           void lookupNpn(npnInput);
         }}
-        className="rounded-2xl border border-border bg-card p-5 sm:p-6"
+        className="glass-panel-hero rounded-2xl p-5 sm:p-6"
       >
         <label
           htmlFor="npn-number-input"
@@ -333,7 +333,7 @@ export function NpnCheckerClient() {
                 setNpnInput(sample.npn);
                 void lookupNpn(sample.npn);
               }}
-              className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-3 py-2 text-foreground transition-colors hover:border-primary/40 hover:bg-muted"
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-foreground"
             >
               {sample.npn} · {t(sample.labelKey)}
             </button>

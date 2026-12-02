@@ -16,49 +16,64 @@ export function LocaleNotFoundContent() {
   const t = useTranslations("notFound");
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 px-4 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-        <Leaf className="h-8 w-8 text-green-600" aria-hidden />
-      </div>
-      <div className="space-y-2">
-        <h2 className="text-2xl font-semibold">{t("title")}</h2>
-        <p className="text-muted-foreground max-w-md">{t("message")}</p>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
-          <ArrowLeft className="mr-2 h-4 w-4" aria-hidden />
-          {t("goHome")}
-        </Link>
-        <Link href="/herbs" className={cn(buttonVariants())}>
-          <Search className="mr-2 h-4 w-4" aria-hidden />
-          {t("browseHerbs")}
-        </Link>
-      </div>
-      <nav
-        aria-label={t("title")}
-        className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm"
-      >
-        <Link
-          href="/herb-drug-interactions"
-          className="hover:text-foreground inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+    <div className="flex min-h-[60vh] items-center justify-center px-4 py-12 text-center">
+      <div className="glass-panel-hero flex w-full max-w-lg flex-col items-center gap-6 rounded-3xl p-8 sm:p-10">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-primary/14 text-primary ring-1 ring-primary/25 shadow-[0_0_24px_-4px_var(--glass-glow)]">
+          <Leaf className="size-8" aria-hidden />
+        </div>
+        <div className="space-y-2">
+          <h2 className="font-serif text-2xl font-medium tracking-tight sm:text-3xl">
+            {t("title")}
+          </h2>
+          <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {t("message")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "min-h-11 gap-2 px-4"
+            )}
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            {t("goHome")}
+          </Link>
+          <Link
+            href="/herbs"
+            className={cn(buttonVariants(), "min-h-11 gap-2 px-5")}
+          >
+            <Search className="size-4" aria-hidden />
+            {t("browseHerbs")}
+          </Link>
+        </div>
+        <nav
+          aria-label={t("title")}
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
         >
-          <ShieldAlert className="h-4 w-4" aria-hidden />
-          {t("checkInteractions")}
-        </Link>
-        <Link
-          href="/symptoms"
-          className="hover:text-foreground inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
-        >
-          {t("browseSymptoms")}
-        </Link>
-        <Link
-          href="/herbalist"
-          className="hover:text-foreground inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
-        >
-          <Sparkles className="h-4 w-4" aria-hidden />
-          {t("askHerbalist")}
-        </Link>
-      </nav>
+          <Link
+            href="/herb-drug-interactions"
+            className="inline-flex min-h-10 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+          >
+            <ShieldAlert className="size-4" aria-hidden />
+            {t("checkInteractions")}
+          </Link>
+          <Link
+            href="/symptoms"
+            className="inline-flex min-h-10 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {t("browseSymptoms")}
+          </Link>
+          <Link
+            href="/herbalist"
+            className="inline-flex min-h-10 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+          >
+            <Sparkles className="size-4" aria-hidden />
+            {t("askHerbalist")}
+          </Link>
+        </nav>
+      </div>
     </div>
   );
 }

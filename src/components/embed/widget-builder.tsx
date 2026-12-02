@@ -56,7 +56,7 @@ export function WidgetBuilder() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5">
+      <div className="glass-panel-hero flex flex-wrap items-center gap-4 rounded-2xl p-5 sm:p-6">
         <div className="space-y-1.5">
           <span className="block text-xs font-medium text-muted-foreground">
             {t("languageLabel")}
@@ -129,7 +129,7 @@ export function WidgetBuilder() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="glass-card p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-foreground">
             {t("codeHeading")}
@@ -189,10 +189,17 @@ export function WidgetBuilder() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-muted/20 p-5">
-        <h2 className="mb-3 text-base font-semibold text-foreground">
-          {t("previewHeading")}
-        </h2>
+      <div className="herbarium-card p-5">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-base font-semibold text-foreground">
+            {t("previewHeading")}
+          </h2>
+          <span className="text-xs text-muted-foreground">
+            {widgetLocale === "fr"
+              ? "Aperçu encadré dans un thème clair autonome pour les sites partenaires"
+              : "Self-contained light embed surface for partner sites"}
+          </span>
+        </div>
         <div className="flex justify-center">
           <iframe
             key={iframePath}
