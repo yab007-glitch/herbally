@@ -15,7 +15,13 @@ type SessionUser = {
   isAdmin?: boolean;
 } | null;
 
-export function AccountMenu({ compact = false }: { compact?: boolean }) {
+export function AccountMenu({
+  compact = false,
+  showLabels = false,
+}: {
+  compact?: boolean;
+  showLabels?: boolean;
+}) {
   const t = useTranslations("auth.login");
   const [user, setUser] = useState<SessionUser | undefined>(undefined);
 
@@ -37,13 +43,16 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
 
   // Not yet resolved: render a neutral placeholder (matches SSR logged-out shell).
   if (user === undefined) {
-    return compact ? (
+    return compact && !showLabels ? (
       <span
         className="inline-flex h-8 w-8 items-center justify-center"
         aria-hidden
       />
     ) : (
-      <span className="inline-flex h-8 w-20" aria-hidden />
+      <span
+        className={cn("inline-flex h-8", showLabels ? "w-full h-11" : "w-20")}
+        aria-hidden
+      />
     );
   }
 
@@ -53,10 +62,17 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         href="/login"
         prefetch={false}
         aria-label={t("submit")}
-        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          showLabels && "min-h-11 w-full justify-start gap-2.5 px-3"
+        )}
       >
         <LogIn className="size-4" />
-        {!compact && <span className="hidden sm:inline">{t("submit")}</span>}
+        {(!compact || showLabels) && (
+          <span className={showLabels ? "inline" : "hidden sm:inline"}>
+            {t("submit")}
+          </span>
+        )}
       </Link>
     );
   }
@@ -65,26 +81,40 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
     <div
       className={cn(
         "inline-flex items-center gap-1.5",
-        compact && "w-full justify-between"
+        (compact || showLabels) && "w-full justify-between"
       )}
     >
       <Link
         href="/profile"
         prefetch={false}
-        className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          showLabels && "min-h-11 gap-2"
+        )}
       >
         <User className="size-4" />
-        {!compact && <span className="hidden sm:inline">Profile</span>}
+        {(!compact || showLabels) && (
+          <span className={showLabels ? "inline" : "hidden sm:inline"}>
+            Profile
+          </span>
+        )}
       </Link>
       {user.isAdmin && (
         <Link
           href="/admin"
           prefetch={false}
           aria-label="Admin"
-          className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "sm" }),
+            showLabels && "min-h-11 gap-2"
+          )}
         >
           <Shield className="size-4" />
-          {!compact && <span className="hidden sm:inline">Admin</span>}
+          {(!compact || showLabels) && (
+            <span className={showLabels ? "inline" : "hidden sm:inline"}>
+              Admin
+            </span>
+          )}
         </Link>
       )}
       <form
@@ -99,14 +129,21 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           variant="ghost"
           size="sm"
           aria-label={t("logout")}
+          className={showLabels ? "min-h-11" : undefined}
         >
-          {compact ? (
+          {compact || showLabels ? (
             <LogOut className="size-4" />
           ) : (
             <User className="size-4" />
           )}
-          {!compact && (
-            <span className="ml-1.5 hidden sm:inline">{t("logout")}</span>
+          {(!compact || showLabels) && (
+            <span
+              className={
+                showLabels ? "ml-1.5 inline" : "ml-1.5 hidden sm:inline"
+              }
+            >
+              {t("logout")}
+            </span>
           )}
         </Button>
       </form>

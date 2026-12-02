@@ -36,8 +36,10 @@ function FormCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-6 shadow-sm">
-      <h1 className="mb-4 text-xl font-semibold">{title}</h1>
+    <div className="glass-panel-hero rounded-2xl p-6 sm:p-7">
+      <h1 className="mb-4 font-serif text-xl font-medium tracking-tight">
+        {title}
+      </h1>
       {children}
     </div>
   );

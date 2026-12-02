@@ -203,7 +203,7 @@ export default async function GuidesIndexPage() {
       {featured && featuredCopy && (
         <section
           aria-labelledby="featured-guide-heading"
-          className="herbarium-card mt-8 border-t-2 border-t-primary/80 p-6 sm:p-8"
+          className="glass-panel-hero mt-8 rounded-2xl p-6 sm:p-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="eyebrow inline-flex items-center gap-1.5 text-primary">

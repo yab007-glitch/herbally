@@ -140,7 +140,7 @@ export function SurgeryPlannerClient() {
 
   return (
     <div className="space-y-6">
-      <div className="no-print rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <div className="no-print glass-panel-hero rounded-2xl p-5 sm:p-6">
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <label
@@ -168,7 +168,7 @@ export function SurgeryPlannerClient() {
                   setIsSampleMode(false);
                   setUnknownOrUrgent(e.target.checked);
                 }}
-                className="size-4 rounded border-border"
+                className="size-4 rounded border-border accent-primary"
               />
               <span>
                 {fr
@@ -235,7 +235,7 @@ export function SurgeryPlannerClient() {
                 key={r.slug}
                 type="button"
                 onClick={() => addHerb(fr ? r.frName : r.enName)}
-                className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-xs text-muted-foreground hover:text-foreground"
               >
                 + {fr ? r.frName : r.enName}
               </button>

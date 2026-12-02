@@ -182,8 +182,15 @@ export function MobileNavSheet({
             )}
 
             <div className="mt-4 space-y-2 border-t pt-4">
-              <div className="px-3 py-1">
-                <AccountMenu compact />
+              <div
+                className="px-3 py-1"
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("a")) {
+                    onOpenChange(false);
+                  }
+                }}
+              >
+                <AccountMenu showLabels />
               </div>
               <button
                 type="button"

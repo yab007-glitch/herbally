@@ -150,7 +150,7 @@ export function HowItWorks({ locale }: { locale: Locale }) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                    className="glass-pill inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-foreground hover:text-primary"
                   >
                     {link.label}
                   </Link>
@@ -159,7 +159,7 @@ export function HowItWorks({ locale }: { locale: Locale }) {
             </ul>
           </div>
 
-          <p className="mt-8 rounded-xl border border-border/80 bg-secondary/45 p-4 text-xs leading-relaxed text-muted-foreground">
+          <p className="glass-card mt-8 p-4 text-xs leading-relaxed text-muted-foreground">
             {c.disclaimer}
           </p>
         </div>
@@ -171,10 +171,10 @@ export function HowItWorks({ locale }: { locale: Locale }) {
               key={block.title}
               className="py-6 first:pt-6 lg:first:pt-0 last:pb-0"
             >
-              <div className="flex items-baseline gap-3">
+              <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
-                  className="font-serif text-base text-primary"
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/12 font-serif text-sm text-primary ring-1 ring-primary/25 shadow-[0_0_14px_-4px_var(--glass-glow)]"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -182,11 +182,11 @@ export function HowItWorks({ locale }: { locale: Locale }) {
                   {block.title}
                 </h3>
               </div>
-              <p className="mt-2 pl-7 text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
+              <p className="mt-2 pl-10 text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
                 {block.body}
               </p>
               {block.link ? (
-                <div className="mt-2.5 pl-7">
+                <div className="mt-2.5 pl-10">
                   <Link
                     href={block.link.href}
                     className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"

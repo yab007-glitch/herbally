@@ -89,7 +89,7 @@ export function HerbJumpNav({
   return (
     <nav
       aria-label={copy.aria}
-      className="glass-nav sticky top-14 z-20 -mx-4 flex items-center gap-1.5 overflow-x-auto border-b border-[var(--glass-border)] px-4 py-2 sm:-mx-6 sm:px-6 no-print"
+      className="glass-nav sticky top-[4.15rem] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[var(--glass-border-outer)] px-3 py-2 shadow-[var(--glass-shadow)] no-print"
     >
       <span className="hidden shrink-0 pr-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:inline">
         {copy.aria}:

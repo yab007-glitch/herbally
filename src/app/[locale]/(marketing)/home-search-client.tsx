@@ -1049,7 +1049,7 @@ export function HomeSearchClient({
                   </dl>
 
                   {/* 2. Immediate safe next step + primary action */}
-                  <div className="rounded-xl border border-primary/25 border-l-4 border-l-primary bg-primary/5 p-3.5">
+                  <div className="glass-callout rounded-xl p-3.5">
                     <p className="text-xs leading-relaxed text-foreground">
                       <span className="font-semibold">
                         {fr ? "Que faire : " : "What to do: "}

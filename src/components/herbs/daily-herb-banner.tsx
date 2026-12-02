@@ -22,9 +22,9 @@ export async function DailyHerbBanner() {
     <div className="w-full">
       <Link
         href={`/herbs/${slug}`}
-        className="herbarium-card group flex items-center gap-4 border-l-4 border-l-primary bg-gradient-to-r from-primary/[0.06] via-card to-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 sm:p-5"
+        className="glass-panel-hero glass-card-interactive group flex items-center gap-4 rounded-2xl p-4 sm:p-5"
       >
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/14 text-primary ring-1 ring-primary/25 shadow-[0_0_20px_-4px_var(--glass-glow)]">
           <Sun className="size-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">

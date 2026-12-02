@@ -68,7 +68,7 @@ export default async function SymptomsPage() {
                 <li key={slug}>
                   <LocalizedLink
                     href={`/symptoms/${slug}`}
-                    className="group flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm text-foreground transition-colors hover:border-primary/50 hover:bg-muted"
+                    className="herbarium-card glass-card-interactive group flex min-h-11 items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-foreground hover:text-primary"
                   >
                     <span>{t(`symptomMeta.${slug}.title`)}</span>
                     <ArrowRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />

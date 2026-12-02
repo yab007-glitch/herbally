@@ -188,7 +188,7 @@ export default async function MedicationsIndexPage() {
         </div>
       </header>
 
-      <dl className="herbarium-card grid grid-cols-1 gap-4 p-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-border/70">
+      <dl className="glass-panel-hero grid grid-cols-1 gap-4 rounded-2xl p-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[var(--glass-border)]">
         <div className="sm:pr-5">
           <dt className="text-xs font-medium text-muted-foreground">
             {fr

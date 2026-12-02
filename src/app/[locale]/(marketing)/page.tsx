@@ -81,9 +81,10 @@ const POPULAR_HERBS = [
     binomial: "Hypericum perforatum",
   },
   {
-    slug: "kava",
-    nameKey: "herbDrugInteractionsPage.cKava",
-    binomial: "Piper methysticum",
+    slug: "echinacea",
+    labelEn: "Echinacea",
+    labelFr: "Échinacée",
+    binomial: "Echinacea purpurea",
   },
   {
     slug: "milk-thistle",
@@ -160,10 +161,10 @@ export default async function HomePage() {
                 leaf on the same screen pushed the form below the fold on a
                 phone. */}
             <div className="mb-4 hidden justify-center sm:flex lg:justify-start">
-              <p className="eyebrow glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-foreground/85">
+              <p className="eyebrow glass-pill inline-flex max-w-full items-center gap-2 rounded-2xl px-3.5 py-1.5 text-left leading-snug text-foreground/85 sm:rounded-full">
                 <span
                   aria-hidden="true"
-                  className="inline-block size-2 rounded-full bg-primary shadow-[0_0_8px_var(--glass-glow)]"
+                  className="inline-block size-2 shrink-0 rounded-full bg-primary shadow-[0_0_8px_var(--glass-glow)]"
                 />
                 {t("home.eyebrow")}
               </p>
@@ -179,13 +180,12 @@ export default async function HomePage() {
                 ? "Référence éducative · Pas une validation clinique · Aucun compte requis · EN & FR"
                 : "Educational screening reference · Not clinical clearance · No account required · EN & FR"}
             </p>
-            <div className="rule mt-6 hidden max-w-xs lg:block" />
             {/* Task-oriented secondary entry points: medication-first, full-stack, and herb library */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-sm lg:justify-start">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-sm lg:justify-start">
               <Link
                 href="/medications"
                 prefetch={false}
-                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full border-primary/35 bg-primary/12 px-4 py-2 font-medium text-primary hover:bg-primary/18"
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full border-primary/35 bg-primary/12 px-3.5 py-2 text-[13px] font-medium text-primary hover:bg-primary/18"
               >
                 {fr
                   ? "Commencer par mon médicament"
@@ -195,7 +195,7 @@ export default async function HomePage() {
               <Link
                 href="/herb-drug-interactions#stack-checker"
                 prefetch={false}
-                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 font-medium text-foreground hover:text-primary"
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium text-foreground hover:text-primary"
               >
                 {fr
                   ? "Vérifier plusieurs plantes"
@@ -205,7 +205,7 @@ export default async function HomePage() {
               <Link
                 href="/herbs"
                 prefetch={false}
-                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 font-medium text-muted-foreground hover:text-primary"
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium text-muted-foreground hover:text-primary"
               >
                 {t("home.heroButton")}
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -357,7 +357,8 @@ export default async function HomePage() {
           <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
             {POPULAR_HERBS.map((h) => {
               const photo = HERB_PHOTOS[h.slug];
-              const herbLabel = t(h.nameKey);
+              const herbLabel =
+                "nameKey" in h ? t(h.nameKey) : fr ? h.labelFr : h.labelEn;
               return (
                 <li key={h.slug}>
                   <Link
@@ -408,7 +409,12 @@ export default async function HomePage() {
             {creditedPopularPhotos.map(({ herb, credit }, idx) => (
               <span key={herb.slug}>
                 {idx > 0 ? " · " : ""}
-                {t(herb.nameKey)} —{" "}
+                {"nameKey" in herb
+                  ? t(herb.nameKey)
+                  : fr
+                    ? herb.labelFr
+                    : herb.labelEn}{" "}
+                —{" "}
                 {credit.commonsPage ? (
                   <a
                     href={credit.commonsPage}

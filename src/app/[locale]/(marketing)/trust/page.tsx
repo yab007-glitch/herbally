@@ -321,7 +321,7 @@ export default async function TrustCenterPage() {
         <section
           id="live-snapshot"
           aria-labelledby="live-snapshot-heading"
-          className="rounded-xl border border-border bg-card p-5 sm:p-6"
+          className="glass-panel-hero rounded-2xl p-5 sm:p-6"
         >
           <h2
             id="live-snapshot-heading"
@@ -341,7 +341,7 @@ export default async function TrustCenterPage() {
             <strong className="text-foreground">{snapshot.snapshotId}</strong>
           </p>
           <div className="mt-4 grid gap-3 tabular-nums sm:grid-cols-3">
-            <div className="rounded-lg border border-border/80 bg-background p-3">
+            <div className="herbarium-card p-4">
               <p className="text-xs text-muted-foreground">
                 {fr ? "Fiches de plantes publiées" : "Published Herb Profiles"}
               </p>
@@ -358,7 +358,7 @@ export default async function TrustCenterPage() {
                   : "DB metrics unavailable"}
               </p>
             </div>
-            <div className="rounded-lg border border-border/80 bg-background p-3">
+            <div className="herbarium-card p-4">
               <p className="text-xs text-muted-foreground">
                 {fr ? "Paires plante–médicament" : "Curated Interaction Pairs"}
               </p>
@@ -375,7 +375,7 @@ export default async function TrustCenterPage() {
                   : "DB metrics unavailable"}
               </p>
             </div>
-            <div className="rounded-lg border border-border/80 bg-background p-3">
+            <div className="herbarium-card p-4">
               <p className="text-xs text-muted-foreground">
                 {fr
                   ? "Quarantaine toxique & validation clinique"
@@ -392,10 +392,10 @@ export default async function TrustCenterPage() {
               </p>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2 break-all text-xs font-medium">
+          <div className="mt-4 flex flex-wrap gap-2 break-words text-xs font-medium">
             <Link
               href="/open-data"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 font-semibold text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full border-primary/35 bg-primary/12 px-3.5 py-1.5 font-semibold text-primary hover:bg-primary/18"
             >
               {fr
                 ? "Portail Open Data (/open-data)"
@@ -404,67 +404,67 @@ export default async function TrustCenterPage() {
             </Link>
             <a
               href="/open-data/catalog.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/catalog.json
             </a>
             <a
               href="/open-data/medications.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/medications.json
             </a>
             <a
               href="/open-data/interactions.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/interactions.json
             </a>
             <a
               href="/open-data/quarantine.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/quarantine.json
             </a>
             <a
               href="/open-data/privacy-manifest.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/privacy-manifest.json
             </a>
             <a
               href="/open-data/review-queue.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/review-queue.json
             </a>
             <a
               href="/open-data/manifest.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/manifest.json (SHA-256)
             </a>
             <a
               href="/embed.js"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /embed.js
             </a>
             <a
               href="/open-data/schema.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/schema.json (OpenAPI 3.1)
             </a>
             <a
               href="/open-data/source-monitor-latest.json"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /open-data/source-monitor-latest.json (A8 Monitor Report)
             </a>
             <a
               href="/.well-known/security.txt"
-              className="inline-flex min-h-11 items-center rounded-md px-1.5 py-2 text-primary underline underline-offset-4"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
               /.well-known/security.txt (RFC 9116)
             </a>

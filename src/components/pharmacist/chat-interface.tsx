@@ -559,8 +559,8 @@ export function ChatInterface({
       data-chat-ready={isHydrated ? "true" : "false"}
       className={
         isEmpty
-          ? "herbarium-card relative flex min-h-[25rem] flex-col overflow-hidden sm:min-h-[27rem]"
-          : "herbarium-card relative flex h-[calc(100dvh-13rem)] flex-col overflow-hidden sm:h-[calc(100dvh-10rem)]"
+          ? "glass-panel-hero relative flex min-h-[25rem] flex-col overflow-hidden rounded-2xl sm:min-h-[27rem]"
+          : "glass-panel-hero relative flex h-[calc(100dvh-13rem)] flex-col overflow-hidden rounded-2xl sm:h-[calc(100dvh-10rem)]"
       }
     >
       <div
@@ -618,7 +618,7 @@ export function ChatInterface({
             scrollToBottom(true);
             setShowScrollButton(false);
           }}
-          className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground shadow-md hover:text-foreground transition-all"
+          className="glass-pill absolute bottom-24 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
         >
           <ArrowDown className="size-3" />
           {t("common.newMessages")}

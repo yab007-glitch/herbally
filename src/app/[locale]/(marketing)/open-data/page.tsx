@@ -228,27 +228,34 @@ export default async function OpenDataPortalPage() {
         <h2 id="open-data-snapshot-heading" className="sr-only">
           {fr ? "Métadonnées de l'instantané" : "Atomic Snapshot Metadata"}
         </h2>
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="herbarium-card p-4">
           <p className="text-xs text-muted-foreground">snapshotId</p>
-          <p className="mt-1 break-all font-mono text-xs font-semibold text-foreground">
+          <p className="mt-1 break-words font-mono text-[11px] font-semibold leading-relaxed text-foreground">
             {snapshot.snapshotId}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="herbarium-card p-4">
           <p className="text-xs text-muted-foreground">
             {fr ? "Version / Horodatage" : "Dataset Version / Generated"}
           </p>
-          <p className="mt-1 font-mono text-xs font-semibold text-foreground">
-            v{OPEN_DATA_DATASET_VERSION} · {snapshot.generatedAt}
+          <p className="mt-1 font-mono text-[11px] font-semibold leading-relaxed text-foreground">
+            <span className="block">v{OPEN_DATA_DATASET_VERSION}</span>
+            <span className="block text-muted-foreground">
+              {snapshot.generatedAt}
+            </span>
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="herbarium-card p-4">
           <p className="text-xs text-muted-foreground">
             {fr ? "Politique de cache HTTP & CORS" : "HTTP Cache & CORS Policy"}
           </p>
-          <p className="mt-1 break-all font-mono text-xs font-semibold text-foreground">
-            {OPEN_DATA_HTTP_CACHE_POLICY.cacheControl} · ACAO:{" "}
-            {OPEN_DATA_HTTP_CACHE_POLICY.corsAllowOrigin}
+          <p className="mt-1 font-mono text-[11px] font-semibold leading-relaxed text-foreground">
+            <span className="block">
+              {OPEN_DATA_HTTP_CACHE_POLICY.cacheControl}
+            </span>
+            <span className="block text-muted-foreground">
+              ACAO: {OPEN_DATA_HTTP_CACHE_POLICY.corsAllowOrigin}
+            </span>
           </p>
         </div>
       </section>
@@ -282,7 +289,7 @@ export default async function OpenDataPortalPage() {
               ? "Tableau des ensembles de données ouvertes"
               : "Open datasets table"
           }
-          className="overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring"
+          className="glass-panel-hero overflow-x-auto rounded-2xl focus-visible:outline-2 focus-visible:outline-ring"
         >
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>

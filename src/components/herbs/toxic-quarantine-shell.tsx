@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Leaf } from "lucide-react";
 
 interface ToxicQuarantineShellProps {
   slug: string;
@@ -24,18 +25,21 @@ export function ToxicQuarantineShell({
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <header className="border-b border-destructive/30 bg-background">
+      <header className="glass-nav sticky top-0 z-30 border-b border-destructive/30">
         <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <Link
               href={homeHref}
-              className="text-base font-bold tracking-tight text-foreground hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 text-base font-bold tracking-tight text-foreground hover:underline"
             >
-              HerbAlly
+              <span className="flex size-7 items-center justify-center rounded-xl bg-primary bg-[linear-gradient(135deg,rgba(255,255,255,0.24),transparent)] text-primary-foreground shadow-[0_0_16px_-4px_var(--glass-glow)] ring-1 ring-white/25">
+                <Leaf className="size-3.5" aria-hidden="true" />
+              </span>
+              <span>HerbAlly</span>
             </Link>
             <Link
               href={directoryHref}
-              className="inline-flex min-h-9 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               {fr ? "← Retour au répertoire" : "← Back to Herb Directory"}
             </Link>
@@ -47,7 +51,7 @@ export function ToxicQuarantineShell({
           >
             <Link
               href={switchLocaleHref}
-              className="inline-flex min-h-9 items-center rounded-md border border-border px-3 text-xs font-medium text-foreground hover:bg-muted"
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 text-xs font-medium text-foreground hover:text-primary"
             >
               {fr ? "English" : "Français"}
             </Link>
@@ -55,7 +59,10 @@ export function ToxicQuarantineShell({
         </div>
       </header>
 
-      <main id="main-content" className="flex-1">
+      <main
+        id="main-content"
+        className="flex-1 bg-[radial-gradient(ellipse_70%_40%_at_50%_0%,oklch(0.55_0.2_25/0.14),transparent_70%)]"
+      >
         <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
           {children}
         </div>

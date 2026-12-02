@@ -217,9 +217,9 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_400px]">
       {/* Form */}
-      <Card>
+      <Card className="glass-panel-hero">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 font-serif text-xl font-medium">
             <Calculator className="size-5 text-primary" />
             {t("calculatorForm.calculatedDose")}
           </CardTitle>
@@ -236,7 +236,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             {/* Adult-only notice — shown before any field is filled, so the
                 under-18 block is never a surprise after the user has done
                 the work. The calculator refuses anyone under 18. */}
-            <div className="rounded-xl border border-primary/25 border-l-4 border-l-primary bg-primary/5 p-4">
+            <div className="glass-callout rounded-xl p-4">
               <p className="text-sm font-medium leading-relaxed text-foreground">
                 {t("calculatorForm.adultOnlyNotice")}
               </p>
@@ -667,9 +667,9 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             </CardContent>
           </Card>
         ) : (
-          <Card className="border-dashed border-border">
+          <Card className="glass-card border-dashed border-[var(--glass-border-outer)]">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+              <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary/14 text-primary ring-1 ring-primary/25 shadow-[0_0_24px_-4px_var(--glass-glow)]">
                 <Calculator className="size-6" aria-hidden="true" />
               </span>
               <p className="max-w-xs text-sm font-medium leading-relaxed text-muted-foreground">
