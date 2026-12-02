@@ -15,6 +15,8 @@ type SessionUser = {
   isAdmin?: boolean;
 } | null;
 
+let cachedSessionUser: SessionUser | undefined;
+
 export function AccountMenu({
   compact = false,
   showLabels = false,
@@ -23,7 +25,9 @@ export function AccountMenu({
   showLabels?: boolean;
 }) {
   const t = useTranslations("auth.login");
-  const [user, setUser] = useState<SessionUser | undefined>(undefined);
+  const [user, setUser] = useState<SessionUser | undefined>(() =>
+    typeof window !== "undefined" ? cachedSessionUser : undefined
+  );
 
   useEffect(() => {
     let active = true;
@@ -33,9 +37,18 @@ export function AccountMenu({
     })
       .then((res) => (res.ok ? res.json() : { user: null }))
       .then((data: { user?: SessionUser }) => {
-        if (active) setUser(data?.user ?? null);
+        const resolved = data?.user ?? null;
+        if (typeof window !== "undefined") {
+          cachedSessionUser = resolved;
+        }
+        if (active) setUser(resolved);
       })
-      .catch(() => active && setUser(null));
+      .catch(() => {
+        if (typeof window !== "undefined") {
+          cachedSessionUser = null;
+        }
+        if (active) setUser(null);
+      });
     return () => {
       active = false;
     };
@@ -50,7 +63,12 @@ export function AccountMenu({
       />
     ) : (
       <span
-        className={cn("inline-flex h-8", showLabels ? "w-full h-11" : "w-20")}
+        className={cn(
+          "inline-flex",
+          showLabels
+            ? "h-11 w-full rounded-md border border-border/50 bg-muted/35"
+            : "h-8 w-20"
+        )}
         aria-hidden
       />
     );
@@ -119,6 +137,9 @@ export function AccountMenu({
       )}
       <form
         action={async () => {
+          if (typeof window !== "undefined") {
+            cachedSessionUser = null;
+          }
           await clearBrowserCaches();
           await logout();
         }}

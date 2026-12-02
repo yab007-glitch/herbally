@@ -24,6 +24,8 @@ import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 // it emitted no canonical URL or hreflang alternates — the highest-traffic
 // page lacked the locale signals Google uses for en/fr routing. buildPageMetadata
 // derives canonical + en/fr/x-default alternates from the path "/".
+export const revalidate = 3600;
+
 export const generateMetadata = () =>
   buildPageMetadata({ titleKey: "homeTitle", path: "/" });
 
