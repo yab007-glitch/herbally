@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   StaticArrowRightIcon,
@@ -243,24 +242,22 @@ export default async function MedicationsIndexPage() {
           </div>
         )}
 
-      <Suspense fallback={null}>
-        <MedicationDirectoryClient
-          medications={medications.map((m) => ({
-            drugSlug: m.drugSlug,
-            drugName: m.drugName,
-            enDrugName: m.enDrugName,
-            totalInteractions: m.totalInteractions,
-            publishedCount: m.publishedCount,
-            highestSeverity: m.highestSeverity,
-            countsBySeverity: m.countsBySeverity,
-            sampleHerbs: m.sampleHerbs.slice(0, 4).map((h) => ({
-              slug: h.slug,
-              name: h.name,
-            })),
-          }))}
-          locale={locale}
-        />
-      </Suspense>
+      <MedicationDirectoryClient
+        medications={medications.map((m) => ({
+          drugSlug: m.drugSlug,
+          drugName: m.drugName,
+          enDrugName: m.enDrugName,
+          totalInteractions: m.totalInteractions,
+          publishedCount: m.publishedCount,
+          highestSeverity: m.highestSeverity,
+          countsBySeverity: m.countsBySeverity,
+          sampleHerbs: m.sampleHerbs.slice(0, 4).map((h) => ({
+            slug: h.slug,
+            name: h.name,
+          })),
+        }))}
+        locale={locale}
+      />
 
       <section className="herbarium-card flex flex-col justify-between gap-4 border-l-4 border-l-primary p-5 sm:flex-row sm:items-center sm:p-6">
         <div>

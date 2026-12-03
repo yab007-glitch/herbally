@@ -399,4 +399,88 @@ describe("NpnCheckerClient stale-state and race-condition protection", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("medCheckNoMatches")).not.toBeInTheDocument();
   });
+
+  it("autofills session medications, toggles My Garden saving, and syncs bottle herbs to Stack Checker", async () => {
+    window.localStorage.clear();
+    window.sessionStorage.setItem(
+      "herbally-my-stack-v1",
+      JSON.stringify({ herbs: [], drugs: ["Warfarin", "Sertraline"] })
+    );
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          npn: "80000001",
+          lnhpdId: 123,
+          locale: "en",
+          productName: "Botanical Blend",
+          companyName: "Test Co",
+          dosageForm: "Capsule",
+          submissionType: null,
+          licenceDate: null,
+          revisedDate: null,
+          status: { active: true, label: "Active" },
+          ingredients: [
+            {
+              name: "Curcuma longa",
+              cleanedName: "Turmeric",
+              quantity: 500,
+              unit: "mg",
+              potencyAmount: null,
+              potencyConstituent: null,
+              potencyUnit: null,
+              dhe: null,
+              dheUnit: null,
+              extractType: null,
+              sourceMaterial: null,
+              matchedHerb: {
+                slug: "turmeric",
+                name: "Turmeric",
+                scientificName: "Curcuma longa",
+                interactionCount: 6,
+              },
+            },
+          ],
+          purposes: [],
+          risks: [],
+          doses: [],
+          sourceUrl:
+            "https://health-products.canada.ca/lnhpd-bdpsnh/info?licence=80000001",
+        }),
+      })
+    );
+
+    render(<NpnCheckerClient />);
+    fireEvent.click(screen.getByRole("button", { name: /80000001/ }));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const useSessionBtn = screen.getByRole("button", {
+      name: /Use session meds \(Warfarin, Sertraline\)/i,
+    });
+    fireEvent.click(useSessionBtn);
+    expect(screen.getByLabelText("medCheckPlaceholder")).toHaveValue(
+      "Warfarin, Sertraline"
+    );
+
+    const saveBtn = screen.getByRole("button", { name: /^Save$/i });
+    fireEvent.click(saveBtn);
+    expect(screen.getByRole("button", { name: /In Garden/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    fireEvent.click(
+      screen.getByRole("link", { name: /Open all in Full Stack Checker/i })
+    );
+    const synced = JSON.parse(
+      window.sessionStorage.getItem("herbally-my-stack-v1") || "{}"
+    );
+    expect(synced.herbs).toContain("Turmeric");
+    expect(synced.drugs).toEqual(["Warfarin", "Sertraline"]);
+  });
 });

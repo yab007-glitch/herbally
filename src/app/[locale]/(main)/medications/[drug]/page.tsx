@@ -11,6 +11,7 @@ import {
   StaticPillIcon,
   StaticShieldCheckIcon,
 } from "@/components/shared/static-icons";
+import { MedicationGardenBridge } from "@/components/interactions/medication-garden-bridge";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { addLocalePrefix } from "@/lib/i18n/routing";
@@ -342,25 +343,21 @@ export default async function MedicationDetailPage({ params }: Props) {
             ? `Ces ${med.totalInteractions} fiches représentent les interactions actuellement répertoriées dans HerbAlly — l'absence d'une plante sur cette page ne prouve jamais son innocuité avec ${med.drugName}.`
             : `These ${med.totalInteractions} entries represent interactions currently documented in HerbAlly — absence of an herb here never proves it is safe with ${med.drugName}.`}
         </p>
-        <div className="no-print flex flex-wrap items-center gap-2 pt-1">
-          <Link
-            href={addLocalePrefix(
-              "/herb-drug-interactions#stack-checker",
+        <MedicationGardenBridge
+          locale={locale}
+          drugName={med.drugName}
+          enDrugName={med.enDrugName}
+          interactions={visiblePairs.map((pair) => ({
+            herbSlug: pair.herbSlug,
+            herbName: pair.herbName,
+            severity: pair.severity,
+            pairHref: addLocalePrefix(
+              pairPath(pair.herbSlug, pair.drugName),
               locale
-            )}
-            prefetch={false}
-            className={cn(
-              buttonVariants({ size: "sm" }),
-              "h-auto max-w-full whitespace-normal py-2 text-left"
-            )}
-          >
-            {fr
-              ? `Vérifier ma liste complète avec ${med.drugName}`
-              : `Check full supplement stack with ${med.drugName}`}
-            <StaticArrowRightIcon className="ml-1 size-3.5 shrink-0" />
-          </Link>
-          <PrintPageButton locale={fr ? "fr" : "en"} />
-        </div>
+            ),
+          }))}
+          printSlot={<PrintPageButton locale={fr ? "fr" : "en"} />}
+        />
       </header>
 
       {(() => {
@@ -379,7 +376,7 @@ export default async function MedicationDetailPage({ params }: Props) {
         );
       })()}
 
-      <dl className="grid grid-cols-2 gap-3 rounded-2xl border bg-muted/30 p-4 tabular-nums sm:grid-cols-4">
+      <dl className="glass-card grid grid-cols-2 gap-3 rounded-2xl p-4 tabular-nums sm:grid-cols-4">
         {SEVERITY_ORDER.map((sev) => (
           <div key={sev}>
             <dt className="text-xs font-medium text-muted-foreground">
@@ -392,7 +389,7 @@ export default async function MedicationDetailPage({ params }: Props) {
         ))}
       </dl>
 
-      <div className="rounded-xl border border-border/80 bg-card px-4 py-3 text-xs text-muted-foreground">
+      <div className="glass-card rounded-xl px-4 py-3 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">
           {fr
             ? "Répartition par certitude des preuves : "
