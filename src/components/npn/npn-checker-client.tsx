@@ -1,22 +1,47 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle,
+  CalendarClock,
+  Check,
   CheckCircle2,
   ExternalLink,
   FileSearch,
   FlaskConical,
+  Heart,
+  Layers,
   Leaf,
   Pill,
   ShieldAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import {
+  addToGarden,
+  isInGarden,
+  removeFromGarden,
+  subscribeGarden,
+} from "@/lib/garden/local-garden";
+import {
+  dedupeRegimenTerms,
+  readSessionStack,
+  STACK_SESSION_KEY,
+  writeSessionStack,
+} from "@/lib/garden/regimen-sync";
 import { formatInteractionSeverity } from "@/lib/interactions/format-display";
 import type { InteractionSeverity } from "@/lib/interactions/pairs";
+import { cn } from "@/lib/utils";
 
 interface NpnIngredient {
   name: string;
@@ -123,9 +148,86 @@ const SAMPLE_NPNS = [
   { npn: "80035032", labelKey: "sampleAstragalus" },
 ] as const;
 
+const noopSubscribe = () => () => {};
+
+function getSessionRawSnapshot(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.sessionStorage.getItem(STACK_SESSION_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function NpnHerbGardenToggle({
+  herb,
+  fr,
+}: {
+  herb: NonNullable<NpnIngredient["matchedHerb"]>;
+  fr: boolean;
+}) {
+  const saved = useSyncExternalStore(
+    subscribeGarden,
+    () => isInGarden(herb.slug),
+    () => false
+  );
+
+  if (isDangerousHerb(herb.slug)) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (saved) {
+          removeFromGarden(herb.slug);
+        } else {
+          addToGarden({
+            id: herb.slug,
+            slug: herb.slug,
+            name: herb.name,
+            scientific_name: herb.scientificName,
+          });
+        }
+      }}
+      aria-pressed={saved}
+      className={cn(
+        "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-9",
+        saved
+          ? "border-primary/45 bg-primary/12 text-primary"
+          : "border-border/80 bg-background/80 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+      )}
+    >
+      {saved ? (
+        <Check className="size-3.5" aria-hidden="true" />
+      ) : (
+        <Heart className="size-3.5" aria-hidden="true" />
+      )}
+      <span>
+        {saved
+          ? fr
+            ? "Dans Mon Jardin"
+            : "In Garden"
+          : fr
+            ? "Sauvegarder"
+            : "Save"}
+      </span>
+    </button>
+  );
+}
+
 export function NpnCheckerClient() {
   const t = useTranslations("npnCheckerPage");
   const locale = useLocale() === "fr" ? "fr" : "en";
+  const fr = locale === "fr";
+  const rawSessionSnapshot = useSyncExternalStore(
+    noopSubscribe,
+    getSessionRawSnapshot,
+    () => ""
+  );
+  const sessionDrugs = useMemo(() => {
+    void rawSessionSnapshot;
+    return readSessionStack().drugs;
+  }, [rawSessionSnapshot]);
 
   const [npnInput, setNpnInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -221,8 +323,14 @@ export function NpnCheckerClient() {
           .map((i) => i.matchedHerb!.name)
       ),
     ];
-    const drug = medInput.trim();
-    if (matchedNames.length === 0 || drug.length < 2) {
+    const parsedDrugs = dedupeRegimenTerms(medInput.split(/[,;]+/));
+    const drugsToCheck =
+      parsedDrugs.length > 0
+        ? parsedDrugs.slice(0, 10)
+        : medInput.trim().length >= 2
+          ? [medInput.trim()]
+          : [];
+    if (matchedNames.length === 0 || drugsToCheck.length === 0) {
       invalidateMedCheck();
       setMedError(t("medCheckNeedInput"));
       return;
@@ -242,7 +350,7 @@ export function NpnCheckerClient() {
         headers: { "Content-Type": "application/json", "x-locale": locale },
         body: JSON.stringify({
           herbs: matchedNames.slice(0, 10),
-          drugs: [drug],
+          drugs: drugsToCheck,
           locale,
         }),
         signal: controller.signal,
@@ -283,6 +391,30 @@ export function NpnCheckerClient() {
     : [];
   const matchedHerbsCount = matchedHerbNames.length;
   const uncheckedExtraHerbs = matchedHerbNames.slice(10);
+
+  const matchedSafeHerbNames = data
+    ? [
+        ...new Set(
+          data.ingredients
+            .filter(
+              (i) =>
+                i.matchedHerb !== null && !isDangerousHerb(i.matchedHerb.slug)
+            )
+            .map((i) => i.matchedHerb!.name)
+        ),
+      ]
+    : [];
+
+  const syncBottleToSession = () => {
+    const current = readSessionStack();
+    const typedDrugs = dedupeRegimenTerms(medInput.split(/[,;]+/));
+    const mergedHerbs = dedupeRegimenTerms([
+      ...matchedSafeHerbNames,
+      ...current.herbs,
+    ]);
+    const mergedDrugs = dedupeRegimenTerms([...typedDrugs, ...current.drugs]);
+    writeSessionStack(mergedHerbs, mergedDrugs);
+  };
 
   return (
     <div className="space-y-6">
@@ -526,18 +658,21 @@ export function NpnCheckerClient() {
                       </p>
                     </div>
                     {ing.matchedHerb && (
-                      <Link
-                        href={`/herbs/${ing.matchedHerb.slug}`}
-                        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/15"
-                      >
-                        <Leaf className="size-3.5" />
-                        {ing.matchedHerb.name}
-                        {ing.matchedHerb.interactionCount > 0 && (
-                          <span className="opacity-80">
-                            ({ing.matchedHerb.interactionCount})
-                          </span>
-                        )}
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Link
+                          href={`/herbs/${ing.matchedHerb.slug}`}
+                          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/15 sm:min-h-9"
+                        >
+                          <Leaf className="size-3.5" />
+                          {ing.matchedHerb.name}
+                          {ing.matchedHerb.interactionCount > 0 && (
+                            <span className="opacity-80">
+                              ({ing.matchedHerb.interactionCount})
+                            </span>
+                          )}
+                        </Link>
+                        <NpnHerbGardenToggle herb={ing.matchedHerb} fr={fr} />
+                      </div>
                     )}
                   </li>
                 ))}
@@ -573,6 +708,25 @@ export function NpnCheckerClient() {
                   {locale === "fr"
                     ? `Limite de vérification rapide atteinte (10 plantes max). Plantes supplémentaires non vérifiées ici — utilisez le vérificateur multi-plantes : ${uncheckedExtraHerbs.join(", ")}.`
                     : `Quick check covers the first 10 matched botanicals only. Unchecked botanicals in this bottle (${uncheckedExtraHerbs.join(", ")}) must be reviewed separately or with your pharmacist.`}
+                </div>
+              )}
+              {sessionDrugs.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMedInput(sessionDrugs.join(", "));
+                      invalidateMedCheck();
+                    }}
+                    className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/35 bg-background/80 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10 sm:min-h-9"
+                  >
+                    <Pill className="size-3.5" aria-hidden="true" />
+                    <span>
+                      {fr
+                        ? `Utiliser mes médicaments de session (${sessionDrugs.join(", ")})`
+                        : `Use session meds (${sessionDrugs.join(", ")})`}
+                    </span>
+                  </button>
                 </div>
               )}
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -722,6 +876,47 @@ export function NpnCheckerClient() {
                       {t("medCheckNoMatches")}
                     </p>
                   ) : null}
+                </div>
+              )}
+
+              {matchedSafeHerbNames.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-primary/20 pt-3">
+                  <Link
+                    href="/herb-drug-interactions#stack-checker"
+                    onClick={syncBottleToSession}
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "glass-pill min-h-11 gap-1.5 rounded-full px-3.5 text-xs sm:min-h-9"
+                    )}
+                  >
+                    <Layers
+                      className="size-3.5 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {fr
+                        ? "Ouvrir tout dans le vérificateur multiple"
+                        : "Open all in Full Stack Checker"}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/surgery-planner?from=stack"
+                    onClick={syncBottleToSession}
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "glass-pill min-h-11 gap-1.5 rounded-full px-3.5 text-xs sm:min-h-9"
+                    )}
+                  >
+                    <CalendarClock
+                      className="size-3.5 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {fr
+                        ? "Vérifier les délais avant chirurgie"
+                        : "Check Pre-Surgery Washout"}
+                    </span>
+                  </Link>
                 </div>
               )}
             </form>

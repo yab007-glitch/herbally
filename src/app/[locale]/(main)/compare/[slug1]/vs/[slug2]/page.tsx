@@ -43,6 +43,7 @@ import {
   getCompareCalculatorCtaLabel,
   getCompareFaqItems,
 } from "@/lib/compare/compare-copy";
+import { ComparePairActions } from "@/components/compare/compare-pair-actions";
 
 // ISR. The locale is a root param now, so on-demand generation is safe and
 // comparisons outside the prerendered set still render (not 500). Three days
@@ -283,8 +284,8 @@ export default async function ComparePage({ params }: Props) {
       url: `${baseUrl}${addLocalePrefix("/", locale)}`,
     },
     {
-      name: t("nav.herbs"),
-      url: `${baseUrl}${addLocalePrefix("/herbs", locale)}`,
+      name: locale === "fr" ? "Comparer" : "Compare",
+      url: `${baseUrl}${addLocalePrefix("/compare", locale)}`,
     },
     { name: `${herbA.name} vs ${herbB.name}`, url: compareUrl },
   ];
@@ -334,7 +335,10 @@ export default async function ComparePage({ params }: Props) {
           <Breadcrumbs
             items={[
               { name: t("common.breadcrumbHome"), href: "/" },
-              { name: t("nav.herbs"), href: "/herbs" },
+              {
+                name: locale === "fr" ? "Comparer" : "Compare",
+                href: "/compare",
+              },
               { name: `${herbA.name} vs ${herbB.name}` },
             ]}
           />
@@ -354,6 +358,26 @@ export default async function ComparePage({ params }: Props) {
           </h1>
           <p className="mt-1 text-muted-foreground">{t("compare.subtitle")}</p>
         </div>
+
+        <ComparePairActions
+          locale={locale}
+          herbA={{
+            id: herbA.id,
+            slug: slug1,
+            name: herbA.name,
+            scientificName: herbA.scientific_name,
+            imageUrl: herbA.image_url,
+            isDangerous: herbADangerous,
+          }}
+          herbB={{
+            id: herbB.id,
+            slug: slug2,
+            name: herbB.name,
+            scientificName: herbB.scientific_name,
+            imageUrl: herbB.image_url,
+            isDangerous: herbBDangerous,
+          }}
+        />
 
         <DangerousHerbBanner
           slug={slug1}
@@ -376,7 +400,7 @@ export default async function ComparePage({ params }: Props) {
         </div>
 
         {/* Names */}
-        <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 rounded-lg border bg-muted/50 p-4">
+        <div className="glass-card grid grid-cols-[1fr_2fr_2fr] gap-4 rounded-2xl p-4 sm:p-5">
           <div className="font-medium text-foreground">{t("compare.herb")}</div>
           <div>
             <h2 className="text-xl font-bold text-foreground">{herbA.name}</h2>
@@ -664,15 +688,25 @@ export default async function ComparePage({ params }: Props) {
                 <div className="font-medium text-foreground">
                   {t("compare.drugInteractions")}
                 </div>
-                <div className="text-muted-foreground">
-                  {t("compare.knownInteractions", {
-                    count: (herbA.drug_interactions || []).length,
-                  })}
+                <div className="space-y-1 text-muted-foreground">
+                  <Link
+                    href={`/herbs/${slug1}#interactions`}
+                    className="inline-flex min-h-10 items-center font-medium text-primary underline underline-offset-2 hover:opacity-80 sm:min-h-8"
+                  >
+                    {t("compare.knownInteractions", {
+                      count: (herbA.drug_interactions || []).length,
+                    })}
+                  </Link>
                 </div>
-                <div className="text-muted-foreground">
-                  {t("compare.knownInteractions", {
-                    count: (herbB.drug_interactions || []).length,
-                  })}
+                <div className="space-y-1 text-muted-foreground">
+                  <Link
+                    href={`/herbs/${slug2}#interactions`}
+                    className="inline-flex min-h-10 items-center font-medium text-primary underline underline-offset-2 hover:opacity-80 sm:min-h-8"
+                  >
+                    {t("compare.knownInteractions", {
+                      count: (herbB.drug_interactions || []).length,
+                    })}
+                  </Link>
                 </div>
               </div>
             </div>

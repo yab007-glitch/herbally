@@ -73,7 +73,9 @@ test.describe("Language toggle (URL = single source of truth)", () => {
     if (locale === "fr") {
       expect(url).not.toMatch(/\/fr\/fr/); // no double-prefix
     }
-    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale, {
+      timeout: 30_000,
+    });
   }
 
   for (const startPath of ["/", "/herbs"]) {

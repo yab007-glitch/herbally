@@ -914,7 +914,9 @@ export default async function HerbDetailPage({ params }: Props) {
               </p>
             ) : null}
 
-            {!isDangerous && <UserInteractionAlert herbSlug={slug} />}
+            {!isDangerous && (
+              <UserInteractionAlert herbSlug={slug} herbName={herb.name} />
+            )}
           </div>
 
           {tableInteractions.length > 0 && (
