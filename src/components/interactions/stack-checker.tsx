@@ -719,7 +719,7 @@ export function StackChecker() {
                       : "Imported herbs from My Garden."
                   );
                 }}
-                className="glass-pill inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10 sm:min-h-9"
               >
                 <Sprout className="size-3.5" aria-hidden="true" />
                 <span>

@@ -181,7 +181,7 @@ export function SeverityMatrix({
                         <Link
                           href={cell.match.pairUrl}
                           className={cn(
-                            "inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-lg border px-2 py-1 font-semibold transition-colors",
+                            "inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border px-2 py-1 font-semibold transition-colors sm:min-h-10",
                             CELL_STYLES[sev]
                           )}
                         >
@@ -201,7 +201,7 @@ export function SeverityMatrix({
                       <td key={drug} className="text-center">
                         <Link
                           href={cell.conflict.pairUrl}
-                          className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-lg border border-amber-400/70 bg-amber-100/75 px-2 py-1 font-semibold text-amber-950 hover:bg-amber-200/70 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-100"
+                          className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-amber-400/70 bg-amber-100/75 px-2 py-1 font-semibold text-amber-950 hover:bg-amber-200/70 sm:min-h-10 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-100"
                         >
                           <ShieldAlert
                             className="size-3.5 shrink-0"
@@ -216,7 +216,7 @@ export function SeverityMatrix({
                   if (cell.kind === "withheld") {
                     return (
                       <td key={drug} className="text-center">
-                        <span className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-lg border border-destructive/40 bg-destructive/10 px-2 py-1 font-medium text-destructive">
+                        <span className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-destructive/40 bg-destructive/10 px-2 py-1 font-medium text-destructive sm:min-h-10">
                           <ShieldAlert
                             className="size-3.5 shrink-0"
                             aria-hidden="true"
@@ -229,7 +229,7 @@ export function SeverityMatrix({
 
                   return (
                     <td key={drug} className="text-center">
-                      <span className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-lg border border-border/60 bg-muted/25 px-2 py-1 text-muted-foreground">
+                      <span className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-border/60 bg-muted/25 px-2 py-1 text-muted-foreground sm:min-h-10">
                         <Minus className="size-3 shrink-0" aria-hidden="true" />
                         <span>{fr ? "Non répertorié" : "Unrecorded"}</span>
                       </span>
