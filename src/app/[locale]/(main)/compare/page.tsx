@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ArrowLeft, Leaf } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { CompareBuilderClient } from "@/components/compare/compare-builder-client";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
   formatBrowseAllHerbsLabel,
@@ -159,7 +161,10 @@ export default async function CompareHubPage() {
       />
 
       <header className="space-y-3">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <p className="eyebrow text-primary">
+          {fr ? "Analyse comparative" : "Side-by-side monographs"}
+        </p>
+        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {heading}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -167,33 +172,13 @@ export default async function CompareHubPage() {
         </p>
       </header>
 
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {pairs.map(({ slug1, slug2, name1, name2 }) => (
-          <li key={`${slug1}-${slug2}`} className="min-w-0">
-            <Link
-              href={`/compare/${slug1}/vs/${slug2}`}
-              className="group block h-full space-y-2 rounded-xl border bg-card p-4 text-card-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-muted/20"
-            >
-              <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
-                <span className="inline-flex items-center rounded-md border bg-secondary px-2 py-0.5 text-secondary-foreground">
-                  {name1}
-                </span>
-                <span className="text-muted-foreground">
-                  {fr ? "contre" : "vs"}
-                </span>
-                <span className="inline-flex items-center rounded-md border bg-secondary px-2 py-0.5 text-secondary-foreground">
-                  {name2}
-                </span>
-              </div>
-              <p className="text-sm font-medium text-foreground group-hover:text-primary">
-                {fr
-                  ? `${name1} ou ${name2} : quelles différences ?`
-                  : `${name1} vs ${name2}: what's the difference?`}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Suspense
+        fallback={
+          <div className="glass-panel-hero h-56 animate-pulse rounded-3xl" />
+        }
+      >
+        <CompareBuilderClient pairs={pairs} />
+      </Suspense>
 
       <div className="flex flex-wrap gap-3">
         <Link

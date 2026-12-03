@@ -33,8 +33,11 @@ vi.mock("@/components/herbs/HerbImage", () => ({
 
 vi.mock("@/lib/garden/local-garden", () => ({
   getGarden: getGardenMock,
+  addToGarden: vi.fn(() => []),
   removeFromGarden: vi.fn(() => []),
   mergeServerGarden: mergeServerGardenMock,
+  getGardenNote: vi.fn(() => ""),
+  setGardenNote: vi.fn(),
 }));
 
 vi.mock("@/lib/garden/streaks", () => ({

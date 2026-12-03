@@ -1,19 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { useLocale } from "next-intl";
 import {
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
+  Layers,
   Plus,
   Printer,
   ShieldCheck,
+  Sprout,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getGarden } from "@/lib/garden/local-garden";
+import { readSessionStack } from "@/lib/garden/regimen-sync";
 import {
   SURGERY_HERB_RULES,
   buildSurgeryWashoutPlan,
@@ -69,6 +73,58 @@ export function SurgeryPlannerClient() {
   const [items, setItems] = useState<SurgerySupplementItem[]>([]);
   const [isSampleMode, setIsSampleMode] = useState(false);
   const [draft, setDraft] = useState("");
+  const [gardenHerbsAvailable, setGardenHerbsAvailable] = useState<string[]>(
+    []
+  );
+  const [stackHerbsAvailable, setStackHerbsAvailable] = useState<string[]>([]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const gardenNames = getGarden()
+        .filter((g) => g && g.slug && g.name)
+        .map((g) => g.name)
+        .slice(0, 12);
+      const stackNames = readSessionStack().herbs.slice(0, 12);
+      setGardenHerbsAvailable(gardenNames);
+      setStackHerbsAvailable(stackNames);
+
+      const from = new URLSearchParams(window.location.search).get("from");
+      const sourceNames =
+        from === "garden" ? gardenNames : from === "stack" ? stackNames : [];
+      if (sourceNames.length > 0) {
+        setItems((prev) => {
+          const seen = new Set(prev.map((x) => x.name.toLowerCase()));
+          const next = [...prev];
+          for (const n of sourceNames) {
+            if (next.length >= 12) break;
+            if (!seen.has(n.toLowerCase())) {
+              seen.add(n.toLowerCase());
+              next.push({ name: n, preparation: "", dose: "", lastUsed: "" });
+            }
+          }
+          return next;
+        });
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const importNames = (names: ReadonlyArray<string>) => {
+    setIsSampleMode(false);
+    setItems((prev) => {
+      const seen = new Set(prev.map((x) => x.name.toLowerCase()));
+      const next = [...prev];
+      for (const n of names) {
+        if (next.length >= 12) break;
+        const clean = n.trim();
+        if (clean && !seen.has(clean.toLowerCase())) {
+          seen.add(clean.toLowerCase());
+          next.push({ name: clean, preparation: "", dose: "", lastUsed: "" });
+        }
+      }
+      return next;
+    });
+  };
 
   const addHerb = (name: string) => {
     const clean = name.trim();
@@ -222,8 +278,44 @@ export function SurgeryPlannerClient() {
           </div>
         </div>
 
-        {/* Quick add chips */}
-        <div className="no-print mt-4 space-y-1.5">
+        {/* Quick add & one-click imports */}
+        <div className="no-print mt-4 space-y-2">
+          {(gardenHerbsAvailable.length > 0 ||
+            stackHerbsAvailable.length > 0) && (
+            <div className="flex flex-wrap items-center gap-2 pb-1">
+              {gardenHerbsAvailable.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => importNames(gardenHerbsAvailable)}
+                  className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-full border-primary/35 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/15"
+                >
+                  <Sprout className="size-3.5" aria-hidden="true" />
+                  <span>
+                    {fr
+                      ? `Importer Mon Jardin (${gardenHerbsAvailable.length})`
+                      : `Import from My Garden (${gardenHerbsAvailable.length})`}
+                  </span>
+                </button>
+              )}
+              {stackHerbsAvailable.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => importNames(stackHerbsAvailable)}
+                  className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:border-primary/40"
+                >
+                  <Layers
+                    className="size-3.5 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {fr
+                      ? `Importer mon bilan (${stackHerbsAvailable.length})`
+                      : `Import from My Stack (${stackHerbsAvailable.length})`}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
           <p className="text-xs font-medium text-muted-foreground">
             {fr
               ? "Ajout rapide (plantes fréquentes en préopératoire) :"

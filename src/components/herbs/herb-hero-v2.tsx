@@ -1,7 +1,7 @@
 "use client";
 
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { MessageCircle, Calculator, Heart } from "lucide-react";
+import { MessageCircle, Calculator, Heart, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { HerbImage } from "@/components/herbs/HerbImage";
@@ -311,6 +311,19 @@ export function HerbHeroV2({
             >
               <Calculator className="mr-1 size-3.5" aria-hidden="true" />
               {t("herbDetail.calculateDose")}
+            </Link>
+          )}
+          {!dangerous && (
+            <Link
+              href={`/compare?herb=${herb.slug}&name=${encodeURIComponent(herb.name)}`}
+              rel="nofollow"
+              className={cn(
+                buttonVariants({ size: "sm", variant: "outline" }),
+                "min-h-10 rounded-full px-4"
+              )}
+            >
+              <Scale className="mr-1 size-3.5" aria-hidden="true" />
+              {fr ? "Comparer" : "Compare"}
             </Link>
           )}
           {!dangerous && (

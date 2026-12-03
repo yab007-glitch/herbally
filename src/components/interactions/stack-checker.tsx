@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from "next-intl";
 import {
   AlertOctagon,
   AlertTriangle,
+  CalendarClock,
   Check,
   Copy,
   Download,
@@ -18,12 +19,16 @@ import {
   Plus,
   Printer,
   Sparkles,
+  Sprout,
   Trash2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
+import { SeverityMatrix } from "@/components/interactions/severity-matrix";
+import { getGarden } from "@/lib/garden/local-garden";
 import {
   buildConsultationBriefJson,
   formatConsultationBriefText,
@@ -262,6 +267,7 @@ export function StackChecker() {
   const [drugFocused, setDrugFocused] = useState(false);
   const [activeDrugIndex, setActiveDrugIndex] = useState(-1);
   const [copiedBrief, setCopiedBrief] = useState(false);
+  const [gardenHerbNames, setGardenHerbNames] = useState<string[]>([]);
   const [resultFocusNonce, setResultFocusNonce] = useState(0);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -332,6 +338,12 @@ export function StackChecker() {
               .filter((x): x is string => typeof x === "string")
               .slice(0, MAX_ITEMS)
           );
+        }
+        const savedGarden = getGarden()
+          .filter((g) => g && g.slug && g.name)
+          .map((g) => g.name);
+        if (savedGarden.length > 0) {
+          setGardenHerbNames(savedGarden.slice(0, MAX_ITEMS));
         }
       } catch {
         // Ignore corrupt or blocked storage
@@ -679,12 +691,45 @@ export function StackChecker() {
       <div className="no-print mt-3 grid gap-5 md:grid-cols-2">
         {/* Herbs column */}
         <div className="rounded-xl border border-border/80 bg-secondary/35 p-4">
-          <label
-            htmlFor="stack-herb-input"
-            className="text-sm font-medium text-foreground"
-          >
-            {t("herbsHeading")} ({herbs.length}/{MAX_ITEMS})
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="stack-herb-input"
+              className="text-sm font-medium text-foreground"
+            >
+              {t("herbsHeading")} ({herbs.length}/{MAX_ITEMS})
+            </label>
+            {gardenHerbNames.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const seen = new Set(herbs.map((h) => h.toLowerCase()));
+                  const next = [...herbs];
+                  for (const gName of gardenHerbNames) {
+                    if (next.length >= MAX_ITEMS) break;
+                    if (!seen.has(gName.toLowerCase())) {
+                      seen.add(gName.toLowerCase());
+                      next.push(gName);
+                    }
+                  }
+                  setHerbs(next);
+                  invalidateResult();
+                  setLiveAnnouncement(
+                    locale === "fr"
+                      ? "Plantes de Mon Jardin importées."
+                      : "Imported herbs from My Garden."
+                  );
+                }}
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10 sm:min-h-9"
+              >
+                <Sprout className="size-3.5" aria-hidden="true" />
+                <span>
+                  {locale === "fr"
+                    ? `Importer Mon Jardin (${gardenHerbNames.length})`
+                    : `Import My Garden (${gardenHerbNames.length})`}
+                </span>
+              </button>
+            )}
+          </div>
           <div className="mt-2 flex gap-2">
             <Input
               id="stack-herb-input"
@@ -1200,6 +1245,8 @@ export function StackChecker() {
             </dl>
           </div>
 
+          <SeverityMatrix result={result} locale={locale} />
+
           {/* 2. Immediate safe next step + single primary pharmacist handoff + secondary exports disclosure */}
           <div className="no-print space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
             <p className="text-sm font-medium text-foreground">
@@ -1226,6 +1273,25 @@ export function StackChecker() {
                     ? "Copied"
                     : "Copy pharmacist summary"}
               </Button>
+              {herbs.length > 0 && (
+                <Link
+                  href="/surgery-planner?from=stack"
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "glass-pill min-h-11 gap-1.5 rounded-full px-4"
+                  )}
+                >
+                  <CalendarClock
+                    className="size-4 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {locale === "fr"
+                      ? "Délais avant chirurgie"
+                      : "Pre-Surgery Washout Check"}
+                  </span>
+                </Link>
+              )}
               <span className="text-[11px] text-muted-foreground">
                 {locale === "fr"
                   ? "Généré localement dans votre navigateur — jamais envoyé aux serveurs HerbAlly · Pas une validation clinique"
