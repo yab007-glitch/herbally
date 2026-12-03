@@ -707,9 +707,12 @@ export function GardenClient() {
 
                 {/* Top matched pair links */}
                 {activeLiveReport.matches.length > 0 && (
-                  <ul className="mt-3 grid gap-2 border-t border-border/60 pt-3 sm:grid-cols-2">
+                  <ul className="mt-3 grid grid-cols-1 gap-2 border-t border-border/60 pt-3 sm:grid-cols-2">
                     {activeLiveReport.matches.slice(0, 6).map((m) => (
-                      <li key={`${m.herbSlug}-${m.drugSlug}`}>
+                      <li
+                        key={`${m.herbSlug}-${m.drugSlug}`}
+                        className="min-w-0"
+                      >
                         <Link
                           href={m.pairUrl}
                           className="glass-pill flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs hover:border-primary/40"
@@ -917,7 +920,7 @@ export function GardenClient() {
                 : `${validGarden.length} botanical(s) saved`}
             </span>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {validGarden.map((herb) => {
               const currentNote =
                 noteRevision >= 0 && typeof getGardenNote === "function"
@@ -928,7 +931,7 @@ export function GardenClient() {
               return (
                 <div
                   key={herb.slug}
-                  className="herbarium-card glass-card-interactive group relative flex flex-col justify-between p-4"
+                  className="herbarium-card glass-card-interactive group relative flex min-w-0 flex-col justify-between p-4"
                 >
                   <div className="flex items-start gap-3.5 pr-8">
                     <Link
@@ -1081,10 +1084,10 @@ export function GardenClient() {
       )}
 
       {/* Quick Actions Launchpad */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link
           href="/herbs"
-          className="herbarium-card glass-card-interactive group flex items-center gap-4 p-5"
+          className="herbarium-card glass-card-interactive group flex min-w-0 items-center gap-4 p-5"
         >
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
             <BookOpen className="size-5" aria-hidden="true" />
@@ -1105,7 +1108,7 @@ export function GardenClient() {
 
         <Link
           href="/surgery-planner?from=garden"
-          className="herbarium-card glass-card-interactive group flex items-center gap-4 p-5"
+          className="herbarium-card glass-card-interactive group flex min-w-0 items-center gap-4 p-5"
         >
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
             <CalendarClock className="size-5" aria-hidden="true" />
@@ -1128,7 +1131,7 @@ export function GardenClient() {
 
         <Link
           href="/herbalist"
-          className="herbarium-card glass-card-interactive group flex items-center gap-4 p-5"
+          className="herbarium-card glass-card-interactive group flex min-w-0 items-center gap-4 p-5"
         >
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
             <Stethoscope className="size-5" aria-hidden="true" />

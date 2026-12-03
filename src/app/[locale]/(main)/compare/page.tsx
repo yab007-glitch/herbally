@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ArrowLeft, Leaf } from "lucide-react";
@@ -172,13 +171,7 @@ export default async function CompareHubPage() {
         </p>
       </header>
 
-      <Suspense
-        fallback={
-          <div className="glass-panel-hero h-56 animate-pulse rounded-3xl" />
-        }
-      >
-        <CompareBuilderClient pairs={pairs} />
-      </Suspense>
+      <CompareBuilderClient pairs={pairs} />
 
       <div className="flex flex-wrap gap-3">
         <Link
