@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import {
@@ -276,6 +283,24 @@ function HerbSlotPicker({
   );
 }
 
+function CompareUrlPrefill({
+  onPrefill,
+}: {
+  onPrefill: (slug: string, name: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const slug = searchParams.get("herb")?.trim() || "";
+  const name = searchParams.get("name")?.trim() || slug;
+
+  useEffect(() => {
+    if (!slug) return;
+    const timer = window.setTimeout(() => onPrefill(slug, name), 0);
+    return () => window.clearTimeout(timer);
+  }, [slug, name, onPrefill]);
+
+  return null;
+}
+
 export function CompareBuilderClient({
   pairs,
 }: {
@@ -283,23 +308,21 @@ export function CompareBuilderClient({
 }) {
   const fr = useLocale() === "fr";
   const router = useLocalizedRouter();
-  const searchParams = useSearchParams();
-  const prefillSlug = searchParams.get("herb")?.trim() || "";
-  const prefillName = searchParams.get("name")?.trim() || prefillSlug;
 
-  const [herbA, setHerbA] = useState<HerbOption | null>(() =>
-    prefillSlug ? { slug: prefillSlug, name: prefillName } : null
-  );
+  const [herbA, setHerbA] = useState<HerbOption | null>(null);
   const [herbB, setHerbB] = useState<HerbOption | null>(null);
   const [pairFilter, setPairFilter] = useState("");
   const herbBInputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (prefillSlug && !herbB) {
-      const t = window.setTimeout(() => herbBInputRef.current?.focus(), 60);
-      return () => window.clearTimeout(t);
-    }
-  }, [prefillSlug, herbB]);
+  const handleUrlPrefill = useCallback(
+    (slug: string, name: string) => {
+      setHerbA((prev) => prev ?? { slug, name });
+      if (!herbB) {
+        window.setTimeout(() => herbBInputRef.current?.focus(), 60);
+      }
+    },
+    [herbB]
+  );
 
   const sameHerbSelected = Boolean(herbA && herbB && herbA.slug === herbB.slug);
   const canCompare = Boolean(herbA && herbB && !sameHerbSelected);
@@ -323,6 +346,9 @@ export function CompareBuilderClient({
 
   return (
     <div className="space-y-8">
+      <Suspense fallback={null}>
+        <CompareUrlPrefill onPrefill={handleUrlPrefill} />
+      </Suspense>
       {/* Interactive Custom Comparator Studio */}
       <section
         aria-labelledby="custom-compare-heading"
@@ -482,7 +508,7 @@ export function CompareBuilderClient({
           </div>
         </div>
 
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {filteredPairs.map(({ slug1, slug2, name1, name2 }) => (
             <li key={`${slug1}-${slug2}`} className="min-w-0">
               <Link

@@ -745,11 +745,11 @@ export function CommandPalette({
                         </span>
                       ) : item.badge ? (
                         <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                          {item.badge === "Traditional"
+                          {item.badge.toLowerCase().startsWith("trad")
                             ? "Trad."
                             : fr
-                              ? `Niv. ${item.badge}`
-                              : `Grade ${item.badge}`}
+                              ? `Niv. ${item.badge.toUpperCase()}`
+                              : `Grade ${item.badge.toUpperCase()}`}
                         </span>
                       ) : null}
                       <ArrowRight
