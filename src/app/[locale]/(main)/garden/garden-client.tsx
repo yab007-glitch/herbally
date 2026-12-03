@@ -1,139 +1,508 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import {
-  Sprout,
-  Flame,
-  Search,
-  Trash2,
-  Leaf,
-  Stethoscope,
+  AlertOctagon,
+  AlertTriangle,
+  ArrowRight,
   BookOpen,
+  CalendarClock,
+  Check,
+  Flame,
+  Info,
+  Layers,
+  Leaf,
+  NotebookPen,
+  Pill,
+  Plus,
+  Scale,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Sprout,
+  Stethoscope,
+  Trash2,
+  X,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button-variants";
 import {
+  addToGarden,
   getGarden,
-  removeFromGarden,
+  getGardenNote,
   mergeServerGarden,
+  removeFromGarden,
+  setGardenNote,
   type GardenHerb,
 } from "@/lib/garden/local-garden";
+import {
+  buildGardenStackPayload,
+  dedupeRegimenTerms,
+  MAX_REGIMEN_ITEMS,
+  readSessionStack,
+  writeSessionStack,
+} from "@/lib/garden/regimen-sync";
 import { recordVisit, getExploredCount } from "@/lib/garden/streaks";
 import { HerbImage } from "@/components/herbs/HerbImage";
+import {
+  EvidenceGrade,
+  type EvidenceLevel,
+} from "@/components/herbs/evidence-grade";
+import type {
+  StackAlert,
+  StackMatchItem,
+  StackWithheldItem,
+} from "@/lib/interactions/stack";
+import type { InteractionSeverity } from "@/lib/interactions/pairs";
+import { cn } from "@/lib/utils";
 import { useTranslations, useLocale } from "next-intl";
+
+interface SearchHerbHit {
+  id: string;
+  name: string;
+  slug: string;
+  scientific_name: string;
+  evidence_level: EvidenceLevel | null;
+  isDangerous?: boolean;
+}
+
+interface LiveStackSummary {
+  summary: {
+    totalCombinations: number;
+    matchedCount: number;
+    unrecordedCount: number;
+    withheldCount?: number;
+    conflictCount?: number;
+    highestSeverity: InteractionSeverity | null;
+  };
+  matches: StackMatchItem[];
+  withheld?: StackWithheldItem[];
+  stackAlerts: StackAlert[];
+}
+
+const COMMON_MEDICATIONS = [
+  "Warfarin",
+  "Apixaban",
+  "Sertraline",
+  "Levothyroxine",
+  "Metformin",
+  "Atorvastatin",
+  "Aspirin",
+  "Clopidogrel",
+] as const;
+
+const SEVERITY_STYLE: Record<InteractionSeverity, string> = {
+  contraindicated:
+    "border-red-300 bg-red-100 text-red-950 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200",
+  severe:
+    "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200",
+  moderate:
+    "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200",
+  mild: "border-yellow-200 bg-yellow-50 text-yellow-900 dark:border-yellow-800 dark:bg-yellow-950/30 dark:text-yellow-200",
+};
+
+function severityLabel(sev: InteractionSeverity, fr: boolean): string {
+  if (fr) {
+    switch (sev) {
+      case "contraindicated":
+        return "Contre-indiqué";
+      case "severe":
+        return "Majeure";
+      case "moderate":
+        return "Modérée";
+      case "mild":
+        return "Légère";
+    }
+  }
+  switch (sev) {
+    case "contraindicated":
+      return "Contraindicated";
+    case "severe":
+      return "Severe";
+    case "moderate":
+      return "Moderate";
+    case "mild":
+      return "Mild";
+  }
+}
 
 export function GardenClient() {
   const t = useTranslations();
-  const locale = useLocale();
+  const locale = useLocale() === "fr" ? "fr" : "en";
+  const fr = locale === "fr";
+
   const [garden, setGarden] = useState<GardenHerb[]>(() => getGarden());
+  const [sessionDrugs, setSessionDrugs] = useState<string[]>(
+    () => readSessionStack().drugs
+  );
+  const [drugDraft, setDrugDraft] = useState("");
   const [streak] = useState(() => recordVisit());
   const [explored] = useState(() => getExploredCount());
   const [mounted, setMounted] = useState(false);
+
+  // Quick-add herb search
+  const [herbQuery, setHerbQuery] = useState("");
+  const [herbResults, setHerbResults] = useState<SearchHerbHit[]>([]);
+  const [herbSearching, setHerbSearching] = useState(false);
+  const herbSearchAbortRef = useRef<AbortController | null>(null);
+
+  // Live regimen check state
+  const [liveReport, setLiveReport] = useState<LiveStackSummary | null>(null);
+  const [checkingLive, setCheckingLive] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const checkAbortRef = useRef<AbortController | null>(null);
+
+  // Inline note editing state per slug
+  const [editingNoteSlug, setEditingNoteSlug] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [noteRevision, setNoteRevision] = useState(0);
 
   useEffect(() => {
     const timer = setTimeout(() => setMounted(true), 0);
     return () => clearTimeout(timer);
   }, []);
 
-  // Merge server-side garden into localStorage on mount
   useEffect(() => {
     if (!mounted) return;
     let active = true;
     mergeServerGarden().then((merged) => {
-      if (active) {
-        setGarden(merged);
-      }
+      if (active) setGarden(merged);
     });
     return () => {
       active = false;
     };
   }, [mounted]);
 
+  const validGarden = useMemo(
+    () => garden.filter((herb) => herb && herb.slug),
+    [garden]
+  );
+
+  // Quick-add herb debounced search
+  useEffect(() => {
+    const trimmed = herbQuery.trim();
+    if (!mounted || trimmed.length < 2) {
+      herbSearchAbortRef.current?.abort();
+      return;
+    }
+
+    const timer = window.setTimeout(async () => {
+      herbSearchAbortRef.current?.abort();
+      const controller = new AbortController();
+      herbSearchAbortRef.current = controller;
+      setHerbSearching(true);
+      try {
+        const res = await fetch(
+          `/api/herbs/search?q=${encodeURIComponent(trimmed)}&limit=6`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) {
+          if (herbSearchAbortRef.current === controller) setHerbResults([]);
+          return;
+        }
+        const data = await res.json();
+        const rows = (
+          Array.isArray(data) ? data : (data?.herbs ?? [])
+        ) as SearchHerbHit[];
+        if (herbSearchAbortRef.current === controller) {
+          setHerbResults(rows.slice(0, 6));
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (herbSearchAbortRef.current === controller) setHerbResults([]);
+      } finally {
+        if (herbSearchAbortRef.current === controller) setHerbSearching(false);
+      }
+    }, 160);
+
+    return () => {
+      window.clearTimeout(timer);
+      herbSearchAbortRef.current?.abort();
+    };
+  }, [herbQuery, mounted]);
+
+  // Automatic live regimen screening whenever Garden herbs + session drugs both exist
+  useEffect(() => {
+    if (!mounted || validGarden.length === 0 || sessionDrugs.length === 0) {
+      checkAbortRef.current?.abort();
+      return;
+    }
+
+    const payload = buildGardenStackPayload(validGarden, sessionDrugs);
+    if (payload.herbs.length === 0 || payload.drugs.length === 0) return;
+
+    const timer = window.setTimeout(async () => {
+      checkAbortRef.current?.abort();
+      const controller = new AbortController();
+      checkAbortRef.current = controller;
+      setCheckingLive(true);
+      setLiveError(null);
+      try {
+        const res = await fetch("/api/interactions/check-stack", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            herbs: payload.herbs,
+            drugs: payload.drugs,
+            locale,
+          }),
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          if (checkAbortRef.current === controller) {
+            setLiveError(
+              fr
+                ? "Impossible de vérifier les interactions pour le moment."
+                : "Unable to screen regimen interactions right now."
+            );
+          }
+          return;
+        }
+        const json = (await res.json()) as LiveStackSummary;
+        if (checkAbortRef.current === controller) {
+          setLiveReport(json);
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (checkAbortRef.current === controller) {
+          setLiveError(
+            fr
+              ? "Impossible de vérifier les interactions pour le moment."
+              : "Unable to screen regimen interactions right now."
+          );
+        }
+      } finally {
+        if (checkAbortRef.current === controller) setCheckingLive(false);
+      }
+    }, 240);
+
+    return () => {
+      window.clearTimeout(timer);
+      checkAbortRef.current?.abort();
+    };
+  }, [fr, locale, mounted, sessionDrugs, validGarden]);
+
+  const syncSessionDrugs = useCallback(
+    (nextDrugs: string[]) => {
+      const existing = readSessionStack();
+      const normalized = dedupeRegimenTerms(nextDrugs);
+      writeSessionStack(
+        existing.herbs.length > 0
+          ? existing.herbs
+          : validGarden.map((h) => h.name),
+        normalized
+      );
+      setSessionDrugs(normalized);
+    },
+    [validGarden]
+  );
+
+  const handleAddDrug = (rawName: string) => {
+    const clean = rawName.replace(/[<>]/g, "").trim().slice(0, 120);
+    if (clean.length < 2 || sessionDrugs.length >= MAX_REGIMEN_ITEMS) return;
+    syncSessionDrugs([...sessionDrugs, clean]);
+    setDrugDraft("");
+  };
+
+  const handleRemoveDrug = (drugName: string) => {
+    syncSessionDrugs(
+      sessionDrugs.filter((d) => d.toLowerCase() !== drugName.toLowerCase())
+    );
+  };
+
+  const handleQuickAddHerb = (hit: SearchHerbHit) => {
+    if (hit.isDangerous || typeof addToGarden !== "function") {
+      return;
+    }
+    const updated = addToGarden({
+      id: hit.id,
+      slug: hit.slug,
+      name: hit.name,
+      scientific_name: hit.scientific_name,
+    });
+    setGarden(updated);
+    setHerbQuery("");
+    setHerbResults([]);
+  };
+
   const handleRemove = useCallback((slug: string) => {
     const updated = removeFromGarden(slug);
     setGarden(updated);
   }, []);
 
+  const syncStackToSession = () => {
+    const payload = buildGardenStackPayload(validGarden, sessionDrugs);
+    writeSessionStack(payload.herbs, payload.drugs);
+  };
+
   if (!mounted) {
     return (
-      <div className="space-y-8">
-        <div className="h-32 animate-pulse rounded-2xl bg-muted" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-40 animate-pulse rounded-2xl bg-muted" />
+      <div className="space-y-6">
+        <div className="glass-panel-hero h-32 animate-pulse rounded-3xl" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="glass-card h-24 animate-pulse rounded-2xl"
+            />
           ))}
         </div>
+        <div className="glass-panel-hero h-56 animate-pulse rounded-3xl" />
       </div>
     );
   }
 
-  // Only rows with a slug are renderable. The stat and the grid MUST use
-  // the same filtered list — previously the stat counted every row while the
-  // grid filtered slug-less server rows out, showing "1 Saved Herb" with an
-  // empty collection.
-  const validGarden = garden.filter((herb) => herb && herb.slug);
   const hasGarden = validGarden.length > 0;
+  const canScreenRegimen = hasGarden && sessionDrugs.length > 0;
+  const activeLiveReport = canScreenRegimen ? liveReport : null;
+  const activeLiveError = canScreenRegimen ? liveError : null;
+  const activeCheckingLive = canScreenRegimen ? checkingLive : false;
+  const visibleHerbResults = herbQuery.trim().length >= 2 ? herbResults : [];
+  const visibleHerbSearching =
+    herbQuery.trim().length >= 2 ? herbSearching : false;
+  const totalSignals =
+    (activeLiveReport?.summary.matchedCount ?? 0) +
+    (activeLiveReport?.stackAlerts.length ?? 0);
 
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          {t("garden.title") || "My Garden"}
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          {t("garden.subtitle") ||
-            "Your personal collection of herbs and discoveries."}
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow inline-flex items-center gap-1.5 text-primary">
+            <Sprout className="size-3.5" aria-hidden="true" />
+            {fr ? "Espace botanique personnel" : "Personal botanical regimen"}
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            {t("garden.title") || "My Garden"}
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+            {fr
+              ? "Enregistrez vos plantes médicinales, associez vos médicaments pour la session en cours et repérez les signaux d'interaction documentés en temps réel."
+              : "Save medicinal herbs, list session-only medications to screen your regimen live, and jump straight into full-stack reports or pre-surgery planning."}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {!hasGarden && sessionDrugs.length === 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled
+              className="glass-pill min-h-10 gap-1.5 rounded-full px-4"
+            >
+              <Layers className="size-4 text-primary" aria-hidden="true" />
+              <span>
+                {fr ? "Ouvrir le bilan multi-plantes" : "Full Stack Report"}
+              </span>
+            </Button>
+          ) : (
+            <Link
+              href="/herb-drug-interactions#stack-checker"
+              onClick={syncStackToSession}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "glass-pill min-h-10 gap-1.5 rounded-full px-4"
+              )}
+            >
+              <Layers className="size-4 text-primary" aria-hidden="true" />
+              <span>
+                {fr ? "Ouvrir le bilan multi-plantes" : "Full Stack Report"}
+              </span>
+            </Link>
+          )}
+          {validGarden.length >= 2 && (
+            <Link
+              href={`/compare/${validGarden[0].slug}/vs/${validGarden[1].slug}`}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "glass-pill min-h-10 gap-1.5 rounded-full px-4"
+              )}
+            >
+              <Scale className="size-4 text-primary" aria-hidden="true" />
+              <span>{fr ? "Comparer mes 2 premières" : "Compare top 2"}</span>
+            </Link>
+          )}
+        </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border bg-card/50 p-5 transition-all hover:shadow-md">
+      {/* 4 Luminous KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="herbarium-card p-4 sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Sprout className="size-5" />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary ring-1 ring-primary/25">
+              <Sprout className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">
+              <p className="text-2xl font-bold tabular-nums text-foreground">
                 {validGarden.length}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {t("garden.savedHerbs") || "Saved Herbs"}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border bg-card/50 p-5 transition-all hover:shadow-md">
+        <div className="herbarium-card p-4 sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-warning/10 text-warning">
-              <Flame className="size-5" />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-sky-700 ring-1 ring-sky-500/25 dark:text-sky-300">
+              <Pill className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">
-                {streak.current}
+              <p className="text-2xl font-bold tabular-nums text-foreground">
+                {sessionDrugs.length}
               </p>
-              <p className="text-sm text-muted-foreground">
-                {t("garden.dayStreak") || "Day Streak"}
-                {streak.current >= streak.longest && streak.current > 1 && (
-                  <span className="ml-1 text-xs text-warning">
-                    {t("garden.best") || "Best!"}
-                  </span>
-                )}
+              <p className="text-xs text-muted-foreground">
+                {fr ? "Médicaments (session)" : "Session medications"}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border bg-card/50 p-5 transition-all hover:shadow-md">
+        <div className="herbarium-card p-4 sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-info/10 text-info">
-              <Search className="size-5" />
+            <div
+              className={cn(
+                "flex size-10 shrink-0 items-center justify-center rounded-xl ring-1",
+                totalSignals > 0
+                  ? "bg-amber-500/15 text-amber-700 ring-amber-500/30 dark:text-amber-300"
+                  : "bg-emerald-500/12 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300"
+              )}
+            >
+              {totalSignals > 0 ? (
+                <AlertTriangle className="size-5" aria-hidden="true" />
+              ) : (
+                <ShieldCheck className="size-5" aria-hidden="true" />
+              )}
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{explored}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-2xl font-bold tabular-nums text-foreground">
+                {activeCheckingLive ? "…" : totalSignals}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {fr ? "Signaux détectés" : "Live signals"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="herbarium-card p-4 sm:p-5">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-warning/12 text-warning ring-1 ring-warning/25">
+              <Flame className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold tabular-nums text-foreground">
+                {explored}{" "}
+                <span className="text-xs font-normal text-muted-foreground">
+                  · {streak.current}d
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">
                 {t("garden.explored") || "Explored"}
               </p>
             </div>
@@ -141,117 +510,642 @@ export function GardenClient() {
         </div>
       </div>
 
-      {/* Saved Herbs */}
-      {hasGarden ? (
-        <div className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground">
-            {t("garden.yourCollection") || "Your Collection"}
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {validGarden.map((herb) => (
-              <div
-                key={herb.slug}
-                className="group relative overflow-hidden rounded-2xl border bg-card transition-all hover:shadow-lg hover:-translate-y-1"
+      {/* Live Regimen Safety Radar (Session-only medications + Auto Check) */}
+      <section
+        aria-labelledby="garden-regimen-radar-heading"
+        className="glass-panel-hero rounded-3xl p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow inline-flex items-center gap-1.5 text-primary">
+              <ShieldAlert className="size-3.5" aria-hidden="true" />
+              {fr
+                ? "Radar d'interactions en direct"
+                : "Live regimen safety radar"}
+            </p>
+            <p
+              id="garden-regimen-radar-heading"
+              className="mt-1 font-display text-lg font-semibold text-foreground sm:text-xl"
+            >
+              {fr
+                ? "Vos médicaments actuels (session uniquement)"
+                : "Current medications (session-only)"}
+            </p>
+          </div>
+          <span className="glass-pill rounded-full px-3 py-1 text-[11px] font-medium text-muted-foreground">
+            {fr
+              ? "Stocké en session navigateur uniquement — jamais dans localStorage ni sur nos serveurs"
+              : "Browser session only — never saved to localStorage or HerbAlly servers"}
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-1 gap-2">
+            <Input
+              aria-label={
+                fr
+                  ? "Ajouter un médicament à la session"
+                  : "Add session medication"
+              }
+              value={drugDraft}
+              onChange={(e) => setDrugDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddDrug(drugDraft);
+                }
+              }}
+              placeholder={
+                fr
+                  ? "ex. Warfarine, Sertraline, Metformine..."
+                  : "e.g. Warfarin, Sertraline, Metformin..."
+              }
+              className="h-11"
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => handleAddDrug(drugDraft)}
+              disabled={
+                drugDraft.trim().length < 2 ||
+                sessionDrugs.length >= MAX_REGIMEN_ITEMS
+              }
+              className="h-11 min-w-11 shrink-0"
+              aria-label={fr ? "Ajouter médicament" : "Add medication"}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Active session medication pills + quick presets */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {sessionDrugs.map((d) => (
+            <span
+              key={d}
+              className="glass-pill inline-flex min-h-9 items-center gap-1.5 rounded-full border-sky-500/35 bg-sky-500/10 pl-3 pr-1.5 text-xs font-medium text-foreground"
+            >
+              <Pill
+                className="size-3.5 text-sky-700 dark:text-sky-300"
+                aria-hidden="true"
+              />
+              <span>{d}</span>
+              <button
+                type="button"
+                onClick={() => handleRemoveDrug(d)}
+                aria-label={fr ? `Retirer ${d}` : `Remove ${d}`}
+                className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
               >
-                <Link
-                  href={`/herbs/${herb.slug}`}
-                  className="flex items-start gap-4 p-4"
-                >
-                  <HerbImage
-                    name={herb.name}
-                    imageUrl={herb.image_url}
-                    sizePx={56}
-                    className="size-14 shrink-0 rounded-xl shadow-sm transition-transform group-hover:scale-105"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">
-                      {herb.name}
-                    </h3>
-                    <p className="text-sm italic text-muted-foreground truncate">
-                      {herb.scientific_name}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {new Date(herb.savedAt).toLocaleDateString(
-                        locale === "fr" ? "fr-FR" : "en-US"
-                      )}
+                <X className="size-3" aria-hidden="true" />
+              </button>
+            </span>
+          ))}
+          {COMMON_MEDICATIONS.filter(
+            (m) =>
+              !sessionDrugs.some((d) => d.toLowerCase() === m.toLowerCase())
+          )
+            .slice(0, sessionDrugs.length === 0 ? 6 : 3)
+            .map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => handleAddDrug(preset)}
+                className="glass-pill inline-flex min-h-9 items-center gap-1 rounded-full px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <Plus className="size-3 text-primary" aria-hidden="true" />
+                <span>{preset}</span>
+              </button>
+            ))}
+        </div>
+
+        {/* Live screening result output */}
+        <div className="mt-5" aria-live="polite">
+          {!hasGarden || sessionDrugs.length === 0 ? (
+            <div className="glass-callout rounded-2xl p-4 text-xs text-muted-foreground">
+              {fr
+                ? "Ajoutez au moins une plante dans Mon Jardin et un médicament ci-dessus pour afficher automatiquement les signaux documentés et alertes cumulatives."
+                : "Save at least one herb below and add a medication above to run automatic live interaction and cumulative pathway screening."}
+            </div>
+          ) : activeCheckingLive ? (
+            <div className="glass-card rounded-2xl p-4 text-sm text-muted-foreground">
+              {fr
+                ? "Analyse des combinaisons enregistrées en cours..."
+                : "Screening saved herbs against session medications..."}
+            </div>
+          ) : activeLiveError ? (
+            <p
+              role="alert"
+              className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+            >
+              {activeLiveError}
+            </p>
+          ) : activeLiveReport ? (
+            <div className="space-y-4">
+              <div className="glass-card rounded-2xl p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    {activeLiveReport.summary.highestSeverity ? (
+                      <AlertOctagon
+                        className="size-5 shrink-0 text-amber-600 dark:text-amber-400"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Info
+                        className="size-5 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <p className="text-sm font-semibold text-foreground">
+                      {activeLiveReport.summary.highestSeverity
+                        ? fr
+                          ? `${activeLiveReport.summary.matchedCount} interaction(s) documentée(s) sur ${activeLiveReport.summary.totalCombinations} combinaison(s)`
+                          : `${activeLiveReport.summary.matchedCount} documented pair(s) across ${activeLiveReport.summary.totalCombinations} combination(s)`
+                        : fr
+                          ? `Aucune paire documentée sur ${activeLiveReport.summary.totalCombinations} combinaison(s) — ce n'est pas une garantie de sécurité`
+                          : `No documented pairs across ${activeLiveReport.summary.totalCombinations} combination(s) — absence never proves safety`}
                     </p>
                   </div>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(herb.slug)}
-                  className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-lg text-muted-foreground opacity-100 transition-all hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-                  aria-label={`${t("garden.remove")} ${herb.name}`}
-                >
-                  <Trash2 className="size-4" />
-                </button>
+                  {activeLiveReport.summary.highestSeverity && (
+                    <span
+                      className={cn(
+                        "rounded-full border px-3 py-0.5 text-xs font-semibold",
+                        SEVERITY_STYLE[activeLiveReport.summary.highestSeverity]
+                      )}
+                    >
+                      {severityLabel(
+                        activeLiveReport.summary.highestSeverity,
+                        fr
+                      )}
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {fr
+                    ? "Référence éducative uniquement — l'absence de fiche ne signifie jamais qu'une association est sécuritaire. Confirmez avec votre pharmacien ou médecin."
+                    : "Educational reference only — absence of a recorded pair never proves a combination is safe. Confirm with your pharmacist or physician."}
+                </p>
+
+                {/* Cumulative pathway alerts */}
+                {activeLiveReport.stackAlerts.length > 0 && (
+                  <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
+                    {activeLiveReport.stackAlerts.map((alert) => (
+                      <div
+                        key={alert.code}
+                        className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs"
+                      >
+                        <p className="font-semibold text-amber-950 dark:text-amber-200">
+                          {alert.title} ({alert.herbs.join(", ")})
+                        </p>
+                        <p className="mt-0.5 text-amber-900/90 dark:text-amber-100/80">
+                          {alert.message}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Top matched pair links */}
+                {activeLiveReport.matches.length > 0 && (
+                  <ul className="mt-3 grid gap-2 border-t border-border/60 pt-3 sm:grid-cols-2">
+                    {activeLiveReport.matches.slice(0, 6).map((m) => (
+                      <li key={`${m.herbSlug}-${m.drugSlug}`}>
+                        <Link
+                          href={m.pairUrl}
+                          className="glass-pill flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs hover:border-primary/40"
+                        >
+                          <span className="truncate font-medium text-foreground">
+                            {m.herbName} × {m.drugName}
+                          </span>
+                          <span
+                            className={cn(
+                              "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold",
+                              SEVERITY_STYLE[m.severity]
+                            )}
+                          >
+                            {severityLabel(m.severity, fr)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            ))}
+
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/herb-drug-interactions#stack-checker"
+                  onClick={syncStackToSession}
+                  className={cn(
+                    buttonVariants(),
+                    "min-h-11 gap-2 rounded-full px-5"
+                  )}
+                >
+                  <Layers className="size-4" aria-hidden="true" />
+                  <span>
+                    {fr
+                      ? "Voir la matrice complète & imprimer la fiche pharmacien"
+                      : "Open full matrix & print pharmacist brief"}
+                  </span>
+                </Link>
+                <Link
+                  href="/surgery-planner?from=garden"
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "glass-pill min-h-11 gap-2 rounded-full px-4"
+                  )}
+                >
+                  <CalendarClock
+                    className="size-4 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {fr
+                      ? "Vérifier avant une chirurgie"
+                      : "Pre-surgery checklist"}
+                  </span>
+                </Link>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      {/* Quick Add Herb Bar */}
+      <section
+        aria-labelledby="garden-quick-add-heading"
+        className="glass-card rounded-2xl p-4 sm:p-5"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p
+              id="garden-quick-add-heading"
+              className="text-sm font-semibold text-foreground"
+            >
+              {fr
+                ? "Ajouter rapidement une plante à Mon Jardin"
+                : "Quick-add an herb to My Garden"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {fr
+                ? "Recherchez parmi les 3 100+ fiches publiées sans quitter cette page."
+                : "Search across 3,100+ published botanical monographs without leaving this hub."}
+            </p>
+          </div>
+          <div className="relative w-full sm:w-80">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              aria-label={
+                fr ? "Chercher une plante à ajouter" : "Search herbs to add"
+              }
+              value={herbQuery}
+              onChange={(e) => setHerbQuery(e.target.value)}
+              placeholder={
+                fr
+                  ? "ex. Curcuma, Camomille, Valériane..."
+                  : "e.g. Turmeric, Chamomile, Valerian..."
+              }
+              className="h-11 pl-9 pr-9"
+            />
+            {herbQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setHerbQuery("");
+                  setHerbResults([]);
+                }}
+                aria-label={fr ? "Effacer" : "Clear search"}
+                className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {(visibleHerbSearching || visibleHerbResults.length > 0) && (
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleHerbSearching && visibleHerbResults.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {fr ? "Recherche..." : "Searching..."}
+              </p>
+            ) : (
+              visibleHerbResults.map((hit) => {
+                const alreadySaved = validGarden.some(
+                  (g) => g.slug === hit.slug
+                );
+                const rowClassName =
+                  "glass-pill flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs disabled:opacity-60";
+
+                if (hit.isDangerous) {
+                  return (
+                    <Link
+                      key={hit.slug}
+                      href={`/herbs/${hit.slug}`}
+                      className={rowClassName}
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-foreground">
+                          {hit.name}
+                        </p>
+                        <p className="truncate italic text-muted-foreground">
+                          {hit.scientific_name}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-destructive/35 bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
+                        {fr ? "Toxique" : "Quarantined"}
+                      </span>
+                    </Link>
+                  );
+                }
+
+                return (
+                  <button
+                    key={hit.slug}
+                    type="button"
+                    disabled={alreadySaved}
+                    onClick={() => handleQuickAddHerb(hit)}
+                    className={rowClassName}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-foreground">
+                        {hit.name}
+                      </p>
+                      <p className="truncate italic text-muted-foreground">
+                        {hit.scientific_name}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {alreadySaved ? (
+                        <Check
+                          className="size-4 text-primary"
+                          aria-label={fr ? "Ajoutée" : "Saved"}
+                        />
+                      ) : (
+                        <>
+                          {hit.evidence_level && (
+                            <EvidenceGrade level={hit.evidence_level} />
+                          )}
+                          <Plus
+                            className="size-4 text-primary"
+                            aria-hidden="true"
+                          />
+                        </>
+                      )}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Saved Herbs Grid with Inline Notes & Quick Compare */}
+      {hasGarden ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-semibold text-foreground">
+              {t("garden.yourCollection") || "Your Collection"}
+            </h2>
+            <span className="text-xs text-muted-foreground">
+              {fr
+                ? `${validGarden.length} plante(s) suivie(s)`
+                : `${validGarden.length} botanical(s) saved`}
+            </span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {validGarden.map((herb) => {
+              const currentNote =
+                noteRevision >= 0 && typeof getGardenNote === "function"
+                  ? getGardenNote(herb.slug)
+                  : "";
+              const isEditing = editingNoteSlug === herb.slug;
+
+              return (
+                <div
+                  key={herb.slug}
+                  className="herbarium-card glass-card-interactive group relative flex flex-col justify-between p-4"
+                >
+                  <div className="flex items-start gap-3.5 pr-8">
+                    <Link
+                      href={`/herbs/${herb.slug}`}
+                      className="flex min-w-0 flex-1 items-start gap-3.5"
+                    >
+                      <HerbImage
+                        name={herb.name}
+                        imageUrl={herb.image_url}
+                        sizePx={56}
+                        className="size-14 shrink-0 rounded-xl shadow-xs transition-transform group-hover:scale-105"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-semibold text-foreground transition-colors group-hover:text-primary">
+                          {herb.name}
+                        </h3>
+                        <p className="truncate text-xs italic text-muted-foreground">
+                          {herb.scientific_name}
+                        </p>
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          {new Date(herb.savedAt).toLocaleDateString(
+                            locale === "fr" ? "fr-FR" : "en-US"
+                          )}
+                        </p>
+                      </div>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(herb.slug)}
+                      className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                      aria-label={`${t("garden.remove")} ${herb.name}`}
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {/* Personal herb note & cross-links */}
+                  <div className="mt-3 space-y-2 border-t border-border/60 pt-2.5">
+                    {isEditing ? (
+                      <div className="space-y-2">
+                        <Input
+                          aria-label={
+                            fr
+                              ? `Note personnelle pour ${herb.name}`
+                              : `Personal note for ${herb.name}`
+                          }
+                          value={noteDraft}
+                          onChange={(e) => setNoteDraft(e.target.value)}
+                          placeholder={
+                            fr
+                              ? "ex. Posologie habituelle, question au pharmacien..."
+                              : "e.g. Form used, question for pharmacist..."
+                          }
+                          className="h-9 text-xs"
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="h-8 px-3 text-xs"
+                            onClick={() => {
+                              if (typeof setGardenNote === "function") {
+                                setGardenNote(herb.slug, noteDraft.trim());
+                              }
+                              setNoteRevision((n) => n + 1);
+                              setEditingNoteSlug(null);
+                            }}
+                          >
+                            {fr ? "Enregistrer" : "Save"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-3 text-xs"
+                            onClick={() => setEditingNoteSlug(null)}
+                          >
+                            {fr ? "Annuler" : "Cancel"}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingNoteSlug(herb.slug);
+                            setNoteDraft(currentNote);
+                          }}
+                          className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+                        >
+                          <NotebookPen
+                            className="size-3.5 text-primary"
+                            aria-hidden="true"
+                          />
+                          <span className="max-w-[11rem] truncate">
+                            {currentNote ||
+                              (fr ? "Ajouter une note" : "Add personal note")}
+                          </span>
+                        </button>
+
+                        <Link
+                          href={`/compare?herb=${herb.slug}&name=${encodeURIComponent(herb.name)}`}
+                          className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                        >
+                          <Scale className="size-3" aria-hidden="true" />
+                          <span>{fr ? "Comparer" : "Compare"}</span>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed bg-muted/30 p-10 text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-4">
-            <Sprout className="size-8" />
+        <div className="glass-card rounded-3xl border-dashed p-10 text-center">
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-primary/12 text-primary shadow-[0_0_24px_-6px_var(--glass-glow)] ring-1 ring-primary/25">
+            <Sprout className="size-8" aria-hidden="true" />
           </div>
           <h2 className="text-lg font-semibold text-foreground">
             {t("garden.emptyTitle") || "Your garden is empty"}
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground max-w-sm mx-auto">
+          <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
             {t("garden.emptyDesc") ||
-              "Save herbs you discover to build your personal collection. Tap the heart icon on any herb card."}
+              "Save herbs you discover above or tap the heart icon on any herb card to build your personal regimen."}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/herbs" className={buttonVariants()}>
-              <Leaf className="size-4 mr-2" />
+            <Link
+              href="/herbs"
+              className={buttonVariants({ className: "rounded-full" })}
+            >
+              <Leaf className="mr-2 size-4" aria-hidden="true" />
               {t("garden.exploreHerbs") || "Explore Herbs"}
             </Link>
             <Link
               href="/herbalist"
-              className={buttonVariants({ variant: "outline" })}
+              className={buttonVariants({
+                variant: "outline",
+                className: "glass-pill rounded-full",
+              })}
             >
-              <Stethoscope className="size-4 mr-2" />
+              <Stethoscope className="mr-2 size-4" aria-hidden="true" />
               {t("garden.askHerbalist") || "Ask Herbalist"}
             </Link>
           </div>
         </div>
       )}
 
-      {/* Quick Actions */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Quick Actions Launchpad */}
+      <div className="grid gap-4 sm:grid-cols-3">
         <Link
           href="/herbs"
-          className="group flex items-center gap-4 rounded-2xl border bg-card/50 p-5 transition-all hover:shadow-md hover:bg-card"
+          className="herbarium-card glass-card-interactive group flex items-center gap-4 p-5"
         >
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-            <BookOpen className="size-5" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            <BookOpen className="size-5" aria-hidden="true" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="font-medium text-foreground">
               {t("garden.browseHerbs") || "Browse Herbs"}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {t("garden.browseHerbsDesc") ||
-                "Discover new herbs from our database"}
+            <p className="truncate text-xs text-muted-foreground">
+              {t("garden.browseHerbsDesc") || "Discover referenced botanicals"}
             </p>
           </div>
+          <ArrowRight
+            className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+            aria-hidden="true"
+          />
         </Link>
+
+        <Link
+          href="/surgery-planner?from=garden"
+          className="herbarium-card glass-card-interactive group flex items-center gap-4 p-5"
+        >
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            <CalendarClock className="size-5" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-medium text-foreground">
+              {fr ? "Planificateur chirurgical" : "Pre-Surgery Checklist"}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {fr
+                ? "Importer vos plantes enregistrées"
+                : "Import saved herbs for washout prep"}
+            </p>
+          </div>
+          <ArrowRight
+            className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+            aria-hidden="true"
+          />
+        </Link>
+
         <Link
           href="/herbalist"
-          className="group flex items-center gap-4 rounded-2xl border bg-card/50 p-5 transition-all hover:shadow-md hover:bg-card"
+          className="herbarium-card glass-card-interactive group flex items-center gap-4 p-5"
         >
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-            <Stethoscope className="size-5" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            <Stethoscope className="size-5" aria-hidden="true" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="font-medium text-foreground">
               {t("garden.talkToHerbalist") || "Talk to Herbalist"}
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               {t("garden.talkToHerbalistDesc") ||
-                "Ask educational questions grounded in our database"}
+                "Educational Q&A grounded in citations"}
             </p>
           </div>
+          <ArrowRight
+            className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+            aria-hidden="true"
+          />
         </Link>
       </div>
     </div>

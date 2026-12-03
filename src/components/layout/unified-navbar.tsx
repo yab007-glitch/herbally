@@ -25,6 +25,7 @@ import {
   ChevronDown,
   Code2,
   Database,
+  Search,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useTheme } from "@/components/theme/use-theme";
@@ -38,6 +39,11 @@ import { stripLocalePrefix } from "@/lib/i18n/routing";
 
 const MobileNavSheet = dynamic(
   () => import("./mobile-nav-sheet").then((mod) => mod.MobileNavSheet),
+  { ssr: false }
+);
+
+const CommandPalette = dynamic(
+  () => import("./command-palette").then((mod) => mod.CommandPalette),
   { ssr: false }
 );
 
@@ -155,6 +161,7 @@ function isToolsActive(pathname: string): boolean {
 
 export function UnifiedNavbar() {
   const [open, setOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [showLangDrawer, setShowLangDrawer] = useState(false);
   const [toolsOpenPath, setToolsOpenPath] = useState<string | null>(null);
   const toolsRef = useRef<HTMLDivElement>(null);
@@ -162,6 +169,18 @@ export function UnifiedNavbar() {
   const locale = useLocale();
   const pathname = usePathname();
   const toolsOpen = toolsOpenPath === pathname;
+
+  useEffect(() => {
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setToolsOpenPath(null);
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onGlobalKey);
+    return () => window.removeEventListener("keydown", onGlobalKey);
+  }, []);
 
   // M17 (audit 2026-06-22): read the persisted theme via useSyncExternalStore
   // (see use-theme.ts). The server snapshot is deterministic ("system") so the
@@ -315,24 +334,56 @@ export function UnifiedNavbar() {
 
           {/* Right side */}
           <div className="hidden items-center gap-2.5 md:flex">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={commandOpen}
+              className="glass-pill inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Search className="size-3.5 text-primary" aria-hidden="true" />
+              <span>{locale === "fr" ? "Rechercher" : "Search"}</span>
+              <kbd
+                aria-hidden="true"
+                className="hidden rounded border border-border/80 bg-background/75 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground lg:inline-block"
+              >
+                ⌘K
+              </kbd>
+            </button>
             <AccountMenu />
             <LanguageSelector />
             <ThemeToggle />
           </div>
 
-          {/* Mobile menu trigger */}
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-expanded={open}
-            aria-haspopup="dialog"
-            className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted md:hidden"
-          >
-            <Menu className="size-5" aria-hidden="true" />
-            <span className="sr-only">{t("common.menu")}</span>
-          </button>
+          {/* Mobile triggers */}
+          <div className="flex items-center gap-1 md:hidden">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={commandOpen}
+              aria-label={locale === "fr" ? "Recherche rapide" : "Quick search"}
+              className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <Search className="size-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-haspopup="dialog"
+              className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
+            >
+              <Menu className="size-5" aria-hidden="true" />
+              <span className="sr-only">{t("common.menu")}</span>
+            </button>
+          </div>
         </div>
       </header>
+
+      {commandOpen && (
+        <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+      )}
 
       {(open || showLangDrawer) && (
         <MobileNavSheet
