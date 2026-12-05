@@ -60,6 +60,8 @@ export interface VerifiedHerb {
   monographs: VerifiedMonograph[];
   /** PubMed-compiled information sheet, when the database has one. */
   information_sheet: VerifiedInformationSheet | null;
+  /** True when the botanical is under permanent toxicologic quarantine. */
+  is_dangerous_quarantine?: boolean;
 }
 
 export interface VerifiedInteraction {

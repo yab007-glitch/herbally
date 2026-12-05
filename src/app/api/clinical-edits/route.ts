@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
   if (!rl.success) {
     return NextResponse.json(
       { authenticated: false, error: "Too many requests." },
-      { status: 429, headers: NO_STORE }
+      { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } }
     );
   }
 
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
         accepted: false,
         error: "Too many submissions. Please try again later.",
       },
-      { status: 429, headers: NO_STORE }
+      { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } }
     );
   }
 
@@ -154,7 +154,7 @@ export async function POST(request: NextRequest) {
         error:
           "Hourly submission limit reached for this reviewer session. Please wait before submitting another request.",
       },
-      { status: 429, headers: NO_STORE }
+      { status: 429, headers: { ...NO_STORE, "Retry-After": "3600" } }
     );
   }
 

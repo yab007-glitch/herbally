@@ -5,6 +5,7 @@ import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 
 // Core Web Vitals endpoint for real user monitoring.
 //
@@ -57,6 +58,9 @@ function jsonNoStore(body: unknown, init?: ResponseInit) {
 }
 
 export async function POST(request: NextRequest) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
+
   try {
     const { success } = await rateLimit(
       rateLimitKey("analytics-vitals", getClientIP(request)),

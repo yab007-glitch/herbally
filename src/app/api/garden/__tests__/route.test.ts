@@ -34,8 +34,12 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 
+const getGuestIdMock = vi.fn();
+const readGuestIdMock = vi.fn();
+
 vi.mock("@/lib/actions/guest-id", () => ({
-  getGuestId: async () => "guest-123",
+  getGuestId: (...args: unknown[]) => getGuestIdMock(...args),
+  readGuestId: (...args: unknown[]) => readGuestIdMock(...args),
 }));
 
 vi.mock("@/lib/rate-limit", () => ({
@@ -43,7 +47,7 @@ vi.mock("@/lib/rate-limit", () => ({
   rateLimitKey: (route: string, ip: string) => `${route}:${ip}`,
 }));
 
-import { POST, DELETE } from "../route";
+import { GET, POST, DELETE } from "../route";
 
 function makePost(body: unknown): NextRequest {
   const text = JSON.stringify(body);
@@ -64,6 +68,8 @@ function makeDelete(slug: string): NextRequest {
 describe("/api/garden write acknowledgments", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    getGuestIdMock.mockResolvedValue("guest-123");
+    readGuestIdMock.mockResolvedValue(null);
     getUserMock.mockResolvedValue({ data: { user: { id: "user-1" } } });
   });
 
@@ -141,5 +147,36 @@ describe("/api/garden write acknowledgments", () => {
     expect(okRes.status).toBe(200);
     expect(okRes.headers.get("cache-control")).toBe("private, no-store");
     expect(await okRes.json()).toEqual({ removed: true, slug: "ginger" });
+  });
+
+  it("POST rejects quarantined dangerous herbs with 400 and skips upsert", async () => {
+    const res = await POST(
+      makePost({
+        herbs: [
+          {
+            slug: "monkshood",
+            name: "Monkshood",
+            scientific_name: "Aconitum napellus",
+          },
+        ],
+      })
+    );
+    expect(res.status).toBe(400);
+    expect(upsertMock).not.toHaveBeenCalled();
+  });
+
+  it("anonymous GET uses readGuestId without minting a guest cookie via getGuestId", async () => {
+    getUserMock.mockResolvedValueOnce({ data: { user: null } });
+    readGuestIdMock.mockResolvedValueOnce(null);
+
+    const res = await GET({
+      url: "https://herbally.app/api/garden",
+      headers: new Headers(),
+    } as unknown as NextRequest);
+
+    expect(res.status).toBe(200);
+    expect(readGuestIdMock).toHaveBeenCalledTimes(1);
+    expect(getGuestIdMock).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ herbs: [] });
   });
 });

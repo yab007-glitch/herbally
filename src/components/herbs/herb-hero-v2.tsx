@@ -149,23 +149,25 @@ export function HerbHeroV2({
               fetchPriority="high"
               className="size-24 rounded-2xl ring-2 ring-[var(--glass-border)] shadow-[0_8px_24px_-8px_var(--glass-glow)] sm:size-28"
             />
-            <button
-              type="button"
-              onClick={handleSave}
-              className={cn(
-                "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card md:backdrop-blur-md transition-transform hover:scale-105",
-                saved
-                  ? "bg-rose-600 text-white"
-                  : "bg-[var(--glass-bg-strong)] text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
-              )}
-              aria-label={saved ? t("garden.remove") : t("garden.save")}
-              aria-pressed={saved}
-            >
-              <Heart
-                className={cn("size-4", saved && "fill-white")}
-                aria-hidden="true"
-              />
-            </button>
+            {!dangerous && (
+              <button
+                type="button"
+                onClick={handleSave}
+                className={cn(
+                  "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card md:backdrop-blur-md transition-transform hover:scale-105",
+                  saved
+                    ? "bg-rose-600 text-white"
+                    : "bg-[var(--glass-bg-strong)] text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
+                )}
+                aria-label={saved ? t("garden.remove") : t("garden.save")}
+                aria-pressed={saved}
+              >
+                <Heart
+                  className={cn("size-4", saved && "fill-white")}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
           </div>
 
           <div className="min-w-0 flex-1">

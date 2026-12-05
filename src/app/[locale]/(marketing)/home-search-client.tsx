@@ -214,67 +214,71 @@ export function HomeSearchClient({
     setActiveHerbIndex(-1);
   }, []);
 
-  const searchHerbs = useCallback(async (term: string) => {
-    const clean = term.trim();
-    if (clean.length < 2) {
-      setHerbResults([]);
-      setShowHerbResults(false);
-      setActiveHerbIndex(-1);
-      return;
-    }
-    if (herbSuggestionsDismissedRef.current) {
-      setShowHerbResults(false);
-      setActiveHerbIndex(-1);
-      return;
-    }
-    if (justSelected.current !== null && clean === justSelected.current) {
-      setShowHerbResults(false);
-      setActiveHerbIndex(-1);
-      return;
-    }
-    justSelected.current = null;
-    const gen = ++herbSearchGenRef.current;
-    const focusedAtStart =
-      typeof document !== "undefined" &&
-      document.activeElement === herbRef.current;
-    searchAbort.current?.abort();
-    const controller = new AbortController();
-    searchAbort.current = controller;
-
-    const isStaleOrDismissed = () =>
-      gen !== herbSearchGenRef.current ||
-      herbSuggestionsDismissedRef.current ||
-      latestHerbInputRef.current.trim() !== clean ||
-      (focusedAtStart &&
-        typeof document !== "undefined" &&
-        document.activeElement !== herbRef.current);
-
-    try {
-      const res = await fetch(
-        `/api/herbs/search?q=${encodeURIComponent(clean)}`,
-        { signal: controller.signal }
-      );
-      if (isStaleOrDismissed()) return;
-      if (!res.ok) {
+  const searchHerbs = useCallback(
+    async (term: string) => {
+      const clean = term.trim();
+      if (clean.length < 2) {
         setHerbResults([]);
         setShowHerbResults(false);
         setActiveHerbIndex(-1);
         return;
       }
-      const data = await res.json();
-      if (isStaleOrDismissed()) return;
-      const sliced = Array.isArray(data) ? data.slice(0, 5) : [];
-      setHerbResults(sliced);
-      setShowHerbResults(sliced.length > 0);
-      setActiveHerbIndex(-1);
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      if (isStaleOrDismissed()) return;
-      setHerbResults([]);
-      setShowHerbResults(false);
-      setActiveHerbIndex(-1);
-    }
-  }, []);
+      if (herbSuggestionsDismissedRef.current) {
+        setShowHerbResults(false);
+        setActiveHerbIndex(-1);
+        return;
+      }
+      if (justSelected.current !== null && clean === justSelected.current) {
+        setShowHerbResults(false);
+        setActiveHerbIndex(-1);
+        return;
+      }
+      justSelected.current = null;
+      const gen = ++herbSearchGenRef.current;
+      const focusedAtStart =
+        typeof document !== "undefined" &&
+        document.activeElement === herbRef.current;
+      searchAbort.current?.abort();
+      const controller = new AbortController();
+      searchAbort.current = controller;
+
+      const isStaleOrDismissed = () =>
+        gen !== herbSearchGenRef.current ||
+        herbSuggestionsDismissedRef.current ||
+        latestHerbInputRef.current.trim() !== clean ||
+        (focusedAtStart &&
+          typeof document !== "undefined" &&
+          document.activeElement !== herbRef.current);
+
+      try {
+        const res = await fetch(
+          `/api/herbs/search?q=${encodeURIComponent(clean)}&locale=${fr ? "fr" : "en"}`,
+          { signal: controller.signal }
+        );
+        if (isStaleOrDismissed()) return;
+        if (!res.ok) {
+          setHerbResults([]);
+          setShowHerbResults(false);
+          setActiveHerbIndex(-1);
+          return;
+        }
+        const data = await res.json();
+        if (isStaleOrDismissed()) return;
+        const sliced = Array.isArray(data) ? data.slice(0, 5) : [];
+        setHerbResults(sliced);
+        setShowHerbResults(sliced.length > 0);
+        setActiveHerbIndex(-1);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
+        if (isStaleOrDismissed()) return;
+        setHerbResults([]);
+        setShowHerbResults(false);
+        setActiveHerbIndex(-1);
+      }
+    },
+    [fr]
+  );
 
   useEffect(() => {
     if (searchTimeout.current) clearTimeout(searchTimeout.current);

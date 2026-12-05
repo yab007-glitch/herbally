@@ -6,9 +6,9 @@ import { useLocalizedRouter as useRouter } from "@/components/i18n/use-localized
 import { Search, X, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { EvidenceGrade } from "@/components/herbs/evidence-grade";
+import { EvidenceGradeBadge } from "@/components/herbs/evidence-grade";
 import { useDebounce } from "@/lib/hooks/use-debounce";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { logger } from "@/lib/utils/logger";
 
 interface SearchResult {
@@ -29,6 +29,7 @@ interface InstantSearchProps {
 
 export function InstantSearch({ placeholder, className }: InstantSearchProps) {
   const t = useTranslations();
+  const locale = useLocale() === "fr" ? "fr" : "en";
   const router = useRouter();
   const resolvedPlaceholder = placeholder || t("search.placeholder");
   const [query, setQuery] = useState("");
@@ -49,43 +50,47 @@ export function InstantSearch({ placeholder, className }: InstantSearchProps) {
   // we don't burn server work on stale queries.
   const abortRef = useRef<AbortController | null>(null);
 
-  const search = useCallback(async (searchQuery: string) => {
-    if (searchQuery.length < 2) {
-      setResults([]);
-      return;
-    }
-
-    // Cancel any previous in-flight request before issuing a new one.
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    try {
-      const response = await fetch(
-        `/api/herbs/search?q=${encodeURIComponent(searchQuery)}&limit=8`,
-        { signal: controller.signal }
-      );
-      if (response.ok) {
-        const data = await response.json();
-        setResults(Array.isArray(data) ? data : data.herbs || []);
-        setSettledQuery(searchQuery);
-      } else if (abortRef.current === controller) {
+  const search = useCallback(
+    async (searchQuery: string) => {
+      if (searchQuery.length < 2) {
         setResults([]);
+        return;
       }
-    } catch (error) {
-      // Aborted requests are expected when a newer query supersedes this one.
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      logger.error("instant_search_failed", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    } finally {
-      // Only clear the spinner if this is still the active request; a
-      // superseded request leaves loading state to its successor.
-      if (abortRef.current === controller) {
-        setSettledQuery(searchQuery);
+
+      // Cancel any previous in-flight request before issuing a new one.
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      try {
+        const response = await fetch(
+          `/api/herbs/search?q=${encodeURIComponent(searchQuery)}&limit=8&locale=${locale}`,
+          { signal: controller.signal }
+        );
+        if (response.ok) {
+          const data = await response.json();
+          setResults(Array.isArray(data) ? data : data.herbs || []);
+          setSettledQuery(searchQuery);
+        } else if (abortRef.current === controller) {
+          setResults([]);
+        }
+      } catch (error) {
+        // Aborted requests are expected when a newer query supersedes this one.
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
+        logger.error("instant_search_failed", {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      } finally {
+        // Only clear the spinner if this is still the active request; a
+        // superseded request leaves loading state to its successor.
+        if (abortRef.current === controller) {
+          setSettledQuery(searchQuery);
+        }
       }
-    }
-  }, []);
+    },
+    [locale]
+  );
 
   // Abort any in-flight search on unmount.
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -114,7 +119,7 @@ export function InstantSearch({ placeholder, className }: InstantSearchProps) {
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [locale]);
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -213,12 +218,11 @@ export function InstantSearch({ placeholder, className }: InstantSearchProps) {
                           {t("safetyGlance.toxicPlantBadge")}
                         </Badge>
                       ) : (
-                        <EvidenceGrade
+                        <EvidenceGradeBadge
                           level={
                             herb.evidence_level as
                               "A" | "B" | "C" | "D" | "trad"
                           }
-                          showLabel={false}
                         />
                       )}
                     </div>

@@ -29,6 +29,7 @@ import {
   symptomQueryKeywords,
 } from "@/lib/symptoms/symptom-meta";
 import { isSymptomHubPopulated } from "@/lib/symptoms/hub-coverage";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { siteUrl } from "@/lib/seo/site-url";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -125,7 +126,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const metaLocale = await getLocale();
   if (!meta) {
     return {
-      title: { absolute: "Not Found | HerbAlly" },
+      title: {
+        absolute:
+          metaLocale === "fr"
+            ? "Symptôme introuvable | HerbAlly"
+            : "Not Found | HerbAlly",
+      },
       robots: { index: false },
     };
   }
@@ -202,7 +208,9 @@ export default async function SymptomDetailPage({ params }: Props) {
     notFound();
   }
 
-  const herbs = await loadSymptomHerbs(symptom, locale);
+  const herbs = (await loadSymptomHerbs(symptom, locale)).filter(
+    (h) => !isDangerousHerb(h.slug)
+  );
 
   const pageTitle =
     locale === "fr"
@@ -287,7 +295,7 @@ export default async function SymptomDetailPage({ params }: Props) {
               {t("symptomsDetail.herbCount", { count: herbs.length })}
             </span>
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {herbs.map((herb, idx) => {
               const rawLevel = herb.evidence_level || "C";
               const level: EvidenceLevel =
@@ -304,7 +312,7 @@ export default async function SymptomDetailPage({ params }: Props) {
                   key={herb.slug}
                   href={addLocalePrefix(`/herbs/${herb.slug}`, locale)}
                   prefetch={false}
-                  className={cn("group", idx >= 4 && "cv-auto")}
+                  className={cn("group min-w-0", idx >= 4 && "cv-auto")}
                 >
                   <Card className="herbarium-card glass-card-interactive h-full">
                     <CardContent className="p-4 sm:p-5">
@@ -344,7 +352,8 @@ export default async function SymptomDetailPage({ params }: Props) {
                         const shortUses = rawUses.filter((u) => u.length <= 42);
                         const longUses = rawUses.filter((u) => u.length > 42);
                         const showRisk =
-                          !herb.pregnancy_safe || !herb.nursing_safe;
+                          herb.pregnancy_safe === false ||
+                          herb.nursing_safe === false;
                         return (
                           <>
                             {(showRisk || shortUses.length > 0) && (
@@ -407,7 +416,7 @@ export default async function SymptomDetailPage({ params }: Props) {
           <Link
             href={addLocalePrefix("/herbs", locale)}
             prefetch={false}
-            className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
           >
             {t("herbs.browseAll")}
           </Link>
@@ -416,7 +425,7 @@ export default async function SymptomDetailPage({ params }: Props) {
 
       {/* Compare CTA */}
       {herbs && herbs.length >= 2 && (
-        <div className="mt-8 rounded-lg border bg-muted/50 p-6 text-center">
+        <div className="glass-panel-hero mt-8 rounded-2xl p-6 text-center">
           <h2 className="text-xl font-bold text-foreground">
             {t("symptomsDetail.compareThese")}
           </h2>
@@ -430,7 +439,7 @@ export default async function SymptomDetailPage({ params }: Props) {
                 locale
               )}
               prefetch={false}
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
               <StaticShieldIcon className="size-4" />
               {herbs[0].name} vs {herbs[1].name}
@@ -442,9 +451,12 @@ export default async function SymptomDetailPage({ params }: Props) {
       {/* Bottom CTA */}
       <div className="mt-8 text-center">
         <Link
-          href={addLocalePrefix("/herbalist", locale)}
+          href={addLocalePrefix(
+            `/herbalist?q=${encodeURIComponent(pageTitle)}`,
+            locale
+          )}
           prefetch={false}
-          className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+          className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-foreground hover:bg-muted"
         >
           <StaticStethoscopeIcon className="size-4" />
           {t("symptomsDetail.askHerbalist")}

@@ -5,7 +5,8 @@ import { logger } from "@/lib/utils/logger";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { z } from "zod";
-import { getGuestId } from "@/lib/actions/guest-id";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import { getGuestId, readGuestId } from "@/lib/actions/guest-id";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
 import { assertSameOrigin } from "@/lib/http/same-origin";
 
@@ -90,9 +91,17 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return jsonNoStore({ error: "Invalid request body" }, { status: 400 });
     }
-    // Deduplicate by slug (last entry wins) so a batched Postgres ON CONFLICT upsert never fails on duplicate conflict targets.
+    // Deduplicate by slug (last entry wins) and reject quarantined toxic botanicals.
     const uniqueBySlug = new Map<string, (typeof parsed.data.herbs)[number]>();
     for (const h of parsed.data.herbs) {
+      if (isDangerousHerb(h.slug)) {
+        return jsonNoStore(
+          {
+            error: "Quarantined toxic botanicals cannot be saved to My Garden",
+          },
+          { status: 400 }
+        );
+      }
       uniqueBySlug.set(h.slug, h);
     }
     const herbs = Array.from(uniqueBySlug.values());
@@ -247,8 +256,11 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Guest: derive identity from the cookie, ignore any ?guestId= param.
-    const guestId = await getGuestId();
+    // Guest: read existing cookie only — never mint a 1-year cookie on an anonymous GET.
+    const guestId = await readGuestId();
+    if (!guestId) {
+      return jsonNoStore({ herbs: [] });
+    }
     const adminClient = createAdminClient();
     const { data, error } = await adminClient
       .from("garden_herbs")
@@ -310,7 +322,10 @@ export async function DELETE(request: NextRequest) {
       return jsonNoStore({ removed: true, slug });
     }
 
-    const guestId = await getGuestId();
+    const guestId = await readGuestId();
+    if (!guestId) {
+      return jsonNoStore({ removed: false, slug });
+    }
     const adminClient = createAdminClient();
     const { error } = await adminClient
       .from("garden_herbs")

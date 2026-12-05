@@ -26,6 +26,7 @@ import type { Metadata } from "next";
 import { siteUrl } from "@/lib/seo/site-url";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
 import { redirect } from "next/navigation";
 
@@ -162,7 +163,12 @@ export default async function HerbsPage({
     categoriesResult.success &&
     !categories.some((c: { slug: string }) => c.slug === category)
   ) {
-    redirect(buildCanonical({ dropPage: true, dropCategory: true }));
+    redirect(
+      addLocalePrefix(
+        buildCanonical({ dropPage: true, dropCategory: true }),
+        locale
+      )
+    );
   }
 
   const rawHerbs = herbsResult.success ? herbsResult.data!.herbs : [];
@@ -182,7 +188,7 @@ export default async function HerbsPage({
   // would otherwise skip the out-of-range check below), fall back to the
   // canonical first page instead of a dead empty state.
   if (!herbsResult.success && page > 1) {
-    redirect(buildCanonical({ dropPage: true }));
+    redirect(addLocalePrefix(buildCanonical({ dropPage: true }), locale));
   }
 
   // Out-of-range or non-canonical ?page= (?page=0, ?page=1, ?page=999999)
@@ -208,12 +214,15 @@ export default async function HerbsPage({
     (totalPages > 0 && page > totalPages)
   ) {
     redirect(
-      buildCanonical({
-        dropPage: totalPages > 0 && page > totalPages ? true : page === 1,
-        dropSort: !sortIsCanonical,
-        dropEvidence: !evidenceIsCanonical,
-        dropReview: !reviewIsCanonical,
-      })
+      addLocalePrefix(
+        buildCanonical({
+          dropPage: totalPages > 0 && page > totalPages ? true : page === 1,
+          dropSort: !sortIsCanonical,
+          dropEvidence: !evidenceIsCanonical,
+          dropReview: !reviewIsCanonical,
+        }),
+        locale
+      )
     );
   }
 

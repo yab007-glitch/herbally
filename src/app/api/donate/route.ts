@@ -5,6 +5,7 @@ import { z } from "zod";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 
 const stripeKey = process.env.STRIPE_SECRET_KEY;
 let stripeInstance: Stripe | null = null;
@@ -39,6 +40,9 @@ function jsonNoStore(body: unknown, init?: ResponseInit) {
 }
 
 export async function POST(req: NextRequest) {
+  const originError = assertSameOrigin(req);
+  if (originError) return originError;
+
   const { success } = await rateLimit(
     rateLimitKey("donate", getClientIP(req)),
     10,

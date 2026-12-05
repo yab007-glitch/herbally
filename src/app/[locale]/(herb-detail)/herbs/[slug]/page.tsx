@@ -417,8 +417,10 @@ export default async function HerbDetailPage({ params }: Props) {
     });
   }
 
-  const interactions = (herb.drug_interactions ||
-    []) as import("@/components/herbs/interactions-table").Interaction[];
+  const interactions = (
+    (herb.drug_interactions ||
+      []) as import("@/components/herbs/interactions-table").Interaction[]
+  ).filter((i) => i.publication_status !== "retracted_hold");
 
   const severityCounts = {
     contraindicated: interactions.filter(

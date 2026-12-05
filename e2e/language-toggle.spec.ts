@@ -43,8 +43,28 @@ test.describe("Language toggle (URL = single source of truth)", () => {
     await ctx.dispose();
     supported = /<html[^>]*lang="fr"/i.test(html);
   });
-  test.beforeEach(() => {
+  test.beforeEach(async ({ page, browserName }) => {
     test.skip(!supported, "x-locale forwarding not available on this server");
+    // Prevent Firefox's RFC 5861 background stale-while-revalidate (Priority: u=6
+    // 304) request on ISR / and /fr from stalling Playwright's document navigation waiter.
+    if (browserName === "firefox") {
+      await page.route("**/*", async (route) => {
+        if (route.request().resourceType() !== "document") {
+          await route.continue();
+          return;
+        }
+        const response = await route.fetch({ maxRedirects: 0 });
+        const headers = { ...response.headers() };
+        delete headers["content-encoding"];
+        delete headers["content-length"];
+        headers["cache-control"] = "no-store";
+        await route.fulfill({
+          status: response.status(),
+          headers,
+          body: await response.body(),
+        });
+      });
+    }
   });
 
   async function openLanguageMenu(page: Page) {

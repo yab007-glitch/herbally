@@ -71,6 +71,35 @@ function getStableGardenSnapshot(): GardenHerb[] {
   return cachedGardenValue;
 }
 
+const sessionListeners = new Set<() => void>();
+
+function subscribeSessionStack(onChange: () => void): () => void {
+  sessionListeners.add(onChange);
+  const handleStorage = (e: StorageEvent) => {
+    if (
+      e.storageArea === window.sessionStorage &&
+      e.key === "herbally-my-stack-v1"
+    ) {
+      onChange();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", handleStorage);
+  }
+  return () => {
+    sessionListeners.delete(onChange);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", handleStorage);
+    }
+  };
+}
+
+function emitSessionStackChange(): void {
+  for (const listener of sessionListeners) {
+    listener();
+  }
+}
+
 function getSessionDrugsRawSnapshot(): string {
   if (typeof window === "undefined") return "";
   try {
@@ -109,12 +138,11 @@ export function MedicationGardenBridge({
     () => EMPTY_GARDEN
   );
 
-  // Track external sessionStorage changes + local toggle revisions cleanly
-  const [sessionRevision, setSessionRevision] = useState(0);
-  const rawSession =
-    typeof window !== "undefined" && sessionRevision >= 0
-      ? getSessionDrugsRawSnapshot()
-      : "";
+  const rawSession = useSyncExternalStore(
+    subscribeSessionStack,
+    getSessionDrugsRawSnapshot,
+    () => ""
+  );
 
   const inSession = useMemo(() => {
     void rawSession;
@@ -161,7 +189,7 @@ export function MedicationGardenBridge({
         })
       : dedupeRegimenTerms([enDrugName, ...current.drugs]);
     writeSessionStack(current.herbs, nextDrugs);
-    setSessionRevision((r) => r + 1);
+    emitSessionStackChange();
     setAnnouncement(
       inSession
         ? fr
@@ -181,6 +209,7 @@ export function MedicationGardenBridge({
     ]);
     const mergedDrugs = dedupeRegimenTerms([enDrugName, ...current.drugs]);
     writeSessionStack(mergedHerbs, mergedDrugs);
+    emitSessionStackChange();
   };
 
   return (

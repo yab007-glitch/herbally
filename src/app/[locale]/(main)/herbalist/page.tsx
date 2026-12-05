@@ -1,6 +1,7 @@
 import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { ChatInterface } from "@/components/pharmacist/chat-interface";
 import { getHerbBySlug } from "@/lib/actions/herbs";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider";
@@ -38,14 +39,25 @@ export default async function PharmacistPage({
     herbContext = `The user is currently taking these medications: ${meds}`;
     autoQuery = t("herbalistPage.medsAutoQuery", { meds });
   } else if (params.herb) {
-    const result = await getHerbBySlug(params.herb);
+    const result = await getHerbBySlug(params.herb, {
+      locale,
+      skipCookies: true,
+    });
     if (result.success && result.data) {
       const h = result.data;
-      herbContext = `${h.name} (${h.scientific_name}): ${h.description || ""}`;
-      autoQuery = t("herbalistPage.herbAutoQuery", {
-        name: h.name,
-        scientific: h.scientific_name,
-      });
+      if (isDangerousHerb(params.herb)) {
+        herbContext = `${h.name} (${h.scientific_name}): TOXIC QUARANTINE BOTANICAL — strictly unsafe for human use.`;
+        autoQuery =
+          locale === "fr"
+            ? `Pourquoi ${h.name} (${h.scientific_name}) est-elle placée en quarantaine toxicologique permanente et impropre à l'usage humain ?`
+            : `Why is ${h.name} (${h.scientific_name}) under permanent toxicology quarantine and unsafe for human use?`;
+      } else {
+        herbContext = `${h.name} (${h.scientific_name}): ${h.description || ""}`;
+        autoQuery = t("herbalistPage.herbAutoQuery", {
+          name: h.name,
+          scientific: h.scientific_name,
+        });
+      }
     }
   }
 

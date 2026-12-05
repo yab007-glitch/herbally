@@ -12,8 +12,12 @@
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import type { HerbWithInteractions } from "@/lib/types";
 import { localizeHerb, localizeInteraction } from "@/lib/utils/localize-herb";
-import { shouldSuppressPublicAdultDose } from "@/lib/data/dangerous-herbs";
+import {
+  isDangerousHerb,
+  shouldSuppressPublicAdultDose,
+} from "@/lib/data/dangerous-herbs";
 import { PUBLIC_HERB_COLUMNS } from "@/lib/herbs/public-columns";
+import { resolvePregnancyNursingStatus } from "@/lib/herbs/canonical-safety";
 import { stripPediatricDosageSentences } from "@/lib/herbs/regulatory-evidence";
 import { getLocaleFromRequest } from "@/lib/i18n/server-locale";
 import { sanitizeFilterValue } from "@/lib/utils/ilike";
@@ -216,13 +220,32 @@ function mapHerbRowToVerified(
   );
   const slug = (localized as { slug?: string }).slug ?? "";
   const isBlockedHerb = slug ? shouldSuppressPublicAdultDose(slug) : false;
+  const isQuarantined = slug ? isDangerousHerb(slug) : false;
+  const canonicalSafety = resolvePregnancyNursingStatus(
+    localized,
+    localized.provenance ?? null
+  );
+  const verdictBool = (
+    v: "safe" | "not_recommended" | "unknown"
+  ): boolean | null =>
+    v === "safe" ? true : v === "not_recommended" ? false : null;
+
+  const pregSafe = isQuarantined
+    ? false
+    : verdictBool(canonicalSafety.pregnancy);
+  const nurseSafe = isQuarantined
+    ? false
+    : verdictBool(canonicalSafety.nursing);
+
   return {
     slug,
     name: localized.name,
     scientific_name: localized.scientific_name,
-    description: localized.description ?? "",
-    traditional_uses: localized.traditional_uses ?? [],
-    modern_uses: localized.modern_uses ?? [],
+    description: isQuarantined
+      ? "PERMANENT TOXIC BOTANICAL QUARANTINE — poisonous or potentially lethal; prohibited for human use."
+      : (localized.description ?? ""),
+    traditional_uses: isQuarantined ? [] : (localized.traditional_uses ?? []),
+    modern_uses: isQuarantined ? [] : (localized.modern_uses ?? []),
     contraindications: localized.contraindications ?? [],
     side_effects: localized.side_effects ?? [],
     drug_interactions: localizedInteractions
@@ -241,19 +264,25 @@ function mapHerbRowToVerified(
             : `[${pubStatus} — confirm with pharmacist]`;
         return `${ix.drug_name} (${ix.severity}) ${statusTag}: ${ix.mechanism ?? ix.description ?? "unknown mechanism"}`;
       }),
-    dosage_adult: isBlockedHerb
-      ? null
-      : stripPediatricDosageSentences(localized.dosage_adult) || null,
-    pregnancy_safe: localized.pregnancy_safe,
-    nursing_safe: localized.nursing_safe,
-    pregnancy_safe_oral:
-      localized.pregnancy_safe_oral ?? localized.pregnancy_safe,
-    pregnancy_safe_topical:
-      localized.pregnancy_safe_topical ?? localized.pregnancy_safe,
-    nursing_safe_oral: localized.nursing_safe_oral ?? localized.nursing_safe,
-    nursing_safe_topical:
-      localized.nursing_safe_topical ?? localized.nursing_safe,
-    evidence_level: localized.evidence_level,
+    dosage_adult:
+      isBlockedHerb || isQuarantined
+        ? null
+        : stripPediatricDosageSentences(localized.dosage_adult) || null,
+    pregnancy_safe: pregSafe,
+    nursing_safe: nurseSafe,
+    pregnancy_safe_oral: isQuarantined
+      ? false
+      : (canonicalSafety.pregnancyRouteSplit?.oral ?? pregSafe),
+    pregnancy_safe_topical: isQuarantined
+      ? false
+      : (canonicalSafety.pregnancyRouteSplit?.topical ?? pregSafe),
+    nursing_safe_oral: isQuarantined
+      ? false
+      : (canonicalSafety.nursingRouteSplit?.oral ?? nurseSafe),
+    nursing_safe_topical: isQuarantined
+      ? false
+      : (canonicalSafety.nursingRouteSplit?.topical ?? nurseSafe),
+    evidence_level: isQuarantined ? null : localized.evidence_level,
     active_compounds: localized.active_compounds ?? [],
     provenance_method:
       ((localized.provenance as Record<string, unknown> | undefined)
@@ -261,6 +290,7 @@ function mapHerbRowToVerified(
     regulatory: null,
     monographs: [],
     information_sheet: null,
+    is_dangerous_quarantine: isQuarantined,
   };
 }
 

@@ -959,23 +959,31 @@ export function buildPrivacyManifestPayload(
           "Pseudonymous UUID anchoring optional guest saved herbs and 30-day chat history.",
         essential: true,
         httpOnly: true,
-        maxAge: "30 days",
+        maxAge: "1 year",
       },
       {
         name: "sb-*-auth-token",
         purpose:
           "Supabase Auth session tokens for optional signed-in accounts.",
         essential: true,
-        httpOnly: true,
+        httpOnly: false,
         maxAge: "Session / refresh lifecycle",
       },
       {
-        name: "herbally-linkedin-session",
+        name: "herbally-linkedin-reviewer",
         purpose:
           "AES-GCM encrypted short-lived cookie scoped strictly to /clinical-review LinkedIn OIDC SSO.",
         essential: true,
         httpOnly: true,
         maxAge: "8 hours",
+      },
+      {
+        name: "herbally-li-oauth-state",
+        purpose:
+          "Transient CSRF/nonce state cookie used only during /clinical-review LinkedIn OIDC callback verification.",
+        essential: true,
+        httpOnly: true,
+        maxAge: "10 minutes",
       },
     ],
     subprocessors: [

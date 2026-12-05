@@ -5,6 +5,7 @@ import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
 import { subscribe } from "@/lib/newsletter/subscribe";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 
 const MAX_BODY_SIZE = 4 * 1024;
 
@@ -25,6 +26,9 @@ function jsonNoStore(body: unknown, init?: ResponseInit) {
 }
 
 export async function POST(request: NextRequest) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
+
   const ip = getClientIP(request);
   // Generous for a human, hostile to a script: one address per few seconds.
   const limited = await rateLimit(rateLimitKey("newsletter", ip), 5, 60_000);

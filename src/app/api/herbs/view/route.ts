@@ -5,6 +5,7 @@ import { getClientIP } from "@/lib/utils/client-ip";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/utils/logger";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 
 const bodySchema = z.object({
   slug: z
@@ -24,6 +25,9 @@ const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
  * authenticated roles (prevents view-count inflation from direct RPC calls).
  */
 export async function POST(request: NextRequest) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
+
   const { success } = await rateLimit(
     rateLimitKey("herbs-view", getClientIP(request)),
     30,

@@ -31,6 +31,8 @@ describe("ClearLocalDataButton", () => {
     window.localStorage.setItem("herbally-recent-searches", '["turmeric"]');
     window.localStorage.setItem("herbally-chat-session-id", "abc-123");
     window.localStorage.setItem("herbally-viewed-ginger", "2026-11-20");
+    window.localStorage.setItem("herb-view:ginger", "2026-11-20");
+    window.localStorage.setItem("theme", "dark");
     window.localStorage.setItem("unrelated-key", "keep-me");
     window.sessionStorage.setItem(
       "herbally-my-stack-v1",
@@ -71,6 +73,8 @@ describe("ClearLocalDataButton", () => {
     expect(window.localStorage.getItem("herbally-recent-searches")).toBeNull();
     expect(window.localStorage.getItem("herbally-chat-session-id")).toBeNull();
     expect(window.localStorage.getItem("herbally-viewed-ginger")).toBeNull();
+    expect(window.localStorage.getItem("herb-view:ginger")).toBeNull();
+    expect(window.localStorage.getItem("theme")).toBeNull();
     expect(window.localStorage.getItem("unrelated-key")).toBe("keep-me");
     expect(window.sessionStorage.getItem("herbally-my-stack-v1")).toBeNull();
     expect(

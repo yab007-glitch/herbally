@@ -1256,4 +1256,37 @@ describe("StackChecker in-flight request generation & ordering", () => {
 
     vi.unstubAllGlobals();
   });
+
+  it("loads non-dangerous Garden herbs for import even when sessionStorage is empty", () => {
+    window.localStorage.setItem(
+      "herbally-garden",
+      JSON.stringify([
+        {
+          slug: "ginger",
+          name: "Ginger",
+          scientific_name: "Zingiber officinale",
+          savedAt: "2026-11-24T00:00:00.000Z",
+        },
+        {
+          slug: "monkshood",
+          name: "Monkshood",
+          scientific_name: "Aconitum napellus",
+          savedAt: "2026-11-24T00:00:00.000Z",
+        },
+      ])
+    );
+
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    const importBtn = screen.getByRole("button", {
+      name: /Import My Garden \(1\)/i,
+    });
+    fireEvent.click(importBtn);
+
+    expect(screen.getByText("Ginger")).toBeInTheDocument();
+    expect(screen.queryByText("Monkshood")).toBeNull();
+  });
 });

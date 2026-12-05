@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
         { status: 429, headers: { "Retry-After": "60", ...NO_STORE_HEADERS } }
       );
     }
-    const schema = z.object({ term: z.string().min(2).max(100) });
+    const schema = z.object({ term: z.string().trim().min(2).max(100) });
     const { searchParams } = new URL(request.url);
     const termRaw = searchParams.get("term");
     const parsed = schema.safeParse({ term: termRaw });

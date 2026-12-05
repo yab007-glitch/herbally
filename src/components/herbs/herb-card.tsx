@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { trackEvent } from "@/lib/analytics";
-import { ArrowRight, Heart, ShieldCheck, ShieldX } from "lucide-react";
+import { ArrowRight, Heart, Scale, ShieldCheck, ShieldX } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { HerbImage } from "@/components/herbs/HerbImage";
@@ -236,26 +236,40 @@ export function HerbCard({ herb, className }: HerbCardProps) {
                 />
               </div>
             </Link>
-            {/* Save heart on the card itself, so the garden empty state's
-              "tap the heart icon on any herb card" instruction is true.
-              It sits outside the Link so it is not nested interactivity. */}
-            <button
-              type="button"
-              onClick={handleSave}
-              aria-label={saved ? t("garden.remove") : t("garden.save")}
-              aria-pressed={saved}
-              className={cn(
-                "flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors",
-                saved
-                  ? "border-rose-600 bg-rose-600 text-white"
-                  : "border-transparent text-muted-foreground hover:border-border hover:bg-accent hover:text-rose-600 dark:hover:text-rose-400"
-              )}
-            >
-              <Heart
-                className={cn("size-4", saved && "fill-white")}
-                aria-hidden="true"
-              />
-            </button>
+            {/* Save heart & quick-compare sit outside the Link so interactivity is never nested. */}
+            {!dangerous && (
+              <div className="flex shrink-0 flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  aria-label={
+                    saved
+                      ? `${t("garden.remove")} — ${herb.name}`
+                      : `${t("garden.save")} — ${herb.name}`
+                  }
+                  aria-pressed={saved}
+                  className={cn(
+                    "flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors sm:size-10",
+                    saved
+                      ? "border-rose-600 bg-rose-600 text-white"
+                      : "border-transparent text-muted-foreground hover:border-border hover:bg-accent hover:text-rose-600 dark:hover:text-rose-400"
+                  )}
+                >
+                  <Heart
+                    className={cn("size-4", saved && "fill-white")}
+                    aria-hidden="true"
+                  />
+                </button>
+                <Link
+                  href={`/compare?herb=${herb.slug}&name=${encodeURIComponent(herb.name)}`}
+                  rel="nofollow"
+                  aria-label={`Compare ${herb.name}`}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-primary sm:size-10"
+                >
+                  <Scale className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

@@ -47,11 +47,12 @@ import {
 import { recordVisit, getExploredCount } from "@/lib/garden/streaks";
 import { HerbImage } from "@/components/herbs/HerbImage";
 import {
-  EvidenceGrade,
+  EvidenceGradeBadge,
   type EvidenceLevel,
 } from "@/components/herbs/evidence-grade";
 import type {
   StackAlert,
+  StackConflictItem,
   StackMatchItem,
   StackWithheldItem,
 } from "@/lib/interactions/stack";
@@ -78,6 +79,7 @@ interface LiveStackSummary {
     highestSeverity: InteractionSeverity | null;
   };
   matches: StackMatchItem[];
+  conflicts?: StackConflictItem[];
   withheld?: StackWithheldItem[];
   stackAlerts: StackAlert[];
 }
@@ -138,8 +140,8 @@ export function GardenClient() {
     () => readSessionStack().drugs
   );
   const [drugDraft, setDrugDraft] = useState("");
-  const [streak] = useState(() => recordVisit());
-  const [explored] = useState(() => getExploredCount());
+  const [streak, setStreak] = useState({ current: 0, longest: 0 });
+  const [explored, setExplored] = useState(0);
   const [mounted, setMounted] = useState(false);
 
   // Quick-add herb search
@@ -160,7 +162,11 @@ export function GardenClient() {
   const [noteRevision, setNoteRevision] = useState(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => setMounted(true), 0);
+    const timer = setTimeout(() => {
+      setStreak(recordVisit());
+      setExplored(getExploredCount());
+      setMounted(true);
+    }, 0);
     return () => clearTimeout(timer);
   }, []);
 
@@ -195,7 +201,7 @@ export function GardenClient() {
       setHerbSearching(true);
       try {
         const res = await fetch(
-          `/api/herbs/search?q=${encodeURIComponent(trimmed)}&limit=6`,
+          `/api/herbs/search?q=${encodeURIComponent(trimmed)}&limit=6&locale=${locale}`,
           { signal: controller.signal }
         );
         if (!res.ok) {
@@ -221,7 +227,7 @@ export function GardenClient() {
       window.clearTimeout(timer);
       herbSearchAbortRef.current?.abort();
     };
-  }, [herbQuery, mounted]);
+  }, [herbQuery, mounted, locale]);
 
   // Automatic live regimen screening whenever Garden herbs + session drugs both exist
   useEffect(() => {
@@ -362,9 +368,20 @@ export function GardenClient() {
   const visibleHerbResults = herbQuery.trim().length >= 2 ? herbResults : [];
   const visibleHerbSearching =
     herbQuery.trim().length >= 2 ? herbSearching : false;
+  const withheldCount =
+    activeLiveReport?.withheld?.length ??
+    activeLiveReport?.summary.withheldCount ??
+    0;
+  const conflictCount =
+    activeLiveReport?.conflicts?.length ??
+    activeLiveReport?.summary.conflictCount ??
+    0;
+  const hasCautionarySignals = conflictCount > 0 || withheldCount > 0;
   const totalSignals =
     (activeLiveReport?.summary.matchedCount ?? 0) +
-    (activeLiveReport?.stackAlerts.length ?? 0);
+    (activeLiveReport?.stackAlerts.length ?? 0) +
+    withheldCount +
+    conflictCount;
 
   return (
     <div className="space-y-8">
@@ -660,9 +677,13 @@ export function GardenClient() {
                         ? fr
                           ? `${activeLiveReport.summary.matchedCount} interaction(s) documentée(s) sur ${activeLiveReport.summary.totalCombinations} combinaison(s)`
                           : `${activeLiveReport.summary.matchedCount} documented pair(s) across ${activeLiveReport.summary.totalCombinations} combination(s)`
-                        : fr
-                          ? `Aucune paire documentée sur ${activeLiveReport.summary.totalCombinations} combinaison(s) — ce n'est pas une garantie de sécurité`
-                          : `No documented pairs across ${activeLiveReport.summary.totalCombinations} combination(s) — absence never proves safety`}
+                        : hasCautionarySignals
+                          ? fr
+                            ? `${conflictCount + withheldCount} fiche(s) conflictuelle(s) ou retenue(s) à vérifier avec un pharmacien`
+                            : `${conflictCount + withheldCount} conflicting or withheld record(s) — verify with a pharmacist`
+                          : fr
+                            ? `Aucune paire documentée sur ${activeLiveReport.summary.totalCombinations} combinaison(s) — ce n'est pas une garantie de sécurité`
+                            : `No documented pairs across ${activeLiveReport.summary.totalCombinations} combination(s) — absence never proves safety`}
                     </p>
                   </div>
                   {activeLiveReport.summary.highestSeverity && (
@@ -700,6 +721,39 @@ export function GardenClient() {
                         <p className="mt-0.5 text-amber-900/90 dark:text-amber-100/80">
                           {alert.message}
                         </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Conflicting or retracted-hold clinical notices */}
+                {hasCautionarySignals && (
+                  <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
+                    {(activeLiveReport.conflicts ?? []).map((conflict) => (
+                      <Link
+                        key={`conflict-${conflict.herbSlug}-${conflict.drugSlug}`}
+                        href={conflict.pairUrl}
+                        className="glass-pill flex min-h-11 items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-950 hover:border-amber-500 dark:text-amber-100"
+                      >
+                        <span className="truncate font-medium">
+                          {conflict.herbName} × {conflict.drugInput}
+                        </span>
+                        <span className="shrink-0 font-semibold">
+                          {fr ? "Fiches conflictuelles" : "Conflicting records"}
+                        </span>
+                      </Link>
+                    ))}
+                    {(activeLiveReport.withheld ?? []).map((w) => (
+                      <div
+                        key={`withheld-${w.herbSlug}-${w.drugInput}`}
+                        className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-950 dark:text-amber-100"
+                      >
+                        <span className="font-semibold">
+                          {w.herbName} × {w.drugInput}:
+                        </span>{" "}
+                        {fr
+                          ? "Fiche retenue (rétractation en cours de révision). Vérifiez avec un pharmacien."
+                          : "Record withheld due to retracted citation under clinical review. Verify with a pharmacist."}
                       </div>
                     ))}
                   </div>
@@ -830,7 +884,7 @@ export function GardenClient() {
         </div>
 
         {(visibleHerbSearching || visibleHerbResults.length > 0) && (
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {visibleHerbSearching && visibleHerbResults.length === 0 ? (
               <p className="text-xs text-muted-foreground">
                 {fr ? "Recherche..." : "Searching..."}
@@ -890,7 +944,7 @@ export function GardenClient() {
                       ) : (
                         <>
                           {hit.evidence_level && (
-                            <EvidenceGrade level={hit.evidence_level} />
+                            <EvidenceGradeBadge level={hit.evidence_level} />
                           )}
                           <Plus
                             className="size-4 text-primary"

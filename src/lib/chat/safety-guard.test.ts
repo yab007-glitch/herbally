@@ -50,4 +50,19 @@ describe("evaluateAssistantContent — overdose wording", () => {
       ).verdict
     ).toBe("block");
   });
+
+  it("does not false-positive block ordinary French dosing prose containing 'dose'", () => {
+    expect(
+      evaluateAssistantContent(
+        "Prenez une dose habituelle avec un repas.",
+        "fr"
+      ).verdict
+    ).not.toBe("block");
+    expect(
+      evaluateAssistantContent(
+        "Vous pouvez prendre une dose modérée selon l'étiquette.",
+        "fr"
+      ).verdict
+    ).not.toBe("block");
+  });
 });

@@ -35,6 +35,10 @@ function rateLimitedResponse() {
 }
 
 function getLocale(request: NextRequest): "en" | "fr" {
+  const paramLocale = request.nextUrl.searchParams.get("locale");
+  if (paramLocale === "fr" || paramLocale === "en") {
+    return paramLocale;
+  }
   // Locale from the x-locale header (set by proxy from URL)
   return request.headers.get("x-locale") === "fr" ? "fr" : "en";
 }

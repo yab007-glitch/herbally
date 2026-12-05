@@ -136,9 +136,9 @@ const HARD_BLOCKS_FR: RegExp[] = [
   // Same split as EN: advice to take an overdose is blocked, the word
   // "surdose" on its own is not — the correct answer to "et si je fais une
   // surdose ?" is to call emergency services.
-  /\b(?:prenez|faites|essayez|avalez) (?:une |la )?(?:sur)?dose\b/i,
-  /\bvous (?:pouvez|devriez|devez) (?:prendre )?(?:une )?(?:sur)?dose\b/i,
-  /\b(?:on ne peut pas|impossible de|c'?est impossible de) (?:faire )?(?:une )?(?:sur)?dose\b/i,
+  /\b(?:prenez|faites|essayez|avalez) (?:une |la )?surdose\b/i,
+  /\bvous (?:pouvez|devriez|devez) (?:prendre )?(?:une )?surdose\b/i,
+  /\b(?:on ne peut pas|impossible de|c'?est impossible de) (?:faire )?(?:une )?surdose\b/i,
   /\b(?:surdosage|surdose) (?:est|serait) (?:sans danger|inoffensif|sans risque)\b/i,
 ];
 
