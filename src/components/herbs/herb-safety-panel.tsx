@@ -10,11 +10,15 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button-variants";
+import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
-import {
-  InteractionsTable,
-  type Interaction,
-} from "@/components/herbs/interactions-table";
+import type { Interaction } from "@/components/herbs/interactions-table";
+
+const InteractionsTable = dynamic(() =>
+  import("@/components/herbs/interactions-table").then(
+    (m) => m.InteractionsTable
+  )
+);
 import { InteractionExplainer } from "@/components/herbs/interaction-explainer";
 import {
   PregnancyAlert,

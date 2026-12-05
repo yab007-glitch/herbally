@@ -6,7 +6,7 @@ import { remarkHerbAlly } from "@/lib/chat/enrichment";
 import { EvidenceGradeBadge } from "@/components/herbs/evidence-grade";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Leaf, PillBottle, AlertCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 type EvidenceLevel = "strong" | "moderate" | "limited" | "traditional";
 type InteractionSeverity = "mild" | "moderate" | "severe" | "contraindicated";
@@ -55,6 +55,7 @@ function isPmidLink(href: string | undefined): boolean {
 
 export function ChatMarkdown({ children }: { children: string }) {
   const t = useTranslations();
+  const fr = useLocale() === "fr";
 
   const components: Components = {
     a({
@@ -84,7 +85,11 @@ export function ChatMarkdown({ children }: { children: string }) {
           {isPmid && (
             <span
               className="ml-1 inline-flex items-center gap-0.5 rounded bg-amber-100 dark:bg-amber-950/30 px-1 py-px text-[10px] text-amber-700 dark:text-amber-400"
-              title="Verify against primary PubMed record"
+              title={
+                fr
+                  ? "Vérifier la notice PubMed d'origine"
+                  : "Verify against primary PubMed record"
+              }
             >
               <AlertCircle className="size-2.5" aria-hidden="true" />
               {t("common.verifyCitation")}

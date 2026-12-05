@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Sparkles, Save } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { LogIn, Save, Sparkles } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { isAdultDosingEligibleProfile } from "@/lib/utils/dosage-safety";
 import { lbsToKg } from "@/lib/utils/dosage-calculations";
+
+const emptySubscribe = () => () => {};
+
+function hasSupabaseAuthCookie(): boolean {
+  if (typeof document === "undefined") return false;
+  return /(?:^|;\s*)sb-[^=;]+-auth-token/.test(document.cookie);
+}
 
 /**
  * Hook that loads an eligible adult (18+, non-child, non-months) patient
@@ -15,6 +23,11 @@ import { lbsToKg } from "@/lib/utils/dosage-calculations";
  * without a confirmed adult age.
  */
 export function useDefaultPatientProfile() {
+  const isSignedIn = useSyncExternalStore(
+    emptySubscribe,
+    hasSupabaseAuthCookie,
+    () => false
+  );
   const [profile, setProfile] = useState<{
     weight_kg: number | null;
     age_years: number | null;
@@ -23,10 +36,16 @@ export function useDefaultPatientProfile() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    if (!isSignedIn) {
+      return;
+    }
+
+    let cancelled = false;
     async function loadProfile() {
       try {
         const { getPatientProfiles } = await import("@/lib/actions/profile");
         const result = await getPatientProfiles();
+        if (cancelled) return;
         if (result.success && result.data) {
           const eligibleProfiles = result.data.filter((p) =>
             isAdultDosingEligibleProfile(p)
@@ -46,12 +65,20 @@ export function useDefaultPatientProfile() {
       } catch {
         // Not logged in or error — silently skip
       }
-      setLoaded(true);
+      if (!cancelled) {
+        setLoaded(true);
+      }
     }
     loadProfile();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [isSignedIn]);
 
-  return { profile, loaded };
+  return {
+    profile: isSignedIn ? profile : null,
+    loaded: !isSignedIn || loaded,
+  };
 }
 
 /**
@@ -62,7 +89,7 @@ export function AutoFillBadge({ show }: { show: boolean }) {
   if (!show) return null;
   return (
     <span className="inline-flex items-center gap-1 text-xs text-primary">
-      <Sparkles className="size-3" />
+      <Sparkles className="size-3" aria-hidden="true" />
       {t("profile.autoFillNote")}
     </span>
   );
@@ -101,6 +128,12 @@ export function SaveCalcButton({
   selectedFormula: string;
 }) {
   const t = useTranslations();
+  const locale = useLocale() === "fr" ? "fr" : "en";
+  const isSignedIn = useSyncExternalStore(
+    emptySubscribe,
+    hasSupabaseAuthCookie,
+    () => false
+  );
   const [consentChecked, setConsentChecked] = useState(false);
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [savingKey, setSavingKey] = useState<string | null>(null);
@@ -183,15 +216,33 @@ export function SaveCalcButton({
 
   if (!result || !herbName) return null;
 
+  if (!isSignedIn) {
+    return (
+      <div className="glass-callout rounded-xl p-3 text-xs text-muted-foreground">
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border/70 bg-background/70 px-3 py-2 font-medium text-foreground transition-colors hover:bg-muted/60"
+        >
+          <LogIn className="size-4 text-primary" aria-hidden="true" />
+          <span>
+            {locale === "fr"
+              ? "Connectez-vous pour enregistrer ce repère posologique"
+              : "Sign in to save this reference calculation"}
+          </span>
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-2">
-      <label className="flex cursor-pointer items-start gap-2 text-xs text-muted-foreground">
+      <label className="flex min-h-11 cursor-pointer items-center gap-2.5 py-1 text-xs text-muted-foreground">
         <input
           type="checkbox"
           data-testid="save-history-consent"
           checked={consentChecked}
           onChange={(e) => setConsentChecked(e.target.checked)}
-          className="mt-0.5 size-3.5 rounded border-border"
+          className="size-4 shrink-0 rounded border-border"
         />
         <span>
           {t("profile.saveConsent") ||
@@ -201,14 +252,14 @@ export function SaveCalcButton({
       <Button
         variant="outline"
         size="sm"
-        className="w-full"
+        className="min-h-11 w-full"
         onClick={handleSave}
         disabled={!consentChecked || saved || isSaving}
         aria-label={
           saved ? t("profile.calculationSaved") : t("profile.saveCalculation")
         }
       >
-        <Save className="size-4 mr-1" />
+        <Save className="mr-1 size-4" aria-hidden="true" />
         {saved
           ? `✓ ${t("profile.calculationSaved")}`
           : t("profile.saveCalculation")}

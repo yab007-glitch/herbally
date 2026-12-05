@@ -3,6 +3,7 @@ import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { FAQSchema } from "@/components/seo/faq-schema";
 import { WebApplicationSchema } from "@/components/seo/web-app-schema";
 import { siteUrl } from "@/lib/seo/site-url";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 import { DoseCalculatorForm } from "@/components/calculator/dose-calculator-form";
 import { DangerousHerbBanner } from "@/components/herbs/dangerous-herb-banner";
 import {
@@ -74,6 +75,7 @@ export default async function CalculatorPage({
   let nonDosableHerbName: string | null = null;
 
   let prefill: {
+    slug: string;
     herbName: string;
     adultDose: string;
     doseUnit: "mg" | "ml" | "g" | "drops";
@@ -88,7 +90,7 @@ export default async function CalculatorPage({
   } | null = null;
 
   if (herbSlug && !blockedDangerousSlug) {
-    const result = await getHerbBySlug(herbSlug);
+    const result = await getHerbBySlug(herbSlug, { locale, skipCookies: true });
     if (result.success && result.data) {
       const herb = result.data;
       if (!canShowDoseCalculator(herb.slug, herb.dosage_adult)) {
@@ -107,6 +109,7 @@ export default async function CalculatorPage({
         // collapsed to one number here; the form offers explicit low/middle/
         // high picks from the range instead. Unverified herbs get no prefill.
         prefill = {
+          slug: herb.slug,
           herbName: herb.name,
           adultDose: verified && parsed.dose ? String(parsed.dose) : "",
           doseUnit: parsed.unit,
@@ -127,8 +130,14 @@ export default async function CalculatorPage({
       <div className="space-y-8">
         <BreadcrumbListSchema
           items={[
-            { name: t("common.home"), url: siteUrl() },
-            { name: t("calculator.title"), url: "/calculator" },
+            {
+              name: t("common.home"),
+              url: `${siteUrl()}${addLocalePrefix("/", locale)}`,
+            },
+            {
+              name: t("calculator.title"),
+              url: `${siteUrl()}${addLocalePrefix("/calculator", locale)}`,
+            },
           ]}
         />
         <WebApplicationSchema
@@ -195,7 +204,10 @@ export default async function CalculatorPage({
               : `HerbAlly does not calculate or automate doses for ${nonDosableHerbName}: this entry is topical-only, homeopathic, narrow-margin, or lacks an established quantitative oral adult reference dose. Consult a licensed pharmacist or clinician.`}
           </div>
         ) : (
-          <DoseCalculatorForm prefill={prefill} />
+          <DoseCalculatorForm
+            key={prefill?.slug ?? "blank"}
+            prefill={prefill}
+          />
         )}
         <section aria-labelledby="calculator-faq-heading" className="pt-4">
           <div className="mb-4 flex items-center gap-3">

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getAnonClient } from "@/lib/supabase/anonymous";
 import { expandQueryToKeywords } from "@/lib/data/synonym-map";
 import { localizeHerb } from "@/lib/utils/localize-herb";
 import {
@@ -46,10 +46,14 @@ function getLocale(request: NextRequest): "en" | "fr" {
 async function searchHerbs(
   term: string,
   locale: "en" | "fr",
-  allowPublicCache: boolean
+  allowPublicCache: boolean,
+  limit = 50
 ) {
   try {
-    const supabase = await createClient();
+    const supabase = getAnonClient();
+    if (!supabase) {
+      return NextResponse.json([], { status: 503, headers: NO_STORE_HEADERS });
+    }
     const expandedKeywords = expandQueryToKeywords(term);
 
     // Sanitize each token to prevent ILIKE wildcard & PostgREST `.or()` filter
@@ -269,30 +273,30 @@ async function searchHerbs(
       }
     }
 
-    const safePayload = dedupeSymptomResults(
-      rankHerbResults(results, term)
-    ).map(
-      ({
-        id,
-        name,
-        slug,
-        scientific_name,
-        evidence_level,
-        matchedBy,
-        matchedKeywords,
-        matchedInputs,
-      }) => ({
-        id,
-        name,
-        slug,
-        scientific_name,
-        evidence_level,
-        isDangerous: isDangerousHerb(slug),
-        matchedBy,
-        matchedKeywords,
-        matchedInputs,
-      })
-    );
+    const safePayload = dedupeSymptomResults(rankHerbResults(results, term))
+      .slice(0, limit)
+      .map(
+        ({
+          id,
+          name,
+          slug,
+          scientific_name,
+          evidence_level,
+          matchedBy,
+          matchedKeywords,
+          matchedInputs,
+        }) => ({
+          id,
+          name,
+          slug,
+          scientific_name,
+          evidence_level,
+          isDangerous: isDangerousHerb(slug),
+          matchedBy,
+          matchedKeywords,
+          matchedInputs,
+        })
+      );
     return NextResponse.json(safePayload, {
       headers: allowPublicCache ? PUBLIC_SEARCH_HEADERS : NO_STORE_HEADERS,
     });
@@ -310,11 +314,17 @@ export async function GET(request: NextRequest) {
     60_000
   );
   if (!success) return rateLimitedResponse();
-  const term = request.nextUrl.searchParams.get("q");
-  if (!term || term.length < 2 || term.length > 200) {
+  const term = request.nextUrl.searchParams.get("q")?.trim() ?? "";
+  if (term.length < 2 || term.length > 200) {
     return NextResponse.json([], { headers: NO_STORE_HEADERS });
   }
-  return searchHerbs(term, getLocale(request), true);
+  const limitRaw = Number.parseInt(
+    request.nextUrl.searchParams.get("limit") ?? "",
+    10
+  );
+  const limit =
+    Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(limitRaw, 50) : 50;
+  return searchHerbs(term, getLocale(request), true, limit);
 }
 
 export async function POST(request: NextRequest) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from "web-vitals";
+import type { Metric } from "web-vitals";
 
 // Core Web Vitals tracking component.
 //
@@ -74,16 +74,24 @@ export function WebVitals() {
 
     // Keyed by metric name: web-vitals can report the same metric more than
     // once, and the last value before the page is hidden is the final one.
+    let active = true;
     const collected = new Map<string, VitalsSample>();
     const record = (metric: Metric) => {
       collected.set(metric.name, toSample(metric));
     };
 
-    onCLS(record);
-    onFCP(record);
-    onINP(record);
-    onLCP(record);
-    onTTFB(record);
+    void import("web-vitals")
+      .then(({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
+        if (!active) return;
+        onCLS(record);
+        onFCP(record);
+        onINP(record);
+        onLCP(record);
+        onTTFB(record);
+      })
+      .catch(() => {
+        // Ignore dynamic chunk load errors cleanly.
+      });
 
     let sent = false;
     const flush = () => {
@@ -127,6 +135,7 @@ export function WebVitals() {
     window.addEventListener("pagehide", flush);
 
     return () => {
+      active = false;
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pagehide", flush);
     };

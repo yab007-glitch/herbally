@@ -9,7 +9,7 @@ import {
   useDeferredValue,
   useSyncExternalStore,
 } from "react";
-import { RotateCcw, ArrowDown } from "lucide-react";
+import { RotateCcw, ArrowDown, Pill, Sprout } from "lucide-react";
 import { ChatEmptyStateV2 } from "./chat-empty-state-v2";
 import { ChatMessageList } from "./chat-message-list";
 import { ChatComposer } from "./chat-composer";
@@ -22,6 +22,13 @@ import {
 } from "@/lib/actions/chat-persist";
 import { useTranslations, useLocale } from "next-intl";
 import { trackEvent } from "@/lib/analytics";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import {
+  getGarden,
+  subscribeGarden,
+  type GardenHerb,
+} from "@/lib/garden/local-garden";
+import { readSessionStack } from "@/lib/garden/regimen-sync";
 import {
   type Message,
   SAVE_DEBOUNCE_MS,
@@ -34,25 +41,86 @@ import {
 } from "./chat-helpers";
 
 const emptySubscribe = () => () => {};
+const EMPTY_GARDEN: GardenHerb[] = [];
+const EMPTY_STRINGS: string[] = [];
+
+let cachedGardenKey = "__init__";
+let cachedGardenValue: GardenHerb[] = EMPTY_GARDEN;
+function getStableGardenSnapshot(): GardenHerb[] {
+  if (typeof window === "undefined") return EMPTY_GARDEN;
+  let raw = "";
+  try {
+    raw = window.localStorage.getItem("herbally-garden") ?? "";
+  } catch {
+    raw = "";
+  }
+  if (raw === cachedGardenKey) return cachedGardenValue;
+  cachedGardenKey = raw;
+  cachedGardenValue = getGarden();
+  return cachedGardenValue;
+}
+
+let cachedSessionKey = "__init__";
+let cachedSessionDrugs: string[] = EMPTY_STRINGS;
+function subscribeSessionDrugs(cb: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = (e: StorageEvent) => {
+    if (e.key === "herbally-my-stack-v1") cb();
+  };
+  window.addEventListener("storage", handler);
+  return () => window.removeEventListener("storage", handler);
+}
+function getStableSessionDrugsSnapshot(): string[] {
+  if (typeof window === "undefined") return EMPTY_STRINGS;
+  let raw = "";
+  try {
+    raw = window.sessionStorage.getItem("herbally-my-stack-v1") ?? "";
+  } catch {
+    raw = "";
+  }
+  if (raw === cachedSessionKey) return cachedSessionDrugs;
+  cachedSessionKey = raw;
+  cachedSessionDrugs = readSessionStack().drugs;
+  return cachedSessionDrugs;
+}
 
 export function ChatInterface({
   herbContext,
   autoQuery,
+  initialHerbLabel,
+  initialHerbDangerous = false,
+  initialMedications = EMPTY_STRINGS,
   locale: localeProp = "en",
   sessionId,
 }: {
   herbContext?: string | null;
   autoQuery?: string | null;
+  initialHerbLabel?: string | null;
+  initialHerbDangerous?: boolean;
+  initialMedications?: string[];
   locale?: string;
   sessionId?: string | null;
 }) {
   const t = useTranslations();
   const locale = useLocale();
+  const fr = (locale || localeProp) === "fr";
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false
   );
+  const gardenHerbs = useSyncExternalStore(
+    subscribeGarden,
+    getStableGardenSnapshot,
+    () => EMPTY_GARDEN
+  );
+  const sessionDrugs = useSyncExternalStore(
+    subscribeSessionDrugs,
+    getStableSessionDrugsSnapshot,
+    () => EMPTY_STRINGS
+  );
+  const [excludedMedKeys, setExcludedMedKeys] = useState<string[]>([]);
+  const [includedGardenSlugs, setIncludedGardenSlugs] = useState<string[]>([]);
 
   const [messages, setMessages] = useState<Message[]>([]);
   const deferredMessages = useDeferredValue(messages);
@@ -100,6 +168,39 @@ export function ChatInterface({
   }, [messages]);
 
   const activeHerbContext = herbContext ?? sessionHerbContext;
+
+  const safeGardenHerbs = useMemo(
+    () => gardenHerbs.filter((h) => h.slug && !isDangerousHerb(h.slug)),
+    [gardenHerbs]
+  );
+
+  const allMedications = useMemo(() => {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (const med of [...initialMedications, ...sessionDrugs]) {
+      const clean = med.trim();
+      const k = clean.toLowerCase();
+      if (!clean || seen.has(k)) continue;
+      seen.add(k);
+      out.push(clean);
+      if (out.length >= 20) break;
+    }
+    return out;
+  }, [initialMedications, sessionDrugs]);
+
+  const activeMedications = useMemo(
+    () =>
+      allMedications.filter(
+        (m) => !excludedMedKeys.includes(m.trim().toLowerCase())
+      ),
+    [allMedications, excludedMedKeys]
+  );
+
+  const includedGardenHerbs = useMemo(
+    () => safeGardenHerbs.filter((h) => includedGardenSlugs.includes(h.slug)),
+    [safeGardenHerbs, includedGardenSlugs]
+  );
+
   useEffect(() => {
     herbContextRef.current = activeHerbContext ?? null;
   }, [activeHerbContext]);
@@ -173,6 +274,7 @@ export function ChatInterface({
         const pending = messagesRef.current.filter(
           (m) =>
             !persistedIdsRef.current.has(m.id) &&
+            !m.isError &&
             m.content !== errorTextRef.current
         );
         if (pending.length === 0) return;
@@ -364,7 +466,16 @@ export function ChatInterface({
         messages: msgs.map((m) => ({ role: m.role, content: m.content })),
         locale: locale || localeProp,
       };
-      const requestContext = overrideContext || activeHerbContext;
+      if (activeMedications.length > 0) {
+        body.medications = activeMedications;
+      }
+      const gardenNote =
+        !overrideContext && includedGardenHerbs.length > 0
+          ? `Active My Garden herbs (opt-in): ${includedGardenHerbs.map((h) => h.name).join(", ")}.`
+          : "";
+      const requestContext = [overrideContext || activeHerbContext, gardenNote]
+        .filter(Boolean)
+        .join("\n\n");
       if (requestContext) {
         body.herbContext = requestContext;
       }
@@ -386,16 +497,23 @@ export function ChatInterface({
           // Ignore non-JSON bodies (e.g. proxy/CDN error pages)
         }
         if (generationRef.current !== generation) return;
+        const localizedApiError =
+          apiError && fr
+            ? /too large/i.test(apiError)
+              ? "Votre message est trop long pour être traité."
+              : t("pharmacist.error")
+            : apiError;
         const errContent =
           response.status === 429
             ? t("pharmacist.rateLimited")
-            : apiError || t("pharmacist.error");
+            : localizedApiError || t("pharmacist.error");
         setMessages((prev) => [
           ...prev,
           {
             id: makeId(),
             role: "assistant",
             content: errContent,
+            isError: true,
             timestamp: new Date().toISOString(),
           },
         ]);
@@ -443,6 +561,7 @@ export function ChatInterface({
           id: makeId(),
           role: "assistant",
           content: t("pharmacist.error"),
+          isError: true,
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -549,10 +668,25 @@ export function ChatInterface({
   }, [input]);
 
   useEffect(() => {
-    if (isEmpty && inputRef.current && !autoQuery && !isRestoring) {
+    const isFinePointer =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: fine)").matches;
+    if (
+      isFinePointer &&
+      isEmpty &&
+      inputRef.current &&
+      !autoQuery &&
+      !isRestoring
+    ) {
       inputRef.current.focus({ preventScroll: true });
     }
   }, [isEmpty, autoQuery, isRestoring]);
+
+  const showContextBar =
+    Boolean(initialHerbLabel) ||
+    allMedications.length > 0 ||
+    safeGardenHerbs.length > 0;
 
   return (
     <div
@@ -560,9 +694,90 @@ export function ChatInterface({
       className={
         isEmpty
           ? "glass-panel-hero relative flex min-h-[25rem] flex-col overflow-hidden rounded-2xl sm:min-h-[27rem]"
-          : "glass-panel-hero relative flex h-[calc(100dvh-13rem)] flex-col overflow-hidden rounded-2xl sm:h-[calc(100dvh-10rem)]"
+          : "glass-panel-hero relative flex min-h-[60dvh] max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl sm:h-[calc(100dvh-10rem)]"
       }
     >
+      {showContextBar && (
+        <div
+          aria-label={fr ? "Contexte clinique actif" : "Active regimen context"}
+          className="shrink-0 flex flex-wrap items-center gap-1.5 border-b border-[var(--glass-border)] bg-[var(--glass-bg)]/80 px-4 py-2 text-xs"
+        >
+          {initialHerbLabel && (
+            <span
+              className={
+                initialHerbDangerous
+                  ? "inline-flex items-center gap-1 rounded-full border border-destructive/40 bg-destructive/10 px-2.5 py-1 font-semibold text-destructive"
+                  : "glass-pill inline-flex items-center gap-1 rounded-full border-primary/35 px-2.5 py-1 font-medium text-foreground"
+              }
+            >
+              <span>
+                {initialHerbDangerous
+                  ? fr
+                    ? `Quarantaine : ${initialHerbLabel}`
+                    : `Quarantined: ${initialHerbLabel}`
+                  : `${t("herbalistPage.askingAbout")} ${initialHerbLabel}`}
+              </span>
+            </span>
+          )}
+          {allMedications.map((med) => {
+            const key = med.trim().toLowerCase();
+            const isActive = !excludedMedKeys.includes(key);
+            return (
+              <button
+                key={`ctx-med-${key}`}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() =>
+                  setExcludedMedKeys((prev) =>
+                    prev.includes(key)
+                      ? prev.filter((k) => k !== key)
+                      : [...prev, key]
+                  )
+                }
+                className={
+                  isActive
+                    ? "inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-full border border-primary/40 bg-primary/12 px-2.5 py-1 font-medium text-primary transition-colors"
+                    : "glass-pill inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-muted-foreground opacity-70 transition-colors hover:opacity-100"
+                }
+              >
+                <Pill className="size-3 shrink-0" aria-hidden="true" />
+                <span>{med}</span>
+              </button>
+            );
+          })}
+          {safeGardenHerbs.slice(0, 8).map((h) => {
+            const isIncluded = includedGardenSlugs.includes(h.slug);
+            return (
+              <button
+                key={`ctx-garden-${h.slug}`}
+                type="button"
+                aria-pressed={isIncluded}
+                onClick={() =>
+                  setIncludedGardenSlugs((prev) =>
+                    prev.includes(h.slug)
+                      ? prev.filter((s) => s !== h.slug)
+                      : [...prev, h.slug]
+                  )
+                }
+                className={
+                  isIncluded
+                    ? "inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/12 px-2.5 py-1 font-medium text-emerald-800 dark:text-emerald-200 transition-colors"
+                    : "glass-pill inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-muted-foreground transition-colors hover:text-foreground"
+                }
+              >
+                <Sprout className="size-3 shrink-0" aria-hidden="true" />
+                <span>
+                  {isIncluded
+                    ? h.name
+                    : fr
+                      ? `+ Jardin : ${h.name}`
+                      : `+ Garden: ${h.name}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto scrollbar-hide"
@@ -588,7 +803,7 @@ export function ChatInterface({
                 if (id) void restoreSession(id);
               }}
             >
-              <RotateCcw className="size-3" />
+              <RotateCcw className="size-3" aria-hidden="true" />
               {t("common.retry")}
             </Button>
           </div>
@@ -618,9 +833,9 @@ export function ChatInterface({
             scrollToBottom(true);
             setShowScrollButton(false);
           }}
-          className="glass-pill absolute bottom-24 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+          className="glass-pill absolute bottom-24 left-1/2 -translate-x-1/2 z-10 flex min-h-11 items-center gap-1 rounded-full px-3.5 py-2 text-xs text-muted-foreground hover:text-foreground"
         >
-          <ArrowDown className="size-3" />
+          <ArrowDown className="size-3" aria-hidden="true" />
           {t("common.newMessages")}
         </button>
       )}

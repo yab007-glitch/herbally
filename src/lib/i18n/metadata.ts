@@ -97,12 +97,16 @@ export async function buildPageMetadata({
         fr: alternates.fr,
         "x-default": alternates["x-default"],
       },
+      types: {
+        "application/rss+xml": `${BASE_URL}/rss.xml`,
+      },
     },
     openGraph: { ...sharedOpenGraph, ...openGraphOverrides },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [`${BASE_URL}/twitter-image`],
     },
   };
 }

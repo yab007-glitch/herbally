@@ -170,8 +170,9 @@ Examples:
     // an empty result) so a slow upstream never blanks the search.
     if (["AbortError", "TimeoutError"].includes((error as Error)?.name ?? "")) {
       logger.warn("interpret_search_timeout");
+      const trimmed = originalQuery.trim().slice(0, 200).toLowerCase();
       return jsonNoStore({
-        keywords: [originalQuery.trim().slice(0, 200).toLowerCase() || ""],
+        keywords: trimmed ? [trimmed] : [],
       });
     }
     // Error messages can contain user input; log the event, not raw details.

@@ -19,6 +19,8 @@ import { getReviewer } from "@/lib/data/reviewers";
 import { getGovernanceCoverageStats } from "@/lib/governance/coverage-stats";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
 
+export const revalidate = 3600;
+
 export const generateMetadata = () =>
   buildPageMetadata({
     titleKey: "methodology",
