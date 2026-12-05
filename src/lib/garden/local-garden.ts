@@ -235,6 +235,17 @@ function gardenSlugSet(): Set<string> {
   return cachedSlugs;
 }
 
+const EMPTY_SLUG_SET = new Set<string>();
+
+export function getEmptyGardenSlugs(): Set<string> {
+  return EMPTY_SLUG_SET;
+}
+
+export function getGardenSlugsSnapshot(): Set<string> {
+  if (typeof window === "undefined") return EMPTY_SLUG_SET;
+  return gardenSlugSet();
+}
+
 export function isInGarden(slug: string): boolean {
   if (typeof window === "undefined") return false;
   return gardenSlugSet().has(slug);

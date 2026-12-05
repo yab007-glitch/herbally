@@ -1,11 +1,16 @@
+import { getLocale } from "@/lib/i18n/page-locale";
 import { HerbsGridSkeleton } from "@/components/herbs/herb-skeleton";
 
-export default function HerbsDirectoryLoading() {
+export default async function HerbsDirectoryLoading() {
+  const locale = await getLocale();
+  const fr = locale === "fr";
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Loading herb directory"
+      aria-label={
+        fr ? "Chargement du répertoire des plantes" : "Loading herb directory"
+      }
       className="space-y-6 py-4"
     >
       <div className="space-y-2">

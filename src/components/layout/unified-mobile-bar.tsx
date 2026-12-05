@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import {
   LocalizedLink as Link,
   isActivePath,
@@ -14,6 +15,17 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import {
+  getEmptyGardenSlugs,
+  getGardenSlugsSnapshot,
+  subscribeGarden,
+} from "@/lib/garden/local-garden";
+import {
+  getEmptySessionStack,
+  getStableSessionStackSnapshot,
+  subscribeSessionStack,
+} from "@/lib/garden/regimen-sync";
 
 const tabs: ReadonlyArray<{
   labelKey: string;
@@ -64,7 +76,9 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
     return (
       canonical === "/herb-drug-interactions" ||
       canonical.startsWith("/interactions") ||
-      canonical.startsWith("/medications")
+      canonical.startsWith("/medications") ||
+      canonical.startsWith("/npn-checker") ||
+      canonical.startsWith("/surgery-planner")
     );
   }
   if (href === "/herbs") {
@@ -72,9 +86,7 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
       canonical === "/herbs" ||
       canonical.startsWith("/herbs/") ||
       canonical.startsWith("/symptoms") ||
-      canonical.startsWith("/compare") ||
-      canonical.startsWith("/npn-checker") ||
-      canonical.startsWith("/surgery-planner")
+      canonical.startsWith("/compare")
     );
   }
   return isActivePath(pathname, href);
@@ -83,6 +95,22 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
 export function UnifiedMobileBar() {
   const pathname = usePathname();
   const t = useTranslations();
+  const gardenSlugs = useSyncExternalStore(
+    subscribeGarden,
+    getGardenSlugsSnapshot,
+    getEmptyGardenSlugs
+  );
+  const sessionStack = useSyncExternalStore(
+    subscribeSessionStack,
+    getStableSessionStackSnapshot,
+    getEmptySessionStack
+  );
+
+  let safeGardenCount = 0;
+  for (const slug of gardenSlugs) {
+    if (!isDangerousHerb(slug)) safeGardenCount += 1;
+  }
+  const activeCount = safeGardenCount + sessionStack.drugs.length;
 
   return (
     <nav
@@ -93,10 +121,11 @@ export function UnifiedMobileBar() {
         "pb-[env(safe-area-inset-bottom)]"
       )}
     >
-      <div className="flex items-center justify-around px-2 h-16">
+      <div className="flex h-16 items-center justify-around px-1">
         {tabs.map((tab) => {
           const active = isActive(pathname, tab.href, tab.exact);
           const Icon = tab.icon;
+          const isGarden = tab.href === "/garden";
 
           return (
             <Link
@@ -105,20 +134,28 @@ export function UnifiedMobileBar() {
               prefetch={false}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-12 flex-col items-center justify-center gap-0.5 flex-1 h-full px-1",
+                "flex h-full min-h-12 flex-1 flex-col items-center justify-center gap-0.5 px-0.5",
                 "transition-colors duration-200",
-                active ? "text-primary font-semibold" : "text-muted-foreground"
+                active ? "font-semibold text-primary" : "text-muted-foreground"
               )}
             >
               <div
                 className={cn(
-                  "flex items-center justify-center rounded-xl transition-all duration-200",
+                  "relative flex items-center justify-center rounded-xl transition-all duration-200",
                   active
                     ? "size-9 bg-primary/14 ring-1 ring-primary/30 shadow-[0_0_16px_-4px_var(--glass-glow)]"
                     : "size-8"
                 )}
               >
                 <Icon className="size-5" aria-hidden="true" />
+                {isGarden && activeCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-1 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-primary-foreground shadow-xs"
+                  >
+                    {activeCount > 9 ? "9+" : activeCount}
+                  </span>
+                )}
               </div>
               <span
                 aria-hidden={Boolean(tab.ariaLabelKey) || undefined}

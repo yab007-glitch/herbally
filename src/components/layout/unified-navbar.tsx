@@ -219,7 +219,7 @@ export function UnifiedNavbar() {
             href="/"
             prefetch={false}
             className="group inline-flex min-h-11 items-center gap-2.5"
-            aria-label="HerbAlly home"
+            aria-label={locale === "fr" ? "HerbAlly accueil" : "HerbAlly home"}
           >
             <div className="flex size-8 items-center justify-center rounded-xl bg-primary bg-[linear-gradient(135deg,rgba(255,255,255,0.24),transparent)] text-primary-foreground shadow-[0_0_20px_-4px_var(--glass-glow)] ring-1 ring-white/25 transition-transform duration-200 group-hover:scale-105">
               <Leaf className="size-4" aria-hidden="true" />

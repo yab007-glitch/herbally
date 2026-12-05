@@ -198,7 +198,7 @@ export function SurgeryPlannerClient() {
   return (
     <div className="space-y-6">
       <div className="no-print glass-panel-hero rounded-2xl p-5 sm:p-6">
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div>
             <label
               htmlFor="surgery-date-input"
@@ -360,7 +360,7 @@ export function SurgeryPlannerClient() {
                     <X className="size-4" />
                   </button>
                 </div>
-                <div className="no-print mt-2 grid gap-2 sm:grid-cols-3">
+                <div className="no-print mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <Input
                     value={item.preparation}
                     onChange={(e) =>

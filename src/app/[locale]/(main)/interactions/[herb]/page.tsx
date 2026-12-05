@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { cache, Suspense } from "react";
+import { cache } from "react";
 import Link from "next/link";
 import {
-  StaticAlertOctagonIcon,
-  StaticAlertTriangleIcon,
-  StaticArrowRightIcon,
   StaticCalculatorIcon,
-  StaticExternalLinkIcon,
   StaticInfoIcon,
   StaticLeafIcon,
-  StaticPillIcon,
-  StaticShieldCheckIcon,
 } from "@/components/shared/static-icons";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -18,7 +12,15 @@ import { addLocalePrefix } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
 import { truncateDescription } from "@/lib/seo/truncate-description";
+import { CopyInteractionSummaryButton } from "@/components/interactions/copy-interaction-summary-button";
+import {
+  HerbInteractionsRadarHub,
+  type InteractionHubPairItem,
+} from "@/components/interactions/interaction-radar-bridge";
+import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider";
+import { UserInteractionAlert } from "@/components/herbs/user-interaction-alert";
 import { PrintPageButton } from "@/components/shared/print-page-button";
+import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 import { getHerbBySlug } from "@/lib/actions/herbs";
 import { resolveHerbOr404 } from "@/lib/herbs/resolve-herb";
 import {
@@ -43,7 +45,6 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { cn } from "@/lib/utils";
 import { canShowDoseCalculator } from "@/lib/data/dangerous-herbs";
 
 export const revalidate = 86400;
@@ -71,26 +72,6 @@ const loadHerbAndPairs = cache(async (herbSlug: string, locale: string) => {
   return { herbResult, pairs };
 });
 
-const SEVERITY_CARD_STYLE: Record<InteractionSeverity, string> = {
-  contraindicated:
-    "border-red-300 bg-red-50/70 dark:border-red-800 dark:bg-red-950/30",
-  severe:
-    "border-red-200 bg-red-50/40 dark:border-red-900/60 dark:bg-red-950/20",
-  moderate:
-    "border-orange-200 bg-orange-50/40 dark:border-orange-900/60 dark:bg-orange-950/20",
-  mild: "border-yellow-200 bg-yellow-50/40 dark:border-yellow-900/60 dark:bg-yellow-950/20",
-};
-
-const SEVERITY_BADGE_STYLE: Record<InteractionSeverity, string> = {
-  contraindicated:
-    "border-red-300 bg-red-200 text-red-900 dark:border-red-700 dark:bg-red-900/50 dark:text-red-200",
-  severe:
-    "border-red-200 bg-red-100 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300",
-  moderate:
-    "border-orange-200 bg-orange-100 text-orange-800 dark:border-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-  mild: "border-yellow-200 bg-yellow-100 text-yellow-800 dark:border-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-};
-
 function severityLabel(severity: InteractionSeverity, fr: boolean): string {
   if (fr) {
     switch (severity) {
@@ -105,16 +86,6 @@ function severityLabel(severity: InteractionSeverity, fr: boolean): string {
     }
   }
   return severity.charAt(0).toUpperCase() + severity.slice(1);
-}
-
-function SeverityIcon({ severity }: { severity: InteractionSeverity }) {
-  const cls = "size-4 shrink-0";
-  if (severity === "contraindicated") {
-    return <StaticAlertOctagonIcon className={cls} />;
-  }
-  if (severity === "severe") return <StaticAlertTriangleIcon className={cls} />;
-  if (severity === "moderate") return <StaticInfoIcon className={cls} />;
-  return <StaticShieldCheckIcon className={cls} />;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -194,7 +165,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           url: `${baseUrl}/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: `${herb.name} drug interactions`,
+          alt: fr
+            ? `Interactions médicamenteuses : ${herb.name}`
+            : `${herb.name} drug interactions`,
         },
       ],
     },
@@ -240,250 +213,224 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
     sortedPairs.length > 0 &&
     sortedPairs.every((p) => p.clinicalActionStatus === "clinician_approved");
 
+  const hubPairs: InteractionHubPairItem[] = sortedPairs.map((pair) => {
+    const pub = getInteractionStatusBadge(
+      pair.publicationStatus,
+      fr ? "fr" : "en"
+    );
+    return {
+      id: pair.id,
+      drugName: pair.drugName,
+      localizedDrugName: pair.localizedDrugName ?? null,
+      drugSlug: pair.drugSlug,
+      severity: pair.severity,
+      evidenceLevel: pair.evidenceLevel,
+      description: pair.description,
+      mechanism: pair.mechanism,
+      sourceUrl: pair.sourceUrl,
+      citationLabel: pair.sourceUrl
+        ? formatCitationLabel(pair.source, pair.sourceUrl, fr ? "fr" : "en")
+        : pair.source
+          ? formatCitationLabel(pair.source, null, fr ? "fr" : "en")
+          : fr
+            ? "Pharmacologie clinique répertoriée"
+            : "Recorded clinical pharmacology",
+      statusBadgeLabel: pub.label,
+      statusBadgeToneClass: pub.toneClass,
+      pairHref: addLocalePrefix(pairPath(pair.herbSlug, pair.drugName), locale),
+      drugHref: addLocalePrefix(`/medications/${pair.drugSlug}`, locale),
+    };
+  });
+
+  const summaryText = fr
+    ? [
+        `HerbAlly — Interactions médicamenteuses pour ${herb.name} (${herb.scientific_name})`,
+        `${sortedPairs.length} interaction${sortedPairs.length > 1 ? "s" : ""} documentée${sortedPairs.length > 1 ? "s" : ""}`,
+        ...sortedPairs
+          .slice(0, 12)
+          .map(
+            (p) =>
+              `• ${p.localizedDrugName || p.drugName} (${severityLabel(p.severity, true)}): ${p.description}`
+          ),
+        `URL : ${pageUrl}`,
+        "Note : Référence éducative uniquement — confirmez avec votre pharmacien.",
+      ].join("\n")
+    : [
+        `HerbAlly — Drug Interactions for ${herb.name} (${herb.scientific_name})`,
+        `${sortedPairs.length} documented interaction${sortedPairs.length === 1 ? "" : "s"}`,
+        ...sortedPairs
+          .slice(0, 12)
+          .map(
+            (p) =>
+              `• ${p.drugName} (${severityLabel(p.severity, false)}): ${p.description}`
+          ),
+        `URL: ${pageUrl}`,
+        "Note: Educational reference only — confirm with your pharmacist.",
+      ].join("\n");
+
   return (
-    <div className="space-y-8">
-      <WebPageSchema
-        type={allClinicianApproved ? "MedicalWebPage" : "WebPage"}
-        title={title}
-        description={description}
-        url={pageUrl}
-      />
-      <BreadcrumbListSchema
-        items={[
-          { name: "Home", url: "/" },
-          {
-            name: fr
-              ? "Interactions plante-médicament"
-              : "Herb–Drug Interactions",
-            url: "/herb-drug-interactions",
-          },
-          { name: herb.name, url: `/interactions/${herb.slug}` },
-        ]}
-      />
-
-      <Breadcrumbs
-        items={[
-          { name: tCommon("breadcrumbHome"), href: "/" },
-          {
-            name: fr
-              ? "Interactions plante-médicament"
-              : "Herb–Drug Interactions",
-            href: "/herb-drug-interactions",
-          },
-          { name: herb.name },
-        ]}
-      />
-
-      <header className="space-y-3">
-        <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-primary">
-          <StaticLeafIcon className="size-4" />
-          <span>{fr ? "Synthèse d'interactions" : "Herb Interaction Hub"}</span>
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {title}
-        </h1>
-        <p className="text-sm italic text-muted-foreground">
-          {herb.scientific_name}
-        </p>
-        <p className="max-w-2xl text-base text-muted-foreground">
-          {sortedPairs.length > 0
-            ? fr
-              ? `${sortedPairs.length} médicament${sortedPairs.length > 1 ? "s" : ""} ou classe${sortedPairs.length > 1 ? "s" : ""} thérapeutique${sortedPairs.length > 1 ? "s" : ""} sont répertorié${sortedPairs.length > 1 ? "s" : ""} avec ${herb.name}.`
-              : `${sortedPairs.length} medication${sortedPairs.length === 1 ? " is" : "s and drug classes are"} documented to interact with ${herb.name}.`
-            : fr
-              ? `Aucune interaction médicament-plante structurée n'est encore enregistrée dans notre table pour ${herb.name}. L'absence de fiche ne garantit pas l'innocuité — vérifiez avec votre pharmacien.`
-              : `No curated drug interaction pair is recorded yet for ${herb.name} in our table. Absence of a curated record does not prove safety — confirm with your pharmacist.`}
-        </p>
-        <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <StaticInfoIcon className="size-3.5 text-amber-600" />
-          <span>
+    <ToolsMessagesProvider locale={locale}>
+      <div className="space-y-8">
+        <WebPageSchema
+          type={allClinicianApproved ? "MedicalWebPage" : "WebPage"}
+          title={title}
+          description={description}
+          url={pageUrl}
+        />
+        <BreadcrumbListSchema
+          items={[
             {
-              summarizeInteractionPublicationStatus(
-                sortedPairs,
-                fr ? "fr" : "en"
-              ).banner
-            }
-          </span>
-        </p>
-        <div className="no-print flex flex-wrap items-center gap-2 pt-1">
-          <PrintPageButton locale={fr ? "fr" : "en"} />
-        </div>
-      </header>
+              name: tCommon("breadcrumbHome"),
+              url: `${baseUrl}${addLocalePrefix("/", locale)}`,
+            },
+            {
+              name: fr
+                ? "Interactions plante-médicament"
+                : "Herb–Drug Interactions",
+              url: `${baseUrl}${addLocalePrefix("/herb-drug-interactions", locale)}`,
+            },
+            {
+              name: herb.name,
+              url: `${baseUrl}${addLocalePrefix(`/interactions/${herb.slug}`, locale)}`,
+            },
+          ]}
+        />
 
-      {(() => {
-        const herbCollisions = findCollisionsForHerb(herb.slug);
-        if (herbCollisions.length === 0) return null;
-        return (
-          <div
-            role="alert"
-            className="rounded-xl border border-amber-300 bg-amber-50/70 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
-          >
-            {getCollisionWarningBanner(
-              fr ? "fr" : "en",
-              herbCollisions.map((c) => c.path)
-            )}
+        <Breadcrumbs
+          items={[
+            { name: tCommon("breadcrumbHome"), href: "/" },
+            {
+              name: fr
+                ? "Interactions plante-médicament"
+                : "Herb–Drug Interactions",
+              href: "/herb-drug-interactions",
+            },
+            { name: herb.name },
+          ]}
+        />
+
+        <header className="space-y-3">
+          <div className="inline-flex items-center gap-2">
+            <StaticLeafIcon className="size-4 text-primary" />
+            <span className="eyebrow">
+              {fr ? "Synthèse d'interactions" : "Herb Interaction Hub"}
+            </span>
           </div>
-        );
-      })()}
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+            {title}
+          </h1>
+          <p className="text-sm italic text-muted-foreground">
+            {herb.scientific_name}
+          </p>
+          <p className="max-w-2xl text-base text-muted-foreground">
+            {sortedPairs.length > 0
+              ? fr
+                ? `${sortedPairs.length} médicament${sortedPairs.length > 1 ? "s" : ""} ou classe${sortedPairs.length > 1 ? "s" : ""} thérapeutique${sortedPairs.length > 1 ? "s" : ""} sont répertorié${sortedPairs.length > 1 ? "s" : ""} avec ${herb.name}.`
+                : `${sortedPairs.length} medication${sortedPairs.length === 1 ? " is" : "s and drug classes are"} documented to interact with ${herb.name}.`
+              : fr
+                ? `Aucune interaction médicament-plante structurée n'est encore enregistrée dans notre table pour ${herb.name}. L'absence de fiche ne garantit pas l'innocuité — vérifiez avec votre pharmacien.`
+                : `No curated drug interaction pair is recorded yet for ${herb.name} in our table. Absence of a curated record does not prove safety — confirm with your pharmacist.`}
+          </p>
+          <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <StaticInfoIcon className="size-3.5 text-amber-600" />
+            <span>
+              {
+                summarizeInteractionPublicationStatus(
+                  sortedPairs,
+                  fr ? "fr" : "en"
+                ).banner
+              }
+            </span>
+          </p>
+          <div className="no-print flex flex-wrap items-center gap-2 pt-1">
+            <CopyInteractionSummaryButton
+              locale={fr ? "fr" : "en"}
+              summaryText={summaryText}
+            />
+            <PrintPageButton locale={fr ? "fr" : "en"} />
+          </div>
+        </header>
 
-      {sortedPairs.length > 0 ? (
-        <Suspense fallback={null}>
-          <ul className="space-y-4">
-            {sortedPairs.map((pair, idx) => (
-              <li
-                key={pair.id}
-                className={cn(
-                  "rounded-2xl border p-4 sm:p-5",
-                  SEVERITY_CARD_STYLE[pair.severity],
-                  idx >= 3 && "cv-auto"
-                )}
-              >
-                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                  <Link
-                    href={addLocalePrefix(
-                      `/medications/${pair.drugSlug}`,
-                      locale
-                    )}
-                    prefetch={false}
-                    className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground hover:text-primary hover:underline"
-                  >
-                    <StaticPillIcon className="size-4 shrink-0 text-primary" />
-                    <span>{pair.localizedDrugName || pair.drugName}</span>
-                  </Link>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={cn(
-                        "inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                        SEVERITY_BADGE_STYLE[pair.severity]
-                      )}
-                    >
-                      <SeverityIcon severity={pair.severity} />
-                      {severityLabel(pair.severity, fr)}
-                    </span>
-                    {(() => {
-                      const pub = getInteractionStatusBadge(
-                        pair.publicationStatus,
-                        fr ? "fr" : "en"
-                      );
-                      return (
-                        <span
-                          className={cn(
-                            "inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-                            pub.toneClass
-                          )}
-                        >
-                          {pub.label}
-                        </span>
-                      );
-                    })()}
-                  </div>
-                </div>
+        <UserInteractionAlert herbSlug={herb.slug} herbName={herb.name} />
 
-                <p className="mt-2.5 text-sm leading-relaxed text-foreground/90">
-                  {pair.description}
-                </p>
+        {(() => {
+          const herbCollisions = findCollisionsForHerb(herb.slug);
+          if (herbCollisions.length === 0) return null;
+          return (
+            <div
+              role="alert"
+              className="glass-callout rounded-xl border border-amber-300 bg-amber-50/70 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+            >
+              {getCollisionWarningBanner(
+                fr ? "fr" : "en",
+                herbCollisions.map((c) => c.path)
+              )}
+            </div>
+          );
+        })()}
 
-                {pair.mechanism && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    <span className="font-semibold text-foreground">
-                      {fr ? "Mécanisme : " : "Mechanism: "}
-                    </span>
-                    {pair.mechanism}
-                  </p>
-                )}
+        <HerbInteractionsRadarHub
+          locale={fr ? "fr" : "en"}
+          herbId={herb.id}
+          herbSlug={herb.slug}
+          herbName={herb.name}
+          herbScientificName={herb.scientific_name}
+          pairs={hubPairs}
+        />
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
-                  <div className="min-w-0 break-words text-muted-foreground">
-                    {pair.sourceUrl ? (
-                      <a
-                        href={pair.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 break-words py-1 underline hover:text-foreground"
-                      >
-                        <span className="break-words">
-                          {fr ? "Source : " : "Source: "}
-                          {formatCitationLabel(
-                            pair.source,
-                            pair.sourceUrl,
-                            fr ? "fr" : "en"
-                          )}
-                        </span>
-                        <StaticExternalLinkIcon className="size-3 shrink-0" />
-                      </a>
-                    ) : (
-                      <span className="break-words">
-                        {pair.source
-                          ? formatCitationLabel(
-                              pair.source,
-                              null,
-                              fr ? "fr" : "en"
-                            )
-                          : fr
-                            ? "Pharmacologie clinique répertoriée"
-                            : "Recorded clinical pharmacology"}
-                      </span>
-                    )}
-                  </div>
-                  <Link
-                    href={addLocalePrefix(
-                      pairPath(pair.herbSlug, pair.drugName),
-                      locale
-                    )}
-                    prefetch={false}
-                    className="inline-flex items-center gap-1 py-1 font-semibold text-primary hover:underline"
-                  >
-                    <span>
-                      {fr ? "Fiche complète de la paire" : "Full pair analysis"}
-                    </span>
-                    <StaticArrowRightIcon className="size-3.5" />
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Suspense>
-      ) : null}
-
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href={addLocalePrefix(`/herbs/${herb.slug}`, locale)}
-          prefetch={false}
-          className={buttonVariants()}
-        >
-          <StaticLeafIcon className="mr-1.5 size-4" />
-          {fr
-            ? `Fiche complète de ${herb.name}`
-            : `Full ${herb.name} monograph`}
-        </Link>
-        <Link
-          href={addLocalePrefix(
-            "/herb-drug-interactions#stack-checker",
-            locale
-          )}
-          prefetch={false}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {fr ? "Tester plusieurs médicaments" : "Check Multi-Drug Stack"}
-        </Link>
-        <Link
-          href={addLocalePrefix("/medications", locale)}
-          prefetch={false}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {fr ? "Répertoire des médicaments" : "Medications Directory"}
-        </Link>
-        {canShowDoseCalculator(herb.slug, herb.dosage_adult) && (
+        <div className="no-print flex flex-wrap gap-3">
           <Link
-            href={addLocalePrefix(`/calculator?herb=${herb.slug}`, locale)}
+            href={addLocalePrefix(`/herbs/${herb.slug}`, locale)}
             prefetch={false}
-            className={buttonVariants({ variant: "ghost" })}
+            className={buttonVariants({ className: "min-h-11" })}
           >
-            <StaticCalculatorIcon className="mr-1.5 size-4" />
-            {fr ? "Référence posologique adulte" : "Adult Dose Reference"}
+            <StaticLeafIcon className="mr-1.5 size-4" />
+            {fr
+              ? `Fiche complète de ${herb.name}`
+              : `Full ${herb.name} monograph`}
           </Link>
-        )}
+          <Link
+            href={addLocalePrefix(
+              "/herb-drug-interactions#stack-checker",
+              locale
+            )}
+            prefetch={false}
+            className={buttonVariants({
+              variant: "outline",
+              className: "min-h-11",
+            })}
+          >
+            {fr ? "Tester plusieurs médicaments" : "Check Multi-Drug Stack"}
+          </Link>
+          <Link
+            href={addLocalePrefix("/medications", locale)}
+            prefetch={false}
+            className={buttonVariants({
+              variant: "outline",
+              className: "min-h-11",
+            })}
+          >
+            {fr ? "Répertoire des médicaments" : "Medications Directory"}
+          </Link>
+          {canShowDoseCalculator(herb.slug, herb.dosage_adult) && (
+            <Link
+              href={addLocalePrefix(`/calculator?herb=${herb.slug}`, locale)}
+              prefetch={false}
+              className={buttonVariants({
+                variant: "ghost",
+                className: "min-h-11",
+              })}
+            >
+              <StaticCalculatorIcon className="mr-1.5 size-4" />
+              {fr ? "Référence posologique adulte" : "Adult Dose Reference"}
+            </Link>
+          )}
+        </div>
+
+        <div className="print-only">
+          <PrintSafetyFooter locale={fr ? "fr" : "en"} />
+        </div>
       </div>
-    </div>
+    </ToolsMessagesProvider>
   );
 }

@@ -40,14 +40,17 @@ export default async function SymptomsPage() {
             { name: t("symptomsPage.title"), url: `${prefix}/symptoms` },
           ]}
         />
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <header className="mb-7 space-y-2">
+          <p className="eyebrow">
+            {locale === "fr" ? "Explorer par symptôme" : "Explore by symptom"}
+          </p>
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("symptomsPage.title")}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {t("symptomsPage.subtitle")}
           </p>
-        </div>
+        </header>
         <SymptomSearchClient />
 
         {/*
@@ -64,16 +67,21 @@ export default async function SymptomsPage() {
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             {t("symptomsPage.allSymptomsIntro")}
           </p>
-          <ul className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {SYMPTOM_SLUGS.filter((slug) => !emptyHubs.has(slug)).map(
               (slug) => (
-                <li key={slug}>
+                <li key={slug} className="min-w-0">
                   <LocalizedLink
                     href={`/symptoms/${slug}`}
                     className="herbarium-card glass-card-interactive group flex min-h-11 items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-foreground hover:text-primary"
                   >
-                    <span>{t(`symptomMeta.${slug}.title`)}</span>
-                    <ArrowRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                    <span className="truncate">
+                      {t(`symptomMeta.${slug}.title`)}
+                    </span>
+                    <ArrowRight
+                      className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
                   </LocalizedLink>
                 </li>
               )

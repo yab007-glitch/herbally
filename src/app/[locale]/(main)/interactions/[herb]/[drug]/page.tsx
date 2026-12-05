@@ -3,12 +3,13 @@ import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import {
   AlertOctagon,
   AlertTriangle,
-  Info,
-  ShieldCheck,
-  MessageCircle,
-  Calculator,
   ArrowLeft,
+  Calculator,
+  ChevronDown,
+  Info,
   Leaf,
+  MessageCircle,
+  ShieldCheck,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
@@ -31,6 +32,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { pairTitleMeta } from "@/lib/seo/pair-title";
 import { truncateDescription } from "@/lib/seo/truncate-description";
 import { getLocale } from "@/lib/i18n/page-locale";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -49,7 +51,9 @@ import { classifyMedicationScope } from "@/lib/interactions/medication-scope";
 import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { ClinicianSignOffBanner } from "@/components/review/clinician-signoff-banner";
 import { CopyInteractionSummaryButton } from "@/components/interactions/copy-interaction-summary-button";
+import { InteractionPairRadarBridge } from "@/components/interactions/interaction-radar-bridge";
 import { PrintPageButton } from "@/components/shared/print-page-button";
+import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 
 // ISR, same reasoning as herbs/[slug]: the locale is a root param now, so
 // on-demand static generation no longer throws. Pairs outside the prerendered
@@ -405,10 +409,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function SeverityIcon({ severity }: { severity: InteractionPair["severity"] }) {
   const cls = "size-5 shrink-0";
-  if (severity === "contraindicated") return <AlertOctagon className={cls} />;
-  if (severity === "severe") return <AlertTriangle className={cls} />;
-  if (severity === "moderate") return <Info className={cls} />;
-  return <ShieldCheck className={cls} />;
+  if (severity === "contraindicated") {
+    return <AlertOctagon className={cls} aria-hidden="true" />;
+  }
+  if (severity === "severe") {
+    return <AlertTriangle className={cls} aria-hidden="true" />;
+  }
+  if (severity === "moderate") {
+    return <Info className={cls} aria-hidden="true" />;
+  }
+  return <ShieldCheck className={cls} aria-hidden="true" />;
 }
 
 export default async function InteractionPairPage({ params }: Props) {
@@ -441,7 +451,10 @@ export default async function InteractionPairPage({ params }: Props) {
           className="rounded-2xl border border-amber-300 bg-amber-50/70 p-5 text-sm dark:border-amber-800 dark:bg-amber-950/30"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-300" />
+            <AlertTriangle
+              className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-300"
+              aria-hidden="true"
+            />
             <div className="space-y-1">
               <h1 className="text-lg font-bold text-foreground">
                 {fr
@@ -604,14 +617,20 @@ export default async function InteractionPairPage({ params }: Props) {
       />
       <BreadcrumbListSchema
         items={[
-          { name: "Home", url: "/" },
+          {
+            name: t("common.breadcrumbHome"),
+            url: `${siteUrl()}${addLocalePrefix("/", locale)}`,
+          },
           {
             name: fr
               ? "Interactions plante-médicament"
               : "Herb–Drug Interactions",
-            url: "/herb-drug-interactions",
+            url: `${siteUrl()}${addLocalePrefix("/herb-drug-interactions", locale)}`,
           },
-          { name: `${pair.herbName} + ${displayDrug}`, url: path },
+          {
+            name: `${pair.herbName} + ${displayDrug}`,
+            url: `${siteUrl()}${addLocalePrefix(path, locale)}`,
+          },
         ]}
       />
       <FAQSchema items={faqs} />
@@ -627,30 +646,32 @@ export default async function InteractionPairPage({ params }: Props) {
         ]}
       />
 
-      <div>
+      <header>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/herbs/${pair.herbSlug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline sm:min-h-0"
           >
-            <Leaf className="size-3.5" />
+            <Leaf className="size-3.5" aria-hidden="true" />
             {pair.herbName}
           </Link>
-          <span className="text-muted-foreground">+</span>
+          <span className="text-muted-foreground" aria-hidden="true">
+            +
+          </span>
           <Link
             href={`/medications/${pair.drugSlug}`}
-            className="text-sm font-medium text-foreground hover:text-primary hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-foreground hover:text-primary hover:underline sm:min-h-0"
           >
             {pair.localizedDrugName || pair.drugName}
           </Link>
         </div>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="mt-2 font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
           {verdict.headline}
         </h1>
         <p className="mt-1 text-sm italic text-muted-foreground">
           {pair.herbScientificName}
         </p>
-      </div>
+      </header>
 
       {/* Verdict hero — separate Potential Severity, Evidence Certainty, Evidence Type,
           and Clinician Review Status into 4 unambiguous badges so safety signals never
@@ -728,17 +749,23 @@ export default async function InteractionPairPage({ params }: Props) {
         </div>
       </div>
 
+      <InteractionPairRadarBridge
+        locale={fr ? "fr" : "en"}
+        herbId={pair.herbSlug}
+        herbSlug={pair.herbSlug}
+        herbName={pair.herbName}
+        herbScientificName={pair.herbScientificName}
+        drugName={pair.drugName}
+        localizedDrugName={pair.localizedDrugName ?? null}
+      />
+
       {/* 7-dimension structured interaction card */}
       {(() => {
         const prepCtx = getInteractionPreparationContext(pair.herbSlug, fr);
         const medScope = classifyMedicationScope(pair.drugName);
-        const sanitizedNote = sanitizeContradictoryEvidenceNote(
-          pair.evidenceNote,
-          pair.severity
-        );
         return (
           <>
-            <dl className="print-keep-together grid grid-cols-2 gap-3 rounded-2xl border border-border bg-card p-4 text-xs sm:grid-cols-3 lg:grid-cols-4">
+            <dl className="print-keep-together glass-card grid grid-cols-2 gap-3 rounded-2xl p-4 text-xs sm:grid-cols-3 lg:grid-cols-4">
               <div>
                 <dt className="font-medium text-muted-foreground">
                   {fr ? "Gravité potentielle" : "Potential severity"}
@@ -835,19 +862,12 @@ export default async function InteractionPairPage({ params }: Props) {
               </div>
             </dl>
 
-            <p className="-mt-4 rounded-xl border border-border/70 bg-muted/20 px-4 py-2.5 text-xs text-muted-foreground">
+            <p className="glass-card -mt-4 rounded-xl px-4 py-2.5 text-xs text-muted-foreground">
               <strong className="text-foreground">
                 {fr ? "Forme et dose : " : "Preparation & dose note: "}
               </strong>
               {prepCtx.detail}
             </p>
-
-            {/* Keep clean sanitized note available */}
-            {sanitizedNote && (
-              <p className="sr-only" data-sanitized-note="true">
-                {sanitizedNote}
-              </p>
-            )}
           </>
         );
       })()}
@@ -861,18 +881,24 @@ export default async function InteractionPairPage({ params }: Props) {
           {pair.description}
         </p>
         {pair.mechanism && (
-          <details className="rounded-xl border border-border bg-muted/30 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-foreground">
-              {fr
-                ? "Mécanisme pharmacologique (détails cliniques)"
-                : "Pharmacological mechanism (clinician & detailed view)"}
+          <details className="herbarium-card group overflow-hidden px-4 py-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+              <span>
+                {fr
+                  ? "Mécanisme pharmacologique (détails cliniques)"
+                  : "Pharmacological mechanism (clinician & detailed view)"}
+              </span>
+              <ChevronDown
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 group-open:text-primary"
+                aria-hidden="true"
+              />
             </summary>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="pb-2 pt-2 text-sm leading-relaxed text-muted-foreground">
               {pair.mechanism}
             </p>
           </details>
         )}
-        <dl className="grid gap-3 rounded-xl border border-border/80 bg-card p-3.5 text-xs sm:grid-cols-3">
+        <dl className="glass-card grid grid-cols-1 gap-3 rounded-xl p-3.5 text-xs sm:grid-cols-3">
           <div>
             <dt className="font-medium text-muted-foreground">
               {fr ? "Source primaire" : "Primary citation"}
@@ -941,13 +967,16 @@ export default async function InteractionPairPage({ params }: Props) {
         );
         if (!cleanEvidenceNote) return null;
         return (
-          <section className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
-            <h3 className="text-sm font-semibold text-foreground">
+          <section className="glass-callout space-y-2 rounded-xl border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
+            <h2 className="text-sm font-semibold text-foreground">
               {fr
                 ? "Ce que montrent les études humaines vs ce qui reste incertain"
                 : "What human studies found vs. what remains uncertain"}
-            </h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            </h2>
+            <p
+              data-sanitized-note="true"
+              className="text-sm leading-relaxed text-muted-foreground"
+            >
               {cleanEvidenceNote}
             </p>
             <p className="text-xs text-muted-foreground">
@@ -992,8 +1021,8 @@ export default async function InteractionPairPage({ params }: Props) {
         <h2 className="text-xl font-semibold text-foreground">
           {fr ? "Comment lire ces niveaux" : "How to read these grades"}
         </h2>
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border bg-muted/40 p-4">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="glass-card rounded-xl p-4">
             <dt className="text-sm font-semibold text-foreground">
               {fr ? "Niveau de risque" : "Risk level"}
             </dt>
@@ -1001,7 +1030,7 @@ export default async function InteractionPairPage({ params }: Props) {
               {severityExplainer(fr, !isClinicianApproved)}
             </dd>
           </div>
-          <div className="rounded-xl border bg-muted/40 p-4">
+          <div className="glass-card rounded-xl p-4">
             <dt className="text-sm font-semibold text-foreground">
               {fr ? "Niveau de preuve" : "Evidence level"}
             </dt>
@@ -1013,7 +1042,7 @@ export default async function InteractionPairPage({ params }: Props) {
       </section>
 
       {/* Patient CTAs */}
-      <div className="flex flex-wrap gap-3">
+      <div className="no-print flex flex-wrap gap-3">
         <CopyInteractionSummaryButton
           locale={fr ? "fr" : "en"}
           summaryText={
@@ -1051,7 +1080,7 @@ export default async function InteractionPairPage({ params }: Props) {
           href={`/herbalist?q=${encodeURIComponent(checkerQuery)}`}
           className={buttonVariants({ className: "min-h-11" })}
         >
-          <MessageCircle className="mr-1 size-4" />
+          <MessageCircle className="mr-1 size-4" aria-hidden="true" />
           {fr ? "Poser la question à l'herboriste IA" : "Ask the AI herbalist"}
         </Link>
         {!isCalculatorBlockedSlug(pair.herbSlug) && (
@@ -1062,7 +1091,7 @@ export default async function InteractionPairPage({ params }: Props) {
               className: "min-h-11",
             })}
           >
-            <Calculator className="mr-1 size-4" />
+            <Calculator className="mr-1 size-4" aria-hidden="true" />
             {fr ? "Référence posologique adulte" : "Adult Dose Reference"}
           </Link>
         )}
@@ -1073,7 +1102,7 @@ export default async function InteractionPairPage({ params }: Props) {
             className: "min-h-11",
           })}
         >
-          <ArrowLeft className="mr-1 size-4" />
+          <ArrowLeft className="mr-1 size-4" aria-hidden="true" />
           {pair.herbName}
         </Link>
       </div>
@@ -1114,7 +1143,7 @@ export default async function InteractionPairPage({ params }: Props) {
 
       {/* Related pairs */}
       {sameHerb.length > 0 && (
-        <section>
+        <section className="no-print">
           <h2 className="mb-3 text-xl font-semibold text-foreground">
             {fr
               ? `Autres interactions de ${pair.herbName}`
@@ -1131,7 +1160,7 @@ export default async function InteractionPairPage({ params }: Props) {
                 <Link
                   key={p.id}
                   href={pairPath(p.herbSlug, p.drugName)}
-                  className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+                  className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground sm:min-h-8"
                 >
                   {p.herbName} +{" "}
                   {fr ? p.localizedDrugName || p.drugName : p.drugName}
@@ -1141,7 +1170,7 @@ export default async function InteractionPairPage({ params }: Props) {
         </section>
       )}
       {sameDrug.length > 0 && (
-        <section>
+        <section className="no-print">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-xl font-semibold text-foreground">
               {fr
@@ -1150,7 +1179,7 @@ export default async function InteractionPairPage({ params }: Props) {
             </h2>
             <Link
               href={`/medications/${pair.drugSlug}`}
-              className="text-xs font-medium text-primary hover:underline"
+              className="inline-flex min-h-11 items-center text-xs font-medium text-primary hover:underline sm:min-h-0"
             >
               {fr
                 ? `Voir toutes les plantes pour ce médicament →`
@@ -1168,7 +1197,7 @@ export default async function InteractionPairPage({ params }: Props) {
                 <Link
                   key={p.id}
                   href={pairPath(p.herbSlug, p.drugName)}
-                  className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+                  className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground sm:min-h-8"
                 >
                   {p.herbName} +{" "}
                   {fr ? p.localizedDrugName || p.drugName : p.drugName}
@@ -1183,16 +1212,19 @@ export default async function InteractionPairPage({ params }: Props) {
         <h2 className="text-xl font-semibold text-foreground">
           {fr ? "Questions fréquentes" : "Frequently asked questions"}
         </h2>
-        <div className="space-y-3">
+        <div className="herbarium-card divide-y divide-border/70 overflow-hidden">
           {faqs.map((f) => (
-            <details
-              key={f.question}
-              className="rounded-lg border bg-background p-4"
-            >
-              <summary className="cursor-pointer font-medium text-foreground">
-                {f.question}
+            <details key={f.question} className="group px-5 py-3.5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                <span>{f.question}</span>
+                <ChevronDown
+                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 group-open:text-primary"
+                  aria-hidden="true"
+                />
               </summary>
-              <p className="mt-3 text-sm text-muted-foreground">{f.answer}</p>
+              <p className="mt-2 pb-1 text-sm text-muted-foreground">
+                {f.answer}
+              </p>
             </details>
           ))}
         </div>
@@ -1203,6 +1235,10 @@ export default async function InteractionPairPage({ params }: Props) {
           ? "Informations éducatives uniquement — pas un avis médical. Vérifiez toujours auprès d'un professionnel de santé."
           : "Educational information only — not medical advice. Always verify with a healthcare professional."}
       </p>
+
+      <div className="print-only">
+        <PrintSafetyFooter locale={fr ? "fr" : "en"} />
+      </div>
     </div>
   );
 }

@@ -108,7 +108,10 @@ export function HerbPagination({
    * control: it works with middle-click, "copy link", and without JavaScript.
    */
   const pageLink = (target: number, disabled: boolean, label: string) => {
-    const className = buttonVariants({ variant: "outline", size: "sm" });
+    const className = cn(
+      buttonVariants({ variant: "outline", size: "sm" }),
+      "min-h-11 px-3.5 sm:min-h-9 sm:px-3"
+    );
     if (disabled || isPending) {
       return (
         <span
@@ -136,7 +139,7 @@ export function HerbPagination({
       {pageLink(page - 1, page <= 1, t("herbs.pagination.previous"))}
       {isPending ? (
         <span className="flex items-center gap-1 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           {t("common.loading")}
         </span>
       ) : (
@@ -162,9 +165,15 @@ export function HerbPagination({
           value={jump}
           onChange={(e) => setJump(e.target.value)}
           disabled={isPending}
-          className="h-8 w-20"
+          className="h-11 w-20 sm:h-9"
         />
-        <Button type="submit" variant="outline" size="sm" disabled={isPending}>
+        <Button
+          type="submit"
+          variant="outline"
+          size="sm"
+          disabled={isPending}
+          className="min-h-11 sm:min-h-9"
+        >
           {t("herbs.pagination.goToPage")}
         </Button>
       </form>

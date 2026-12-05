@@ -26,23 +26,30 @@ export function RecentlyViewed() {
 
   return (
     <div className="mb-6">
-      <div className="flex items-center gap-2 mb-2">
-        <Clock className="size-3.5 text-muted-foreground" />
+      <div className="mb-2 flex items-center gap-2">
+        <Clock className="size-3.5 text-muted-foreground" aria-hidden="true" />
         <span className="text-xs font-medium text-muted-foreground">
           {t("common.recentlyViewed")}
         </span>
       </div>
       <div className="flex flex-wrap gap-2">
-        {herbs.map((slug) => (
-          <Link
-            key={slug}
-            href={`/herbs/${slug}`}
-            className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors"
-          >
-            {slug.charAt(0).toUpperCase() + slug.slice(1)}
-            <ArrowRight className="size-3" />
-          </Link>
-        ))}
+        {herbs.map((slug) => {
+          const readableName = slug
+            .split("-")
+            .filter(Boolean)
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ");
+          return (
+            <Link
+              key={slug}
+              href={`/herbs/${slug}`}
+              className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground sm:min-h-9"
+            >
+              <span>{readableName}</span>
+              <ArrowRight className="size-3" aria-hidden="true" />
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

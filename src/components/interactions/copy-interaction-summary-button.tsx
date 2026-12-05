@@ -14,33 +14,36 @@ export function CopyInteractionSummaryButton({
   summaryText,
 }: CopyInteractionSummaryButtonProps) {
   const fr = locale === "fr";
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = status === "copied";
 
   async function handleCopy() {
-    setCopied(false);
+    setStatus("idle");
     if (
       typeof navigator === "undefined" ||
       typeof navigator.clipboard?.writeText !== "function"
     ) {
+      setStatus("failed");
+      window.setTimeout(() => setStatus("idle"), 3000);
       return;
     }
     try {
       await navigator.clipboard.writeText(summaryText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
+      setStatus("copied");
+      window.setTimeout(() => setStatus("idle"), 2500);
     } catch {
-      setCopied(false);
-      // Clipboard API unavailable in restricted contexts
+      setStatus("failed");
+      window.setTimeout(() => setStatus("idle"), 3000);
     }
   }
 
   return (
-    <>
+    <div className="no-print inline-flex flex-wrap items-center gap-2">
       <Button
         type="button"
         variant="outline"
         onClick={handleCopy}
-        className="no-print min-h-11 gap-1.5 sm:min-h-10"
+        className="min-h-11 gap-1.5 sm:min-h-10"
       >
         {copied ? (
           <Check
@@ -60,13 +63,25 @@ export function CopyInteractionSummaryButton({
               : "Copy consultation summary"}
         </span>
       </Button>
-      <span role="status" aria-live="polite" className="sr-only">
-        {copied
+      <span
+        role="status"
+        aria-live="polite"
+        className={
+          status === "failed"
+            ? "text-xs font-medium text-destructive"
+            : "sr-only"
+        }
+      >
+        {status === "copied"
           ? fr
             ? "Résumé clinique copié dans le presse-papiers."
             : "Consultation summary copied to clipboard."
-          : ""}
+          : status === "failed"
+            ? fr
+              ? "Échec de la copie — sélectionnez le texte manuellement."
+              : "Copy failed — select text manually."
+            : ""}
       </span>
-    </>
+    </div>
   );
 }

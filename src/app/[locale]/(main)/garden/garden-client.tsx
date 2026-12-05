@@ -347,7 +347,7 @@ export function GardenClient() {
     return (
       <div className="space-y-6">
         <div className="glass-panel-hero h-32 animate-pulse rounded-3xl" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}

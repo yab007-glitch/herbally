@@ -180,7 +180,7 @@ export function SmartSearch({
             placeholder={t("search.placeholder")}
             value={query}
             onChange={handleChange}
-            className="h-11 rounded-lg pl-10 pr-10 transition-all"
+            className="h-11 rounded-lg pl-10 pr-11 transition-all"
             aria-label={t("search.placeholder")}
           />
           {query && (
@@ -188,7 +188,7 @@ export function SmartSearch({
               type="button"
               onClick={handleClear}
               aria-label={t("common.clearSearch")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -199,7 +199,9 @@ export function SmartSearch({
           className="h-11 rounded-lg px-5"
           disabled={isPending}
         >
-          {isPending && <Loader2 className="size-4 animate-spin" />}
+          {isPending && (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          )}
           {isPending ? t("search.searching") : t("search.search")}
         </Button>
         <Button
@@ -211,7 +213,7 @@ export function SmartSearch({
           onClick={handleRandom}
         >
           {randomLoading ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : (
             <Shuffle className="size-4" aria-hidden="true" />
           )}

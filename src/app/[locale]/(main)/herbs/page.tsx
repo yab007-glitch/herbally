@@ -229,14 +229,25 @@ export default async function HerbsPage({
   const activeCategoryName = categories.find(
     (c: { slug: string; name: string }) => c.slug === category
   )?.name;
+  const topCategories = categories.slice(0, 8);
+  const extraCategories = categories.slice(8);
+  const activeExtraCategory = extraCategories.find(
+    (c: { slug: string; name: string }) => c.slug === category
+  );
 
   return (
     <HerbsMessagesProvider locale={locale}>
       <div>
         <BreadcrumbListSchema
           items={[
-            { name: "Home", url: "/" },
-            { name: t("herbs.title"), url: "/herbs" },
+            {
+              name: t("common.breadcrumbHome"),
+              url: `${siteUrl()}${prefix || "/"}`,
+            },
+            {
+              name: t("herbs.title"),
+              url: `${siteUrl()}${prefix}/herbs`,
+            },
           ]}
         />
         <JsonLd
@@ -277,7 +288,14 @@ export default async function HerbsPage({
           real 404 instead of a 200 soft 404 (a streamed shell cannot change
           status). Keep the requirement satisfied locally. */}
         <div className="mb-6">
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="herbarium-card h-[76px] animate-pulse"
+              />
+            }
+          >
             <SmartSearch
               defaultValue={query}
               category={category}
@@ -300,31 +318,31 @@ export default async function HerbsPage({
 
         {/* Categories & filters grouped inside a calm frosted glass toolbar */}
         <div className="glass-card mb-6 space-y-3 p-4">
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={buildHerbListUrl({
-                q: query || undefined,
-                sort: sort === "evidence" ? sort : undefined,
-                evidence,
-                review,
-                anchor: null,
-              })}
-              className="inline-flex min-h-11 items-center"
-            >
-              <Badge
-                variant={!category ? "default" : "outline"}
-                className={
-                  !category
-                    ? "min-h-10 cursor-pointer px-3.5"
-                    : "min-h-10 cursor-pointer bg-card px-3.5 hover:border-primary/50"
-                }
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={buildHerbListUrl({
+                  q: query || undefined,
+                  sort: sort === "evidence" ? sort : undefined,
+                  evidence,
+                  review,
+                  anchor: null,
+                })}
+                aria-current={!category ? "true" : undefined}
+                className="inline-flex min-h-11 items-center"
               >
-                {t("herbs.all")}
-              </Badge>
-            </Link>
-            {categories
-              .slice(0, 8)
-              .map((cat: { slug: string; name: string }) => (
+                <Badge
+                  variant={!category ? "default" : "outline"}
+                  className={
+                    !category
+                      ? "min-h-10 cursor-pointer px-3.5"
+                      : "min-h-10 cursor-pointer bg-card px-3.5 hover:border-primary/50"
+                  }
+                >
+                  {t("herbs.all")}
+                </Badge>
+              </Link>
+              {topCategories.map((cat: { slug: string; name: string }) => (
                 <Link
                   key={cat.slug}
                   href={buildHerbListUrl({
@@ -335,6 +353,7 @@ export default async function HerbsPage({
                     review,
                     anchor: null,
                   })}
+                  aria-current={category === cat.slug ? "true" : undefined}
                   className="inline-flex min-h-11 items-center"
                 >
                   <Badge
@@ -349,6 +368,75 @@ export default async function HerbsPage({
                   </Badge>
                 </Link>
               ))}
+              {activeExtraCategory && (
+                <Link
+                  key={activeExtraCategory.slug}
+                  href={buildHerbListUrl({
+                    q: query || undefined,
+                    category: activeExtraCategory.slug,
+                    sort: sort === "evidence" ? sort : undefined,
+                    evidence,
+                    review,
+                    anchor: null,
+                  })}
+                  aria-current="true"
+                  className="inline-flex min-h-11 items-center"
+                >
+                  <Badge
+                    variant="default"
+                    className="min-h-10 cursor-pointer px-3.5"
+                  >
+                    {activeExtraCategory.name}
+                  </Badge>
+                </Link>
+              )}
+            </div>
+
+            {extraCategories.length > 0 && (
+              <details className="group">
+                <summary className="glass-pill inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                  <span>
+                    {locale === "fr"
+                      ? `Afficher toutes les catégories (+${extraCategories.length})`
+                      : `Show all categories (+${extraCategories.length})`}
+                  </span>
+                </summary>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {extraCategories.map(
+                    (cat: { slug: string; name: string }) => (
+                      <Link
+                        key={cat.slug}
+                        href={buildHerbListUrl({
+                          q: query || undefined,
+                          category: cat.slug,
+                          sort: sort === "evidence" ? sort : undefined,
+                          evidence,
+                          review,
+                          anchor: null,
+                        })}
+                        aria-current={
+                          category === cat.slug ? "true" : undefined
+                        }
+                        className="inline-flex min-h-11 items-center"
+                      >
+                        <Badge
+                          variant={
+                            category === cat.slug ? "default" : "outline"
+                          }
+                          className={
+                            category === cat.slug
+                              ? "min-h-10 cursor-pointer px-3.5"
+                              : "min-h-10 cursor-pointer bg-card px-3.5 hover:border-primary/50"
+                          }
+                        >
+                          {cat.name}
+                        </Badge>
+                      </Link>
+                    )
+                  )}
+                </div>
+              </details>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
@@ -363,6 +451,7 @@ export default async function HerbsPage({
                 review,
                 anchor: null,
               })}
+              aria-current={sort === "name" ? "true" : undefined}
               className="inline-flex min-h-11 items-center"
             >
               <Badge
@@ -385,6 +474,7 @@ export default async function HerbsPage({
                 review,
                 anchor: null,
               })}
+              aria-current={sort === "evidence" ? "true" : undefined}
               className="inline-flex min-h-11 items-center"
             >
               <Badge
@@ -398,6 +488,13 @@ export default async function HerbsPage({
                 {t("herbs.sortEvidence")}
               </Badge>
             </Link>
+            <span
+              aria-hidden="true"
+              className="hidden h-5 w-px bg-border/70 sm:inline-block"
+            />
+            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {locale === "fr" ? "Filtre :" : "Filter:"}
+            </span>
             <Link
               href={buildHerbListUrl({
                 q: query || undefined,
@@ -407,6 +504,7 @@ export default async function HerbsPage({
                 review,
                 anchor: null,
               })}
+              aria-current={evidence === "clinical" ? "true" : undefined}
               className="inline-flex min-h-11 items-center"
             >
               <Badge
@@ -462,6 +560,7 @@ export default async function HerbsPage({
                   review: review === item.key ? undefined : item.key,
                   anchor: null,
                 })}
+                aria-current={review === item.key ? "true" : undefined}
                 className="inline-flex min-h-11 items-center"
               >
                 <Badge
@@ -497,7 +596,7 @@ export default async function HerbsPage({
             )}
             <Link
               href="/herbs"
-              className="text-sm text-primary hover:underline"
+              className="inline-flex min-h-11 items-center text-sm text-primary hover:underline"
             >
               {t("herbs.clearAll")}
             </Link>
@@ -535,7 +634,7 @@ export default async function HerbsPage({
                   ? `Affichage ${(page - 1) * 20 + 1}–${(page - 1) * 20 + herbs.length} sur ${total} plantes`
                   : `Showing ${(page - 1) * 20 + 1}–${(page - 1) * 20 + herbs.length} of ${total} medicinal herbs`}
               </p>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {herbs.map((herb) => {
                   const { description: _schemaDesc, ...cardHerb } = herb;
                   return (
