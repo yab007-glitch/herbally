@@ -89,4 +89,26 @@ describe("symptom search privacy", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("returns empty keywords array rather than [''] when catch fallback has blank query", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("upstream failure");
+      })
+    );
+    try {
+      const response = await POST(
+        new NextRequest("https://example.test/api/interpret-search", {
+          method: "POST",
+          body: JSON.stringify({ query: "   " }),
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ keywords: [] });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -177,8 +177,9 @@ Examples:
     }
     // Error messages can contain user input; log the event, not raw details.
     logger.error("interpret_search_failed");
+    const fallback = originalQuery.trim().slice(0, 200).toLowerCase();
     return jsonNoStore({
-      keywords: [originalQuery.toLowerCase() || ""],
+      keywords: fallback ? [fallback] : [],
     });
   }
 }
