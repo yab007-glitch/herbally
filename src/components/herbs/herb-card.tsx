@@ -18,7 +18,7 @@ import {
   isInGarden,
   subscribeGarden,
 } from "@/lib/garden/local-garden";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface HerbCardProps {
@@ -45,6 +45,8 @@ const EVIDENCE_LEVELS = ["A", "B", "C", "D", "trad"] as const;
 
 export function HerbCard({ herb, className }: HerbCardProps) {
   const t = useTranslations();
+  const locale = useLocale();
+  const fr = locale === "fr";
   // Garden membership lives in localStorage, so it is read as an external
   // store: the server snapshot is "not saved" and the client snapshot is the
   // real value. A mount effect + setState would render twice for every card
@@ -263,7 +265,9 @@ export function HerbCard({ herb, className }: HerbCardProps) {
                 <Link
                   href={`/compare?herb=${herb.slug}&name=${encodeURIComponent(herb.name)}`}
                   rel="nofollow"
-                  aria-label={`Compare ${herb.name}`}
+                  aria-label={
+                    fr ? `Comparer ${herb.name}` : `Compare ${herb.name}`
+                  }
                   className="flex size-11 shrink-0 items-center justify-center rounded-full border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-primary sm:size-10"
                 >
                   <Scale className="size-4" aria-hidden="true" />

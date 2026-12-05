@@ -2,20 +2,19 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
 import {
-  StaticAlertTriangleIcon,
-  StaticArrowRightIcon,
   StaticShieldIcon,
   StaticStethoscopeIcon,
 } from "@/components/shared/static-icons";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { EvidenceGradeBadgeStatic } from "@/components/herbs/evidence-grade-badge-static";
 import type { EvidenceLevel } from "@/components/herbs/evidence-grade";
 import { SafetyAlert } from "@/components/herbs/safety-alert";
+import {
+  SymptomHerbsList,
+  type SymptomHerbCardItem,
+} from "@/components/symptoms/symptom-herbs-list";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { addLocalePrefix } from "@/lib/i18n/routing";
-import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
@@ -228,6 +227,45 @@ export default async function SymptomDetailPage({ params }: Props) {
   const symptomPath = `${prefix}/symptoms/${symptom}`;
   const herbPathPrefix = `${prefix}/herbs/`;
 
+  const cardItems: SymptomHerbCardItem[] = herbs.map((herb) => {
+    const rawLevel = herb.evidence_level || "C";
+    const evidenceLevel: EvidenceLevel =
+      rawLevel === "A" ||
+      rawLevel === "B" ||
+      rawLevel === "C" ||
+      rawLevel === "D" ||
+      rawLevel === "trad"
+        ? rawLevel
+        : "C";
+    const rawUses = (herb.traditional_uses || herb.modern_uses || []).slice(
+      0,
+      3
+    );
+    return {
+      slug: herb.slug,
+      name: herb.name,
+      scientific_name: herb.scientific_name,
+      evidenceLevel,
+      evidenceLabel: t(`evidence.${evidenceLevel}.label`),
+      matchReason: t("symptomsPage.matchReasonSymptom", {
+        symptoms: symptomMatchKeyword(symptom, locale),
+      }),
+      alsoListedAs:
+        herb.aliases && herb.aliases.length > 0
+          ? t("symptomsPage.alsoListedAs", { names: herb.aliases.join(", ") })
+          : null,
+      showPregnancyRisk:
+        herb.pregnancy_safe === false || herb.nursing_safe === false,
+      shortUses: rawUses.filter((u) => u.length <= 42),
+      longUses: rawUses.filter((u) => u.length > 42),
+      href: addLocalePrefix(`/herbs/${herb.slug}`, locale),
+      compareHref: addLocalePrefix(
+        `/compare?herb=${herb.slug}&name=${encodeURIComponent(herb.name)}`,
+        locale
+      ),
+    };
+  });
+
   return (
     <div className="space-y-8">
       <BreadcrumbListSchema
@@ -265,14 +303,14 @@ export default async function SymptomDetailPage({ params }: Props) {
         }}
       />
       <div>
-        <Link
-          href={addLocalePrefix("/symptoms", locale)}
-          prefetch={false}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors"
-        >
-          ← {t("symptomsPage.allSymptoms")}
-        </Link>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground">
+        <Breadcrumbs
+          items={[
+            { name: t("common.breadcrumbHome"), href: "/" },
+            { name: t("symptomsPage.title"), href: "/symptoms" },
+            { name: pageTitle },
+          ]}
+        />
+        <h1 className="mt-4 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {pageTitle}
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">{pageDescription}</p>
@@ -287,126 +325,21 @@ export default async function SymptomDetailPage({ params }: Props) {
       </SafetyAlert>
 
       {/* Herb Results */}
-      {herbs && herbs.length > 0 ? (
+      {cardItems.length > 0 ? (
         <div className="space-y-4">
           <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <StaticStethoscopeIcon className="size-4" />
             <span>
-              {t("symptomsDetail.herbCount", { count: herbs.length })}
+              {t("symptomsDetail.herbCount", { count: cardItems.length })}
             </span>
           </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {herbs.map((herb, idx) => {
-              const rawLevel = herb.evidence_level || "C";
-              const level: EvidenceLevel =
-                rawLevel === "A" ||
-                rawLevel === "B" ||
-                rawLevel === "C" ||
-                rawLevel === "D" ||
-                rawLevel === "trad"
-                  ? rawLevel
-                  : "C";
-
-              return (
-                <Link
-                  key={herb.slug}
-                  href={addLocalePrefix(`/herbs/${herb.slug}`, locale)}
-                  prefetch={false}
-                  className={cn("group min-w-0", idx >= 4 && "cv-auto")}
-                >
-                  <Card className="herbarium-card glass-card-interactive h-full">
-                    <CardContent className="p-4 sm:p-5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="font-serif text-base font-medium text-foreground group-hover:text-primary transition-colors">
-                            {herb.name}
-                          </h3>
-                          <p className="text-sm italic text-muted-foreground">
-                            {herb.scientific_name}
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t("symptomsPage.matchReasonSymptom", {
-                              symptoms: symptomMatchKeyword(symptom, locale),
-                            })}
-                          </p>
-                          {herb.aliases && herb.aliases.length > 0 && (
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                              {t("symptomsPage.alsoListedAs", {
-                                names: herb.aliases.join(", "),
-                              })}
-                            </p>
-                          )}
-                        </div>
-                        <EvidenceGradeBadgeStatic
-                          level={level}
-                          prefix={t("evidence.prefix")}
-                          label={t(`evidence.${level}.label`)}
-                        />
-                      </div>
-                      {(() => {
-                        const rawUses = (
-                          herb.traditional_uses ||
-                          herb.modern_uses ||
-                          []
-                        ).slice(0, 3);
-                        const shortUses = rawUses.filter((u) => u.length <= 42);
-                        const longUses = rawUses.filter((u) => u.length > 42);
-                        const showRisk =
-                          herb.pregnancy_safe === false ||
-                          herb.nursing_safe === false;
-                        return (
-                          <>
-                            {(showRisk || shortUses.length > 0) && (
-                              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                                {showRisk && (
-                                  <Badge
-                                    variant="destructive"
-                                    className="gap-1 text-xs"
-                                  >
-                                    <StaticAlertTriangleIcon className="size-3 shrink-0" />
-                                    {t("herbBadges.pregnancyRisk")}
-                                  </Badge>
-                                )}
-                                {shortUses.map((use: string) => (
-                                  <Badge
-                                    key={use}
-                                    variant="outline"
-                                    className="text-xs"
-                                  >
-                                    {use}
-                                  </Badge>
-                                ))}
-                              </div>
-                            )}
-                            {longUses.length > 0 && (
-                              <ul className="mt-2.5 space-y-1 text-xs leading-relaxed text-muted-foreground">
-                                {longUses.map((use: string) => (
-                                  <li
-                                    key={use}
-                                    className="flex items-start gap-2"
-                                  >
-                                    <span
-                                      aria-hidden="true"
-                                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary/70"
-                                    />
-                                    <span className="line-clamp-2">{use}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </>
-                        );
-                      })()}
-                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
-                        {t("symptomsPage.viewDetails")}{" "}
-                        <StaticArrowRightIcon className="size-3" />
-                      </span>
-                    </CardContent>
-                  </Card>
-                </Link>
-              );
-            })}
-          </div>
+          <SymptomHerbsList
+            locale={locale === "fr" ? "fr" : "en"}
+            evidencePrefix={t("evidence.prefix")}
+            pregnancyRiskLabel={t("herbBadges.pregnancyRisk")}
+            viewDetailsLabel={t("symptomsPage.viewDetails")}
+            items={cardItems}
+          />
         </div>
       ) : (
         <div className="text-center py-12">

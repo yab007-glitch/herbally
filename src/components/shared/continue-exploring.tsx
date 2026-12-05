@@ -129,7 +129,7 @@ export async function ContinueExploring() {
         <div className="rule flex-1" aria-hidden="true" />
       </div>
 
-      <ul className="grid gap-3.5 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         {clusters.map(({ href, icon: Icon, label, hint }) => (
           <li key={href}>
             <Link

@@ -541,7 +541,7 @@ export function NpnCheckerClient() {
             </a>
           </div>
 
-          <dl className="grid gap-2 rounded-xl border border-border/80 bg-muted/20 p-3 text-xs sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-2 rounded-xl border border-border/80 bg-muted/20 p-3 text-xs sm:grid-cols-2">
             <div>
               <dt className="font-semibold text-foreground">
                 {locale === "fr"
@@ -657,23 +657,49 @@ export function NpnCheckerClient() {
                           .join(" · ")}
                       </p>
                     </div>
-                    {ing.matchedHerb && (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Link
-                          href={`/herbs/${ing.matchedHerb.slug}`}
-                          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/15 sm:min-h-9"
-                        >
-                          <Leaf className="size-3.5" />
-                          {ing.matchedHerb.name}
-                          {ing.matchedHerb.interactionCount > 0 && (
-                            <span className="opacity-80">
-                              ({ing.matchedHerb.interactionCount})
-                            </span>
-                          )}
-                        </Link>
-                        <NpnHerbGardenToggle herb={ing.matchedHerb} fr={fr} />
-                      </div>
-                    )}
+                    {ing.matchedHerb &&
+                      (() => {
+                        const herbDanger = isDangerousHerb(
+                          ing.matchedHerb.slug
+                        );
+                        return (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Link
+                              href={`/herbs/${ing.matchedHerb.slug}`}
+                              className={
+                                herbDanger
+                                  ? "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/15 sm:min-h-9"
+                                  : "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/15 sm:min-h-9"
+                              }
+                            >
+                              {herbDanger ? (
+                                <AlertTriangle
+                                  className="size-3.5"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Leaf className="size-3.5" aria-hidden="true" />
+                              )}
+                              <span>{ing.matchedHerb.name}</span>
+                              {herbDanger && (
+                                <span className="rounded bg-destructive/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">
+                                  {fr ? "Toxique" : "Toxic"}
+                                </span>
+                              )}
+                              {!herbDanger &&
+                                ing.matchedHerb.interactionCount > 0 && (
+                                  <span className="opacity-80">
+                                    ({ing.matchedHerb.interactionCount})
+                                  </span>
+                                )}
+                            </Link>
+                            <NpnHerbGardenToggle
+                              herb={ing.matchedHerb}
+                              fr={fr}
+                            />
+                          </div>
+                        );
+                      })()}
                   </li>
                 ))}
               </ul>

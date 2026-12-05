@@ -71,7 +71,7 @@ export function RecentSearches() {
         <button
           type="button"
           onClick={clearAll}
-          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex min-h-11 items-center rounded-md px-2 text-xs text-muted-foreground transition-colors hover:text-foreground sm:min-h-8"
         >
           {t("recentSearches.clearAll")}
         </button>
@@ -80,11 +80,11 @@ export function RecentSearches() {
         {searches.map((term) => (
           <div
             key={term}
-            className="inline-flex items-center rounded-full border border-border/50 bg-muted/30 pr-1 text-xs font-medium transition-colors hover:border-primary/50 hover:bg-primary/5"
+            className="glass-pill inline-flex items-center rounded-full pr-1 text-xs font-medium transition-colors"
           >
             <Link
               href={`/herbs?q=${encodeURIComponent(term)}`}
-              className="py-1.5 pl-3 pr-1.5 text-foreground hover:text-primary"
+              className="inline-flex min-h-11 items-center pl-3.5 pr-1.5 text-foreground hover:text-primary sm:min-h-8"
             >
               {term}
             </Link>
@@ -92,9 +92,9 @@ export function RecentSearches() {
               type="button"
               onClick={(e) => clearSearch(term, e)}
               aria-label={`${t("common.dismiss")} ${term}`}
-              className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-7"
             >
-              <X className="size-3" aria-hidden="true" />
+              <X className="size-3.5 sm:size-3" aria-hidden="true" />
             </button>
           </div>
         ))}

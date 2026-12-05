@@ -233,140 +233,175 @@ const HIGH_RISK_MEDS: ReadonlyArray<{
   en: string;
   fr: string;
   tag: string;
+  tagFr: string;
 }> = [
   {
     slug: "warfarin",
     en: "Warfarin (Coumadin)",
     fr: "Warfarine (Coumadin)",
     tag: "Anticoagulant",
+    tagFr: "Anticoagulant",
   },
   {
     slug: "apixaban",
     en: "Apixaban (Eliquis)",
     fr: "Apixaban (Eliquis)",
     tag: "DOAC",
+    tagFr: "AOD",
   },
   {
     slug: "rivaroxaban",
     en: "Rivaroxaban (Xarelto)",
     fr: "Rivaroxaban (Xarelto)",
     tag: "DOAC",
+    tagFr: "AOD",
   },
   {
     slug: "dabigatran",
     en: "Dabigatran (Pradaxa)",
     fr: "Dabigatran (Pradaxa)",
     tag: "DOAC",
+    tagFr: "AOD",
   },
   {
     slug: "clopidogrel",
     en: "Clopidogrel (Plavix)",
     fr: "Clopidogrel (Plavix)",
     tag: "Antiplatelet",
+    tagFr: "Antiplaquettaire",
   },
   {
     slug: "aspirin",
     en: "Aspirin (ASA)",
     fr: "Aspirine (AAS)",
     tag: "Antiplatelet",
+    tagFr: "Antiplaquettaire",
   },
   {
     slug: "sertraline",
     en: "Sertraline (Zoloft)",
     fr: "Sertraline (Zoloft)",
     tag: "SSRI",
+    tagFr: "ISRS",
   },
   {
     slug: "escitalopram",
     en: "Escitalopram (Cipralex)",
     fr: "Escitalopram (Cipralex)",
     tag: "SSRI",
+    tagFr: "ISRS",
   },
   {
     slug: "fluoxetine",
     en: "Fluoxetine (Prozac)",
     fr: "Fluoxétine (Prozac)",
     tag: "SSRI",
+    tagFr: "ISRS",
   },
   {
     slug: "venlafaxine",
     en: "Venlafaxine (Effexor)",
     fr: "Venlafaxine (Effexor)",
     tag: "SNRI",
+    tagFr: "IRSN",
   },
   {
     slug: "levothyroxine",
     en: "Levothyroxine (Synthroid)",
     fr: "Lévothyroxine (Synthroid)",
     tag: "Thyroid",
+    tagFr: "Thyroïde",
   },
   {
     slug: "metformin",
     en: "Metformin (Glucophage)",
     fr: "Metformine (Glucophage)",
     tag: "Diabetes",
+    tagFr: "Diabète",
   },
   {
     slug: "atorvastatin",
     en: "Atorvastatin (Lipitor)",
     fr: "Atorvastatine (Lipitor)",
     tag: "Statin",
+    tagFr: "Statine",
   },
   {
     slug: "rosuvastatin",
     en: "Rosuvastatin (Crestor)",
     fr: "Rosuvastatine (Crestor)",
     tag: "Statin",
+    tagFr: "Statine",
   },
   {
     slug: "digoxin",
     en: "Digoxin (Lanoxin)",
     fr: "Digoxine (Lanoxin)",
     tag: "Cardiac",
+    tagFr: "Cardiaque",
   },
   {
     slug: "cyclosporine",
     en: "Cyclosporine",
     fr: "Ciclosporine",
     tag: "Immunosuppressant",
+    tagFr: "Immunosuppresseur",
   },
   {
     slug: "tacrolimus",
     en: "Tacrolimus (Prograf)",
     fr: "Tacrolimus (Prograf)",
     tag: "Immunosuppressant",
+    tagFr: "Immunosuppresseur",
   },
-  { slug: "lithium", en: "Lithium", fr: "Lithium", tag: "Mood stabilizer" },
+  {
+    slug: "lithium",
+    en: "Lithium",
+    fr: "Lithium",
+    tag: "Mood stabilizer",
+    tagFr: "Thymorégulateur",
+  },
   {
     slug: "methotrexate",
     en: "Methotrexate",
     fr: "Méthotrexate",
     tag: "Immunomodulator",
+    tagFr: "Immunomodulateur",
   },
-  { slug: "tamoxifen", en: "Tamoxifen", fr: "Tamoxifène", tag: "Oncology" },
+  {
+    slug: "tamoxifen",
+    en: "Tamoxifen",
+    fr: "Tamoxifène",
+    tag: "Oncology",
+    tagFr: "Oncologie",
+  },
   {
     slug: "omeprazole",
     en: "Omeprazole (Prilosec)",
     fr: "Oméprazole (Losec)",
     tag: "PPI",
+    tagFr: "IPP",
   },
   {
     slug: "lisinopril",
     en: "Lisinopril",
     fr: "Lisinopril",
     tag: "ACE inhibitor",
+    tagFr: "IEC",
   },
   {
     slug: "phenytoin",
     en: "Phenytoin (Dilantin)",
     fr: "Phénytoïne (Dilantin)",
     tag: "Anticonvulsant",
+    tagFr: "Anticonvulsivant",
   },
   {
     slug: "carbamazepine",
     en: "Carbamazepine (Tegretol)",
     fr: "Carbamazépine (Tegretol)",
     tag: "Anticonvulsant",
+    tagFr: "Anticonvulsivant",
   },
 ];
 
@@ -500,7 +535,8 @@ export function CommandPalette({
         m.en.toLowerCase().includes(q) ||
         m.fr.toLowerCase().includes(q) ||
         m.slug.includes(q) ||
-        m.tag.toLowerCase().includes(q)
+        m.tag.toLowerCase().includes(q) ||
+        m.tagFr.toLowerCase().includes(q)
       );
     }).slice(0, 5);
 
@@ -509,7 +545,7 @@ export function CommandPalette({
         id: `med-${med.slug}`,
         group: "medication",
         title: fr ? med.fr : med.en,
-        subtitle: `${med.tag} · ${fr ? "Voir les interactions" : "View herb interactions"}`,
+        subtitle: `${fr ? med.tagFr : med.tag} · ${fr ? "Voir les interactions" : "View herb interactions"}`,
         href: `/medications/${med.slug}`,
         icon: Pill,
       });

@@ -93,6 +93,7 @@ export function MobileNavSheet({
         key={tool.href}
         href={tool.href}
         prefetch={false}
+        aria-current={isActive ? "page" : undefined}
         onClick={() => onOpenChange(false)}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
@@ -118,7 +119,7 @@ export function MobileNavSheet({
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-xl bg-primary bg-[linear-gradient(135deg,rgba(255,255,255,0.24),transparent)] text-primary-foreground shadow-[0_0_16px_-4px_var(--glass-glow)] ring-1 ring-white/25">
-                <Leaf className="size-3.5" />
+                <Leaf className="size-3.5" aria-hidden="true" />
               </div>
               HerbAlly
             </SheetTitle>
@@ -135,6 +136,7 @@ export function MobileNavSheet({
                   key={link.href}
                   href={link.href}
                   prefetch={false}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => onOpenChange(false)}
                   className={cn(
                     "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
@@ -200,7 +202,7 @@ export function MobileNavSheet({
                 }}
                 className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                <Globe className="size-4" />
+                <Globe className="size-4" aria-hidden="true" />
                 <span className="flex-1 text-left">{t("common.language")}</span>
                 {currentLang && (
                   <span className="text-xs text-muted-foreground">
@@ -222,14 +224,14 @@ export function MobileNavSheet({
                         type="button"
                         onClick={() => handleMobileThemeChange(th)}
                         className={cn(
-                          "inline-flex size-9 items-center justify-center rounded-sm transition-colors",
+                          "inline-flex size-11 items-center justify-center rounded-sm transition-colors sm:size-9",
                           mobileTheme === th
                             ? "bg-primary text-primary-foreground"
                             : "text-muted-foreground hover:bg-muted"
                         )}
                         aria-label={t(`common.${th}`)}
                       >
-                        <Icon className="size-3.5" />
+                        <Icon className="size-3.5" aria-hidden="true" />
                       </button>
                     );
                   })}

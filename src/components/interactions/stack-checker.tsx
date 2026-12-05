@@ -736,7 +736,7 @@ export function StackChecker() {
       </span>
 
       {/* Inputs */}
-      <div className="no-print mt-3 grid gap-5 md:grid-cols-2">
+      <div className="no-print mt-3 grid grid-cols-1 gap-5 md:grid-cols-2">
         {/* Herbs column */}
         <div className="rounded-xl border border-border/80 bg-secondary/35 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1160,7 +1160,7 @@ export function StackChecker() {
           <p className="text-xs font-medium text-muted-foreground">
             {t("checkingButton")}
           </p>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="h-14 animate-pulse rounded-lg bg-muted" />
             <div className="h-14 animate-pulse rounded-lg bg-muted" />
             <div className="h-14 animate-pulse rounded-lg bg-muted" />
@@ -1508,7 +1508,7 @@ export function StackChecker() {
                   {locale === "fr" ? "Imprimer la carte" : "Print card"}
                 </Button>
               </div>
-              <div className="mt-3 grid gap-3 text-xs sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                 <div>
                   <p className="font-semibold text-foreground">
                     {t("herbsHeading")}
@@ -1789,7 +1789,7 @@ export function StackChecker() {
           )}
 
           {/* 4. Individual pairs + checked items summary */}
-          <div className="grid gap-3 text-xs sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
             <div className="rounded-lg border border-border/70 p-3">
               <p className="font-semibold text-foreground">
                 {t("checkedHerbsTitle")}

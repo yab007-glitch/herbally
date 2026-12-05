@@ -99,6 +99,7 @@ const ROUTE_GROUP_MAP: Record<string, ClientMessageGroup> = {
   "src/app/[locale]/(main)/profile/page.tsx": "tools",
   "src/app/[locale]/(main)/calculator/page.tsx": "tools",
   "src/app/[locale]/(main)/herbalist/page.tsx": "tools",
+  "src/app/[locale]/(main)/interactions/[herb]/page.tsx": "tools",
   "src/app/[locale]/(marketing)/npn-checker/page.tsx": "tools",
   "src/app/[locale]/embed/checker/page.tsx": "tools",
   "src/app/[locale]/(marketing)/faq/page.tsx": "marketing",

@@ -3,11 +3,48 @@
 import type { GardenHerb } from "./local-garden";
 
 export const STACK_SESSION_KEY = "herbally-my-stack-v1";
+export const SESSION_STACK_EVENT = "herbally:session-stack-change";
 export const MAX_REGIMEN_ITEMS = 10;
 
 export interface SessionStackPayload {
   herbs: string[];
   drugs: string[];
+}
+
+const EMPTY_SESSION_STACK: SessionStackPayload = { herbs: [], drugs: [] };
+let cachedSessionRaw = "__init__";
+let cachedSessionPayload: SessionStackPayload = EMPTY_SESSION_STACK;
+
+export function getEmptySessionStack(): SessionStackPayload {
+  return EMPTY_SESSION_STACK;
+}
+
+export function subscribeSessionStack(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STACK_SESSION_KEY || e.key === null) listener();
+  };
+  const onLocalChange = () => listener();
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(SESSION_STACK_EVENT, onLocalChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(SESSION_STACK_EVENT, onLocalChange);
+  };
+}
+
+export function getStableSessionStackSnapshot(): SessionStackPayload {
+  if (typeof window === "undefined") return EMPTY_SESSION_STACK;
+  let raw = "";
+  try {
+    raw = window.sessionStorage.getItem(STACK_SESSION_KEY) ?? "";
+  } catch {
+    raw = "";
+  }
+  if (raw === cachedSessionRaw) return cachedSessionPayload;
+  cachedSessionRaw = raw;
+  cachedSessionPayload = readSessionStack();
+  return cachedSessionPayload;
 }
 
 export function normalizeRegimenTerm(raw: string): string {
@@ -93,6 +130,7 @@ export function writeSessionStack(
         JSON.stringify(normalized)
       );
     }
+    window.dispatchEvent(new CustomEvent(SESSION_STACK_EVENT));
   } catch {
     // Ignore storage quota or private-browsing errors
   }

@@ -82,7 +82,7 @@ export function ChipLegend({
         />
       </summary>
 
-      <div className="grid gap-5 border-t border-border px-4 py-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 border-t border-border px-4 py-4 sm:grid-cols-2">
         <div>
           <p className="eyebrow">{t("evidence")}</p>
           <ul className="mt-2 space-y-1.5">

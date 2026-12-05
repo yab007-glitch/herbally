@@ -46,6 +46,9 @@ describe("Interaction detail action buttons mobile touch targets & clipboard saf
     expect(
       screen.queryByRole("button", { name: /Summary copied/i })
     ).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /Copy failed — select text manually/i
+    );
 
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -63,6 +66,9 @@ describe("Interaction detail action buttons mobile touch targets & clipboard saf
     expect(
       screen.queryByRole("button", { name: /Summary copied/i })
     ).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /Copy failed — select text manually/i
+    );
 
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
