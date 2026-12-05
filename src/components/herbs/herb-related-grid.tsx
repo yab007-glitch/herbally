@@ -1,6 +1,7 @@
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { InternalLinkRail } from "@/components/herbs/internal-link-rail";
 import type { LinkHerb } from "@/lib/data/internal-links";
+import type { HerbComparisonLink } from "@/lib/data/popular-comparisons";
 import type { Guide } from "@/lib/guides/types";
 import type { CopyLocale } from "@/lib/i18n/herb-page-copy";
 
@@ -13,6 +14,7 @@ export type CompactRelatedGuide = {
 export function HerbRelatedSection({
   locale,
   herbSlug,
+  herbName,
   interactions,
   prev,
   next,
@@ -20,9 +22,11 @@ export function HerbRelatedSection({
   relatedHerbs,
   relatedHeading,
   relatedGuides = [],
+  popularComparisons = [],
 }: {
   locale: CopyLocale;
   herbSlug: string;
+  herbName?: string;
   interactions: Array<{
     drug_name: string;
     display_drug_name?: string;
@@ -34,6 +38,7 @@ export function HerbRelatedSection({
   relatedHerbs: Array<{ name: string; slug: string; scientific_name: string }>;
   relatedHeading: string;
   relatedGuides?: Array<Guide | CompactRelatedGuide>;
+  popularComparisons?: HerbComparisonLink[];
 }) {
   return (
     <>
@@ -86,6 +91,32 @@ export function HerbRelatedSection({
                 </Link>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {popularComparisons.length > 0 && (
+        <section aria-labelledby="compare-pairs-heading" className="pt-4">
+          <h2
+            id="compare-pairs-heading"
+            className="mb-3 text-xl font-semibold text-foreground"
+          >
+            {locale === "fr"
+              ? `Comparaisons côte à côte${herbName ? ` : ${herbName}` : ""}`
+              : `Side-by-side comparisons${herbName ? `: ${herbName}` : ""}`}
+          </h2>
+          <div className="flex flex-wrap gap-2.5">
+            {popularComparisons.map((pair) => (
+              <Link
+                key={`${pair.slug1}-${pair.slug2}`}
+                href={`/compare/${pair.slug1}/vs/${pair.slug2}`}
+                className="inline-flex min-h-11 max-w-full shrink items-center rounded-full border border-border px-4 py-2 text-sm font-medium whitespace-normal leading-snug text-foreground transition-colors hover:border-primary/40 hover:bg-muted/40 hover:text-primary"
+              >
+                {locale === "fr"
+                  ? `${herbName ?? herbSlug} vs ${pair.partnerLabel}`
+                  : `${herbName ?? herbSlug} vs ${pair.partnerLabel}`}
+              </Link>
+            ))}
           </div>
         </section>
       )}

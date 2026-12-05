@@ -5,9 +5,15 @@ import { getLocale } from "@/lib/i18n/page-locale";
 import { buildAlternateUrls } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
-import type { Guide, GuideCopy } from "@/lib/guides/guides";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  publishedGuides,
+  type Guide,
+  type GuideCopy,
+} from "@/lib/guides/guides";
 import { SAFETY_GUIDES } from "@/lib/guides/safety-guides";
 import { CONDITION_GUIDES } from "@/lib/guides/condition-guides";
+import { HERB_SAFETY_GUIDES } from "@/lib/guides/herb-safety-guides";
 import { getReviewer } from "@/lib/data/reviewers";
 import { buttonVariants } from "@/components/ui/button-variants";
 
@@ -40,6 +46,7 @@ const COPY = {
     startHere: "Start here · Essential guide",
     safetySectionTitle: "Safety, evidence & labels",
     conditionSectionTitle: "Medications & special situations",
+    herbSectionTitle: "Drug classes, lactation & key herbs",
     reviewedTag: "Reviewed",
     readMore: "Read the guide",
     minRead: "min read",
@@ -60,6 +67,7 @@ const COPY = {
     startHere: "Commencer ici · Guide essentiel",
     safetySectionTitle: "Sécurité, preuves et étiquettes",
     conditionSectionTitle: "Médicaments et situations particulières",
+    herbSectionTitle: "Classes de médicaments, allaitement et plantes clés",
     reviewedTag: "Révisé",
     readMore: "Lire le guide",
     minRead: "min de lecture",
@@ -83,6 +91,9 @@ export async function generateMetadata(): Promise<Metadata> {
         fr: alternates.fr,
         "x-default": alternates["x-default"],
       },
+      types: {
+        "application/rss+xml": `${siteUrl()}${locale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
+      },
     },
     // A child page without its own openGraph inherits the root layout's, whose
     // url is the homepage. Restate it so shares point at the guides index.
@@ -91,6 +102,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description: c.metaDescription,
       url: alternates[locale],
       type: "website",
+      siteName: "HerbAlly",
+      locale: locale === "fr" ? "fr_FR" : "en_US",
+      alternateLocale: locale === "fr" ? ["en_US"] : ["fr_FR"],
       images: [
         {
           url: "/opengraph-image",
@@ -99,6 +113,12 @@ export async function generateMetadata(): Promise<Metadata> {
           alt: c.metaTitle,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: c.metaTitle,
+      description: c.metaDescription,
+      images: ["/twitter-image"],
     },
   };
 }
@@ -176,14 +196,51 @@ export default async function GuidesIndexPage() {
   );
   const featuredCopy = featured?.[locale];
   const featuredReviewer = featured ? getReviewer(featured.reviewedBy) : null;
+  const allPublishedGuides = publishedGuides();
+  const guidesUrl = `${base}${prefix}/guides`;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
       <BreadcrumbListSchema
         items={[
           { name: c.crumbs[0], url: `${base}${prefix}` },
-          { name: c.crumbs[1], url: `${base}${prefix}/guides` },
+          { name: c.crumbs[1], url: guidesUrl },
         ]}
+      />
+      <JsonLd
+        id="guides-collection-schema"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: c.metaTitle,
+          description: c.metaDescription,
+          url: guidesUrl,
+          inLanguage: locale,
+          isPartOf: { "@id": `${base}/#website` },
+          publisher: {
+            "@id": `${base}/#organization`,
+            "@type": "Organization",
+            name: "HerbAlly",
+            url: base,
+            logo: {
+              "@type": "ImageObject",
+              url: `${base}/icon-512.png`,
+              width: 512,
+              height: 512,
+            },
+          },
+          mainEntity: {
+            "@type": "ItemList",
+            name: c.metaTitle,
+            numberOfItems: allPublishedGuides.length,
+            itemListElement: allPublishedGuides.map((guide, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: guide[locale].title,
+              url: `${base}${prefix}/guides/${guide.slug}`,
+            })),
+          },
+        }}
       />
 
       <header className="max-w-3xl space-y-3">
@@ -281,6 +338,24 @@ export default async function GuidesIndexPage() {
         </div>
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {CONDITION_GUIDES.map((guide) => (
+            <GuideCard key={guide.slug} guide={guide} locale={locale} c={c} />
+          ))}
+        </ul>
+      </section>
+
+      {/* Drug classes, lactation & key herbs */}
+      <section aria-labelledby="herb-guides-heading" className="mt-12">
+        <div className="mb-5 flex items-center gap-3">
+          <h2
+            id="herb-guides-heading"
+            className="font-serif text-xl font-medium text-foreground sm:text-2xl"
+          >
+            {c.herbSectionTitle}
+          </h2>
+          <div className="rule flex-1" aria-hidden="true" />
+        </div>
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {HERB_SAFETY_GUIDES.map((guide) => (
             <GuideCard key={guide.slug} guide={guide} locale={locale} c={c} />
           ))}
         </ul>

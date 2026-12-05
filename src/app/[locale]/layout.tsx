@@ -71,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
     publisher: "HerbAlly",
     alternates: {
       types: {
-        "application/rss+xml": "/rss.xml",
+        "application/rss+xml": locale === "fr" ? "/rss-fr.xml" : "/rss.xml",
       },
     },
     // AdSense ownership verification. This is a meta tag, not the AdSense
@@ -100,6 +100,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app",
       locale: locale === "fr" ? "fr_FR" : "en_US",
+      alternateLocale: locale === "fr" ? ["en_US"] : ["fr_FR"],
       images: [
         {
           url: "/opengraph-image",

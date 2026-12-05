@@ -73,6 +73,7 @@ export async function buildPageMetadata({
     type: "website",
     siteName: "HerbAlly",
     locale: locale === "fr" ? "fr_FR" : "en_US",
+    alternateLocale: locale === "fr" ? ["en_US"] : ["fr_FR"],
     images: [
       {
         url: `${BASE_URL}/opengraph-image`,
@@ -98,7 +99,7 @@ export async function buildPageMetadata({
         "x-default": alternates["x-default"],
       },
       types: {
-        "application/rss+xml": `${BASE_URL}/rss.xml`,
+        "application/rss+xml": `${BASE_URL}${locale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
       },
     },
     openGraph: { ...sharedOpenGraph, ...openGraphOverrides },

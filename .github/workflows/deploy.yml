@@ -251,7 +251,7 @@ jobs:
           SQL
 
           # Re-run full public smoke post-00104
-          for path in "/" "/herbs" "/herbs/aloe-vera" "/calculator?herb=ginger" "/trust" "/embed.js" "/open-data/manifest.json" "/open-data/privacy-manifest.json" "/open-data/review-queue.json" "/open-data/v3-15-0.json"; do
+          for path in "/" "/herbs" "/herbs/aloe-vera" "/calculator?herb=ginger" "/trust" "/embed.js" "/rss-fr.xml" "/guides/herbs-and-statins-cholesterol-medications" "/open-data/manifest.json" "/open-data/privacy-manifest.json" "/open-data/review-queue.json" "/open-data/v3-15-0.json"; do
             code=$(curl -fsS -o /dev/null -w '%{http_code}' "https://herbally.app${path}")
             echo "post-contract ${path} -> ${code}"
             [ "$code" = "200" ]
@@ -283,13 +283,11 @@ jobs:
             echo "Cloudflare edge cache purged"
           fi
 
-          # Best-effort IndexNow notification for Bing/DuckDuckGo/ChatGPT Search
-          idx_key=$(tr -d '\r\n' < /srv/herbally/public/indexnow-key.txt 2>/dev/null || true)
-          if [ -n "$idx_key" ]; then
-            curl -fsS -X POST "https://api.indexnow.org/indexnow" \
-              -H "Content-Type: application/json; charset=utf-8" \
-              -d "{\"host\":\"herbally.app\",\"key\":\"${idx_key}\",\"keyLocation\":\"https://herbally.app/${idx_key}.txt\",\"urlList\":[\"https://herbally.app/\",\"https://herbally.app/llms.txt\",\"https://herbally.app/llms-full.txt\",\"https://herbally.app/herbs\",\"https://herbally.app/herbs/turmeric\",\"https://herbally.app/herbs/ginger\",\"https://herbally.app/herbs/abrus-precatorius\",\"https://herbally.app/compare/turmeric/vs/ginger\",\"https://herbally.app/medications\",\"https://herbally.app/medications/rivaroxaban\",\"https://herbally.app/medications/dabigatran\",\"https://herbally.app/medications/edoxaban\",\"https://herbally.app/herb-drug-interactions\",\"https://herbally.app/interactions/ginger/warfarin\",\"https://herbally.app/surgery-planner\",\"https://herbally.app/npn-checker\",\"https://herbally.app/calculator\",\"https://herbally.app/guides\",\"https://herbally.app/guides/how-the-dosage-calculator-works\",\"https://herbally.app/compare\",\"https://herbally.app/methodology\",\"https://herbally.app/privacy\",\"https://herbally.app/trust\",\"https://herbally.app/widgets\",\"https://herbally.app/clinical-review\",\"https://herbally.app/about\",\"https://herbally.app/sponsors\",\"https://herbally.app/fr\",\"https://herbally.app/fr/herbs/turmeric\",\"https://herbally.app/fr/medications\",\"https://herbally.app/fr/surgery-planner\",\"https://herbally.app/fr/guides\",\"https://herbally.app/fr/methodology\",\"https://herbally.app/fr/privacy\",\"https://herbally.app/fr/trust\",\"https://herbally.app/rss.xml\"]}" >/dev/null || true
-            echo "IndexNow pinged"
+          # IndexNow batch submission across all live indexable EN + FR sitemap URLs
+          if node /srv/herbally/scripts/submit-indexnow.mjs; then
+            echo "IndexNow sitemap batches submitted"
+          else
+            echo "::warning::IndexNow submission failed (non-blocking)"
           fi
 
       - name: Prune stale Docker images and build cache

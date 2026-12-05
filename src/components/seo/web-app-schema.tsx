@@ -10,7 +10,7 @@ interface WebApplicationSchemaProps {
 
 /**
  * Schema.org WebApplication JSON-LD for HerbAlly's free public tools
- * (NPN Decoder, Pre-Surgery Checklist, Adult Monograph Reference, Widgets).
+ * (Interaction Checker, NPN Decoder, Pre-Surgery Checklist, Adult Monograph Reference, Widgets).
  */
 export function WebApplicationSchema({
   name,
@@ -31,6 +31,7 @@ export function WebApplicationSchema({
     browserRequirements: "Requires JavaScript",
     isAccessibleForFree: true,
     inLanguage: ["en", "fr"],
+    isPartOf: { "@id": `${baseUrl}/#website` },
     featureList: [...featureList],
     offers: {
       "@type": "Offer",
@@ -38,9 +39,16 @@ export function WebApplicationSchema({
       priceCurrency: "CAD",
     },
     publisher: {
+      "@id": `${baseUrl}/#organization`,
       "@type": "Organization",
       name: "HerbAlly",
       url: baseUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${baseUrl}/icon-512.png`,
+        width: 512,
+        height: 512,
+      },
     },
   };
 

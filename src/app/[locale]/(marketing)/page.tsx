@@ -3,6 +3,9 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { buildPageMetadata } from "@/lib/i18n/metadata";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { WebApplicationSchema } from "@/components/seo/web-app-schema";
+import { siteUrl } from "@/lib/seo/site-url";
 import { InteractionChecker } from "./interaction-checker";
 import { HeroVisual } from "./hero-visual";
 import { HowItWorks } from "./how-it-works";
@@ -103,7 +106,24 @@ const POPULAR_HERBS = [
 export default async function HomePage() {
   const locale = await getLocale();
   const t = await getTranslations({ locale });
+  const tMeta = await getTranslations({ locale, namespace: "meta" });
   const fr = locale === "fr";
+  const baseUrl = siteUrl();
+  const pageUrl = fr ? `${baseUrl}/fr` : baseUrl;
+
+  const homeWebAppFeatures = fr
+    ? [
+        "Vérification rapide des interactions plantes–médicaments sur 3 122 fiches",
+        "Analyse cumulative de combinaisons multiples sur 145 médicaments et classes",
+        "Niveaux de preuve clinique (A, B, C, Trad, D) et statuts grossesse/allaitement",
+        "Synthèse imprimable sans création de compte",
+      ]
+    : [
+        "Instant herb–drug interaction lookup across 3,122 published monographs",
+        "Multi-herb and prescription stack screening across 145 drugs and classes",
+        "Clinical evidence grades (A, B, C, Trad, D) and pregnancy/lactation verdicts",
+        "Printable pharmacist consultation summary with no account required",
+      ];
 
   const safetyPrinciples = [
     {
@@ -150,6 +170,22 @@ export default async function HomePage() {
 
   return (
     <>
+      <WebPageSchema
+        title={tMeta("homeTitle")}
+        description={tMeta("appDescription")}
+        url={pageUrl}
+        inLanguage={fr ? "fr" : "en"}
+      />
+      <WebApplicationSchema
+        name={
+          fr
+            ? "HerbAlly — Vérificateur d'interactions plantes-médicaments"
+            : "HerbAlly — Herb-Drug Interaction Checker"
+        }
+        description={tMeta("appDescription")}
+        url={pageUrl}
+        featureList={homeWebAppFeatures}
+      />
       <Suspense fallback={null}>
         <WelcomeToast />
       </Suspense>
@@ -452,6 +488,205 @@ export default async function HomePage() {
         <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
           {t("home.explainerNote")}
         </p>
+
+        {/* Pillar SEO internal linking hub: 1-click authority flow into Guides, Comparisons, and Symptom hubs */}
+        <div className="mt-14">
+          <div className="mb-5 flex items-center gap-3">
+            <h3 className="font-serif text-xl font-medium text-foreground">
+              {fr
+                ? "Guides cliniques, comparaisons et symptômes"
+                : "Safety Guides, Herb Comparisons & Symptoms"}
+            </h3>
+            <div className="rule hidden flex-1 sm:block" aria-hidden="true" />
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="herbarium-card flex h-full flex-col justify-between p-5">
+              <div>
+                <h4 className="font-serif text-base font-medium text-foreground">
+                  {fr ? "Guides de sécurité" : "Safety Guides"}
+                </h4>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  <li>
+                    <Link
+                      href="/guides/herbs-and-blood-thinners"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Plantes et anticoagulants"
+                        : "Herbs & blood thinners"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/guides/st-johns-wort-and-medications"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Millepertuis et médicaments"
+                        : "St. John's wort & medications"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/guides/turmeric-curcumin-drug-interactions-safety"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Sécurité du curcuma & curcumine"
+                        : "Turmeric & curcumin safety"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/guides/ashwagandha-safety-thyroid-liver-interactions"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Ashwagandha : thyroïde & foie"
+                        : "Ashwagandha: thyroid & liver"}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <div className="mt-4 border-t border-border/60 pt-3">
+                <Link
+                  href="/guides"
+                  prefetch={false}
+                  className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                >
+                  {fr ? "Tous les 24 guides" : "Browse all 24 guides"}
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="herbarium-card flex h-full flex-col justify-between p-5">
+              <div>
+                <h4 className="font-serif text-base font-medium text-foreground">
+                  {fr ? "Comparaisons populaires" : "Herb Comparisons"}
+                </h4>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  <li>
+                    <Link
+                      href="/compare/turmeric/vs/ginger"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr ? "Curcuma vs Gingembre" : "Turmeric vs Ginger"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/compare/ashwagandha/vs/rhodiola"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Ashwagandha vs Rhodiole"
+                        : "Ashwagandha vs Rhodiola"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/compare/berberine/vs/cinnamon"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr ? "Berbérine vs Cannelle" : "Berberine vs Cinnamon"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/compare/lions-mane/vs/reishi"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Crinière de lion vs Reishi"
+                        : "Lion's Mane vs Reishi"}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <div className="mt-4 border-t border-border/60 pt-3">
+                <Link
+                  href="/compare"
+                  prefetch={false}
+                  className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                >
+                  {fr ? "Comparer deux plantes" : "Compare any 2 herbs"}
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="herbarium-card flex h-full flex-col justify-between p-5">
+              <div>
+                <h4 className="font-serif text-base font-medium text-foreground">
+                  {fr ? "Symptômes & préparation" : "Symptoms & Planners"}
+                </h4>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  <li>
+                    <Link
+                      href="/symptoms/sleep"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr ? "Plantes et sommeil" : "Herbs for sleep"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/symptoms/anxiety"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Plantes, stress et anxiété"
+                        : "Herbs for anxiety & stress"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/symptoms/inflammation"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Plantes et inflammation"
+                        : "Herbs for inflammation"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/surgery-planner"
+                      prefetch={false}
+                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {fr
+                        ? "Liste préopératoire (chirurgie)"
+                        : "Pre-surgery checklist"}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <div className="mt-4 border-t border-border/60 pt-3">
+                <Link
+                  href="/symptoms"
+                  prefetch={false}
+                  className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                >
+                  {fr ? "Tous les symptômes" : "Browse all symptom hubs"}
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Editorial: what the checker does and does not do. Server-rendered prose

@@ -44,6 +44,9 @@ import {
   getCompareFaqItems,
 } from "@/lib/compare/compare-copy";
 import { ComparePairActions } from "@/components/compare/compare-pair-actions";
+import { POPULAR_COMPARISONS } from "@/lib/data/popular-comparisons";
+
+export { POPULAR_COMPARISONS };
 
 // ISR. The locale is a root param now, so on-demand generation is safe and
 // comparisons outside the prerendered set still render (not 500). Three days
@@ -51,88 +54,6 @@ import { ComparePairActions } from "@/components/compare/compare-pair-actions";
 // plus a database read, and comparison data changes only when herbs are edited
 // (admin edits revalidate this path on demand).
 export const revalidate = 259200;
-
-/**
- * Canonical list of popular comparisons. Exported so the sitemap derives its
- * compare URLs from the SAME source of truth as generateStaticParams.
- *
- * Extended Sep 2026 from Search Console converting queries — these /compare/
- * pages already get clicks at 5-10% CTR vs 0.4% site average:
- * st-johns-wort/vs/nettle, dulse/vs/irish-moss, milk-thistle/vs/psyllium,
- * garlic/vs/hawthorn, peppermint/vs/fennel, hops/vs/valerian, etc.
- */
-export const POPULAR_COMPARISONS = [
-  { slug1: "turmeric", slug2: "ginger" },
-  { slug1: "ashwagandha", slug2: "rhodiola" },
-  { slug1: "chamomile", slug2: "valerian" },
-  { slug1: "garlic", slug2: "ginger" },
-  { slug1: "echinacea", slug2: "elderberry" },
-  { slug1: "ginkgo-biloba", slug2: "ginseng" },
-  { slug1: "lavender", slug2: "chamomile" },
-  { slug1: "turmeric", slug2: "ashwagandha" },
-  { slug1: "st-johns-wort", slug2: "kava" },
-  { slug1: "milk-thistle", slug2: "dandelion" },
-  { slug1: "st-johns-wort", slug2: "nettle" },
-  { slug1: "dulse", slug2: "irish-moss" },
-  { slug1: "milk-thistle", slug2: "psyllium" },
-  { slug1: "garlic", slug2: "hawthorn" },
-  { slug1: "peppermint", slug2: "fennel" },
-  { slug1: "hops", slug2: "valerian" },
-  { slug1: "kemangi-indo", slug2: "thai-basil" },
-  { slug1: "vervain", slug2: "valerian" },
-  { slug1: "olive-leaf", slug2: "omega3-cardiovasc" },
-  { slug1: "turmeric", slug2: "omega3-cardiovasc" },
-  { slug1: "selfheal-herb", slug2: "salvia-pratensis" },
-  { slug1: "kelp", slug2: "ascophyllum-nodosum" },
-  { slug1: "lions-mane", slug2: "reishi" },
-  { slug1: "lions-mane", slug2: "bacopa" },
-  { slug1: "reishi", slug2: "cordyceps" },
-  { slug1: "ashwagandha", slug2: "holy-basil" },
-  { slug1: "ashwagandha", slug2: "maca" },
-  { slug1: "ashwagandha", slug2: "lions-mane" },
-  { slug1: "rhodiola", slug2: "ginseng" },
-  { slug1: "ginseng", slug2: "american-ginseng" },
-  { slug1: "ginkgo-biloba", slug2: "bacopa" },
-  { slug1: "gotu-kola", slug2: "bacopa" },
-  { slug1: "boswellia", slug2: "turmeric" },
-  { slug1: "boswellia", slug2: "devils-claw" },
-  { slug1: "curcumin", slug2: "turmeric" },
-  { slug1: "passionflower", slug2: "valerian" },
-  { slug1: "lemon-balm", slug2: "chamomile" },
-  { slug1: "lemon-balm", slug2: "valerian" },
-  { slug1: "kava", slug2: "valerian" },
-  { slug1: "saffron", slug2: "st-johns-wort" },
-  { slug1: "berberine", slug2: "cinnamon" },
-  { slug1: "berberine", slug2: "fenugreek" },
-  { slug1: "gymnema", slug2: "cinnamon" },
-  { slug1: "milk-thistle", slug2: "artichoke" },
-  { slug1: "schisandra", slug2: "milk-thistle" },
-  { slug1: "astragalus", slug2: "echinacea" },
-  { slug1: "andrographis", slug2: "echinacea" },
-  { slug1: "elderberry", slug2: "astragalus" },
-  { slug1: "black-cohosh", slug2: "red-clover" },
-  { slug1: "slippery-elm", slug2: "marshmallow-root" },
-  { slug1: "ashwagandha", slug2: "valerian" },
-  { slug1: "ashwagandha", slug2: "st-johns-wort" },
-  { slug1: "ashwagandha", slug2: "kava" },
-  { slug1: "chamomile", slug2: "peppermint" },
-  { slug1: "ginger", slug2: "peppermint" },
-  { slug1: "garlic", slug2: "turmeric" },
-  { slug1: "green-tea", slug2: "turmeric" },
-  { slug1: "milk-thistle", slug2: "turmeric" },
-  { slug1: "ginkgo-biloba", slug2: "lions-mane" },
-  { slug1: "ginkgo-biloba", slug2: "ashwagandha" },
-  { slug1: "rhodiola", slug2: "lions-mane" },
-  { slug1: "holy-basil", slug2: "chamomile" },
-  { slug1: "echinacea", slug2: "garlic" },
-  { slug1: "cranberry", slug2: "dandelion" },
-  { slug1: "saw-palmetto", slug2: "nettle" },
-  { slug1: "licorice-root", slug2: "ginger" },
-  { slug1: "feverfew", slug2: "ginger" },
-  { slug1: "passionflower", slug2: "chamomile" },
-  { slug1: "lemon-balm", slug2: "passionflower" },
-  { slug1: "black-cohosh", slug2: "ashwagandha" },
-] as const;
 
 /**
  * How many comparisons to pre-render at build time.
@@ -228,12 +149,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         fr: `${baseUrl}/fr/compare/${slug1}/vs/${slug2}`,
         "x-default": `${baseUrl}/compare/${slug1}/vs/${slug2}`,
       },
+      types: {
+        "application/rss+xml": `${baseUrl}${metaLocale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
+      },
     },
     openGraph: {
       title,
       description,
       url,
       type: "article",
+      siteName: "HerbAlly",
+      locale: metaLocale === "fr" ? "fr_FR" : "en_US",
+      alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_FR"],
       images: [
         {
           url: "/opengraph-image",

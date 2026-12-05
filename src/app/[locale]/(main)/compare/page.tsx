@@ -4,6 +4,7 @@ import { ArrowLeft, Leaf } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { JsonLd } from "@/components/seo/json-ld";
 import { CompareBuilderClient } from "@/components/compare/compare-builder-client";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
@@ -87,12 +88,18 @@ export async function generateMetadata(): Promise<Metadata> {
         fr: `${baseUrl}/fr${path}`,
         "x-default": `${baseUrl}${path}`,
       },
+      types: {
+        "application/rss+xml": `${baseUrl}${fr ? "/rss-fr.xml" : "/rss.xml"}`,
+      },
     },
     openGraph: {
       title,
       description,
       url: fr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`,
       type: "website",
+      siteName: "HerbAlly",
+      locale: fr ? "fr_FR" : "en_US",
+      alternateLocale: fr ? ["en_US"] : ["fr_FR"],
       // A child openGraph object replaces the root one wholesale, so the
       // inherited 1200×630 card has to be restated here or the hub ships an
       // og:title with no og:image.
@@ -144,6 +151,21 @@ export default async function CompareHubPage() {
         title={heading}
         description={intro}
         url={fr ? `${baseUrl}/fr/compare` : `${baseUrl}/compare`}
+      />
+      <JsonLd
+        id="compare-itemlist-schema"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: heading,
+          numberOfItems: pairs.length,
+          itemListElement: pairs.map((pair, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: `${pair.name1} vs ${pair.name2}`,
+            url: `${baseUrl}${fr ? "/fr" : ""}/compare/${pair.slug1}/vs/${pair.slug2}`,
+          })),
+        }}
       />
       <BreadcrumbListSchema
         items={[

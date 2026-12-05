@@ -156,6 +156,7 @@ export function HerbSchema({
         : "Poisonous botanical quarantined from herbal medicine use. Contains lethal toxins; do not ingest or use."
       : (herb.description ?? undefined),
     url: url ?? `${siteUrl()}/herbs/${herb.slug}`,
+    isPartOf: { "@id": `${siteUrl()}/#website` },
     ...(resolvedDateModified && { dateModified: resolvedDateModified }),
     ...(citationUrls && citationUrls.length > 0 && { citation: citationUrls }),
     mainEntity: {
@@ -205,9 +206,16 @@ export function HerbSchema({
       };
     })(),
     publisher: {
+      "@id": `${siteUrl()}/#organization`,
       "@type": "Organization",
       name: "HerbAlly",
       url: siteUrl(),
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl()}/icon-512.png`,
+        width: 512,
+        height: 512,
+      },
     },
     // Emit reviewedBy ONLY when the record is clinically reviewed by a verified
     // clinical reviewer (never attribute editorial compilation as clinical review).
@@ -235,6 +243,7 @@ export function HerbSchema({
     // single strongest honest trust signal the page can carry; "HerbAlly
     // Editorial Team" told a rater nothing.
     author: {
+      "@id": `${siteUrl()}/#editor-yasser-bheekun`,
       "@type": "Person",
       name: "Yasser Bheekun",
       jobTitle: "Medical Laboratory Technologist",
