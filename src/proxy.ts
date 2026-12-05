@@ -96,6 +96,7 @@ const LOCALE_EXCLUDED_PATHS = [
   "/llms-full.txt",
   "/open-data/",
   "/rss.xml",
+  "/rss-fr.xml",
   "/sitemap.xml",
   "/manifest",
   "/opengraph-image",

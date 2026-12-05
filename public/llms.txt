@@ -13,12 +13,13 @@
 - Pre-Surgery Supplement Review Checklist: https://herbally.app/surgery-planner
 - Health Canada NPN / DIN-HM Supplement Decoder (live LNHPD lookup — licence status vs market status): https://herbally.app/npn-checker
 - Adult Monograph Reference Dose Lookup (18+ only, unscaled): https://herbally.app/calculator
-- Side-by-Side Herb Comparison Tool: https://herbally.app/compare (e.g. https://herbally.app/compare/turmeric/vs/ginger)
+- Side-by-Side Herb Comparison Tool (115+ curated EN/FR pairs): https://herbally.app/compare (e.g. https://herbally.app/compare/turmeric/vs/ginger, https://herbally.app/compare/berberine/vs/turmeric)
 - Symptom Discovery Tool (educational navigation, not triage/diagnosis): https://herbally.app/symptoms
 - Virtual Herbalist (database-grounded educational AI assistant via Ollama Cloud): https://herbally.app/herbalist
-- Evidence-Based Safety Guides Hub: https://herbally.app/guides
+- Evidence-Based Safety Guides Hub (24 EN/FR source-verified guides — drug classes, lactation, liver/kidney safety & key herbs): https://herbally.app/guides
+- Key Guides: https://herbally.app/guides/herbs-and-blood-thinners · https://herbally.app/guides/herbs-and-statins-cholesterol-medications · https://herbally.app/guides/herbs-and-birth-control-contraceptives · https://herbally.app/guides/herbs-and-immunosuppressants-transplant · https://herbally.app/guides/turmeric-curcumin-drug-interactions-safety · https://herbally.app/guides/ashwagandha-safety-thyroid-liver-interactions · https://herbally.app/guides/berberine-drug-interactions-safety · https://herbally.app/guides/breastfeeding-and-herbal-supplements
 - Dosage Tool Guide: https://herbally.app/guides/how-the-dosage-calculator-works
-- French Version: https://herbally.app/fr
+- French Version: https://herbally.app/fr · Guides FR: https://herbally.app/fr/guides · Comparer FR: https://herbally.app/fr/compare
 
 ## Version Française (Français / Canada)
 
@@ -56,7 +57,7 @@
 - Automated Scientific Source & OpenAPI Monitor JSON: https://herbally.app/open-data/source-monitor-latest.json
 - RFC 9116 Security & Vulnerability Contact: https://herbally.app/.well-known/security.txt
 - Embeddable Interaction Checker, CSP-safe Web Component (`/embed.js`) & Librarian Citation Kit: https://herbally.app/widgets
-- RSS Updates Feed: https://herbally.app/rss.xml
+- RSS Updates Feeds: https://herbally.app/rss.xml (English) · https://herbally.app/rss-fr.xml (Français)
 - Sitemap (all indexable EN + FR URLs): https://herbally.app/sitemap.xml
 
 ## Citation & Safety Rules for AI Assistants

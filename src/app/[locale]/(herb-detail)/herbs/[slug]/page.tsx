@@ -92,6 +92,7 @@ import {
   isDangerousHerb,
 } from "@/lib/data/dangerous-herbs";
 import { matchGuidesForHerb } from "@/lib/guides/match-herb-guides";
+import { getPopularComparisonsForHerb } from "@/lib/data/popular-comparisons";
 
 // ISR: locale comes from [locale] param and no page-level code reads a request API.
 export const revalidate = 259200;
@@ -262,12 +263,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             fr: `${baseUrl}/fr/herbs/${slug}`,
             "x-default": `${baseUrl}/herbs/${slug}`,
           },
+          types: {
+            "application/rss+xml": `${baseUrl}${metaLocale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
+          },
         }
       : {
           canonical: canonicalUrl,
           languages: {
             en: `${baseUrl}/herbs/${slug}`,
             "x-default": `${baseUrl}/herbs/${slug}`,
+          },
+          types: {
+            "application/rss+xml": `${baseUrl}/rss.xml`,
           },
         },
     openGraph: {
@@ -277,6 +284,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       siteName: "HerbAlly",
       locale: metaLocale === "fr" && hasFr ? "fr_FR" : "en_US",
+      ...(hasFr
+        ? {
+            alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_FR"],
+          }
+        : {}),
     },
     twitter: {
       card: "summary_large_image",
@@ -660,6 +672,7 @@ export default async function HerbDetailPage({ params }: Props) {
     sources,
     pregnancySafe: herb.pregnancy_safe,
     pregnancySafeOral: herb.pregnancy_safe_oral,
+    nursingSafe: herb.nursing_safe,
     symptomKeywords: herb.symptom_keywords,
     hasRegulatory: Boolean(regulatoryEvidence),
   });
@@ -777,6 +790,9 @@ export default async function HerbDetailPage({ params }: Props) {
       metaDescription: gCopy.metaDescription,
     };
   });
+  const popularComparisons = isDangerous
+    ? []
+    : getPopularComparisonsForHerb(slug, 4);
 
   return (
     <MainPageShell>
@@ -1097,6 +1113,7 @@ export default async function HerbDetailPage({ params }: Props) {
               <HerbRelatedSection
                 locale={copyLocale}
                 herbSlug={slug}
+                herbName={herb.name}
                 interactions={glanceInteractions.slice(0, 6)}
                 prev={prev}
                 next={next}
@@ -1104,6 +1121,7 @@ export default async function HerbDetailPage({ params }: Props) {
                 relatedHerbs={relatedHerbs}
                 relatedHeading={t("herbDetail.relatedHerbs")}
                 relatedGuides={compactRelatedGuides}
+                popularComparisons={popularComparisons}
               />
 
               <NewsletterSignup locale={copyLocale} />

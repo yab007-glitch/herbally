@@ -14,8 +14,13 @@ export type { Guide, GuideCopy, GuideSection, GuideStatus } from "./types";
 import type { Guide } from "./types";
 import { SAFETY_GUIDES } from "./safety-guides";
 import { CONDITION_GUIDES } from "./condition-guides";
+import { HERB_SAFETY_GUIDES } from "./herb-safety-guides";
 
-export const GUIDES: Guide[] = [...SAFETY_GUIDES, ...CONDITION_GUIDES];
+export const GUIDES: Guide[] = [
+  ...SAFETY_GUIDES,
+  ...CONDITION_GUIDES,
+  ...HERB_SAFETY_GUIDES,
+];
 
 export function listGuides(): Guide[] {
   return GUIDES;

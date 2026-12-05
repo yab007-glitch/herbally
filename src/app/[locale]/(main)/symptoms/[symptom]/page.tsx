@@ -162,6 +162,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         fr: `${baseUrl}/fr/symptoms/${symptom}`,
         "x-default": `${baseUrl}/symptoms/${symptom}`,
       },
+      types: {
+        "application/rss+xml": `${baseUrl}${metaLocale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
+      },
     },
     openGraph: {
       title,
@@ -170,6 +173,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         metaLocale === "fr"
           ? `${baseUrl}/fr/symptoms/${symptom}`
           : `${baseUrl}/symptoms/${symptom}`,
+      siteName: "HerbAlly",
+      locale: metaLocale === "fr" ? "fr_FR" : "en_US",
+      alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_FR"],
       // A child openGraph object replaces the root one wholesale, so the
       // inherited 1200×630 card has to be restated here or the page ships
       // twitter:card=summary_large_image with no image.

@@ -6,7 +6,7 @@ import { addLocalePrefix } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
-import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { GuideArticleSchema } from "@/components/seo/guide-article-schema";
 import { listGuides, getGuide } from "@/lib/guides/guides";
 import { getReviewer } from "@/lib/data/reviewers";
 
@@ -76,6 +76,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         fr: `${base}/fr/guides/${guide.slug}`,
         "x-default": `${base}/guides/${guide.slug}`,
       },
+      types: {
+        "application/rss+xml": `${base}${locale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
+      },
     },
     // Otherwise the share card inherited the homepage og:url.
     openGraph: {
@@ -83,6 +86,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: c.metaDescription,
       url: `${base}${path}`,
       type: "article",
+      siteName: "HerbAlly",
+      locale: locale === "fr" ? "fr_FR" : "en_US",
+      alternateLocale: locale === "fr" ? ["en_US"] : ["fr_FR"],
       images: [
         {
           url: "/opengraph-image",
@@ -91,6 +97,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           alt: c.metaTitle,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: c.metaTitle,
+      description: c.metaDescription,
+      images: ["/twitter-image"],
     },
     // A draft must never be indexed: nothing here has been reviewed.
     ...(guide.status === "draft"
@@ -122,16 +134,19 @@ export default async function GuidePage({ params }: Props) {
     <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <BreadcrumbListSchema
         items={[
-          { name: locale === "fr" ? "Accueil" : "Home", url: "/" },
+          { name: "Home", url: "/" },
           { name: "Guides", url: "/guides" },
           { name: c.title, url },
         ]}
       />
-      <WebPageSchema
-        title={c.title}
+      <GuideArticleSchema
+        headline={c.title}
         description={c.metaDescription}
         url={url}
+        locale={locale}
+        datePublished={guide.reviewedOn ?? guide.updated}
         dateModified={guide.updated}
+        citationUrls={c.sources.map((s) => s.url)}
       />
 
       <Link
@@ -231,7 +246,7 @@ export default async function GuidePage({ params }: Props) {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="inline-block rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+                className="inline-flex min-h-11 max-w-full items-center rounded-full border border-border px-3.5 py-2 text-sm whitespace-normal leading-snug text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
               >
                 {locale === "fr" ? link.fr : link.en}
               </Link>

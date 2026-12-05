@@ -4,44 +4,88 @@ import { getTranslations } from "next-intl/server";
 
 export async function OrganizationSchema({ locale }: { locale: Locale }) {
   const base = siteUrl();
-  // The site `url` and the publisher logo identify the site entity rather
-  // than a page, so they stay at the root on every locale.
+  const prefix = locale === "fr" ? "/fr" : "";
   const searchPath = locale === "fr" ? "/fr/herbs" : "/herbs";
-  // This block is emitted on every page, French ones included. It carried a
-  // hardcoded English description that also quoted "2,700+ herbs" — two
-  // deploys out of date and the only English sentence left on a /fr page's
-  // structured data (live QA finding).
   const t = await getTranslations({ locale, namespace: "seo" });
+
+  const organizationId = `${base}/#organization`;
+  const websiteId = `${base}/#website`;
+  const logoId = `${base}/#logo`;
+  const editorId = `${base}/#editor-yasser-bheekun`;
+
   const schema = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "HerbAlly",
-    alternateName: "Herb Ally",
-    url: base,
-    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
-    description: t("orgDesc"),
-    publisher: {
-      "@type": "Organization",
-      name: "HerbAlly",
-      url: base,
-      logo: {
-        "@type": "ImageObject",
-        url: `${base}/icon.svg`,
-        width: 512,
-        height: 512,
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": organizationId,
+        name: "HerbAlly",
+        alternateName: "Herb Ally",
+        url: base,
+        logo: {
+          "@type": "ImageObject",
+          "@id": logoId,
+          url: `${base}/icon-512.png`,
+          contentUrl: `${base}/icon-512.png`,
+          width: 512,
+          height: 512,
+          caption: "HerbAlly",
+        },
+        image: { "@id": logoId },
+        founder: { "@id": editorId },
+        publishingPrinciples: `${base}${prefix}/editorial-policy`,
+        correctionsPolicy: `${base}${prefix}/clinical-review`,
+        ethicsPolicy: `${base}${prefix}/sponsors`,
+        contactPoint: {
+          "@type": "ContactPoint",
+          email: "info@herbally.app",
+          contactType: "editorial and corrections",
+          availableLanguage: ["en", "fr"],
+        },
+        sameAs: [
+          "https://www.facebook.com/herballyapp",
+          "https://www.linkedin.com/company/herbally-app",
+          "https://github.com/yab007-glitch/herbally",
+        ],
       },
-    },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${base}${searchPath}?q={search_term_string}`,
+      {
+        "@type": "Person",
+        "@id": editorId,
+        name: "Yasser Bheekun",
+        jobTitle: "Medical Laboratory Technologist",
+        url: `${base}${prefix}/editorial-policy`,
+        worksFor: { "@id": organizationId },
+        hasCredential: [
+          {
+            "@type": "EducationalOccupationalCredential",
+            credentialCategory: "certification",
+            name: "OPTMQ — Ordre professionnel des technologistes médicaux du Québec",
+          },
+          {
+            "@type": "EducationalOccupationalCredential",
+            credentialCategory: "certification",
+            name: "CSMLS — Canadian Society for Medical Laboratory Science",
+          },
+        ],
       },
-      "query-input": "required name=search_term_string",
-    },
-    sameAs: [
-      "https://www.facebook.com/herballyapp",
-      "https://www.linkedin.com/company/herbally-app",
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        name: "HerbAlly",
+        alternateName: "Herb Ally",
+        url: base,
+        inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+        description: t("orgDesc"),
+        publisher: { "@id": organizationId },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${base}${searchPath}?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
     ],
   };
 

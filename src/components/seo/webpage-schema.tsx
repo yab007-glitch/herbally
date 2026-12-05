@@ -5,6 +5,7 @@ interface WebPageSchemaProps {
   description: string;
   url: string;
   type?: string;
+  inLanguage?: string;
   datePublished?: string;
   dateModified?: string;
   author?: string;
@@ -16,24 +17,33 @@ export function WebPageSchema({
   description,
   url,
   type = "WebPage",
+  inLanguage,
   datePublished,
   dateModified,
   author,
   breadcrumbs,
 }: WebPageSchemaProps) {
+  const base = siteUrl();
+  const resolvedLanguage = inLanguage ?? (url.includes("/fr") ? "fr" : "en");
+
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": type,
     name: title,
     description,
     url,
+    inLanguage: resolvedLanguage,
+    isPartOf: { "@id": `${base}/#website` },
     publisher: {
+      "@id": `${base}/#organization`,
       "@type": "Organization",
       name: "HerbAlly",
-      url: siteUrl(),
+      url: base,
       logo: {
         "@type": "ImageObject",
-        url: `${siteUrl()}/icon.svg`,
+        url: `${base}/icon-512.png`,
+        width: 512,
+        height: 512,
       },
     },
   };
