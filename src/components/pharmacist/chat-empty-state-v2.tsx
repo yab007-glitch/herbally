@@ -62,7 +62,7 @@ export function ChatEmptyStateV2({ onSendMessage }: ChatEmptyStateV2Props) {
             onClick={() =>
               onSendMessage(t(`herbalistPage.greeting.${key}Prompt`))
             }
-            className="glass-pill min-h-10 rounded-full px-4 py-2 text-xs font-medium text-foreground hover:text-primary"
+            className="glass-pill h-auto min-h-11 max-w-full shrink whitespace-normal rounded-full px-4 py-2 text-left text-xs font-medium leading-snug text-foreground hover:text-primary"
           >
             {t(`herbalistPage.greeting.${key}`)}
           </Button>

@@ -156,7 +156,7 @@ export default async function HomePage() {
 
       {/* Atmospheric botanical hero band */}
       <div className="botanical-hero-wash border-b border-border/50">
-        <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 pt-8 pb-10 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-14 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14 lg:pt-16 lg:pb-16">
+        <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 px-4 pt-8 pb-10 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-14 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14 lg:pt-16 lg:pb-16">
           <div className="min-w-0 text-center lg:pt-2 lg:text-left">
             {/* Server-rendered hero — this is the LCP element.
                 No logo mark here: the header already carries it, and a second

@@ -85,7 +85,10 @@ export default async function DonatePage({
         {params.success === "true" && (
           <Card className="border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/20">
             <CardContent className="flex items-center gap-4 py-6">
-              <CheckCircle className="size-8 text-emerald-600" />
+              <CheckCircle
+                className="size-8 shrink-0 text-emerald-600"
+                aria-hidden="true"
+              />
               <div>
                 <h2 className="text-lg font-semibold text-emerald-900 dark:text-emerald-100">
                   {t("donateContent.thankYou")}
@@ -101,7 +104,10 @@ export default async function DonatePage({
         {params.canceled === "true" && (
           <Card className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20">
             <CardContent className="flex items-center gap-4 py-6">
-              <XCircle className="size-8 text-amber-600" />
+              <XCircle
+                className="size-8 shrink-0 text-amber-600"
+                aria-hidden="true"
+              />
               <div>
                 <h2 className="text-lg font-semibold text-amber-900 dark:text-amber-100">
                   {t("donateContent.canceled")}
