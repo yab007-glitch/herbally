@@ -284,7 +284,12 @@ jobs:
           fi
 
           # IndexNow batch submission across all live indexable EN + FR sitemap URLs
-          if node /srv/herbally/scripts/submit-indexnow.mjs; then
+          if command -v node >/dev/null 2>&1; then
+            INDEXNOW_CMD=(node /srv/herbally/scripts/submit-indexnow.mjs)
+          else
+            INDEXNOW_CMD=(docker run --rm --network host -v /srv/herbally:/work:ro -w /work node:22-alpine node scripts/submit-indexnow.mjs)
+          fi
+          if "${INDEXNOW_CMD[@]}"; then
             echo "IndexNow sitemap batches submitted"
           else
             echo "::warning::IndexNow submission failed (non-blocking)"
