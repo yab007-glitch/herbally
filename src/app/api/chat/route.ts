@@ -417,7 +417,7 @@ export async function POST(request: NextRequest) {
           // "system" is intentionally excluded — clients must not be able to
           // inject or override the system prompt. The server owns it.
           role: z.enum(["user", "assistant"]),
-          content: z.string().min(1).max(8000),
+          content: z.string().trim().min(1).max(8000),
         })
       )
       .min(1)
@@ -521,7 +521,9 @@ export async function POST(request: NextRequest) {
       "chat_context_fetch"
     );
   } catch (err) {
-    logger.error("api_chat_context_fetch_failed", { error: err });
+    logger.error("api_chat_context_fetch_failed", {
+      error: err instanceof Error ? err.message : String(err),
+    });
   }
 
   // ── Build system prompt with verified data ────────────────────────

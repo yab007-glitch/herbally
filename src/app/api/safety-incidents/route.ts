@@ -4,6 +4,7 @@ import { getAnonClient } from "@/lib/supabase/anonymous";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 import { logger } from "@/lib/utils/logger";
 import {
   buildIncidentSubmission,
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
   if (!rl.success) {
     return NextResponse.json(
       { corrections: [], available: false },
-      { status: 429, headers: NO_STORE }
+      { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } }
     );
   }
 
@@ -76,6 +77,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
+
   const ip = getClientIP(request);
   const rl = await rateLimit(rateLimitKey("safety-incidents", ip), 10, 60_000);
   if (!rl.success) {
@@ -84,7 +88,7 @@ export async function POST(request: NextRequest) {
         accepted: false,
         error: "Too many submissions. Please try again later.",
       },
-      { status: 429, headers: NO_STORE }
+      { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } }
     );
   }
 

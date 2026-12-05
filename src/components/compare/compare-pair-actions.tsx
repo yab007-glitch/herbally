@@ -115,7 +115,11 @@ export function ComparePairActions({
       </Link>
 
       <Link
-        href={`/compare?herb=${herbA.slug}&name=${encodeURIComponent(herbA.name)}`}
+        href={
+          herbA.isDangerous
+            ? "/compare"
+            : `/compare?herb=${herbA.slug}&name=${encodeURIComponent(herbA.name)}`
+        }
         rel="nofollow"
         className={pillCls}
       >

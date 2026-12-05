@@ -25,9 +25,10 @@ import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  EvidenceGrade,
+  EvidenceGradeBadge,
   type EvidenceLevel,
 } from "@/components/herbs/evidence-grade";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { cn } from "@/lib/utils";
 
 export interface ComparePairSummary {
@@ -40,6 +41,7 @@ export interface ComparePairSummary {
 interface HerbOption {
   slug: string;
   name: string;
+  nameFr?: string;
   scientific_name?: string;
   evidence_level?: EvidenceLevel | null;
   isDangerous?: boolean;
@@ -50,20 +52,60 @@ const COMPARE_PRESETS: ReadonlyArray<{
   b: HerbOption;
 }> = [
   {
-    a: { slug: "turmeric", name: "Turmeric", evidence_level: "A" },
-    b: { slug: "ginger", name: "Ginger", evidence_level: "A" },
+    a: {
+      slug: "turmeric",
+      name: "Turmeric",
+      nameFr: "Curcuma",
+      evidence_level: "A",
+    },
+    b: {
+      slug: "ginger",
+      name: "Ginger",
+      nameFr: "Gingembre",
+      evidence_level: "A",
+    },
   },
   {
-    a: { slug: "ashwagandha", name: "Ashwagandha", evidence_level: "A" },
-    b: { slug: "rhodiola", name: "Rhodiola", evidence_level: "B" },
+    a: {
+      slug: "ashwagandha",
+      name: "Ashwagandha",
+      nameFr: "Ashwagandha",
+      evidence_level: "A",
+    },
+    b: {
+      slug: "rhodiola",
+      name: "Rhodiola",
+      nameFr: "Rhodiole",
+      evidence_level: "B",
+    },
   },
   {
-    a: { slug: "chamomile", name: "Chamomile", evidence_level: "B" },
-    b: { slug: "valerian", name: "Valerian", evidence_level: "B" },
+    a: {
+      slug: "chamomile",
+      name: "Chamomile",
+      nameFr: "Camomille",
+      evidence_level: "B",
+    },
+    b: {
+      slug: "valerian",
+      name: "Valerian",
+      nameFr: "Valériane",
+      evidence_level: "B",
+    },
   },
   {
-    a: { slug: "lions-mane", name: "Lion's Mane", evidence_level: "B" },
-    b: { slug: "reishi", name: "Reishi", evidence_level: "B" },
+    a: {
+      slug: "lions-mane",
+      name: "Lion's Mane",
+      nameFr: "Crinière de lion",
+      evidence_level: "B",
+    },
+    b: {
+      slug: "reishi",
+      name: "Reishi",
+      nameFr: "Reishi",
+      evidence_level: "B",
+    },
   },
 ];
 
@@ -124,7 +166,7 @@ function HerbSlotPicker({
       setLoading(true);
       try {
         const res = await fetch(
-          `/api/herbs/search?q=${encodeURIComponent(trimmed)}&limit=7`,
+          `/api/herbs/search?q=${encodeURIComponent(trimmed)}&limit=7&locale=${fr ? "fr" : "en"}`,
           { signal: controller.signal }
         );
         if (!res.ok) {
@@ -151,7 +193,7 @@ function HerbSlotPicker({
       window.clearTimeout(timer);
       abortRef.current?.abort();
     };
-  }, [open, query]);
+  }, [open, query, fr]);
 
   const pickOption = (opt: HerbOption) => {
     onSelect(opt);
@@ -243,39 +285,48 @@ function HerbSlotPicker({
               {fr ? "Aucune plante trouvée." : "No matching herb found."}
             </p>
           ) : (
-            options.map((opt, idx) => (
-              <button
-                key={opt.slug}
-                type="button"
-                role="option"
-                aria-selected={idx === activeIdx}
-                onMouseEnter={() => setActiveIdx(idx)}
-                onClick={() => pickOption(opt)}
-                className={cn(
-                  "flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors",
-                  idx === activeIdx
-                    ? "bg-primary/12 text-foreground"
-                    : "hover:bg-accent/60"
-                )}
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{opt.name}</p>
-                  {opt.scientific_name && (
-                    <p className="truncate text-xs italic text-muted-foreground">
-                      {opt.scientific_name}
-                    </p>
+            options.map((opt, idx) => {
+              const blocked = Boolean(
+                opt.isDangerous || isDangerousHerb(opt.slug)
+              );
+              return (
+                <button
+                  key={opt.slug}
+                  type="button"
+                  role="option"
+                  disabled={blocked}
+                  aria-selected={idx === activeIdx}
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onClick={() => {
+                    if (blocked) return;
+                    pickOption(opt);
+                  }}
+                  className={cn(
+                    "flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-65",
+                    idx === activeIdx
+                      ? "bg-primary/12 text-foreground"
+                      : "hover:bg-accent/60"
                   )}
-                </div>
-                {opt.isDangerous ? (
-                  <AlertTriangle
-                    className="size-4 shrink-0 text-destructive"
-                    aria-label={fr ? "Plante toxique" : "Toxic botanical"}
-                  />
-                ) : opt.evidence_level ? (
-                  <EvidenceGrade level={opt.evidence_level} />
-                ) : null}
-              </button>
-            ))
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{opt.name}</p>
+                    {opt.scientific_name && (
+                      <p className="truncate text-xs italic text-muted-foreground">
+                        {opt.scientific_name}
+                      </p>
+                    )}
+                  </div>
+                  {blocked ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-destructive/35 bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
+                      <AlertTriangle className="size-3" aria-hidden="true" />
+                      <span>{fr ? "Quarantaine" : "Quarantined"}</span>
+                    </span>
+                  ) : opt.evidence_level ? (
+                    <EvidenceGradeBadge level={opt.evidence_level} />
+                  ) : null}
+                </button>
+              );
+            })
           )}
         </div>
       )}
@@ -313,19 +364,23 @@ export function CompareBuilderClient({
   const [herbB, setHerbB] = useState<HerbOption | null>(null);
   const [pairFilter, setPairFilter] = useState("");
   const herbBInputRef = useRef<HTMLInputElement | null>(null);
+  const hasPrefilledRef = useRef(false);
 
-  const handleUrlPrefill = useCallback(
-    (slug: string, name: string) => {
-      setHerbA((prev) => prev ?? { slug, name });
-      if (!herbB) {
-        window.setTimeout(() => herbBInputRef.current?.focus(), 60);
-      }
-    },
-    [herbB]
-  );
+  const handleUrlPrefill = useCallback((slug: string, name: string) => {
+    if (hasPrefilledRef.current || isDangerousHerb(slug)) return;
+    hasPrefilledRef.current = true;
+    setHerbA((prev) => prev ?? { slug, name });
+    window.setTimeout(() => herbBInputRef.current?.focus(), 60);
+  }, []);
 
   const sameHerbSelected = Boolean(herbA && herbB && herbA.slug === herbB.slug);
-  const canCompare = Boolean(herbA && herbB && !sameHerbSelected);
+  const hasDangerousSelected = Boolean(
+    (herbA && (herbA.isDangerous || isDangerousHerb(herbA.slug))) ||
+    (herbB && (herbB.isDangerous || isDangerousHerb(herbB.slug)))
+  );
+  const canCompare = Boolean(
+    herbA && herbB && !sameHerbSelected && !hasDangerousSelected
+  );
 
   const filteredPairs = useMemo(() => {
     const q = pairFilter.trim().toLowerCase();
@@ -449,22 +504,28 @@ export function CompareBuilderClient({
           <span className="text-xs font-medium text-muted-foreground">
             {fr ? "Essais rapides :" : "Quick presets:"}
           </span>
-          {COMPARE_PRESETS.map((preset) => (
-            <button
-              key={`${preset.a.slug}-${preset.b.slug}`}
-              type="button"
-              onClick={() => {
-                setHerbA(preset.a);
-                setHerbB(preset.b);
-              }}
-              className="glass-pill inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-foreground"
-            >
-              <Leaf className="size-3 text-primary" aria-hidden="true" />
-              <span>
-                {preset.a.name} vs {preset.b.name}
-              </span>
-            </button>
-          ))}
+          {COMPARE_PRESETS.map((preset) => {
+            const labelA =
+              fr && preset.a.nameFr ? preset.a.nameFr : preset.a.name;
+            const labelB =
+              fr && preset.b.nameFr ? preset.b.nameFr : preset.b.name;
+            return (
+              <button
+                key={`${preset.a.slug}-${preset.b.slug}`}
+                type="button"
+                onClick={() => {
+                  setHerbA({ ...preset.a, name: labelA });
+                  setHerbB({ ...preset.b, name: labelB });
+                }}
+                className="glass-pill inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-foreground"
+              >
+                <Leaf className="size-3 text-primary" aria-hidden="true" />
+                <span>
+                  {labelA} {fr ? "vs" : "vs"} {labelB}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
 

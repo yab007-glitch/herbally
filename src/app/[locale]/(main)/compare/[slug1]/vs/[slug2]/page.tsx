@@ -305,7 +305,7 @@ export default async function ComparePage({ params }: Props) {
     canShowDoseCalculator(slug1, herbA.dosage_adult) &&
     canShowDoseCalculator(slug2, herbB.dosage_adult);
 
-  const compareFaqs = getCompareFaqItems({
+  const rawCompareFaqs = getCompareFaqItems({
     locale,
     herbA: {
       name: herbA.name,
@@ -319,6 +319,7 @@ export default async function ComparePage({ params }: Props) {
     },
     allowCompareCalculator,
   });
+  const compareFaqs = herbADangerous || herbBDangerous ? [] : rawCompareFaqs;
 
   return (
     <HerbsMessagesProvider locale={locale}>
@@ -329,7 +330,7 @@ export default async function ComparePage({ params }: Props) {
           url={compareUrl}
         />
         <BreadcrumbListSchema items={compareCrumbs} />
-        <FAQSchema items={compareFaqs} />
+        {compareFaqs.length > 0 && <FAQSchema items={compareFaqs} />}
         {/* Header */}
         <div>
           <Breadcrumbs
@@ -408,20 +409,27 @@ export default async function ComparePage({ params }: Props) {
               {herbA.scientific_name}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {!herbADangerous &&
-                herbA.herb_categories?.name &&
-                !isBucketCategory(herbA.herb_categories.name) && (
-                  <Badge variant="secondary">
-                    {herbA.herb_categories.name}
-                  </Badge>
-                )}
-              <EvidenceGrade
-                level={
-                  (herbA.evidence_level as "A" | "B" | "C" | "D" | "trad") ||
-                  "C"
-                }
-                showLabel={false}
-              />
+              {herbADangerous ? (
+                <Badge variant="destructive">
+                  {locale === "fr" ? "Quarantaine toxique" : "Toxic Quarantine"}
+                </Badge>
+              ) : (
+                <>
+                  {herbA.herb_categories?.name &&
+                    !isBucketCategory(herbA.herb_categories.name) && (
+                      <Badge variant="secondary">
+                        {herbA.herb_categories.name}
+                      </Badge>
+                    )}
+                  <EvidenceGrade
+                    level={
+                      (herbA.evidence_level as
+                        "A" | "B" | "C" | "D" | "trad") || "C"
+                    }
+                    showLabel={false}
+                  />
+                </>
+              )}
             </div>
           </div>
           <div>
@@ -430,20 +438,27 @@ export default async function ComparePage({ params }: Props) {
               {herbB.scientific_name}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {!herbBDangerous &&
-                herbB.herb_categories?.name &&
-                !isBucketCategory(herbB.herb_categories.name) && (
-                  <Badge variant="secondary">
-                    {herbB.herb_categories.name}
-                  </Badge>
-                )}
-              <EvidenceGrade
-                level={
-                  (herbB.evidence_level as "A" | "B" | "C" | "D" | "trad") ||
-                  "C"
-                }
-                showLabel={false}
-              />
+              {herbBDangerous ? (
+                <Badge variant="destructive">
+                  {locale === "fr" ? "Quarantaine toxique" : "Toxic Quarantine"}
+                </Badge>
+              ) : (
+                <>
+                  {herbB.herb_categories?.name &&
+                    !isBucketCategory(herbB.herb_categories.name) && (
+                      <Badge variant="secondary">
+                        {herbB.herb_categories.name}
+                      </Badge>
+                    )}
+                  <EvidenceGrade
+                    level={
+                      (herbB.evidence_level as
+                        "A" | "B" | "C" | "D" | "trad") || "C"
+                    }
+                    showLabel={false}
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -578,10 +593,18 @@ export default async function ComparePage({ params }: Props) {
                   {t("compare.description")}
                 </div>
                 <div className="text-muted-foreground">
-                  {herbA.description || "—"}
+                  {herbADangerous
+                    ? locale === "fr"
+                      ? "Bloqué — quarantaine toxicologique permanente (impropre à l'usage humain)"
+                      : "Blocked — permanent toxic quarantine (not for human use)"
+                    : herbA.description || "—"}
                 </div>
                 <div className="text-muted-foreground">
-                  {herbB.description || "—"}
+                  {herbBDangerous
+                    ? locale === "fr"
+                      ? "Bloqué — quarantaine toxicologique permanente (impropre à l'usage humain)"
+                      : "Blocked — permanent toxic quarantine (not for human use)"
+                    : herbB.description || "—"}
                 </div>
               </div>
               <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
@@ -589,10 +612,18 @@ export default async function ComparePage({ params }: Props) {
                   {t("compare.activeCompounds")}
                 </div>
                 <div className="text-muted-foreground">
-                  {herbA.active_compounds?.join(", ") || "—"}
+                  {herbADangerous
+                    ? locale === "fr"
+                      ? "Bloqué — plante toxique / à haut risque"
+                      : "Blocked — toxic / high-risk plant"
+                    : herbA.active_compounds?.join(", ") || "—"}
                 </div>
                 <div className="text-muted-foreground">
-                  {herbB.active_compounds?.join(", ") || "—"}
+                  {herbBDangerous
+                    ? locale === "fr"
+                      ? "Bloqué — plante toxique / à haut risque"
+                      : "Blocked — toxic / high-risk plant"
+                    : herbB.active_compounds?.join(", ") || "—"}
                 </div>
               </div>
               <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
@@ -600,10 +631,18 @@ export default async function ComparePage({ params }: Props) {
                   {t("compare.traditionalUses")}
                 </div>
                 <div className="text-muted-foreground">
-                  {herbA.traditional_uses?.join(", ") || "—"}
+                  {herbADangerous
+                    ? locale === "fr"
+                      ? "Bloqué — usage humain interdit"
+                      : "Blocked — prohibited for human use"
+                    : herbA.traditional_uses?.join(", ") || "—"}
                 </div>
                 <div className="text-muted-foreground">
-                  {herbB.traditional_uses?.join(", ") || "—"}
+                  {herbBDangerous
+                    ? locale === "fr"
+                      ? "Bloqué — usage humain interdit"
+                      : "Blocked — prohibited for human use"
+                    : herbB.traditional_uses?.join(", ") || "—"}
                 </div>
               </div>
               <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
@@ -611,10 +650,18 @@ export default async function ComparePage({ params }: Props) {
                   {t("compare.modernUses")}
                 </div>
                 <div className="text-muted-foreground">
-                  {herbA.modern_uses?.join(", ") || "—"}
+                  {herbADangerous
+                    ? locale === "fr"
+                      ? "Bloqué — usage humain interdit"
+                      : "Blocked — prohibited for human use"
+                    : herbA.modern_uses?.join(", ") || "—"}
                 </div>
                 <div className="text-muted-foreground">
-                  {herbB.modern_uses?.join(", ") || "—"}
+                  {herbBDangerous
+                    ? locale === "fr"
+                      ? "Bloqué — usage humain interdit"
+                      : "Blocked — prohibited for human use"
+                    : herbB.modern_uses?.join(", ") || "—"}
                 </div>
               </div>
               <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
@@ -779,28 +826,30 @@ export default async function ComparePage({ params }: Props) {
         </div>
 
         {/* Visible FAQ — must mirror FAQSchema above for rich-result eligibility */}
-        <section aria-labelledby="compare-faq-heading" className="pt-4">
-          <h2
-            id="compare-faq-heading"
-            className="mb-3 text-xl font-semibold text-foreground"
-          >
-            {locale === "fr"
-              ? "Questions fréquentes"
-              : "Frequently asked questions"}
-          </h2>
-          <div className="divide-y rounded-2xl border">
-            {compareFaqs.map((faq) => (
-              <details key={faq.question} className="px-4 py-3">
-                <summary className="cursor-pointer font-medium text-foreground">
-                  {faq.question}
-                </summary>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
+        {compareFaqs.length > 0 && (
+          <section aria-labelledby="compare-faq-heading" className="pt-4">
+            <h2
+              id="compare-faq-heading"
+              className="mb-3 text-xl font-semibold text-foreground"
+            >
+              {locale === "fr"
+                ? "Questions fréquentes"
+                : "Frequently asked questions"}
+            </h2>
+            <div className="divide-y rounded-2xl border">
+              {compareFaqs.map((faq) => (
+                <details key={faq.question} className="px-4 py-3">
+                  <summary className="cursor-pointer font-medium text-foreground">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </HerbsMessagesProvider>
   );

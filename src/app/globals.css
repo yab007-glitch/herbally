@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -685,7 +685,7 @@ h4 {
     contain: none !important;
   }
 
-  header,
+  header.glass-nav,
   footer,
   nav,
   .no-print,

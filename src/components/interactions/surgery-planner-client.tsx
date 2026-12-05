@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { getGarden } from "@/lib/garden/local-garden";
 import { readSessionStack } from "@/lib/garden/regimen-sync";
 import {
@@ -81,7 +82,7 @@ export function SurgeryPlannerClient() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const gardenNames = getGarden()
-        .filter((g) => g && g.slug && g.name)
+        .filter((g) => g && g.slug && g.name && !isDangerousHerb(g.slug))
         .map((g) => g.name)
         .slice(0, 12);
       const stackNames = readSessionStack().herbs.slice(0, 12);

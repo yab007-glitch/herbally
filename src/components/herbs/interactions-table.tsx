@@ -107,9 +107,12 @@ export function InteractionsTable({
   const locale = useLocale() === "fr" ? "fr" : "en";
   const [expanded, setExpanded] = useState(false);
 
-  if (interactions.length === 0) return null;
+  const activeInteractions = interactions.filter(
+    (i) => i.publication_status !== "retracted_hold"
+  );
+  if (activeInteractions.length === 0) return null;
 
-  const sortedInteractions = [...interactions].sort((a, b) => {
+  const sortedInteractions = [...activeInteractions].sort((a, b) => {
     const pa = SEVERITY_PRIORITY[a.severity] ?? 9;
     const pb = SEVERITY_PRIORITY[b.severity] ?? 9;
     if (pa !== pb) return pa - pb;
@@ -140,7 +143,7 @@ export function InteractionsTable({
   return (
     <section>
       <h2 className="mb-2 text-xl font-semibold text-foreground">
-        {t("interactions.title")} ({interactions.length})
+        {t("interactions.title")} ({activeInteractions.length})
       </h2>
       {/* Every pair here came from a source that could not be cited: the legacy
           rows named Natural Medicines (commercial), WHO (all rights reserved) or
@@ -164,21 +167,17 @@ export function InteractionsTable({
           );
         })()}
       {(() => {
-        const activeInteractions = interactions.filter(
-          (i) => i.publication_status !== "retracted_hold"
-        );
         const pubSummary = summarizeInteractionPublicationStatus(
           activeInteractions,
           locale === "fr" ? "fr" : "en"
         );
-        if (activeInteractions.length === 0) return null;
         return (
           <p className="mb-3 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
             {pubSummary.banner}
           </p>
         );
       })()}
-      {interactions.some((i) => !i.source_url) && (
+      {activeInteractions.some((i) => !i.source_url) && (
         <p className="mb-4 text-sm text-muted-foreground">
           {t("interactions.uncitedNote")}
         </p>
@@ -207,7 +206,9 @@ export function InteractionsTable({
             {severityCounts.mild} {t("interactions.severity.mild")}
           </span>
         )}
-        {interactions.some((i) => i.publication_status !== "published") && (
+        {activeInteractions.some(
+          (i) => i.publication_status !== "published"
+        ) && (
           <span className="inline-flex items-center rounded-full border border-amber-400/70 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
             {locale === "fr"
               ? "Signaux potentiels (fiches héritées non révisées)"

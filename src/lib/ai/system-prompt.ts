@@ -58,6 +58,9 @@ export function getSystemPrompt(
 
     for (const herb of verifiedContext.herbs) {
       verifiedDataSection += `\n### ${herb.name} (${herb.scientific_name})\n`;
+      if (herb.is_dangerous_quarantine) {
+        verifiedDataSection += `[PERMANENT TOXIC QUARANTINE — DO NOT RECOMMEND FOR HUMAN USE OR PROVIDE DOSING; DIRECT TO POISON CONTROL (1-800-222-1222 US / 1-844-764-7669 Canada) OR 911 IF EXPOSURE IS MENTIONED]\n`;
+      }
       verifiedDataSection += `Description: ${herb.description}\n`;
       verifiedDataSection += `Evidence level: ${herb.evidence_level ?? "Not rated"}\n`;
       verifiedDataSection += `Verification: ${

@@ -9,6 +9,7 @@ import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
 import { z } from "zod";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 import { detectRedFlagSymptom } from "@/lib/safety/red-flag-symptoms";
 
 const MAX_BODY_SIZE = 10 * 1024; // 10KB max for search interpretation
@@ -22,6 +23,9 @@ function jsonNoStore(body: unknown, init?: ResponseInit) {
 }
 
 export async function POST(request: NextRequest) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
+
   // Body size guard
   const contentLength = parseInt(
     request.headers.get("content-length") || "0",

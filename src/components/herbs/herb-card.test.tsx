@@ -62,13 +62,15 @@ describe("HerbCard garden toggle", () => {
     // mount effect rejected by react-hooks/set-state-in-effect.
     const { unmount } = render(<HerbCard herb={herb} />);
 
-    const saveButton = screen.getByRole("button", { name: "garden.save" });
+    const saveButton = screen.getByRole("button", { name: /garden\.save/i });
     expect(saveButton).toHaveAttribute("aria-pressed", "false");
 
     fireEvent.click(saveButton);
 
     // The store emits, so the same mounted card flips without a manual setState.
-    const removeButton = screen.getByRole("button", { name: "garden.remove" });
+    const removeButton = screen.getByRole("button", {
+      name: /garden\.remove/i,
+    });
     expect(removeButton).toHaveAttribute("aria-pressed", "true");
     expect(isInGarden("ginger")).toBe(true);
 
@@ -77,19 +79,18 @@ describe("HerbCard garden toggle", () => {
     // A fresh mount picks the saved state up immediately.
     render(<HerbCard herb={herb} />);
     expect(
-      screen.getByRole("button", { name: "garden.remove" })
+      screen.getByRole("button", { name: /garden\.remove/i })
     ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("removes the herb when the saved heart is clicked again", () => {
     render(<HerbCard herb={herb} />);
-    fireEvent.click(screen.getByRole("button", { name: "garden.save" }));
-    fireEvent.click(screen.getByRole("button", { name: "garden.remove" }));
+    fireEvent.click(screen.getByRole("button", { name: /garden\.save/i }));
+    fireEvent.click(screen.getByRole("button", { name: /garden\.remove/i }));
 
-    expect(screen.getByRole("button", { name: "garden.save" })).toHaveAttribute(
-      "aria-pressed",
-      "false"
-    );
+    expect(
+      screen.getByRole("button", { name: /garden\.save/i })
+    ).toHaveAttribute("aria-pressed", "false");
     expect(isInGarden("ginger")).toBe(false);
   });
 
@@ -104,16 +105,18 @@ describe("HerbCard garden toggle", () => {
       </>
     );
 
-    const saveButtons = screen.getAllByRole("button", { name: "garden.save" });
+    const saveButtons = screen.getAllByRole("button", {
+      name: /garden\.save/i,
+    });
     expect(saveButtons).toHaveLength(2);
 
     fireEvent.click(saveButtons[0]);
 
     expect(
-      screen.getAllByRole("button", { name: "garden.remove" })
+      screen.getAllByRole("button", { name: /garden\.remove/i })
     ).toHaveLength(2);
     expect(
-      screen.queryAllByRole("button", { name: "garden.save" })
+      screen.queryAllByRole("button", { name: /garden\.save/i })
     ).toHaveLength(0);
   });
 

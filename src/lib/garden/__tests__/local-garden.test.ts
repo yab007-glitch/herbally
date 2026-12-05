@@ -325,4 +325,17 @@ describe("mergeServerGarden — cross-device reconciliation (L20)", () => {
       ).toContain("ginger");
     }
   });
+
+  it("refuses to persist or POST quarantined dangerous herbs such as monkshood", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockClear();
+
+    const result = addToGarden(herb("monkshood"));
+    await flushSync();
+
+    expect(result).toEqual([]);
+    expect(isInGarden("monkshood")).toBe(false);
+    expect(getGarden()).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

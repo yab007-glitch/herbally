@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getAnonClient } from "@/lib/supabase/anonymous";
+import { DANGEROUS_HERB_SLUGS } from "@/lib/data/dangerous-herb-slugs";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
@@ -20,13 +21,24 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = getAnonClient();
+    if (!supabase) {
+      return NextResponse.json(
+        { error: "Service temporarily unavailable" },
+        { status: 503, headers: NO_STORE }
+      );
+    }
 
-    // Get count first (published only — defense-in-depth alongside RLS)
+    const blockedSlugsList = `(${Array.from(DANGEROUS_HERB_SLUGS)
+      .map((s) => `"${s}"`)
+      .join(",")})`;
+
+    // Get count first (published only, excluding toxic quarantine)
     const { count, error: countError } = await supabase
       .from("herbs")
       .select("id", { count: "exact", head: true })
-      .eq("is_published", true);
+      .eq("is_published", true)
+      .not("slug", "in", blockedSlugsList);
 
     if (countError) {
       logger.error("herbs_random_count_failed", { error: countError.message });
@@ -46,11 +58,12 @@ export async function GET(request: NextRequest) {
     // Get a random offset
     const randomOffset = Math.floor(Math.random() * count);
 
-    // Fetch one herb at that offset (published only, deterministic order)
+    // Fetch one herb at that offset (published only, excluding toxic quarantine)
     const { data, error } = await supabase
       .from("herbs")
       .select("slug")
       .eq("is_published", true)
+      .not("slug", "in", blockedSlugsList)
       .order("id", { ascending: true })
       .range(randomOffset, randomOffset)
       .limit(1)

@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
-const { rateLimitMock, createClientMock, loggerErrorMock } = vi.hoisted(() => ({
-  rateLimitMock: vi.fn(),
-  createClientMock: vi.fn(),
-  loggerErrorMock: vi.fn(),
-}));
+const { rateLimitMock, getAnonClientMock, loggerErrorMock } = vi.hoisted(
+  () => ({
+    rateLimitMock: vi.fn(),
+    getAnonClientMock: vi.fn(),
+    loggerErrorMock: vi.fn(),
+  })
+);
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: rateLimitMock,
@@ -16,8 +18,8 @@ vi.mock("@/lib/utils/client-ip", () => ({
   getClientIP: () => "test-ip",
 }));
 
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: createClientMock,
+vi.mock("@/lib/supabase/anonymous", () => ({
+  getAnonClient: getAnonClientMock,
 }));
 
 vi.mock("@/lib/utils/logger", () => ({
@@ -43,16 +45,19 @@ describe("GET /api/herbs/random", () => {
       })),
     }));
 
-    createClientMock.mockResolvedValue({
+    const notCountMock = vi.fn().mockResolvedValue({ count: 10, error: null });
+    const notListMock = vi.fn(() => ({ order: orderMock }));
+
+    getAnonClientMock.mockReturnValue({
       from: () => ({
         select: (_cols: string, opts?: { head?: boolean }) => {
           if (opts?.head) {
             return {
-              eq: vi.fn().mockResolvedValue({ count: 10, error: null }),
+              eq: vi.fn(() => ({ not: notCountMock })),
             };
           }
           return {
-            eq: vi.fn(() => ({ order: orderMock })),
+            eq: vi.fn(() => ({ not: notListMock })),
           };
         },
       }),
@@ -65,13 +70,25 @@ describe("GET /api/herbs/random", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(await res.json()).toEqual({ slug: "turmeric" });
     expect(orderMock).toHaveBeenCalledWith("id", { ascending: true });
+    expect(notCountMock).toHaveBeenCalledWith(
+      "slug",
+      "in",
+      expect.stringContaining('"monkshood"')
+    );
+    expect(notListMock).toHaveBeenCalledWith(
+      "slug",
+      "in",
+      expect.stringContaining('"ephedra-sinica"')
+    );
   });
 
   it("returns 404 when no published herbs exist", async () => {
-    createClientMock.mockResolvedValue({
+    getAnonClientMock.mockReturnValue({
       from: () => ({
         select: () => ({
-          eq: vi.fn().mockResolvedValue({ count: 0, error: null }),
+          eq: vi.fn(() => ({
+            not: vi.fn().mockResolvedValue({ count: 0, error: null }),
+          })),
         }),
       }),
     });
@@ -84,13 +101,15 @@ describe("GET /api/herbs/random", () => {
   });
 
   it("returns 503 when count query fails", async () => {
-    createClientMock.mockResolvedValue({
+    getAnonClientMock.mockReturnValue({
       from: () => ({
         select: () => ({
-          eq: vi.fn().mockResolvedValue({
-            count: null,
-            error: { message: "connection timeout" },
-          }),
+          eq: vi.fn(() => ({
+            not: vi.fn().mockResolvedValue({
+              count: null,
+              error: { message: "connection timeout" },
+            }),
+          })),
         }),
       }),
     });

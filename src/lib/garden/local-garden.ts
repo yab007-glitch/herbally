@@ -1,5 +1,7 @@
 "use client";
 
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+
 export interface GardenHerb {
   id: string;
   slug: string;
@@ -171,6 +173,7 @@ export function setGarden(herbs: GardenHerb[]): void {
 export function addToGarden(herb: Omit<GardenHerb, "savedAt">): GardenHerb[] {
   if (typeof window === "undefined") return [];
   const garden = getGarden();
+  if (isDangerousHerb(herb.slug)) return garden;
   if (garden.some((h) => h.slug === herb.slug)) return garden;
   const updated = [{ ...herb, savedAt: new Date().toISOString() }, ...garden];
   try {

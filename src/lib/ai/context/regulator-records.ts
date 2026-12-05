@@ -234,12 +234,16 @@ export async function attachRegulatorRecords(
     };
 
     for (const herb of herbs) {
-      const isBlockedHerb = shouldSuppressPublicAdultDose(herb.slug);
+      const isQuarantined = Boolean(herb.is_dangerous_quarantine);
+      const isBlockedHerb =
+        isQuarantined || shouldSuppressPublicAdultDose(herb.slug);
       const regulatory = regulatoryBySlug.get(herb.slug)?.[0];
       if (regulatory) {
         herb.regulatory = {
           source: regulatory.source,
-          purposes: toStringArray(regulatory.purposes, REGULATORY_PURPOSES_CAP),
+          purposes: isQuarantined
+            ? []
+            : toStringArray(regulatory.purposes, REGULATORY_PURPOSES_CAP),
           doses: isBlockedHerb
             ? []
             : toDoseLines(regulatory.doses, REGULATORY_DOSES_CAP),
@@ -285,8 +289,12 @@ export async function attachRegulatorRecords(
             ? stripPediatricDosageSentences(rawDosage) || null
             : null;
         herb.information_sheet = {
-          summary: sheetText(sheet.content, "summary", 600),
-          traditional_uses: sheetText(sheet.content, "traditionalUses", 400),
+          summary: isQuarantined
+            ? null
+            : sheetText(sheet.content, "summary", 600),
+          traditional_uses: isQuarantined
+            ? null
+            : sheetText(sheet.content, "traditionalUses", 400),
           dosage: safeDosage,
           safety: sheetText(sheet.content, "safetyAndAdverseEffects", 400),
           pregnancy: sheetText(sheet.content, "pregnancyAndLactation", 400),

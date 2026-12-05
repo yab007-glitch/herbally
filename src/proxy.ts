@@ -211,7 +211,11 @@ export default async function proxy(request: NextRequest) {
           { error: "Too many requests. Please try again later." },
           {
             status: 429,
-            headers: { "Retry-After": "60", "X-RateLimit-Remaining": "0" },
+            headers: {
+              "Retry-After": "60",
+              "X-RateLimit-Remaining": "0",
+              "Cache-Control": "no-store",
+            },
           }
         ),
         securityOpts
@@ -229,6 +233,7 @@ export default async function proxy(request: NextRequest) {
             headers: {
               "Retry-After": "3600",
               "X-RateLimit-Remaining": "0",
+              "Cache-Control": "no-store",
             },
           }
         ),
@@ -316,7 +321,7 @@ export default async function proxy(request: NextRequest) {
       url.pathname = redirectPath;
       const redirect = NextResponse.redirect(url);
       redirect.headers.set("Cache-Control", "private, no-store");
-      return applySecurityHeaders(redirect);
+      return applySecurityHeaders(redirect, securityOpts);
     }
 
     // English: rewrite the public path onto the internal /en segment. The

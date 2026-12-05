@@ -25,9 +25,13 @@ export const HERBALLY_EXACT_STORAGE_KEYS = [
   "herbally-lang-banner-dismissed",
   "herbally:ad-document-guard",
   "herbally:ads-consent-reload",
+  "theme",
 ] as const;
 
-export const HERBALLY_STORAGE_KEY_PREFIXES = ["herbally-viewed-"] as const;
+export const HERBALLY_STORAGE_KEY_PREFIXES = [
+  "herbally-viewed-",
+  "herb-view:",
+] as const;
 
 function wipeStorage(storage: Storage | undefined): boolean {
   if (!storage) return true;

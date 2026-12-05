@@ -28,6 +28,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 import { SeverityMatrix } from "@/components/interactions/severity-matrix";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { getGarden } from "@/lib/garden/local-garden";
 import {
   buildConsultationBriefJson,
@@ -317,30 +318,31 @@ export function StackChecker() {
           window.localStorage.removeItem(STORAGE_KEY);
         }
         const saved = sessionSaved ?? legacySaved;
-        if (!saved) return;
-        if (!sessionSaved && legacySaved) {
-          window.sessionStorage.setItem(STORAGE_KEY, legacySaved);
-        }
-        const parsed = JSON.parse(saved) as {
-          herbs?: unknown;
-          drugs?: unknown;
-        };
-        if (Array.isArray(parsed.herbs)) {
-          setHerbs(
-            parsed.herbs
-              .filter((x): x is string => typeof x === "string")
-              .slice(0, MAX_ITEMS)
-          );
-        }
-        if (Array.isArray(parsed.drugs)) {
-          setDrugs(
-            parsed.drugs
-              .filter((x): x is string => typeof x === "string")
-              .slice(0, MAX_ITEMS)
-          );
+        if (saved) {
+          if (!sessionSaved && legacySaved) {
+            window.sessionStorage.setItem(STORAGE_KEY, legacySaved);
+          }
+          const parsed = JSON.parse(saved) as {
+            herbs?: unknown;
+            drugs?: unknown;
+          };
+          if (Array.isArray(parsed.herbs)) {
+            setHerbs(
+              parsed.herbs
+                .filter((x): x is string => typeof x === "string")
+                .slice(0, MAX_ITEMS)
+            );
+          }
+          if (Array.isArray(parsed.drugs)) {
+            setDrugs(
+              parsed.drugs
+                .filter((x): x is string => typeof x === "string")
+                .slice(0, MAX_ITEMS)
+            );
+          }
         }
         const savedGarden = getGarden()
-          .filter((g) => g && g.slug && g.name)
+          .filter((g) => g && g.slug && g.name && !isDangerousHerb(g.slug))
           .map((g) => g.name);
         if (savedGarden.length > 0) {
           setGardenHerbNames(savedGarden.slice(0, MAX_ITEMS));

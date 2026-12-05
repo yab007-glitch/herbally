@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
         reviewer: null,
         error: "Too many requests.",
       },
-      { status: 429, headers: NO_STORE }
+      { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } }
     );
   }
 

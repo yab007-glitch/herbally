@@ -425,7 +425,7 @@ export function CommandPalette({
       setSearching(true);
       try {
         const res = await fetch(
-          `/api/herbs/search?q=${encodeURIComponent(trimmed)}&limit=6`,
+          `/api/herbs/search?q=${encodeURIComponent(trimmed)}&limit=6&locale=${locale}`,
           { signal: controller.signal }
         );
         if (!res.ok) {
@@ -450,7 +450,7 @@ export function CommandPalette({
       window.clearTimeout(timer);
       abortRef.current?.abort();
     };
-  }, [open, query]);
+  }, [open, query, locale]);
 
   const isSearching = query.trim().length >= 2 ? searching : false;
 

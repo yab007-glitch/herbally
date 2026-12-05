@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { LogIn, LogOut, User, Shield } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { logout } from "@/lib/actions/auth";
+import { writeSessionStack } from "@/lib/garden/regimen-sync";
 import { clearBrowserCaches } from "@/lib/privacy/storage-inventory";
 import { cn } from "@/lib/utils";
 
@@ -25,12 +26,29 @@ export function AccountMenu({
   showLabels?: boolean;
 }) {
   const t = useTranslations("auth.login");
+  const fr = useLocale() === "fr";
   const [user, setUser] = useState<SessionUser | undefined>(() =>
     typeof window !== "undefined" ? cachedSessionUser : undefined
   );
 
   useEffect(() => {
     let active = true;
+    const hasAuthCookie =
+      typeof document !== "undefined" &&
+      /(?:^|;\s*)sb-[^;=]+-auth-token/.test(document.cookie);
+    if (!hasAuthCookie) {
+      const timer = window.setTimeout(() => {
+        if (typeof window !== "undefined") {
+          cachedSessionUser = null;
+        }
+        if (active) setUser(null);
+      }, 0);
+      return () => {
+        active = false;
+        window.clearTimeout(timer);
+      };
+    }
+
     fetch("/api/auth/me", {
       credentials: "same-origin",
       cache: "no-store",
@@ -113,7 +131,7 @@ export function AccountMenu({
         <User className="size-4" />
         {(!compact || showLabels) && (
           <span className={showLabels ? "inline" : "hidden sm:inline"}>
-            Profile
+            {fr ? "Profil" : "Profile"}
           </span>
         )}
       </Link>
@@ -140,6 +158,7 @@ export function AccountMenu({
           if (typeof window !== "undefined") {
             cachedSessionUser = null;
           }
+          writeSessionStack([], []);
           await clearBrowserCaches();
           await logout();
         }}
@@ -152,11 +171,7 @@ export function AccountMenu({
           aria-label={t("logout")}
           className={showLabels ? "min-h-11" : undefined}
         >
-          {compact || showLabels ? (
-            <LogOut className="size-4" />
-          ) : (
-            <User className="size-4" />
-          )}
+          <LogOut className="size-4" />
           {(!compact || showLabels) && (
             <span
               className={
