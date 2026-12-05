@@ -84,6 +84,9 @@ export function SeverityMatrix({
   const norm = (value?: string | null) => (value ?? "").trim().toLowerCase();
 
   const findCell = (herb: StackHerbSummary, drugInput: string) => {
+    if (herb.isDangerous && herb.slug) {
+      return { kind: "quarantined" as const, slug: herb.slug };
+    }
     const herbSlug = herb.slug;
     const drugLower = norm(drugInput);
     const herbInputLower = norm(herb.input);
@@ -173,6 +176,23 @@ export function SeverityMatrix({
                 </th>
                 {result.drugs.map((drug) => {
                   const cell = findCell(herb, drug);
+
+                  if (cell.kind === "quarantined") {
+                    return (
+                      <td key={drug} className="text-center">
+                        <Link
+                          href={`/herbs/${cell.slug}`}
+                          className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-destructive/60 bg-destructive/15 px-2 py-1 font-semibold text-destructive hover:bg-destructive/25 sm:min-h-10"
+                        >
+                          <ShieldAlert
+                            className="size-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{fr ? "Toxique" : "Toxic"}</span>
+                        </Link>
+                      </td>
+                    );
+                  }
 
                   if (cell.kind === "match") {
                     const sev = cell.match.severity;

@@ -447,7 +447,9 @@ export function ProfileClient() {
                     id="pf-name"
                     value={pName}
                     onChange={(e) => setPName(e.target.value)}
-                    placeholder="Jane Doe"
+                    placeholder={
+                      locale === "fr" ? "Marie Tremblay" : "Jane Doe"
+                    }
                   />
                 </div>
                 <div>
@@ -657,7 +659,7 @@ export function ProfileClient() {
                   id="pf-drug-name"
                   value={medName}
                   onChange={(e) => setMedName(e.target.value)}
-                  placeholder="Warfarin"
+                  placeholder={locale === "fr" ? "Warfarine" : "Warfarin"}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -676,7 +678,9 @@ export function ProfileClient() {
                     id="pf-frequency"
                     value={medFreq}
                     onChange={(e) => setMedFreq(e.target.value)}
-                    placeholder="Once daily"
+                    placeholder={
+                      locale === "fr" ? "Une fois par jour" : "Once daily"
+                    }
                   />
                 </div>
               </div>

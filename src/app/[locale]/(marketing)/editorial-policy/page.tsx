@@ -259,7 +259,7 @@ export default async function EditorialPolicyPage() {
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-border bg-background p-4 text-sm">
             <h3 className="font-semibold text-foreground">
               {locale === "fr"

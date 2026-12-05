@@ -42,7 +42,7 @@ export function HerbDosagePanel({ herb, regulatorName }: HerbDosagePanelProps) {
           <CardDescription>{t("herbDetail.recommendedDosing")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <dl className="grid gap-5 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {herb.dosage_forms && herb.dosage_forms.length > 0 && (
               <div>
                 <dt className="text-sm font-medium text-foreground">

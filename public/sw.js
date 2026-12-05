@@ -1,5 +1,5 @@
 const CACHE_NAME = "herbally-public-v10";
-const API_CACHE = "herbally-public-api-v4";
+const API_CACHE = "herbally-public-api-v5";
 
 // Core public reference pages to pre-cache on install (EN and FR).
 // Personalized or authenticated routes (/garden, /profile, /admin) are
@@ -21,10 +21,7 @@ const STATIC_URLS = [
 ];
 
 // Strictly public catalog API endpoints safe for offline fallback.
-const PUBLIC_API_ALLOWLIST = new Set([
-  "/api/herbs/search",
-  "/api/herbs/random",
-]);
+const PUBLIC_API_ALLOWLIST = new Set(["/api/herbs/search"]);
 
 const PRIVATE_PATH_RE =
   /^\/(auth|admin|profile|account|garden|herbalist|login|register|forgot-password|reset-password)(\/|$)/;

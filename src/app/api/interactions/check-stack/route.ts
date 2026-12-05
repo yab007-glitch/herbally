@@ -6,12 +6,19 @@ import { resolveHerb } from "@/lib/interactions/resolve-herb";
 import { matchInteractionPairDetailed } from "@/lib/interactions/check";
 import { pairPath } from "@/lib/interactions/pair-url";
 import {
+  getDangerousHerb,
+  getDangerousHerbParts,
+  matchDangerousHerbInput,
+  type DangerousHerb,
+} from "@/lib/data/dangerous-herbs";
+import {
   computeStackAlerts,
   highestSeverityOf,
   sortStackMatches,
   type StackConflictItem,
   type StackHerbSummary,
   type StackMatchItem,
+  type StackQuarantinedHerbItem,
   type StackUnrecordedItem,
   type StackWithheldItem,
 } from "@/lib/interactions/stack";
@@ -130,15 +137,72 @@ export async function POST(request: NextRequest) {
   try {
     const resolvedList = await Promise.all(
       herbs.map(async (input) => {
-        const candidate = await resolveHerb(input);
-        if (!candidate) {
+        const directDanger = matchDangerousHerbInput(input);
+        if (directDanger) {
+          let displayName = input;
+          let scientificName: string | null = null;
+          try {
+            const candidate = await resolveHerb(input);
+            if (candidate) {
+              displayName =
+                locale === "fr" && candidate.frName
+                  ? candidate.frName
+                  : candidate.name;
+              scientificName = candidate.scientific_name;
+            }
+          } catch {
+            // Toxic quarantine must still return even if non-critical enrichment fails.
+          }
           return {
             input,
+            quarantined: {
+              slug: directDanger.slug,
+              name: displayName,
+              scientificName,
+              entry: directDanger.entry,
+            },
             candidate: null,
             pairs: [],
             retractedPairs: [],
           };
         }
+
+        const candidate = await resolveHerb(input);
+        if (!candidate) {
+          return {
+            input,
+            quarantined: null as {
+              slug: string;
+              name: string;
+              scientificName: string | null;
+              entry: DangerousHerb;
+            } | null,
+            candidate: null,
+            pairs: [],
+            retractedPairs: [],
+          };
+        }
+
+        const resolvedDanger = getDangerousHerb(candidate.slug);
+        if (resolvedDanger) {
+          const displayName =
+            locale === "fr" && candidate.frName
+              ? candidate.frName
+              : candidate.name;
+          return {
+            input,
+            quarantined: {
+              slug: candidate.slug,
+              name: displayName,
+              scientificName: candidate.scientific_name,
+              entry: resolvedDanger,
+            },
+            candidate: null,
+            pairs: [],
+            retractedPairs: [],
+          };
+        }
+
         const allPairs = await getHerbPairs(candidate.slug, locale);
         const pairs = allPairs.filter(
           (p) => p.publicationStatus !== "retracted_hold"
@@ -146,18 +210,55 @@ export async function POST(request: NextRequest) {
         const retractedPairs = allPairs.filter(
           (p) => p.publicationStatus === "retracted_hold"
         );
-        return { input, candidate, pairs, retractedPairs };
+        return {
+          input,
+          quarantined: null,
+          candidate,
+          pairs,
+          retractedPairs,
+        };
       })
     );
 
     const herbSummaries: StackHerbSummary[] = [];
     const unresolvedHerbs: string[] = [];
+    const quarantinedHerbs: StackQuarantinedHerbItem[] = [];
+    const seenQuarantinedSlugs = new Set<string>();
     const matches: StackMatchItem[] = [];
     const conflicts: StackConflictItem[] = [];
     const withheld: StackWithheldItem[] = [];
     const unrecorded: StackUnrecordedItem[] = [];
 
     for (const item of resolvedList) {
+      if (item.quarantined) {
+        const q = item.quarantined;
+        herbSummaries.push({
+          input: item.input,
+          found: true,
+          slug: q.slug,
+          name: q.name,
+          scientificName: q.scientificName,
+          pairCount: 0,
+          isDangerous: true,
+        });
+        if (!seenQuarantinedSlugs.has(q.slug)) {
+          seenQuarantinedSlugs.add(q.slug);
+          quarantinedHerbs.push({
+            herbInput: item.input,
+            herbSlug: q.slug,
+            herbName: q.name,
+            reason: locale === "fr" ? q.entry.reasonFr : q.entry.reason,
+            parts: getDangerousHerbParts(q.entry, locale),
+            emergencyContacts: {
+              usPoisonControl: "1-800-222-1222",
+              canadaPoisonControl: "1-844-764-7669",
+              emergency: "911",
+            },
+          });
+        }
+        continue;
+      }
+
       if (!item.candidate) {
         unresolvedHerbs.push(item.input);
         herbSummaries.push({
@@ -283,6 +384,7 @@ export async function POST(request: NextRequest) {
           matchedCount: sortedMatches.length,
           unrecordedCount: unrecorded.length,
           withheldCount: withheld.length,
+          quarantinedCount: quarantinedHerbs.length,
           conflictCount: conflicts.length,
           hasConflicts: conflicts.length > 0,
           highestSeverity: highestSeverityOf(sortedMatches),
@@ -290,6 +392,7 @@ export async function POST(request: NextRequest) {
         },
         matches: sortedMatches,
         conflicts,
+        quarantinedHerbs,
         withheld,
         unrecorded,
         stackAlerts,

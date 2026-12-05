@@ -191,7 +191,7 @@ export default async function HerbDrugInteractionsPage() {
               ? "Choisir un mode de vérification"
               : "Choose interaction check mode"
           }
-          className="mt-7 grid gap-3.5 sm:grid-cols-2"
+          className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2"
         >
           <a
             href="#single-checker"
@@ -265,7 +265,7 @@ export default async function HerbDrugInteractionsPage() {
         </div>
 
         {/* Companion clinical safety tools in a balanced 3-column strip */}
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
           <section className="herbarium-card flex flex-col justify-between p-5">
             <div>
               <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -420,7 +420,7 @@ export default async function HerbDrugInteractionsPage() {
                   ? "En plus des vérifications par paire (y compris anticoagulants AOD : rivaroxaban, dabigatran, apixaban, édoxaban et clopidogrel), le vérificateur multi-plantes détecte automatiquement 7 classes de risque cumulatif :"
                   : "Beyond pair-by-pair lookups (including DOAC anticoagulants rivaroxaban, dabigatran, apixaban, edoxaban, and clopidogrel), the multi-herb checker detects 7 cumulative pharmacological overlap classes:"}
               </p>
-              <ul className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-2 text-xs text-muted-foreground sm:grid-cols-2">
                 {[
                   {
                     code: "bleeding_overlap",

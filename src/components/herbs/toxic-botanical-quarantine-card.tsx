@@ -92,7 +92,7 @@ export function ToxicBotanicalQuarantineCard({
           </span>
         </p>
 
-        <div className="grid gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <a
             href="tel:911"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-red-800 dark:bg-red-600 dark:text-white dark:hover:bg-red-500"
@@ -172,7 +172,7 @@ export function ToxicBotanicalQuarantineCard({
           )}
         </p>
 
-        <dl className="grid gap-2 border-t border-destructive/25 pt-3 text-xs sm:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-2 border-t border-destructive/25 pt-3 text-xs sm:grid-cols-3">
           <div className="rounded-lg bg-background/80 p-2.5">
             <dt className="font-semibold text-foreground">
               {fr ? "Ingestion" : "If swallowed"}

@@ -93,7 +93,7 @@ export default async function AboutPage() {
         <h2 className="mb-4 text-2xl font-bold text-foreground">
           {t("aboutContent.mission.title")}
         </h2>
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           <Card>
             <CardContent className="pt-2 text-center">
               <div className="mb-3 inline-flex size-10 items-center justify-center rounded-lg bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
@@ -237,7 +237,7 @@ export default async function AboutPage() {
             ? "Ce qu'est HerbAlly — et ce qu'il n'est pas"
             : "What HerbAlly Is — and Is Not"}
         </h2>
-        <div className="grid gap-4 text-sm sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <div>
             <p className="font-semibold text-foreground">
               {locale === "fr" ? "Ce qu'est HerbAlly :" : "What HerbAlly IS:"}

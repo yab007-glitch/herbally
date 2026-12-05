@@ -58,7 +58,7 @@ export function HerbForm({ action, mode, herb }: HerbFormProps) {
           className="space-y-4"
         >
           {herb && <input type="hidden" name="id" value={herb.id} />}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="name">Common Name</Label>
               <Input
@@ -105,7 +105,7 @@ export function HerbForm({ action, mode, herb }: HerbFormProps) {
               required
             />
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="dosage_adult">Adult Dosage</Label>
               <Input

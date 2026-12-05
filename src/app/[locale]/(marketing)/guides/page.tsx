@@ -261,7 +261,7 @@ export default async function GuidesIndexPage() {
           </h2>
           <div className="rule flex-1" aria-hidden="true" />
         </div>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {remainingSafety.map((guide) => (
             <GuideCard key={guide.slug} guide={guide} locale={locale} c={c} />
           ))}
@@ -279,7 +279,7 @@ export default async function GuidesIndexPage() {
           </h2>
           <div className="rule flex-1" aria-hidden="true" />
         </div>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {CONDITION_GUIDES.map((guide) => (
             <GuideCard key={guide.slug} guide={guide} locale={locale} c={c} />
           ))}

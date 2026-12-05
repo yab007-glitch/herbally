@@ -64,7 +64,7 @@ export function InternalLinkRail({
           <h2 id="pair-links-heading" className="eyebrow mb-3">
             {c.interactionsTitle}
           </h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {pairs.map((pair) => (
               <li key={pair.drug_name}>
                 <Link

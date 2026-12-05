@@ -261,7 +261,7 @@ export default async function AdminEditRequestsPage({
                     className="space-y-3 border-t border-border pt-3"
                   >
                     <input type="hidden" name="requestId" value={req.id} />
-                    <div className="grid gap-3 sm:grid-cols-[200px_1fr]">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[200px_1fr]">
                       <div className="space-y-1">
                         <Label htmlFor={`status-${req.id}`} className="text-xs">
                           New status

@@ -650,7 +650,11 @@ export function SuggestHerbEditSheet({
                       value={citationsText}
                       onChange={(e) => setCitationsText(e.target.value)}
                       className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-                      placeholder="https://pubmed.ncbi.nlm.nih.gov/... or PMID:16097960"
+                      placeholder={
+                        fr
+                          ? "https://pubmed.ncbi.nlm.nih.gov/... ou PMID:16097960"
+                          : "https://pubmed.ncbi.nlm.nih.gov/... or PMID:16097960"
+                      }
                     />
                   </div>
 
@@ -683,7 +687,7 @@ export function SuggestHerbEditSheet({
                         </select>
                       </div>
 
-                      <div className="grid gap-2.5 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div className="space-y-1">
                           <Label
                             htmlFor="herb-edit-credentials"
@@ -695,7 +699,11 @@ export function SuggestHerbEditSheet({
                             id="herb-edit-credentials"
                             value={credentials}
                             onChange={(e) => setCredentials(e.target.value)}
-                            placeholder="e.g. PharmD, RN, MSc"
+                            placeholder={
+                              fr
+                                ? "ex. Pharm. D., inf., M. Sc."
+                                : "e.g. PharmD, RN, MSc"
+                            }
                             className="h-8 text-xs"
                           />
                         </div>
@@ -729,12 +737,16 @@ export function SuggestHerbEditSheet({
                           onChange={(e) =>
                             setLinkedinProfileUrl(e.target.value)
                           }
-                          placeholder="https://www.linkedin.com/in/your-handle"
+                          placeholder={
+                            fr
+                              ? "https://www.linkedin.com/in/votre-profil"
+                              : "https://www.linkedin.com/in/your-handle"
+                          }
                           className="h-8 text-xs"
                         />
                       </div>
 
-                      <div className="grid gap-2.5 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div className="space-y-1">
                           <Label
                             htmlFor="herb-edit-licence"

@@ -63,7 +63,7 @@ export function HerbRelatedSection({
               ? "Guides de sécurité associés"
               : "Related safety guides"}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {relatedGuides.map((guide) => {
               const gCopy =
                 "title" in guide
@@ -98,7 +98,7 @@ export function HerbRelatedSection({
           >
             {relatedHeading}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {relatedHerbs.map((related) => {
               const showName =
                 related.name.trim().toLowerCase() !==

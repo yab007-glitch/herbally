@@ -127,7 +127,7 @@ export function HowItWorks({ locale }: { locale: Locale }) {
       className="mx-auto w-full max-w-5xl px-4 pb-20 sm:px-6"
     >
       <div className="rule mb-12" />
-      <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-14">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-14">
         {/* Left editorial column: headline, framing, quick links & disclaimer */}
         <div className="lg:sticky lg:top-20">
           <p className="eyebrow mb-3">

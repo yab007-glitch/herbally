@@ -303,7 +303,7 @@ export default async function ClinicalReviewPage({
               : "Licensed clinicians can sign off herb monographs and drug interaction pairs in ~2 minutes via LinkedIn OpenID Connect, and any reader or researcher can suggest cited edits or flag inaccuracies across HerbAlly."}
         </p>
 
-        <div className="grid gap-3 pt-2 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
           <div className="rounded-xl border border-border bg-muted/30 p-3.5 text-xs">
             <p className="flex items-center gap-1.5 font-semibold text-foreground">
               <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
@@ -443,7 +443,7 @@ export default async function ClinicalReviewPage({
               : "Licence number stays private — never published"}
           </span>
         </div>
-        <ol className="mt-3 grid gap-2 sm:grid-cols-5">
+        <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-5">
           {(fr
             ? [
                 "1. Vérifiez la fiche et ses citations",

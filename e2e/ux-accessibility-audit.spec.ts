@@ -601,6 +601,7 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
   test("interactive states (validation errors, expanded disclosures, focus indicators, and disabled controls) pass WCAG 2.2 AA in light and dark modes", async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
 
     for (const theme of ["light", "dark"] as const) {

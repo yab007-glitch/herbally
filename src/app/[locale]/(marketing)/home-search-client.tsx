@@ -99,10 +99,21 @@ type CheckResult =
       found: false;
       herb: { slug: string; name: string } | null;
       unavailable?: boolean;
+      quarantined?: boolean;
       withheld?: boolean;
-      status?: "withheld";
+      status?: "withheld" | "quarantined_toxic";
       reason?: string;
       message?: string;
+      quarantine?: {
+        slug: string;
+        reason: string;
+        parts: string;
+        emergencyContacts: {
+          usPoisonControl: string;
+          canadaPoisonControl: string;
+          emergency: string;
+        };
+      };
     };
 
 const SEVERITY_STYLES: Record<CheckPair["severity"], string> = {
@@ -1017,7 +1028,7 @@ export function HomeSearchClient({
                     </h3>
                   </div>
 
-                  <dl className="grid gap-3 rounded-xl border border-border/70 bg-secondary/45 p-3 text-xs sm:grid-cols-3">
+                  <dl className="grid grid-cols-1 gap-3 rounded-xl border border-border/70 bg-secondary/45 p-3 text-xs sm:grid-cols-3">
                     <div>
                       <dt className="font-medium text-muted-foreground">
                         {fr ? "Gravité potentielle" : "Potential severity"}
@@ -1250,6 +1261,87 @@ export function HomeSearchClient({
 
           {checkResult &&
             !checkResult.found &&
+            checkResult.quarantined &&
+            (() => {
+              const qSlug =
+                checkResult.quarantine?.slug || checkResult.herb?.slug;
+              const contacts = checkResult.quarantine?.emergencyContacts ?? {
+                usPoisonControl: "1-800-222-1222",
+                canadaPoisonControl: "1-844-764-7669",
+                emergency: "911",
+              };
+              return (
+                <div
+                  role="alert"
+                  data-interaction-result-active="true"
+                  className="space-y-3 rounded-xl border border-destructive/60 bg-destructive/10 p-4 text-left shadow-sm"
+                >
+                  {renderCheckedSummaryBar()}
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle
+                      className="mt-0.5 size-5 shrink-0 text-destructive"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <h3
+                        ref={resultHeadingRef}
+                        tabIndex={-1}
+                        className="rounded-sm text-base font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {fr
+                          ? "Quarantaine toxicologique — ne pas consommer"
+                          : "Toxicological quarantine — do not consume"}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-foreground">
+                        {checkResult.message ||
+                          checkResult.quarantine?.reason ||
+                          (fr
+                            ? "Cette plante est placée en quarantaine toxicologique permanente et ne doit pas être consommée."
+                            : "This botanical is permanently quarantined due to severe toxicity and must not be consumed.")}
+                      </p>
+                      {checkResult.quarantine?.parts && (
+                        <p className="text-xs font-medium text-foreground">
+                          {fr ? "Parties concernées : " : "Hazardous parts: "}
+                          {checkResult.quarantine.parts}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-destructive/30 bg-background/90 p-3 text-xs leading-relaxed text-foreground">
+                    <p className="font-semibold text-destructive">
+                      {fr
+                        ? "Urgence ou ingestion accidentelle"
+                        : "Emergency or accidental ingestion"}
+                    </p>
+                    <p className="mt-1 tabular-nums">
+                      {fr
+                        ? `Appelez le ${contacts.emergency} ou le centre antipoison : Canada ${contacts.canadaPoisonControl} · É.-U. ${contacts.usPoisonControl}.`
+                        : `Call ${contacts.emergency} or Poison Control: US ${contacts.usPoisonControl} · Canada ${contacts.canadaPoisonControl}.`}
+                    </p>
+                  </div>
+                  {qSlug && (
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href={`/herbs/${qSlug}`}
+                        className={buttonVariants({
+                          variant: "destructive",
+                          className:
+                            "h-auto min-h-11 max-w-full shrink whitespace-normal py-2 text-left leading-snug",
+                        })}
+                      >
+                        {fr
+                          ? "Lire l'avis toxicologique"
+                          : "Read toxicological safety notice"}
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+          {checkResult &&
+            !checkResult.found &&
+            !checkResult.quarantined &&
             checkResult.withheld &&
             (() => {
               const withheldQuestions = formatSinglePairPharmacistQuestions({
@@ -1333,6 +1425,7 @@ export function HomeSearchClient({
 
           {checkResult &&
             !checkResult.found &&
+            !checkResult.quarantined &&
             !checkResult.withheld &&
             (() => {
               const noRecordQuestions = formatSinglePairPharmacistQuestions({

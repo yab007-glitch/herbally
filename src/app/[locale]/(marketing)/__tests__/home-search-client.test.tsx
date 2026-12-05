@@ -1474,4 +1474,66 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
       })
     ).toBeInTheDocument();
   });
+
+  it("renders a toxic quarantine alert without no-record or AI links when /api/interactions/check returns quarantined=true", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            found: false,
+            quarantined: true,
+            status: "quarantined_toxic",
+            reason: "toxic_botanical",
+            herb: {
+              slug: "aconite-processed",
+              name: "aconite",
+              scientific_name: "Aconitum carmichaelii",
+            },
+            pair: null,
+            quarantine: {
+              slug: "aconite-processed",
+              reason: "Aconite contains aconitine, a deadly cardiotoxin.",
+              parts: "root (all forms)",
+              emergencyContacts: {
+                usPoisonControl: "1-800-222-1222",
+                canadaPoisonControl: "1-844-764-7669",
+                emergency: "911",
+              },
+            },
+            message:
+              "aconite is permanently quarantined as a hazardous botanical on HerbAlly.",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+    );
+
+    render(<HomeSearchClient labels={LABELS} />);
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "aconite" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "warfarin" },
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check interactions" })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent(/Toxicological quarantine/i);
+    expect(alert).toHaveTextContent("1-800-222-1222");
+    expect(alert).toHaveTextContent("1-844-764-7669");
+    expect(
+      screen.getByRole("link", { name: /Read toxicological safety notice/i })
+    ).toHaveAttribute("href", "/herbs/aconite-processed");
+    expect(screen.queryByText(/No record does not mean safe/i)).toBeNull();
+    expect(screen.queryByText(/Ask herbalist/i)).toBeNull();
+
+    vi.unstubAllGlobals();
+  });
 });

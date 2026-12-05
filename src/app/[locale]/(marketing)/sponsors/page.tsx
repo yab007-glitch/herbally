@@ -187,7 +187,7 @@ export default async function SponsorsPage() {
           {t("sponsorship.costs.description")}
         </p>
 
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {costKeys.map((key) => {
             const Icon = costIcons[key];
 
@@ -226,7 +226,7 @@ export default async function SponsorsPage() {
           {t("sponsorship.audience.description")}
         </p>
 
-        <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {audienceKeys.map((key) => (
             <div
               key={key}
@@ -261,7 +261,7 @@ export default async function SponsorsPage() {
           {t("sponsorship.packages.description")}
         </p>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           {packageKeys.map((key) => (
             <article
               key={key}
@@ -326,7 +326,7 @@ export default async function SponsorsPage() {
             </div>
           </div>
 
-          <ul className="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          <ul className="mt-7 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
             {independenceItems.map(({ key, icon: Icon }) => (
               <li key={key} className="flex gap-3">
                 <Icon
@@ -358,7 +358,7 @@ export default async function SponsorsPage() {
           {t("sponsorship.types.description")}
         </p>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           {supportTypes.map(({ key, icon: Icon }) => (
             <article
               key={key}
@@ -407,7 +407,7 @@ export default async function SponsorsPage() {
         aria-labelledby="contact-heading"
       >
         <div className="overflow-hidden rounded-3xl border border-primary/20 bg-primary/5 p-5 sm:p-8">
-          <div className="grid gap-6 md:grid-cols-[1.35fr_auto] md:items-center">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.35fr_auto] md:items-center">
             <div>
               <h2
                 id="contact-heading"

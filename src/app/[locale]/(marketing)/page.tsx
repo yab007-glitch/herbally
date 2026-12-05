@@ -238,7 +238,7 @@ export default async function HomePage() {
           </h2>
           <div className="rule flex-1" aria-hidden="true" />
         </div>
-        <ol className="herbarium-card grid gap-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border/70">
+        <ol className="herbarium-card grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border/70">
           {safetyPrinciples.map((item, idx) => (
             <li
               key={item.num}
@@ -287,7 +287,7 @@ export default async function HomePage() {
             </h3>
             <div className="rule flex-1" aria-hidden="true" />
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FEATURES.map((f) => (
               <li key={f.href}>
                 <Link
