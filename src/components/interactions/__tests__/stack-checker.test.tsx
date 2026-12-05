@@ -1289,4 +1289,85 @@ describe("StackChecker in-flight request generation & ordering", () => {
     expect(screen.getByText("Ginger")).toBeInTheDocument();
     expect(screen.queryByText("Monkshood")).toBeNull();
   });
+
+  it("displays an urgent toxic quarantine banner and matrix notice when stack includes a quarantined botanical", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            checkedAt: "2026-12-05T00:00:00Z",
+            locale: "en",
+            herbs: [
+              {
+                input: "aconite",
+                found: true,
+                slug: "aconite-processed",
+                name: "Processed Aconite",
+                scientificName: "Aconitum carmichaelii",
+                pairCount: 0,
+                isDangerous: true,
+              },
+            ],
+            drugs: ["Warfarin"],
+            summary: {
+              totalCombinations: 1,
+              matchedCount: 0,
+              unrecordedCount: 0,
+              withheldCount: 0,
+              quarantinedCount: 1,
+              conflictCount: 0,
+              hasConflicts: false,
+              highestSeverity: null,
+              unresolvedHerbs: [],
+            },
+            matches: [],
+            conflicts: [],
+            quarantinedHerbs: [
+              {
+                herbInput: "aconite",
+                herbSlug: "aconite-processed",
+                herbName: "Processed Aconite",
+                reason: "Aconite contains aconitine, a deadly cardiotoxin.",
+                parts: "root (all forms)",
+                emergencyContacts: {
+                  usPoisonControl: "1-800-222-1222",
+                  canadaPoisonControl: "1-844-764-7669",
+                  emergency: "911",
+                },
+              },
+            ],
+            withheld: [],
+            unrecorded: [],
+            stackAlerts: [],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+    );
+
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "loadSample" }));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.getByRole("heading", {
+        name: /Quarantined toxic botanical in stack/i,
+      })
+    ).toBeInTheDocument();
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("1-800-222-1222");
+    expect(alert).toHaveTextContent("Processed Aconite");
+    expect(screen.queryByText(/No record does not mean safe/i)).toBeNull();
+
+    vi.unstubAllGlobals();
+  });
 });

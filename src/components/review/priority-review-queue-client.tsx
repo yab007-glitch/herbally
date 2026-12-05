@@ -237,7 +237,7 @@ export function PriorityReviewQueueClient({
             ? `Filtres cliniques avancés${hasAdvancedFilter ? " (actifs)" : ""}`
             : `Advanced clinical filters${hasAdvancedFilter ? " (active)" : ""}`}
         </summary>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="space-y-1">
             <label
               htmlFor="queue-evidence-filter"
@@ -369,7 +369,7 @@ export function PriorityReviewQueueClient({
             : "No priority interaction pairs match your current filter."}
         </p>
       ) : (
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {visible.map((item) => {
             const isContra = item.severity === "contraindicated";
             const signOffUrl = buildSignOffHref({

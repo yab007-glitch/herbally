@@ -516,7 +516,7 @@ export default async function MethodologyPage() {
           </div>
 
           {governanceStats.available ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <div className="rounded-xl border border-border bg-card p-4">
                 <p className="text-xs font-medium text-muted-foreground">
                   {locale === "fr"

@@ -842,7 +842,7 @@ export function ClinicalEditRequestClient({
               </summary>
 
               <div className="mt-4 space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="linkedin-profile-url">
                       {fr
@@ -969,7 +969,7 @@ export function ClinicalEditRequestClient({
 
             {/* Target and proposed change */}
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="target-type">
                     {fr ? "Type de contenu *" : "Target record type *"}
@@ -1012,7 +1012,7 @@ export function ClinicalEditRequestClient({
               </div>
 
               {(targetType === "herb" || targetType === "interaction") && (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="herb-lookup">
                       {fr

@@ -172,4 +172,44 @@ describe("A5: POST /api/interactions/check-stack route edge cases", () => {
     expect(json.matches[0].herbName).toBe("Curcuma");
     expect(json.withheld[0].reason).toBe("retracted_hold");
   });
+
+  it("quarantines dangerous herbs without unrecorded clearance while still screening safe herbs", async () => {
+    const res = await POST(
+      makeReq(
+        JSON.stringify({
+          herbs: ["aconite", "turmeric"],
+          drugs: ["warfarin"],
+          locale: "fr",
+        })
+      )
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    const json = (await res.json()) as {
+      summary: {
+        matchedCount: number;
+        unrecordedCount: number;
+        quarantinedCount: number;
+      };
+      quarantinedHerbs: Array<{
+        herbSlug: string;
+        emergencyContacts: {
+          usPoisonControl: string;
+          canadaPoisonControl: string;
+        };
+      }>;
+      matches: Array<{ herbSlug: string }>;
+      unrecorded: unknown[];
+    };
+    expect(json.summary.quarantinedCount).toBe(1);
+    expect(json.summary.matchedCount).toBe(1);
+    expect(json.summary.unrecordedCount).toBe(0);
+    expect(json.unrecorded).toEqual([]);
+    expect(json.quarantinedHerbs).toHaveLength(1);
+    expect(json.quarantinedHerbs[0].herbSlug).toBe("aconite-processed");
+    expect(json.quarantinedHerbs[0].emergencyContacts.canadaPoisonControl).toBe(
+      "1-844-764-7669"
+    );
+    expect(json.matches[0].herbSlug).toBe("turmeric");
+  });
 });

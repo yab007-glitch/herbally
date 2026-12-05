@@ -340,7 +340,7 @@ export default async function TrustCenterPage() {
             snapshotId:{" "}
             <strong className="text-foreground">{snapshot.snapshotId}</strong>
           </p>
-          <div className="mt-4 grid gap-3 tabular-nums sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 tabular-nums sm:grid-cols-3">
             <div className="herbarium-card p-4">
               <p className="text-xs text-muted-foreground">
                 {fr ? "Fiches de plantes publiées" : "Published Herb Profiles"}
@@ -517,7 +517,7 @@ export default async function TrustCenterPage() {
               ? "Tous les workflows, journaux d'exécution GitHub Actions, tests PostgreSQL 16 et suites Playwright sont publiquement inspectables."
               : "All workflow definitions and live GitHub Actions execution histories are publicly inspectable. Production deploys from main are strictly gated on green CI."}
           </p>
-          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {WORKFLOW_BADGES.map((wf) => (
               <a
                 key={wf.workflow}

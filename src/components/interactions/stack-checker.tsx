@@ -44,6 +44,7 @@ import type {
   StackConflictItem,
   StackHerbSummary,
   StackMatchItem,
+  StackQuarantinedHerbItem,
   StackUnrecordedItem,
   StackWithheldItem,
 } from "@/lib/interactions/stack";
@@ -225,6 +226,7 @@ interface StackApiResponse {
     matchedCount: number;
     unrecordedCount: number;
     withheldCount?: number;
+    quarantinedCount?: number;
     conflictCount?: number;
     hasConflicts?: boolean;
     highestSeverity: InteractionSeverity | null;
@@ -232,6 +234,7 @@ interface StackApiResponse {
   };
   matches: StackMatchItem[];
   conflicts?: StackConflictItem[];
+  quarantinedHerbs?: StackQuarantinedHerbItem[];
   withheld?: StackWithheldItem[];
   unrecorded: StackUnrecordedItem[];
   stackAlerts: StackAlert[];
@@ -1183,28 +1186,38 @@ export function StackChecker() {
               tabIndex={-1}
               className="rounded-sm text-lg font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {result.summary.highestSeverity
+              {(result.quarantinedHerbs?.length ?? 0) > 0
                 ? locale === "fr"
-                  ? `Préoccupation principale : ${severityText(result.summary.highestSeverity)} — vérifiez avant d'associer`
-                  : `Highest concern: ${severityText(result.summary.highestSeverity)} — confirm before combining`
-                : (result.conflicts?.length ?? 0) > 0 ||
-                    (result.withheld?.length ?? 0) > 0
+                  ? "Préoccupation principale : Plante toxique en quarantaine dans la liste — ne pas consommer"
+                  : "Highest concern: Quarantined toxic botanical in stack — do not consume"
+                : result.summary.highestSeverity
                   ? locale === "fr"
-                    ? "Préoccupation principale : Fiches conflictuelles ou retenues — vérifiez auprès d'un pharmacien"
-                    : "Highest concern: Conflicting or withheld records — verify with a pharmacist"
-                  : locale === "fr"
-                    ? "L'absence de fiche ne signifie pas que c'est sécuritaire. Ceci n'est pas une validation clinique."
-                    : "No record does not mean safe. This is not clinical clearance."}
+                    ? `Préoccupation principale : ${severityText(result.summary.highestSeverity)} — vérifiez avant d'associer`
+                    : `Highest concern: ${severityText(result.summary.highestSeverity)} — confirm before combining`
+                  : (result.conflicts?.length ?? 0) > 0 ||
+                      (result.withheld?.length ?? 0) > 0
+                    ? locale === "fr"
+                      ? "Préoccupation principale : Fiches conflictuelles ou retenues — vérifiez auprès d'un pharmacien"
+                      : "Highest concern: Conflicting or withheld records — verify with a pharmacist"
+                    : locale === "fr"
+                      ? "L'absence de fiche ne signifie pas que c'est sécuritaire. Ceci n'est pas une validation clinique."
+                      : "No record does not mean safe. This is not clinical clearance."}
             </h3>
 
             {/* Summary header */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 p-4">
               <div className="flex items-start gap-3">
-                {result.summary.highestSeverity ||
+                {(result.quarantinedHerbs?.length ?? 0) > 0 ||
+                result.summary.highestSeverity ||
                 (result.conflicts?.length ?? 0) > 0 ||
                 (result.withheld?.length ?? 0) > 0 ? (
                   <AlertTriangle
-                    className="mt-0.5 size-5 shrink-0 text-amber-600"
+                    className={cn(
+                      "mt-0.5 size-5 shrink-0",
+                      (result.quarantinedHerbs?.length ?? 0) > 0
+                        ? "text-destructive"
+                        : "text-amber-600"
+                    )}
                     aria-hidden="true"
                   />
                 ) : (
@@ -1552,7 +1565,74 @@ export function StackChecker() {
             </div>
           )}
 
-          {/* 3. Unreviewed / withheld / no-record caveats & cumulative overlap warnings */}
+          {/* 3. Toxic quarantine / unreviewed / withheld / no-record caveats & cumulative overlap warnings */}
+          {(result.quarantinedHerbs?.length ?? 0) > 0 && (
+            <div
+              role="alert"
+              className="space-y-3 rounded-xl border border-destructive/60 bg-destructive/10 p-4"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle
+                  className="mt-0.5 size-5 shrink-0 text-destructive"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-sm font-semibold text-foreground">
+                    {locale === "fr"
+                      ? "Quarantaine toxicologique — ne pas consommer"
+                      : "Toxicological quarantine — do not consume"}
+                  </p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {locale === "fr"
+                      ? "Au moins une entrée de votre liste correspond à une plante placée en quarantaine permanente en raison d'une toxicité grave ou mortelle, indépendamment des médicaments associés."
+                      : "One or more entries in your stack match a botanical under permanent toxicological quarantine and must not be consumed regardless of medication pairing."}
+                  </p>
+                </div>
+              </div>
+              <ul className="space-y-2.5 text-xs text-foreground">
+                {(result.quarantinedHerbs ?? []).map((q) => (
+                  <li
+                    key={q.herbSlug}
+                    className="space-y-2 rounded-lg border border-destructive/40 bg-background/95 p-3"
+                  >
+                    <p className="text-sm font-semibold text-foreground">
+                      {q.herbName}
+                    </p>
+                    <p className="leading-relaxed text-muted-foreground">
+                      {q.reason}
+                    </p>
+                    <p className="font-medium text-foreground">
+                      {locale === "fr"
+                        ? "Parties concernées : "
+                        : "Hazardous parts: "}
+                      {q.parts}
+                    </p>
+                    <p className="tabular-nums font-medium text-destructive">
+                      {locale === "fr"
+                        ? `Urgence : ${q.emergencyContacts.emergency} · Antipoison Canada : ${q.emergencyContacts.canadaPoisonControl} · É.-U. : ${q.emergencyContacts.usPoisonControl}`
+                        : `Emergency: ${q.emergencyContacts.emergency} · US Poison Control: ${q.emergencyContacts.usPoisonControl} · Canada: ${q.emergencyContacts.canadaPoisonControl}`}
+                    </p>
+                    <div>
+                      <Link
+                        href={`/herbs/${q.herbSlug}`}
+                        className={buttonVariants({
+                          variant: "destructive",
+                          size: "sm",
+                          className:
+                            "h-auto min-h-11 max-w-full shrink whitespace-normal py-2 text-left leading-snug",
+                        })}
+                      >
+                        {locale === "fr"
+                          ? "Lire l'avis toxicologique"
+                          : "Read toxicological safety notice"}
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {(result.withheld?.length ?? 0) > 0 && (
             <div
               role="alert"

@@ -802,12 +802,15 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
           required: ["found"],
           properties: {
             found: { type: "boolean" },
+            quarantined: { type: "boolean" },
             withheld: { type: "boolean" },
+            status: { type: "string" },
             ambiguous: { type: "boolean" },
             unavailable: { type: "boolean" },
             rateLimited: { type: "boolean" },
             herb: { type: ["object", "null"] },
             pair: { type: ["object", "null"] },
+            quarantine: { type: ["object", "null"] },
           },
         },
         StackCheckRequest: {
@@ -840,6 +843,7 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
             summary: { type: "object" },
             matches: { type: "array", items: { type: "object" } },
             conflicts: { type: "array", items: { type: "object" } },
+            quarantinedHerbs: { type: "array", items: { type: "object" } },
             withheld: { type: "array", items: { type: "object" } },
             unrecorded: { type: "array", items: { type: "object" } },
             stackAlerts: { type: "array", items: { type: "object" } },

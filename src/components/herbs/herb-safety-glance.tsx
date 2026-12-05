@@ -295,7 +295,7 @@ export function SafetyGlance({
           <p className="text-xs font-medium text-muted-foreground">
             {t("avoidIf")}
           </p>
-          <ul className="mt-1.5 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+          <ul className="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
             {items.map((item) => (
               <li
                 key={item}

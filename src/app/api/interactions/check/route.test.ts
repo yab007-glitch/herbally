@@ -170,12 +170,71 @@ describe("A5: GET /api/interactions/check route edge cases", () => {
     expect(frJson.message).toContain("pharmacien");
   });
 
-  it("returns matched pair details and cache headers on a valid lookup", async () => {
+  it("enforces permanent toxic quarantine with Poison Control contacts for dangerous herbs and aliases (EN/FR)", async () => {
+    mockResolveHerb.mockResolvedValueOnce({
+      slug: "aconite-processed",
+      name: "Processed Aconite",
+      frName: "Aconit préparé",
+      scientific_name: "Aconitum carmichaelii",
+    });
+    const enRes = await GET(makeReq("?herb=aconite&drug=warfarin"));
+    expect(enRes.status).toBe(200);
+    expect(enRes.headers.get("Cache-Control")).toBe("no-store");
+    expect(mockGetHerbPairs).not.toHaveBeenCalled();
+    const enJson = (await enRes.json()) as {
+      found: boolean;
+      quarantined: boolean;
+      status: string;
+      reason: string;
+      quarantine: {
+        slug: string;
+        emergencyContacts: {
+          usPoisonControl: string;
+          canadaPoisonControl: string;
+        };
+      };
+      message: string;
+    };
+    expect(enJson.found).toBe(false);
+    expect(enJson.quarantined).toBe(true);
+    expect(enJson.status).toBe("quarantined_toxic");
+    expect(enJson.reason).toBe("toxic_botanical");
+    expect(enJson.quarantine.slug).toBe("aconite-processed");
+    expect(enJson.quarantine.emergencyContacts.usPoisonControl).toBe(
+      "1-800-222-1222"
+    );
+    expect(enJson.message).toContain("1-800-222-1222");
+
+    // DB-resolved toxic slug even when input itself is a colloquial term
+    mockResolveHerb.mockResolvedValueOnce({
+      slug: "abrus-precatorius",
+      name: "Pois rouge",
+      frName: "Pois rouge",
+      scientific_name: "Abrus precatorius",
+    });
+    const frRes = await GET(
+      makeReq("?herb=pois%20rouge&drug=warfarin&locale=fr")
+    );
+    expect(frRes.status).toBe(200);
+    expect(frRes.headers.get("Cache-Control")).toBe("no-store");
+    expect(mockGetHerbPairs).not.toHaveBeenCalled();
+    const frJson = (await frRes.json()) as {
+      quarantined: boolean;
+      herb: { slug: string; name: string };
+      message: string;
+    };
+    expect(frJson.quarantined).toBe(true);
+    expect(frJson.herb.slug).toBe("abrus-precatorius");
+    expect(frJson.message).toContain("1-844-764-7669");
+  });
+
+  it("returns matched pair details and private no-store headers on a valid lookup", async () => {
     const res = await GET(
       makeReq("?herb=turmeric&drug=warfarin", { "x-locale": "en" })
     );
     expect(res.status).toBe(200);
-    expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Vary")).toBe("x-locale");
     const json = (await res.json()) as {
       found: boolean;
       pair: { severity: string; pairUrl: string; sourceUrl: string };

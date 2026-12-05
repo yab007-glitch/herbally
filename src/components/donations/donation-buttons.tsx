@@ -78,7 +78,7 @@ export function DonationButtons() {
   return (
     <>
       {/* Preset Amounts */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {suggestedAmounts.map((tier) => {
           const Icon = tier.icon;
           const isLoading = loading === tier.amount;

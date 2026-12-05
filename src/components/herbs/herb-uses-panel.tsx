@@ -13,7 +13,7 @@ export function HerbUsesPanel({ herb }: HerbUsesPanelProps) {
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         {/* Traditional Uses */}
         {herb.traditional_uses && herb.traditional_uses.length > 0 && (
           <section>

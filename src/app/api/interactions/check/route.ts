@@ -5,6 +5,12 @@ import { getHerbPairs } from "@/lib/interactions/pairs";
 import { resolveHerb } from "@/lib/interactions/resolve-herb";
 import { matchInteractionPairDetailed } from "@/lib/interactions/check";
 import { pairPath } from "@/lib/interactions/pair-url";
+import {
+  getDangerousHerb,
+  getDangerousHerbParts,
+  matchDangerousHerbInput,
+  type DangerousHerb,
+} from "@/lib/data/dangerous-herbs";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
@@ -32,11 +38,49 @@ function getLocale(request: NextRequest): "en" | "fr" {
  * separately (unavailable:true) so the client does not misreport
  * "no record" when it simply could not look.
  */
-const PUBLIC_CHECK_HEADERS = {
-  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+const PRIVATE_CHECK_HEADERS = {
+  "Cache-Control": "no-store",
   Vary: "x-locale",
 };
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
+
+function buildQuarantinedResponse(
+  slug: string,
+  entry: DangerousHerb,
+  displayName: string,
+  scientificName: string,
+  locale: "en" | "fr"
+) {
+  return NextResponse.json(
+    {
+      found: false,
+      quarantined: true,
+      status: "quarantined_toxic",
+      reason: "toxic_botanical",
+      herb: {
+        slug,
+        name: displayName,
+        scientific_name: scientificName,
+      },
+      pair: null,
+      quarantine: {
+        slug,
+        reason: locale === "fr" ? entry.reasonFr : entry.reason,
+        parts: getDangerousHerbParts(entry, locale),
+        emergencyContacts: {
+          usPoisonControl: "1-800-222-1222",
+          canadaPoisonControl: "1-844-764-7669",
+          emergency: "911",
+        },
+      },
+      message:
+        locale === "fr"
+          ? `${displayName} est placée en quarantaine toxicologique permanente sur HerbAlly et ne doit pas être consommée, quel que soit le médicament associé. ${entry.reasonFr} En cas d'ingestion, appelez le 911 ou le centre antipoison (Canada : 1-844-764-7669 · É.-U. : 1-800-222-1222).`
+          : `${displayName} is permanently quarantined as a hazardous botanical on HerbAlly and must not be consumed regardless of medication pairing. ${entry.reason} If ingested, call 911 or Poison Control (US: 1-800-222-1222 · Canada: 1-844-764-7669).`,
+    },
+    { headers: PRIVATE_CHECK_HEADERS }
+  );
+}
 
 export async function GET(request: NextRequest) {
   const { success } = await rateLimit(
@@ -80,16 +124,52 @@ export async function GET(request: NextRequest) {
 
   try {
     const locale = getLocale(request);
+    const directDanger = matchDangerousHerbInput(herbTerm);
+    if (directDanger) {
+      let displayName = herbTerm;
+      let scientificName = "";
+      try {
+        const resolved = await resolveHerb(herbTerm);
+        if (resolved) {
+          displayName =
+            locale === "fr" && resolved.frName
+              ? resolved.frName
+              : resolved.name;
+          scientificName = resolved.scientific_name;
+        }
+      } catch {
+        // Toxic quarantine must still return even if the non-critical metadata enrichment fails.
+      }
+      return buildQuarantinedResponse(
+        directDanger.slug,
+        directDanger.entry,
+        displayName,
+        scientificName,
+        locale
+      );
+    }
+
     const herb = await resolveHerb(herbTerm);
     if (!herb) {
       return NextResponse.json(
         { found: false, herb: null },
-        { headers: PUBLIC_CHECK_HEADERS }
+        { headers: PRIVATE_CHECK_HEADERS }
       );
     }
 
     const displayName =
       locale === "fr" && herb.frName ? herb.frName : herb.name;
+    const resolvedDanger = getDangerousHerb(herb.slug);
+    if (resolvedDanger) {
+      return buildQuarantinedResponse(
+        herb.slug,
+        resolvedDanger,
+        displayName,
+        herb.scientific_name,
+        locale
+      );
+    }
+
     const allPairs = await getHerbPairs(herb.slug, locale);
     const pairs = allPairs.filter(
       (p) => p.publicationStatus !== "retracted_hold"
@@ -133,7 +213,7 @@ export async function GET(request: NextRequest) {
             scientific_name: herb.scientific_name,
           },
         },
-        { headers: PUBLIC_CHECK_HEADERS }
+        { headers: PRIVATE_CHECK_HEADERS }
       );
     }
 
@@ -193,7 +273,7 @@ export async function GET(request: NextRequest) {
           publicationStatus: pair.publicationStatus ?? "legacy_unreviewed",
         },
       },
-      { headers: PUBLIC_CHECK_HEADERS }
+      { headers: PRIVATE_CHECK_HEADERS }
     );
   } catch {
     // Never log raw herb/drug terms from upstream errors.

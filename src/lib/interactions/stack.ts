@@ -7,6 +7,20 @@ export interface StackHerbSummary {
   name: string | null;
   scientificName: string | null;
   pairCount: number;
+  isDangerous?: boolean;
+}
+
+export interface StackQuarantinedHerbItem {
+  herbInput: string;
+  herbSlug: string;
+  herbName: string;
+  reason: string;
+  parts: string;
+  emergencyContacts: {
+    usPoisonControl: string;
+    canadaPoisonControl: string;
+    emergency: string;
+  };
 }
 
 export interface StackMatchItem {

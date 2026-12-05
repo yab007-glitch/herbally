@@ -223,7 +223,7 @@ export default async function OpenDataPortalPage() {
 
       <section
         aria-labelledby="open-data-snapshot-heading"
-        className="mt-8 grid gap-3 sm:grid-cols-3"
+        className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
         <h2 id="open-data-snapshot-heading" className="sr-only">
           {fr ? "Métadonnées de l'instantané" : "Atomic Snapshot Metadata"}
@@ -353,7 +353,7 @@ export default async function OpenDataPortalPage() {
           </table>
         </div>
 
-        <div className="grid gap-3 pt-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-4 text-sm">
             <h3 className="font-semibold text-foreground">
               {fr

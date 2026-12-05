@@ -123,6 +123,7 @@ describe("public/sw.js security and offline honesty", () => {
 
     for (const privateUrl of [
       "https://herbally.app/api/garden",
+      "https://herbally.app/api/herbs/random",
       "https://herbally.app/api/admin/stats",
       "https://herbally.app/admin",
       "https://herbally.app/fr/admin/herbs",
