@@ -261,18 +261,18 @@ export function HerbInteractionsRadarHub({
                   : "Save this herb to My Garden or preload it into the Full-Stack Checker alongside your medications."}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {!dangerous && (
               <Button
                 type="button"
                 variant={savedInGarden ? "secondary" : "outline"}
                 aria-pressed={savedInGarden}
                 onClick={handleToggleGarden}
-                className="min-h-11 gap-1.5"
+                className="h-auto min-h-11 max-w-full shrink gap-1.5 whitespace-normal py-2 text-left leading-snug"
               >
                 <Heart
                   className={cn(
-                    "size-4",
+                    "size-4 shrink-0",
                     savedInGarden && "fill-rose-600 text-rose-600"
                   )}
                   aria-hidden="true"
@@ -294,10 +294,14 @@ export function HerbInteractionsRadarHub({
               onClick={handleLoadIntoStack}
               className={buttonVariants({
                 variant: "outline",
-                className: "min-h-11 gap-1.5",
+                className:
+                  "h-auto min-h-11 max-w-full shrink gap-1.5 whitespace-normal py-2 text-left leading-snug",
               })}
             >
-              <Layers className="size-4 text-primary" aria-hidden="true" />
+              <Layers
+                className="size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
               <span>
                 {fr
                   ? "Analyser dans le vérificateur multi-plantes"
@@ -329,7 +333,7 @@ export function HerbInteractionsRadarHub({
                     <Link
                       key={m.id}
                       href={m.pairHref}
-                      className="glass-pill inline-flex min-h-9 items-center gap-1 px-2.5 py-1 text-xs font-medium text-foreground hover:border-primary/50"
+                      className="glass-pill inline-flex min-h-9 max-w-full items-center gap-1 whitespace-normal px-2.5 py-1 text-xs font-medium text-foreground hover:border-primary/50"
                     >
                       <span>{m.localizedDrugName || m.drugName}</span>
                       <span className="opacity-75">
@@ -640,18 +644,18 @@ export function InteractionPairRadarBridge({
             ? "Les médicaments ajoutés à votre session restent uniquement dans sessionStorage pour ce navigateur."
             : "Medications added to your session radar remain strictly in browser sessionStorage (cleared when you close the session)."}
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {!dangerous && (
             <Button
               type="button"
               variant={savedInGarden ? "secondary" : "outline"}
               aria-pressed={savedInGarden}
               onClick={handleToggleGarden}
-              className="min-h-11 gap-1.5"
+              className="h-auto min-h-11 max-w-full shrink gap-1.5 whitespace-normal py-2 text-left leading-snug"
             >
               <Heart
                 className={cn(
-                  "size-4",
+                  "size-4 shrink-0",
                   savedInGarden && "fill-rose-600 text-rose-600"
                 )}
                 aria-hidden="true"
@@ -672,12 +676,15 @@ export function InteractionPairRadarBridge({
             variant={inSessionDrugs ? "secondary" : "outline"}
             aria-pressed={inSessionDrugs}
             onClick={handleToggleSessionDrug}
-            className="min-h-11 gap-1.5"
+            className="h-auto min-h-11 max-w-full shrink gap-1.5 whitespace-normal py-2 text-left leading-snug"
           >
             {inSessionDrugs ? (
-              <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+              <ShieldCheck
+                className="size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
             ) : (
-              <Plus className="size-4" aria-hidden="true" />
+              <Plus className="size-4 shrink-0" aria-hidden="true" />
             )}
             <span>
               {inSessionDrugs
@@ -695,10 +702,14 @@ export function InteractionPairRadarBridge({
             onClick={handlePreloadPairInStack}
             className={buttonVariants({
               variant: "outline",
-              className: "min-h-11 gap-1.5",
+              className:
+                "h-auto min-h-11 max-w-full shrink gap-1.5 whitespace-normal py-2 text-left leading-snug",
             })}
           >
-            <Layers className="size-4 text-primary" aria-hidden="true" />
+            <Layers
+              className="size-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
             <span>
               {fr
                 ? "Tester avec d'autres plantes"

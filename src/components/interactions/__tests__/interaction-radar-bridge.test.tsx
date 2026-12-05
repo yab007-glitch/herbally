@@ -150,6 +150,13 @@ describe("InteractionPairRadarBridge", () => {
       name: /Add Warfarin to session radar/i,
     });
     expect(sessionBtn).toHaveAttribute("aria-pressed", "false");
+    expect(sessionBtn.className).toContain("whitespace-normal");
+    expect(sessionBtn.className).toContain("max-w-full");
+    const stackLink = screen.getByRole("link", {
+      name: /Screen in Full-Stack Checker/i,
+    });
+    expect(stackLink.className).toContain("whitespace-normal");
+    expect(stackLink.className).toContain("max-w-full");
 
     fireEvent.click(sessionBtn);
     expect(

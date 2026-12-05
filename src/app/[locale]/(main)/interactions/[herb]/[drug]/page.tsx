@@ -1078,9 +1078,12 @@ export default async function InteractionPairPage({ params }: Props) {
         <PrintPageButton locale={fr ? "fr" : "en"} />
         <Link
           href={`/herbalist?q=${encodeURIComponent(checkerQuery)}`}
-          className={buttonVariants({ className: "min-h-11" })}
+          className={buttonVariants({
+            className:
+              "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
+          })}
         >
-          <MessageCircle className="mr-1 size-4" aria-hidden="true" />
+          <MessageCircle className="mr-1 size-4 shrink-0" aria-hidden="true" />
           {fr ? "Poser la question à l'herboriste IA" : "Ask the AI herbalist"}
         </Link>
         {!isCalculatorBlockedSlug(pair.herbSlug) && (
@@ -1088,10 +1091,11 @@ export default async function InteractionPairPage({ params }: Props) {
             href={`/calculator?herb=${pair.herbSlug}`}
             className={buttonVariants({
               variant: "outline",
-              className: "min-h-11",
+              className:
+                "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
             })}
           >
-            <Calculator className="mr-1 size-4" aria-hidden="true" />
+            <Calculator className="mr-1 size-4 shrink-0" aria-hidden="true" />
             {fr ? "Référence posologique adulte" : "Adult Dose Reference"}
           </Link>
         )}
@@ -1099,10 +1103,11 @@ export default async function InteractionPairPage({ params }: Props) {
           href={`/herbs/${pair.herbSlug}`}
           className={buttonVariants({
             variant: "ghost",
-            className: "min-h-11",
+            className:
+              "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
           })}
         >
-          <ArrowLeft className="mr-1 size-4" aria-hidden="true" />
+          <ArrowLeft className="mr-1 size-4 shrink-0" aria-hidden="true" />
           {pair.herbName}
         </Link>
       </div>
@@ -1130,7 +1135,8 @@ export default async function InteractionPairPage({ params }: Props) {
               rel="nofollow"
               className={buttonVariants({
                 variant: "outline",
-                className: "min-h-11",
+                className:
+                  "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
               })}
             >
               {fr

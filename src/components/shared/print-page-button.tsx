@@ -17,7 +17,7 @@ export function PrintPageButton({
       type="button"
       variant="outline"
       onClick={() => window.print()}
-      className="no-print min-h-11 gap-1.5 sm:min-h-10"
+      className="no-print h-auto min-h-11 max-w-full gap-1.5 whitespace-normal py-2 text-left leading-snug sm:min-h-10"
     >
       <Printer className="size-4" aria-hidden="true" />
       <span>{locale === "fr" ? labelFr : labelEn}</span>
