@@ -382,9 +382,12 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
           <Link
             href={addLocalePrefix(`/herbs/${herb.slug}`, locale)}
             prefetch={false}
-            className={buttonVariants({ className: "min-h-11" })}
+            className={buttonVariants({
+              className:
+                "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
+            })}
           >
-            <StaticLeafIcon className="mr-1.5 size-4" />
+            <StaticLeafIcon className="mr-1.5 size-4 shrink-0" />
             {fr
               ? `Fiche complète de ${herb.name}`
               : `Full ${herb.name} monograph`}
@@ -397,7 +400,8 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
             prefetch={false}
             className={buttonVariants({
               variant: "outline",
-              className: "min-h-11",
+              className:
+                "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
             })}
           >
             {fr ? "Tester plusieurs médicaments" : "Check Multi-Drug Stack"}
@@ -407,7 +411,8 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
             prefetch={false}
             className={buttonVariants({
               variant: "outline",
-              className: "min-h-11",
+              className:
+                "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
             })}
           >
             {fr ? "Répertoire des médicaments" : "Medications Directory"}
@@ -418,10 +423,11 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
               prefetch={false}
               className={buttonVariants({
                 variant: "ghost",
-                className: "min-h-11",
+                className:
+                  "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
               })}
             >
-              <StaticCalculatorIcon className="mr-1.5 size-4" />
+              <StaticCalculatorIcon className="mr-1.5 size-4 shrink-0" />
               {fr ? "Référence posologique adulte" : "Adult Dose Reference"}
             </Link>
           )}

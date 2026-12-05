@@ -38,12 +38,12 @@ export function CopyInteractionSummaryButton({
   }
 
   return (
-    <div className="no-print inline-flex flex-wrap items-center gap-2">
+    <div className="no-print inline-flex max-w-full flex-wrap items-center gap-2">
       <Button
         type="button"
         variant="outline"
         onClick={handleCopy}
-        className="min-h-11 gap-1.5 sm:min-h-10"
+        className="h-auto min-h-11 max-w-full gap-1.5 whitespace-normal py-2 text-left leading-snug sm:min-h-10"
       >
         {copied ? (
           <Check
