@@ -110,10 +110,14 @@ export async function POST(request: NextRequest) {
     revalidatePath(`/herbs/${slug}`);
     revalidatePath(`/en/herbs/${slug}`);
     revalidatePath(`/fr/herbs/${slug}`);
+    revalidatePath(`/interactions/${slug}`);
+    revalidatePath(`/en/interactions/${slug}`);
+    revalidatePath(`/fr/interactions/${slug}`);
   }
 
   // Localized cross-herb hubs and comparison pages also surface herb metadata.
   for (const prefix of ["", "/en", "/fr"]) {
+    revalidatePath(`${prefix}/herbs`);
     revalidatePath(`${prefix}/compare`, "layout");
     revalidatePath(`${prefix}/symptoms`, "layout");
   }

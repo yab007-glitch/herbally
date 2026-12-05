@@ -40,7 +40,9 @@ const nextConfig: NextConfig = {
   // Cap Next.js in-memory ISR/fetch cache at 32 MB RAM; larger entries persist on the disk cache volume.
   cacheMaxMemorySize: 32 * 1024 * 1024,
   experimental: {
-    inlineCss: true,
+    // Keep external cacheable CSS: live Mobile Lighthouse showed `inlineCss: true`
+    // duplicated 205 KB CSS in HTML + __next_f (82 KB -> 552 KB raw HTML),
+    // degrading Mobile Perf from 97 (1.1s LCP) to 80 (4.5s LCP).
     optimizePackageImports: ["lucide-react", "react-markdown"],
     // The root layout lives under app/[locale], so unmatched top-level URLs
     // had no layout to render a 404 from. This flag enables

@@ -1,6 +1,6 @@
 import type { ChatMessage } from "@/lib/actions/chat";
 
-export type Message = ChatMessage;
+export type Message = ChatMessage & { isError?: boolean };
 
 export const SESSION_STORAGE_KEY = "herbally-chat-session-id";
 export const SAVE_DEBOUNCE_MS = 1500;

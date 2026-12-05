@@ -191,6 +191,15 @@ describe("chat persistence acknowledgements", () => {
   });
 });
 
+async function confirmClear() {
+  await act(async () => {
+    fireEvent.click(screen.getByText("common.clearConversation"));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByText("Confirm clear?"));
+  });
+}
+
 describe("clear conversation", () => {
   it("waits for an in-flight save, deletes the session it created, and never re-attaches it", async () => {
     let resolveCreate: (value: {
@@ -211,7 +220,7 @@ describe("clear conversation", () => {
 
     expect(createMock).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByText("common.clearConversation"));
+    await confirmClear();
     // Clear is waiting on the same save chain; it has not deleted yet.
     expect(deleteMock).not.toHaveBeenCalled();
 
@@ -259,9 +268,7 @@ describe("clear conversation", () => {
 
     // Clear while the response is still streaming and before the debounce has
     // written anything to the server.
-    await act(async () => {
-      fireEvent.click(screen.getByText("common.clearConversation"));
-    });
+    await confirmClear();
     await flush();
 
     // The upstream finishes after the clear: the reader loop must discard it.
@@ -287,9 +294,7 @@ describe("clear conversation", () => {
     render(<ChatInterface locale="en" autoQuery="Synthetic quick ask" />);
     await flush();
 
-    await act(async () => {
-      fireEvent.click(screen.getByText("common.clearConversation"));
-    });
+    await confirmClear();
     await flush();
     await advance(4000);
     await flush();
@@ -309,9 +314,7 @@ describe("clear conversation", () => {
     await flush();
     expect(localStorage.getItem(STORAGE_KEY)).toBe("s1");
 
-    await act(async () => {
-      fireEvent.click(screen.getByText("common.clearConversation"));
-    });
+    await confirmClear();
     await flush();
 
     // No false deletion: the stored session may still exist, so the messages

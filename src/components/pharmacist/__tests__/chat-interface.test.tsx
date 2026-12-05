@@ -198,3 +198,85 @@ describe("ChatInterface pre-hydration input preservation", () => {
     }
   });
 });
+
+describe("ChatInterface regimen radar and error handling", () => {
+  it("sends merged session/initial medications in /api/chat payload and lets the user toggle them off", async () => {
+    window.sessionStorage.setItem(
+      "herbally-my-stack-v1",
+      JSON.stringify({ drugs: ["warfarin"] })
+    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        chatResponse(
+          "Moderate bleeding risk when combining ginger with warfarin.",
+          "database"
+        )
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      render(<ChatInterface locale="en" initialMedications={["metformin"]} />);
+
+      expect(screen.getByRole("button", { name: "warfarin" })).toHaveAttribute(
+        "aria-pressed",
+        "true"
+      );
+      expect(screen.getByRole("button", { name: "metformin" })).toHaveAttribute(
+        "aria-pressed",
+        "true"
+      );
+
+      // Opt out of warfarin before sending
+      fireEvent.click(screen.getByRole("button", { name: "warfarin" }));
+      expect(screen.getByRole("button", { name: "warfarin" })).toHaveAttribute(
+        "aria-pressed",
+        "false"
+      );
+
+      await send("Check my active regimen interactions");
+      await screen.findByText(/Moderate bleeding risk/i);
+
+      const call = fetchMock.mock.calls[0];
+      expect(call[0]).toBe("/api/chat");
+      const sentBody = JSON.parse(call[1].body as string);
+      expect(sentBody.medications).toEqual(["metformin"]);
+    } finally {
+      window.sessionStorage.clear();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("marks 429 API failures as retryable errors and skips persisting them via addChatMessage", async () => {
+    const { addChatMessage } = await import("@/lib/actions/chat-persist");
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "Too many requests" }), {
+        status: 429,
+        headers: { "content-type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      render(<ChatInterface locale="en" />);
+      await send("Check ashwagandha interactions");
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(/pharmacist\.rateLimited/);
+      expect(
+        screen.getByRole("button", { name: "pharmacist.retry" })
+      ).toBeInTheDocument();
+
+      // Allow any async save effects a tick to settle; error turns must NOT save
+      await act(async () => {
+        await Promise.resolve();
+      });
+      const assistantCalls = vi
+        .mocked(addChatMessage)
+        .mock.calls.filter(([, role]) => role === "assistant");
+      expect(assistantCalls).toHaveLength(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

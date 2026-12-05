@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
-const { rateLimitMock, loggerError, createClientMock } = vi.hoisted(() => ({
+const { rateLimitMock, loggerError, getAnonClientMock } = vi.hoisted(() => ({
   rateLimitMock: vi.fn(),
   loggerError: vi.fn(),
-  createClientMock: vi.fn(),
+  getAnonClientMock: vi.fn(),
 }));
 
 vi.mock("@/lib/rate-limit", () => ({
@@ -15,7 +15,9 @@ vi.mock("@/lib/utils/client-ip", () => ({ getClientIP: () => "test-ip" }));
 vi.mock("@/lib/utils/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: loggerError },
 }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: createClientMock }));
+vi.mock("@/lib/supabase/anonymous", () => ({
+  getAnonClient: getAnonClientMock,
+}));
 
 import { GET, POST } from "./route";
 
@@ -61,7 +63,7 @@ function installSupabase(
 ) {
   const orConditions: string[] = [];
 
-  createClientMock.mockResolvedValue({
+  getAnonClientMock.mockReturnValue({
     from: vi.fn(() => {
       let condition: string | undefined;
       const builder = {
@@ -106,7 +108,7 @@ function postRequest(body: string, headers: Record<string, string> = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   rateLimitMock.mockResolvedValue({ success: true, remaining: 0 });
-  createClientMock.mockReset();
+  getAnonClientMock.mockReset();
 });
 
 describe("POST /api/herbs/search", () => {
@@ -125,7 +127,7 @@ describe("POST /api/herbs/search", () => {
         matchedBy: "symptom",
       }),
     ]);
-    expect(createClientMock).toHaveBeenCalledTimes(1);
+    expect(getAnonClientMock).toHaveBeenCalledTimes(1);
   });
 
   it("lets the exact name win when two rows share a scientific name", async () => {
@@ -314,7 +316,7 @@ describe("POST /api/herbs/search", () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual([]);
-    expect(createClientMock).not.toHaveBeenCalled();
+    expect(getAnonClientMock).not.toHaveBeenCalled();
   });
 
   it("rejects an oversized body even without a content-length header", async () => {
@@ -322,7 +324,7 @@ describe("POST /api/herbs/search", () => {
       postRequest(JSON.stringify({ q: "a".repeat(11000) }))
     );
     expect(response.status).toBe(413);
-    expect(createClientMock).not.toHaveBeenCalled();
+    expect(getAnonClientMock).not.toHaveBeenCalled();
   });
 
   it("returns 429 and the retry window when rate limited", async () => {
@@ -333,14 +335,14 @@ describe("POST /api/herbs/search", () => {
     expect(response.status).toBe(429);
     expect(response.headers.get("Retry-After")).toBe("60");
     expect(await response.json()).toEqual([]);
-    expect(createClientMock).not.toHaveBeenCalled();
+    expect(getAnonClientMock).not.toHaveBeenCalled();
   });
 
   it("does not log the query or a raw database error message", async () => {
     const query = "private symptom text";
-    createClientMock.mockRejectedValue(
-      new Error(`database failed while searching for ${query}`)
-    );
+    getAnonClientMock.mockImplementation(() => {
+      throw new Error(`database failed while searching for ${query}`);
+    });
 
     const response = await POST(postRequest(JSON.stringify({ q: query })));
 
@@ -366,14 +368,33 @@ describe("GET /api/herbs/search (legacy callers)", () => {
     expect(results).toEqual([expect.objectContaining({ name: "Chamomile" })]);
   });
 
-  it("still rejects a too-short q with an empty 200 response", async () => {
+  it("still rejects a too-short or whitespace-only q with an empty 200 response", async () => {
     const response = await GET(
       new NextRequest("https://example.test/api/herbs/search?q=a")
     );
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual([]);
-    expect(createClientMock).not.toHaveBeenCalled();
+    expect(getAnonClientMock).not.toHaveBeenCalled();
+
+    const whitespaceRes = await GET(
+      new NextRequest("https://example.test/api/herbs/search?q=%20%20%20")
+    );
+    expect(whitespaceRes.status).toBe(200);
+    expect(await whitespaceRes.json()).toEqual([]);
+    expect(getAnonClientMock).not.toHaveBeenCalled();
+  });
+
+  it("honors ?limit= and clamps to [1, 50]", async () => {
+    installSupabase([symptomRow, textRow], []);
+    const res = await GET(
+      new NextRequest(
+        "https://example.test/api/herbs/search?q=chamomile&limit=1"
+      )
+    );
+    expect(res.status).toBe(200);
+    const results = await res.json();
+    expect(results).toHaveLength(1);
   });
 
   it("still returns 429 when rate limited", async () => {

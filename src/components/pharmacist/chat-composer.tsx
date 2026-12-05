@@ -1,8 +1,8 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { AlertCircle, Send } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 
 interface ChatComposerProps {
@@ -41,6 +41,8 @@ export function ChatComposer({
   onRetrySave,
 }: ChatComposerProps) {
   const t = useTranslations();
+  const fr = useLocale() === "fr";
+  const [confirmClear, setConfirmClear] = useState(false);
 
   return (
     <>
@@ -50,9 +52,10 @@ export function ChatComposer({
             className="mr-1 -mt-0.5 inline size-3 text-primary"
             aria-hidden="true"
           />
-          {t("pharmacist.disclaimer")} {t("common.citationsDisclaimer")} · Do
-          not enter personal identifiers (relayed without name/email to Ollama
-          Cloud).
+          {t("pharmacist.disclaimer")} {t("common.citationsDisclaimer")} ·{" "}
+          {fr
+            ? "Ne saisissez aucun identifiant personnel (transmis sans nom ni courriel à Ollama Cloud)."
+            : "Do not enter personal identifiers (relayed without name/email to Ollama Cloud)."}
         </p>
       </div>
 
@@ -97,18 +100,44 @@ export function ChatComposer({
 
         {hasSentMessage && (
           <div className="mt-2 mx-auto max-w-2xl">
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={onClear}
-                disabled={isDeleting || isRestoring}
-                className="text-[10px] text-muted-foreground hover:text-muted-foreground transition-colors disabled:opacity-50"
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (messageCount > 0 && !confirmClear) {
+                      setConfirmClear(true);
+                      return;
+                    }
+                    setConfirmClear(false);
+                    onClear();
+                  }}
+                  disabled={isDeleting || isRestoring}
+                  className="inline-flex min-h-11 items-center rounded-md px-2 text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 sm:min-h-9"
+                >
+                  {isDeleting
+                    ? t("common.clearing")
+                    : confirmClear && messageCount > 0
+                      ? fr
+                        ? "Confirmer l'effacement ?"
+                        : "Confirm clear?"
+                      : t("common.clearConversation")}
+                </button>
+                {confirmClear && messageCount > 0 && !isDeleting && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="inline-flex min-h-11 items-center rounded-md px-2 text-xs text-muted-foreground hover:text-foreground sm:min-h-9"
+                  >
+                    {fr ? "Annuler" : "Cancel"}
+                  </button>
+                )}
+              </div>
+              <span
+                role="status"
+                aria-live="polite"
+                className="text-xs text-muted-foreground"
               >
-                {isDeleting
-                  ? t("common.clearing")
-                  : t("common.clearConversation")}
-              </button>
-              <span className="text-[10px] text-muted-foreground">
                 {saveStatus === "saving" ? (
                   t("common.saving")
                 ) : saveStatus === "saved" ? (

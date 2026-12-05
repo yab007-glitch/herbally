@@ -7,9 +7,15 @@ if (typeof window !== "undefined" && !("PointerEvent" in window)) {
   window.PointerEvent = class PointerEvent extends MouseEvent {};
 }
 
+let mockLocale = "en";
+let mockTranslate: (key: string, params?: Record<string, unknown>) => string = (
+  key
+) => key;
+
 vi.mock("next-intl", () => ({
-  useLocale: () => "en",
-  useTranslations: () => (key: string) => key,
+  useLocale: () => mockLocale,
+  useTranslations: () => (key: string, params?: Record<string, unknown>) =>
+    mockTranslate(key, params),
 }));
 
 const profileHookState: {
@@ -438,5 +444,72 @@ describe("DoseCalculatorForm provenance and upper plausibility bounds", () => {
 
     expect(renderedDose(container)).toBeNull();
     expect(screen.getByRole("alert")).toHaveTextContent(/plausible maximum/i);
+  });
+
+  it("supports roving tabindex and ArrowRight/ArrowLeft navigation across unit radio buttons", () => {
+    render(<DoseCalculatorForm />);
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(4);
+    expect(radios[0]).toHaveAttribute("aria-checked", "true");
+    expect(radios[0]).toHaveAttribute("tabindex", "0");
+    expect(radios[1]).toHaveAttribute("tabindex", "-1");
+
+    radios[0].focus();
+    fireEvent.keyDown(radios[0], { key: "ArrowRight" });
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(radios[1]).toHaveAttribute("tabindex", "0");
+    expect(document.activeElement).toBe(radios[1]);
+
+    fireEvent.keyDown(radios[1], { key: "ArrowLeft" });
+    expect(radios[0]).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(radios[0]);
+  });
+
+  it("renders French formula, drops unit ('gouttes'), and localized dosage forms without English leaks", () => {
+    try {
+      mockLocale = "fr";
+      mockTranslate = (key, params) => {
+        if (key === "calculatorForm.drops") return "gouttes";
+        if (key === "calculatorForm.explanations.adult_reference") {
+          return `Dose de référence adulte : ${params?.dose} ${params?.unit}`;
+        }
+        return key;
+      };
+
+      render(
+        <DoseCalculatorForm
+          prefill={{
+            slug: "ginger",
+            herbName: "Gingembre",
+            adultDose: "30",
+            doseUnit: "drops",
+            dosageAdultRaw: "30 gouttes",
+            dosageRange: null,
+            dosageForms: ["standardized_extract", "tea"],
+            verified: true,
+          }}
+        />
+      );
+
+      setValue(/calculatorForm.childAge/, "30");
+      calculate();
+
+      expect(
+        screen.getByText(/Référence adulte non ajustée \(18\+\) : 30 gouttes/)
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Dose de référence adulte : 30 gouttes/)
+      ).toBeInTheDocument();
+      expect(screen.getByText("extrait standardisé")).toBeInTheDocument();
+      expect(screen.getByText("infusion / tisane")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "Référence adulte = Dose orale adulte établie (aucun ajustement)"
+        )
+      ).toBeInTheDocument();
+    } finally {
+      mockLocale = "en";
+      mockTranslate = (key) => key;
+    }
   });
 });

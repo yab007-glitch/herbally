@@ -9,6 +9,8 @@ import { ArrowRight } from "lucide-react";
 import { SYMPTOM_SLUGS } from "@/lib/symptoms/symptom-meta";
 import { getEmptySymptomHubs } from "@/lib/symptoms/hub-coverage";
 
+export const revalidate = 3600;
+
 export const generateMetadata = () =>
   buildPageMetadata({
     titleKey: "herbsBySymptom",

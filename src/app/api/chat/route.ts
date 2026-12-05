@@ -678,7 +678,10 @@ export async function POST(request: NextRequest) {
   // The client disconnected during the fallback chain. There is nobody to
   // answer and nothing to report as a server failure.
   if (request.signal.aborted) {
-    return new Response(null, { status: 499 });
+    return new Response(null, {
+      status: 499,
+      headers: { "Cache-Control": "private, no-store" },
+    });
   }
 
   if (!response || !response.ok) {
@@ -727,7 +730,10 @@ export async function POST(request: NextRequest) {
   // meant for a client that is no longer listening. Do not guard, log or
   // cache it.
   if (request.signal.aborted) {
-    return new Response(null, { status: 499 });
+    return new Response(null, {
+      status: 499,
+      headers: { "Cache-Control": "private, no-store" },
+    });
   }
 
   if (!collected.text.trim()) {

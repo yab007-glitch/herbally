@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { useTranslations, useLocale } from "next-intl";
 import {
@@ -27,13 +28,8 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
-import { SeverityMatrix } from "@/components/interactions/severity-matrix";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { getGarden } from "@/lib/garden/local-garden";
-import {
-  buildConsultationBriefJson,
-  formatConsultationBriefText,
-} from "@/lib/interactions/consultation-brief";
 import {
   getInteractionStatusBadge,
   summarizeInteractionPublicationStatus,
@@ -52,6 +48,12 @@ import type {
   StackWithheldItem,
 } from "@/lib/interactions/stack";
 import type { InteractionSeverity } from "@/lib/interactions/pairs";
+
+const SeverityMatrix = dynamic(() =>
+  import("@/components/interactions/severity-matrix").then(
+    (m) => m.SeverityMatrix
+  )
+);
 
 const STORAGE_KEY = "herbally-my-stack-v1";
 const MAX_ITEMS = 10;
@@ -258,6 +260,7 @@ export function StackChecker() {
   const [result, setResult] = useState<StackApiResponse | null>(null);
   const [showWalletCard, setShowWalletCard] = useState(false);
   const [showBriefPreview, setShowBriefPreview] = useState(false);
+  const [briefPreviewText, setBriefPreviewText] = useState("");
   const [preparationContext, setPreparationContext] = useState<
     "mixed" | "culinary" | "standardized_extract" | "tincture" | "tea"
   >("mixed");
@@ -275,6 +278,24 @@ export function StackChecker() {
   const hasHydratedRef = useRef(false);
   const requestGenRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const briefModuleRef = useRef<
+    typeof import("@/lib/interactions/consultation-brief") | null
+  >(null);
+
+  useEffect(() => {
+    if (!result) return;
+    let active = true;
+    void import("@/lib/interactions/consultation-brief")
+      .then((mod) => {
+        if (active) briefModuleRef.current = mod;
+      })
+      .catch(() => {
+        // Retry on explicit export click.
+      });
+    return () => {
+      active = false;
+    };
+  }, [result]);
 
   useEffect(() => {
     return () => {
@@ -560,9 +581,44 @@ export function StackChecker() {
     setActiveDrugIndex(-1);
   }
 
+  async function loadBriefModule() {
+    if (briefModuleRef.current) return briefModuleRef.current;
+    const mod = await import("@/lib/interactions/consultation-brief");
+    briefModuleRef.current = mod;
+    return mod;
+  }
+
+  async function getFormattedBrief(): Promise<string> {
+    if (!result) return "";
+    const { formatConsultationBriefText } = await loadBriefModule();
+    const text = formatConsultationBriefText(
+      {
+        ...result,
+        preparationContextLabel: prepLabelMap[preparationContext],
+      },
+      locale
+    );
+    setBriefPreviewText(text);
+    return text;
+  }
+
   async function copyPharmacistSummary() {
-    if (!previewBriefText) return;
+    if (!result) return;
     setCopiedBrief(false);
+    let text = "";
+    if (briefModuleRef.current) {
+      text = briefModuleRef.current.formatConsultationBriefText(
+        {
+          ...result,
+          preparationContextLabel: prepLabelMap[preparationContext],
+        },
+        locale
+      );
+      setBriefPreviewText(text);
+    } else {
+      text = await getFormattedBrief();
+    }
+    if (!text) return;
     if (
       typeof navigator === "undefined" ||
       typeof navigator.clipboard?.writeText !== "function"
@@ -576,7 +632,7 @@ export function StackChecker() {
       return;
     }
     try {
-      await navigator.clipboard.writeText(previewBriefText);
+      await navigator.clipboard.writeText(text);
       setCopiedBrief(true);
       setLiveAnnouncement(
         locale === "fr"
@@ -604,16 +660,6 @@ export function StackChecker() {
     locale === "fr"
       ? ["Warfarine", "Rivaroxaban", "Sertraline"]
       : ["Warfarin", "Rivaroxaban", "Sertraline"];
-
-  const previewBriefText = result
-    ? formatConsultationBriefText(
-        {
-          ...result,
-          preparationContextLabel: prepLabelMap[preparationContext],
-        },
-        locale
-      )
-    : "";
 
   return (
     <section
@@ -1321,7 +1367,14 @@ export function StackChecker() {
                   type="button"
                   variant="outline"
                   className="min-h-11"
-                  onClick={() => setShowBriefPreview((prev) => !prev)}
+                  onClick={() => {
+                    if (showBriefPreview) {
+                      setShowBriefPreview(false);
+                      return;
+                    }
+                    setShowBriefPreview(true);
+                    void getFormattedBrief();
+                  }}
                 >
                   <Eye className="mr-1.5 size-4" aria-hidden="true" />
                   {locale === "fr"
@@ -1336,8 +1389,10 @@ export function StackChecker() {
                   type="button"
                   variant="outline"
                   className="min-h-11"
-                  onClick={() => {
-                    const blob = new Blob([previewBriefText], {
+                  onClick={async () => {
+                    const text = await getFormattedBrief();
+                    if (!text) return;
+                    const blob = new Blob([text], {
                       type: "text/plain;charset=utf-8",
                     });
                     const url = URL.createObjectURL(blob);
@@ -1374,7 +1429,9 @@ export function StackChecker() {
                   type="button"
                   variant="ghost"
                   className="min-h-11"
-                  onClick={() => {
+                  onClick={async () => {
+                    const { buildConsultationBriefJson } =
+                      await import("@/lib/interactions/consultation-brief");
                     const payload = {
                       preparationContext: prepLabelMap[preparationContext],
                       ...buildConsultationBriefJson(result, locale),
@@ -1421,7 +1478,7 @@ export function StackChecker() {
                 </span>
               </div>
               <pre className="max-h-72 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
-                {previewBriefText}
+                {briefPreviewText}
               </pre>
             </div>
           )}

@@ -19,10 +19,19 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import dynamic from "next/dynamic";
-const DonationButtons = dynamic(() =>
-  import("@/components/donations/donation-buttons").then(
-    (mod) => mod.DonationButtons
-  )
+const DonationButtons = dynamic(
+  () =>
+    import("@/components/donations/donation-buttons").then(
+      (mod) => mod.DonationButtons
+    ),
+  {
+    loading: () => (
+      <div
+        className="mx-auto h-40 w-full max-w-xl animate-pulse rounded-2xl border border-border/60 bg-muted/30"
+        aria-hidden="true"
+      />
+    ),
+  }
 );
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -97,7 +106,7 @@ export default async function DonatePage({
                 <h2 className="text-lg font-semibold text-amber-900 dark:text-amber-100">
                   {t("donateContent.canceled")}
                 </h2>
-                <p className="text-sm text-amber-700 dark:text-emerald-300">
+                <p className="text-sm text-amber-700 dark:text-amber-300">
                   {t("donateContent.canceledDesc")}
                 </p>
               </div>

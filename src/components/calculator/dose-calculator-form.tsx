@@ -1,8 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { Calculator, Info, Leaf } from "lucide-react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { Calculator, Info, Leaf, Sprout } from "lucide-react";
 import { AlertTriangle } from "lucide-react";
+import { LocalizedLink as Link } from "@/components/i18n/localized-link";
+import { UserInteractionAlert } from "@/components/herbs/user-interaction-alert";
+import { PrintPageButton } from "@/components/shared/print-page-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +34,12 @@ import {
   matchCalculatorBlockedInput,
   type DangerousHerb,
 } from "@/lib/data/dangerous-herbs";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import {
+  getGarden,
+  subscribeGarden,
+  type GardenHerb,
+} from "@/lib/garden/local-garden";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useDefaultPatientProfile,
@@ -48,7 +57,77 @@ const MAX_PLAUSIBLE_ADULT_DOSE: Record<(typeof unitOptions)[number], number> = {
   drops: 1_000,
 };
 
+const EMPTY_GARDEN: GardenHerb[] = [];
+let cachedGardenKey = "__init__";
+let cachedGardenValue: GardenHerb[] = EMPTY_GARDEN;
+
+function getStableGardenSnapshot(): GardenHerb[] {
+  if (typeof window === "undefined") return EMPTY_GARDEN;
+  let raw = "";
+  try {
+    raw = window.localStorage.getItem("herbally-garden") ?? "";
+  } catch {
+    raw = "";
+  }
+  if (raw === cachedGardenKey) return cachedGardenValue;
+  cachedGardenKey = raw;
+  cachedGardenValue = getGarden();
+  return cachedGardenValue;
+}
+
+const DOSAGE_FORM_FR: Record<string, string> = {
+  capsule: "capsule",
+  capsules: "capsules",
+  tablet: "comprimé",
+  tablets: "comprimés",
+  tea: "infusion / tisane",
+  infusion: "infusion",
+  decoction: "décoction",
+  tincture: "teinture",
+  extract: "extrait",
+  standardized_extract: "extrait standardisé",
+  fluid_extract: "extrait fluide",
+  dry_extract: "extrait sec",
+  powder: "poudre",
+  oil: "huile",
+  essential_oil: "huile essentielle",
+  root: "racine",
+  dried_root: "racine séchée",
+  leaf: "feuille",
+  dried_leaf: "feuille séchée",
+  seed: "graine",
+  berry: "baie",
+  syrup: "sirop",
+  lozenge: "pastille",
+  softgel: "capsule molle",
+  gummy: "gomme",
+  topical: "usage topique",
+  cream: "crème",
+  ointment: "onguent",
+  poultice: "cataplasme",
+};
+
+function formatDosageForm(form: string, fr: boolean): string {
+  const normalized = form
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+  if (fr && DOSAGE_FORM_FR[normalized]) {
+    return DOSAGE_FORM_FR[normalized];
+  }
+  return form.replace(/_/g, " ");
+}
+
+interface HerbSearchSuggestion {
+  id: string;
+  slug: string;
+  name: string;
+  scientific_name: string | null;
+  isDangerous?: boolean;
+}
+
 type PrefillData = {
+  slug?: string;
   herbName: string;
   adultDose: string;
   doseUnit: "mg" | "ml" | "g" | "drops";
@@ -85,8 +164,12 @@ interface CalculationSnapshot {
 export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
   const t = useTranslations();
   const locale = useLocale();
+  const fr = locale === "fr";
   const unitLabel = (u: string) =>
     u === "drops" ? t("calculatorForm.drops") : u;
+  const [activeHerbSlug, setActiveHerbSlug] = useState<string | null>(
+    prefill?.slug ?? null
+  );
   const [herbName, setHerbName] = useState(prefill?.herbName ?? "");
   const [adultDose, setAdultDose] = useState(prefill?.adultDose ?? "");
   const [doseUnit, setDoseUnit] = useState<(typeof unitOptions)[number]>(
@@ -106,8 +189,68 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
   const { profile, loaded: profileLoaded } = useDefaultPatientProfile();
   const dirtyFieldsRef = useRef({ age: false });
   const appliedProfileRef = useRef(false);
+  const unitRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [herbSuggestions, setHerbSuggestions] = useState<
+    HerbSearchSuggestion[]
+  >([]);
+  const [isSearchingHerbs, setIsSearchingHerbs] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const suppressSearchRef = useRef(false);
+  const gardenHerbs = useSyncExternalStore(
+    subscribeGarden,
+    getStableGardenSnapshot,
+    () => EMPTY_GARDEN
+  );
+  const safeGardenHerbs = gardenHerbs.filter((h) => !isDangerousHerb(h.slug));
 
   const liveBlockedHerb = matchCalculatorBlockedInput(herbName);
+
+  useEffect(() => {
+    const trimmed = herbName.trim();
+    if (
+      !showSuggestions ||
+      suppressSearchRef.current ||
+      trimmed.length < 2 ||
+      typeof fetch !== "function"
+    ) {
+      suppressSearchRef.current = false;
+      setHerbSuggestions([]);
+      setIsSearchingHerbs(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setIsSearchingHerbs(true);
+      try {
+        const res = await fetch(
+          `/api/herbs/search?q=${encodeURIComponent(trimmed)}&limit=6&locale=${fr ? "fr" : "en"}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) {
+          setHerbSuggestions([]);
+          return;
+        }
+        const data = (await res.json()) as HerbSearchSuggestion[];
+        if (!controller.signal.aborted && Array.isArray(data)) {
+          setHerbSuggestions(data.filter((item) => !item.isDangerous));
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setHerbSuggestions([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSearchingHerbs(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [herbName, showSuggestions, fr]);
 
   function invalidateCalculation() {
     setSnapshot(null);
@@ -215,12 +358,12 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_400px]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px]">
       {/* Form */}
       <Card className="glass-panel-hero">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 font-serif text-xl font-medium">
-            <Calculator className="size-5 text-primary" />
+            <Calculator className="size-5 text-primary" aria-hidden="true" />
             {t("calculatorForm.calculatedDose")}
           </CardTitle>
           <CardDescription>{t("calculator.description")}</CardDescription>
@@ -244,17 +387,20 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
 
             {/* Prefill Context Banner */}
             {prefill && (
-              <div className="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-950/30">
+              <div className="glass-card rounded-xl border-primary/25 p-4">
                 <div className="flex items-start gap-3">
-                  <Leaf className="mt-0.5 size-5 shrink-0 text-green-600" />
+                  <Leaf
+                    className="mt-0.5 size-5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
                   <div className="space-y-1 text-sm">
-                    <p className="font-medium text-green-900 dark:text-green-100">
+                    <p className="font-medium text-foreground">
                       {t("calculatorForm.prefillContext", {
                         name: prefill.herbName,
                       })}
                     </p>
                     {prefill.verified && prefill.dosageAdultRaw && (
-                      <p className="text-green-700 dark:text-green-300">
+                      <p className="text-muted-foreground">
                         {t("calculatorForm.standardAdultDose")}:{" "}
                         {prefill.dosageAdultRaw}
                       </p>
@@ -262,18 +408,18 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
 
                     {prefill.dosageForms.length > 0 && (
                       <div className="space-y-1 pt-1">
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1.5">
                           {prefill.dosageForms.map((form) => (
                             <Badge
                               key={form}
                               variant="secondary"
                               className="text-xs"
                             >
-                              {form.replace("_", " ")}
+                              {formatDosageForm(form, fr)}
                             </Badge>
                           ))}
                         </div>
-                        <p className="text-xs text-green-800 dark:text-green-200">
+                        <p className="text-xs text-muted-foreground">
                           {t("calculatorForm.preparationNotInterchangeable")}
                         </p>
                       </div>
@@ -287,7 +433,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                 or blocked herb input is active so blocked displays never appear
                 alongside clickable adult dose suggestions. */}
             {prefill?.dosageRange && !safetyBlock && !liveBlockedHerb && (
-              <div className="rounded-lg border p-4">
+              <div className="glass-card rounded-xl p-4">
                 <p className="text-sm font-medium text-foreground">
                   {t("calculatorForm.rangePickerTitle")}
                 </p>
@@ -337,9 +483,12 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
 
             {/* Unverified-source notice — do not present AI dosages as reference doses */}
             {prefill && !prefill.verified && (
-              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/30">
+              <div className="glass-callout rounded-xl border-amber-300/70 bg-amber-50/75 p-4 dark:border-amber-700/60 dark:bg-amber-950/30">
                 <div className="flex items-start gap-3">
-                  <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" />
+                  <AlertTriangle
+                    className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400"
+                    aria-hidden="true"
+                  />
                   <div className="space-y-1 text-sm text-amber-900 dark:text-amber-100">
                     <p>{t("calculatorForm.unverifiedHerbNotice")}</p>
                     {/* Unverified stated range, shown as information only:
@@ -360,23 +509,106 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             )}
 
             {/* Herb Name */}
-            <div className="space-y-2">
+            <div className="relative space-y-2">
               <Label htmlFor="herb-name">{t("calculatorForm.herbName")}</Label>
               <Input
                 className="h-11"
                 id="herb-name"
+                autoComplete="off"
                 placeholder={t("calculatorForm.herbNamePlaceholder")}
                 value={herbName}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => {
+                  window.setTimeout(() => setShowSuggestions(false), 180);
+                }}
                 onChange={(e) => {
                   setHerbName(e.target.value);
+                  setActiveHerbSlug(null);
+                  setShowSuggestions(true);
                   setIsMonographDoseActive(false);
                   invalidateCalculation();
                 }}
               />
+              {showSuggestions &&
+                (isSearchingHerbs || herbSuggestions.length > 0) && (
+                  <div
+                    role="listbox"
+                    aria-label={
+                      fr ? "Monographies suggérées" : "Suggested monographs"
+                    }
+                    className="glass-card absolute left-0 right-0 top-[76px] z-20 max-h-60 overflow-y-auto rounded-xl p-1.5 shadow-lg"
+                  >
+                    {isSearchingHerbs && herbSuggestions.length === 0 ? (
+                      <p className="px-3 py-2 text-xs text-muted-foreground">
+                        {fr
+                          ? "Recherche de monographies..."
+                          : "Searching monographs..."}
+                      </p>
+                    ) : (
+                      herbSuggestions.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={`/calculator?herb=${encodeURIComponent(item.slug)}`}
+                          onClick={() => {
+                            suppressSearchRef.current = true;
+                            setHerbName(item.name);
+                            setActiveHerbSlug(item.slug);
+                            setShowSuggestions(false);
+                            invalidateCalculation();
+                          }}
+                          className="flex min-h-11 flex-col justify-center rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-muted/70"
+                        >
+                          <span className="font-medium text-foreground">
+                            {item.name}
+                          </span>
+                          {item.scientific_name && (
+                            <span className="text-xs italic text-muted-foreground">
+                              {item.scientific_name}
+                            </span>
+                          )}
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                )}
+              {safeGardenHerbs.length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <Sprout
+                      className="size-3.5 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {fr
+                        ? "Charger depuis Mon Jardin :"
+                        : "Load from My Garden:"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {safeGardenHerbs.slice(0, 8).map((herb) => {
+                      const isSelected = activeHerbSlug === herb.slug;
+                      return (
+                        <Link
+                          key={herb.slug}
+                          href={`/calculator?herb=${encodeURIComponent(herb.slug)}`}
+                          aria-current={isSelected ? "page" : undefined}
+                          className={cn(
+                            "glass-pill inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-8",
+                            isSelected &&
+                              "border-primary/50 bg-primary/15 text-primary"
+                          )}
+                        >
+                          {herb.name}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Adult Dose + Unit */}
-            <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
               <div className="space-y-2">
                 <Label htmlFor="adult-dose">
                   {t("calculatorForm.adultDose")}
@@ -387,6 +619,8 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                   type="number"
                   min="0"
                   step="any"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "calc-error" : undefined}
                   placeholder={t("calculatorForm.adultDosePlaceholder")}
                   value={adultDose}
                   onChange={(e) => {
@@ -399,20 +633,45 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
               <div className="space-y-2">
                 <Label id="dose-unit-label">{t("calculatorForm.unit")}</Label>
                 <div
-                  className="flex gap-1"
+                  className="flex flex-wrap gap-1.5"
                   role="radiogroup"
                   aria-labelledby="dose-unit-label"
                 >
-                  {unitOptions.map((unit) => (
+                  {unitOptions.map((unit, idx) => (
                     <button
                       key={unit}
+                      ref={(el) => {
+                        unitRefs.current[idx] = el;
+                      }}
                       type="button"
                       role="radio"
                       aria-checked={doseUnit === unit}
+                      tabIndex={doseUnit === unit ? 0 : -1}
                       onClick={() => {
                         setDoseUnit(unit);
                         setIsMonographDoseActive(false);
                         invalidateCalculation();
+                      }}
+                      onKeyDown={(e) => {
+                        let delta = 0;
+                        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                          delta = 1;
+                        } else if (
+                          e.key === "ArrowLeft" ||
+                          e.key === "ArrowUp"
+                        ) {
+                          delta = -1;
+                        } else {
+                          return;
+                        }
+                        e.preventDefault();
+                        const nextIdx =
+                          (idx + delta + unitOptions.length) %
+                          unitOptions.length;
+                        setDoseUnit(unitOptions[nextIdx]);
+                        setIsMonographDoseActive(false);
+                        invalidateCalculation();
+                        unitRefs.current[nextIdx]?.focus();
                       }}
                       className={cn(
                         "min-h-11 min-w-11 rounded-md border px-3 py-2 text-sm font-medium transition-colors",
@@ -442,6 +701,8 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                 type="number"
                 min="0"
                 step="any"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "calc-error" : undefined}
                 placeholder={locale === "fr" ? "ex. 30" : "e.g. 30"}
                 value={ageYears}
                 onChange={(e) => {
@@ -460,6 +721,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             {/* Error */}
             {error && (
               <div
+                id="calc-error"
                 role="alert"
                 aria-live="polite"
                 className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400"
@@ -470,7 +732,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
 
             {/* Calculate Button */}
             <Button type="submit" className="min-h-11 w-full" size="lg">
-              <Calculator className="size-4" />
+              <Calculator className="size-4" aria-hidden="true" />
               {t("calculatorForm.calculate")}
             </Button>
           </form>
@@ -478,13 +740,22 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
       </Card>
 
       {/* Results Panel */}
-      <div className="space-y-6">
+      <div className="space-y-6" aria-live="polite">
+        {activeHerbSlug && !safetyBlock && !liveBlockedHerb && (
+          <UserInteractionAlert
+            herbSlug={activeHerbSlug}
+            herbName={herbName || prefill?.herbName}
+          />
+        )}
         {safetyBlock ? (
           safetyBlock.type === "dangerous_herb" ? (
             <Card className="border-destructive/40 bg-destructive/5">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-destructive">
-                  <AlertTriangle className="size-5 shrink-0" />
+                  <AlertTriangle
+                    className="size-5 shrink-0"
+                    aria-hidden="true"
+                  />
                   {t("calculatorForm.dangerousHerbBlockedTitle")}
                 </CardTitle>
               </CardHeader>
@@ -507,7 +778,10 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             <Card className="border-amber-300 bg-amber-50/60 dark:border-amber-700 dark:bg-amber-950/30">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-amber-900 dark:text-amber-100">
-                  <AlertTriangle className="size-5 shrink-0" />
+                  <AlertTriangle
+                    className="size-5 shrink-0"
+                    aria-hidden="true"
+                  />
                   {t("calculatorForm.nonDosableHerbBlockedTitle")}
                 </CardTitle>
               </CardHeader>
@@ -525,7 +799,10 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
             <Card className="border-amber-300 bg-amber-50/60 dark:border-amber-700 dark:bg-amber-950/30">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-amber-900 dark:text-amber-100">
-                  <AlertTriangle className="size-5 shrink-0" />
+                  <AlertTriangle
+                    className="size-5 shrink-0"
+                    aria-hidden="true"
+                  />
                   {safetyBlock.type === "pediatric_unavailable"
                     ? t("calculatorForm.pediatricDoseBlockedTitle")
                     : t("calculatorForm.ageUnverifiedTitle")}
@@ -546,18 +823,24 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                       })}
                 </div>
                 <div className="rounded-lg bg-background/80 px-3 py-2 text-xs text-muted-foreground">
-                  <Info className="mb-0.5 mr-1 inline-block size-3" />
+                  <Info
+                    className="mb-0.5 mr-1 inline-block size-3"
+                    aria-hidden="true"
+                  />
                   {t("calculatorForm.pediatricDoseBlockedRationale")}
                 </div>
               </CardContent>
             </Card>
           )
         ) : snapshot ? (
-          <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-green-50 dark:to-green-950/20 animate-message-in">
+          <Card className="glass-panel-hero border-primary/25 animate-message-in">
             <CardHeader>
-              <CardTitle className="text-primary">
-                {t("calculatorForm.calculatedDose")}
-              </CardTitle>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-primary">
+                  {t("calculatorForm.calculatedDose")}
+                </CardTitle>
+                <PrintPageButton locale={fr ? "fr" : "en"} />
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-center">
@@ -576,13 +859,15 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                 )}
               </div>
 
-              <div className="space-y-3 rounded-lg bg-background/80 p-4">
+              <div className="space-y-3 rounded-xl border border-border/60 bg-background/75 p-4">
                 <div>
                   <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     {t("calculatorForm.formulaUsed")}
                   </span>
                   <p className="mt-0.5 font-mono text-sm text-foreground">
-                    {snapshot.result.formula}
+                    {fr
+                      ? `Référence adulte non ajustée (18+) : ${snapshot.result.dose} ${unitLabel(snapshot.result.unit)}`
+                      : snapshot.result.formula}
                   </p>
                 </div>
                 <div>
@@ -592,7 +877,10 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {t(
                       `calculatorForm.explanations.${snapshot.result.explanationKey}`,
-                      snapshot.result.explanationParams
+                      {
+                        ...snapshot.result.explanationParams,
+                        unit: unitLabel(snapshot.result.unit),
+                      }
                     )}
                   </p>
                 </div>
@@ -625,8 +913,8 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                   {prefill?.dosageForms && prefill.dosageForms.length > 0 && (
                     <span>
                       {locale === "fr"
-                        ? `Formes monographiques (${prefill.dosageForms.join(", ")}). `
-                        : `Monograph forms (${prefill.dosageForms.join(", ")}). `}
+                        ? `Formes monographiques (${prefill.dosageForms.map((f) => formatDosageForm(f, true)).join(", ")}). `
+                        : `Monograph forms (${prefill.dosageForms.map((f) => formatDosageForm(f, false)).join(", ")}). `}
                     </span>
                   )}
                   {locale === "fr"
@@ -655,7 +943,10 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
               />
 
               <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
-                <Info className="mb-0.5 mr-1 inline-block size-3" />
+                <Info
+                  className="mb-0.5 mr-1 inline-block size-3"
+                  aria-hidden="true"
+                />
                 {t("calculatorForm.disclaimer")}
               </div>
               <div className="print-only">
@@ -680,7 +971,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
         )}
 
         {/* Formula Info */}
-        <Card>
+        <Card className="glass-card">
           <CardHeader>
             <CardTitle className="font-serif text-base font-medium">
               {t("calculatorForm.adultReferenceTitle")}
@@ -691,7 +982,9 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
               {t("calculatorForm.adultReferenceDesc")}
             </p>
             <p className="rounded-lg border border-border/70 bg-secondary/50 px-3 py-2 font-mono text-[11px] leading-relaxed text-foreground">
-              {DOSAGE_FORMULAS.adult_reference.formula}
+              {fr
+                ? "Référence adulte = Dose orale adulte établie (aucun ajustement)"
+                : DOSAGE_FORMULAS.adult_reference.formula}
             </p>
             <Badge variant="secondary">
               {t("calculatorForm.adultReferenceBadge")}

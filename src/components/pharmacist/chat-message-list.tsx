@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Leaf, RotateCcw } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ChatMarkdown } from "./markdown-renderer";
@@ -31,6 +31,7 @@ export function ChatMessageList({
   onFollowUp,
 }: ChatMessageListProps) {
   const t = useTranslations();
+  const fr = useLocale() === "fr";
 
   return (
     <div className="mx-auto max-w-2xl space-y-1 px-4 py-4">
@@ -48,46 +49,58 @@ export function ChatMessageList({
             </div>
           ) : (
             <div className="flex gap-2 max-w-[85%]">
-              <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-0.5">
-                <Leaf className="size-3" />
+              <div
+                aria-hidden="true"
+                className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-0.5"
+              >
+                <Leaf className="size-3" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                {message.content === t("pharmacist.error") ? (
-                  <div className="rounded-2xl rounded-bl-md bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
+                {message.isError ||
+                message.content === t("pharmacist.error") ? (
+                  <div
+                    role="alert"
+                    className="rounded-2xl rounded-bl-md border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive"
+                  >
                     <div className="flex flex-col gap-2">
                       <p>{message.content}</p>
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={onRetryFailed}
-                        className="w-fit gap-1 text-xs"
+                        className="min-h-11 w-fit gap-1.5 text-xs sm:min-h-9"
                       >
-                        <RotateCcw className="size-3" />
+                        <RotateCcw className="size-3" aria-hidden="true" />
                         {t("pharmacist.retry")}
                       </Button>
                     </div>
                   </div>
                 ) : (
-                  <div className="group relative rounded-2xl rounded-bl-md bg-muted/60 px-4 py-2.5 text-sm leading-relaxed text-foreground">
+                  <div className="group rounded-2xl rounded-bl-md glass-card px-4 py-2.5 text-sm leading-relaxed text-foreground">
                     <ChatMarkdown>{message.content}</ChatMarkdown>
-                    <button
-                      type="button"
-                      onClick={() => onCopy(message.content, message.id)}
-                      className="absolute -bottom-1 right-0 translate-y-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-muted"
-                      aria-label={t("common.copyResponseLabel")}
-                    >
-                      {copiedId === message.id ? (
-                        <>
-                          <Check className="size-3 text-green-600" />
-                          {t("common.copied")}
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-3" />
-                          {t("common.copy")}
-                        </>
-                      )}
-                    </button>
+                    <div className="mt-1.5 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => onCopy(message.content, message.id)}
+                        className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-md px-2.5 py-1 text-xs text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-foreground hover:bg-muted/70"
+                        aria-label={t("common.copyResponseLabel")}
+                      >
+                        {copiedId === message.id ? (
+                          <>
+                            <Check
+                              className="size-3 text-emerald-600"
+                              aria-hidden="true"
+                            />
+                            {t("common.copied")}
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="size-3" aria-hidden="true" />
+                            {t("common.copy")}
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -98,10 +111,13 @@ export function ChatMessageList({
 
       {isLoading && streamingContent && (
         <div className="flex gap-2 animate-message-in">
-          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-0.5">
-            <Leaf className="size-3" />
+          <div
+            aria-hidden="true"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-0.5"
+          >
+            <Leaf className="size-3" aria-hidden="true" />
           </div>
-          <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-muted/60 px-4 py-2.5 text-sm leading-relaxed text-foreground">
+          <div className="max-w-[85%] rounded-2xl rounded-bl-md glass-card px-4 py-2.5 text-sm leading-relaxed text-foreground">
             <ChatMarkdown>{streamingContent}</ChatMarkdown>
             <span className="inline-block w-1.5 h-4 ml-0.5 bg-primary/60 animate-pulse rounded-sm align-middle" />
           </div>
@@ -110,11 +126,23 @@ export function ChatMessageList({
 
       {isLoading && !streamingContent && (
         <div className="flex gap-2 animate-message-in">
-          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-0.5">
-            <Leaf className="size-3" />
+          <div
+            aria-hidden="true"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-0.5"
+          >
+            <Leaf className="size-3" aria-hidden="true" />
           </div>
-          <div className="rounded-2xl rounded-bl-md bg-muted/60 px-4 py-2.5">
-            <div className="flex items-center gap-1">
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-2xl rounded-bl-md glass-card px-4 py-2.5"
+          >
+            <span className="sr-only">
+              {fr
+                ? "L'Herboriste Virtuel prépare sa réponse…"
+                : "Generating response…"}
+            </span>
+            <div className="flex items-center gap-1" aria-hidden="true">
               <span className="size-1.5 rounded-full bg-muted-foreground/40 animate-bounce" />
               <span className="size-1.5 rounded-full bg-muted-foreground/40 animate-bounce [animation-delay:0.15s]" />
               <span className="size-1.5 rounded-full bg-muted-foreground/40 animate-bounce [animation-delay:0.3s]" />
@@ -130,7 +158,7 @@ export function ChatMessageList({
               key={q}
               type="button"
               onClick={() => onFollowUp(q)}
-              className="rounded-full border border-border/60 px-3 py-1.5 text-xs text-muted-foreground hover:border-primary/30 hover:text-primary transition-colors"
+              className="glass-pill min-h-11 rounded-full px-3.5 py-2 text-xs text-muted-foreground hover:text-primary transition-colors sm:min-h-9"
             >
               {q}
             </button>

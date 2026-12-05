@@ -23,6 +23,7 @@ const {
 }));
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => (key: string) => key,
 }));
 
@@ -46,6 +47,49 @@ import {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  document.cookie = "sb-test-auth-token=1; path=/";
+});
+
+describe("guest cookie gating", () => {
+  it("skips getPatientProfiles when no Supabase auth cookie is present", async () => {
+    document.cookie =
+      "sb-test-auth-token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+    const { result } = renderHook(() => useDefaultPatientProfile());
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.profile).toBeNull();
+    expect(getPatientProfilesMock).not.toHaveBeenCalled();
+  });
+
+  it("renders a sign-in link instead of save-consent when no Supabase auth cookie is present", () => {
+    document.cookie =
+      "sb-test-auth-token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+    render(
+      <SaveCalcButton
+        result={{
+          dose: 500,
+          unit: "mg",
+          formula: "Unscaled adult reference (18+): 500 mg",
+          explanation: "Confirmed adult reference",
+          clamped: false,
+        }}
+        herbName="Turmeric"
+        adultDose="500"
+        doseUnit="mg"
+        weightValue="70"
+        ageYears="30"
+        heightCm=""
+        selectedFormula="adult_reference"
+      />
+    );
+    expect(
+      screen.getByRole("link", {
+        name: /sign in to save this reference calculation/i,
+      })
+    ).toHaveAttribute("href", "/login");
+    expect(
+      screen.queryByTestId("save-history-consent")
+    ).not.toBeInTheDocument();
+  });
 });
 
 describe("useDefaultPatientProfile eligibility gating", () => {

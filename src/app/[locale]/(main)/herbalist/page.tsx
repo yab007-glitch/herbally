@@ -10,12 +10,20 @@ import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 
 export const dynamic = "force-dynamic";
 
-export const generateMetadata = () =>
-  buildPageMetadata({
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Promise<{ herb?: string; medications?: string; q?: string }>;
+}) {
+  const params = (await searchParams) ?? {};
+  const hasQueryParams = Boolean(params.q || params.herb || params.medications);
+  return buildPageMetadata({
     titleKey: "virtualHerbalist",
     descKey: "virtualHerbalistDesc",
     path: "/herbalist",
+    noindex: hasQueryParams,
   });
+}
 
 export default async function PharmacistPage({
   searchParams,
@@ -27,6 +35,21 @@ export default async function PharmacistPage({
   const t = await getTranslations({ locale });
   let herbContext: string | null = null;
   let autoQuery: string | null = null;
+  let initialHerbLabel: string | null = null;
+  let initialHerbDangerous = false;
+  let initialMedications: string[] = [];
+
+  if (params.medications) {
+    const seen = new Set<string>();
+    for (const raw of params.medications.split(",")) {
+      const clean = raw.trim();
+      const key = clean.toLowerCase();
+      if (!clean || seen.has(key)) continue;
+      seen.add(key);
+      initialMedications.push(clean);
+      if (initialMedications.length >= 20) break;
+    }
+  }
 
   // NOTE: searchParams values arrive pre-decoded from Next.js — do NOT call
   // decodeURIComponent here. A lone "%" (e.g. ?q=100%) makes
@@ -34,9 +57,8 @@ export default async function PharmacistPage({
   // Direct query from homepage interaction checker
   if (params.q) {
     autoQuery = params.q;
-  } else if (params.medications) {
-    const meds = params.medications;
-    herbContext = `The user is currently taking these medications: ${meds}`;
+  } else if (initialMedications.length > 0) {
+    const meds = initialMedications.join(", ");
     autoQuery = t("herbalistPage.medsAutoQuery", { meds });
   } else if (params.herb) {
     const result = await getHerbBySlug(params.herb, {
@@ -45,7 +67,9 @@ export default async function PharmacistPage({
     });
     if (result.success && result.data) {
       const h = result.data;
+      initialHerbLabel = h.name;
       if (isDangerousHerb(params.herb)) {
+        initialHerbDangerous = true;
         herbContext = `${h.name} (${h.scientific_name}): TOXIC QUARANTINE BOTANICAL — strictly unsafe for human use.`;
         autoQuery =
           locale === "fr"
@@ -89,6 +113,9 @@ export default async function PharmacistPage({
         <ChatInterface
           herbContext={herbContext}
           autoQuery={autoQuery}
+          initialHerbLabel={initialHerbLabel}
+          initialHerbDangerous={initialHerbDangerous}
+          initialMedications={initialMedications}
           locale={locale}
         />
         <div className="mt-8">
