@@ -1,13 +1,31 @@
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+} from "lucide-react";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { GuideArticleSchema } from "@/components/seo/guide-article-schema";
-import { listGuides, getGuide } from "@/lib/guides/guides";
+import {
+  GuideActionBar,
+  GuideTocSidebar,
+} from "@/components/guides/guide-reading-tools";
+import {
+  listGuides,
+  getGuide,
+  publishedGuides,
+  type GuideCopy,
+} from "@/lib/guides/guides";
 import { getReviewer } from "@/lib/data/reviewers";
 
 /**
@@ -19,11 +37,37 @@ import { getReviewer } from "@/lib/data/reviewers";
  * field, so the three cannot drift apart.
  */
 
+function estimateReadMinutes(copy: GuideCopy): number {
+  const words = [
+    copy.intro,
+    ...copy.sections.flatMap((s) => [s.heading, ...s.paragraphs]),
+  ]
+    .join(" ")
+    .trim()
+    .split(/\s+/).length;
+  return Math.max(2, Math.round(words / 210));
+}
+
+function sourceHostname(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 const UI = {
   en: {
+    home: "Home",
+    guidesCrumb: "Guides",
+    eyebrow: "Evidence & safety guide",
     back: "All guides",
-    sources: "Sources",
+    sources: "Primary Sources & Monographs",
+    sourcesCount: (n: number) => `${n} cited references`,
     related: "Where to go next",
+    moreGuides: "More safety guides",
+    readGuide: "Read guide",
+    minRead: "min read",
     draft: "Draft — not yet reviewed",
     draftBody:
       "This guide has not been reviewed by a human yet, so it is excluded from search. It is written from the same sourced data as the herb pages, and it makes no recommendation about what to take.",
@@ -37,9 +81,16 @@ const UI = {
     updated: "Last edited",
   },
   fr: {
+    home: "Accueil",
+    guidesCrumb: "Guides",
+    eyebrow: "Guide preuves & sécurité",
     back: "Tous les guides",
-    sources: "Sources",
+    sources: "Sources primaires et monographies",
+    sourcesCount: (n: number) => `${n} références citées`,
     related: "Où aller ensuite",
+    moreGuides: "Autres guides de sécurité",
+    readGuide: "Lire le guide",
+    minRead: "min de lecture",
     draft: "Brouillon — non révisé",
     draftBody:
       "Ce guide n’a pas encore été révisé par une personne ; il est donc exclu de la recherche. Il est écrit à partir des mêmes données sourcées que les fiches de plantes et ne recommande rien à prendre.",
@@ -129,9 +180,23 @@ export default async function GuidePage({ params }: Props) {
   const reviewer = getReviewer(guide.reviewedBy);
   const base = siteUrl();
   const url = `${base}${addLocalePrefix(`/guides/${guide.slug}`, locale)}`;
+  const readMins = estimateReadMinutes(c);
+
+  const tocSections = c.sections.map((section, idx) => ({
+    id: `section-${idx + 1}`,
+    heading: section.heading,
+    indexLabel: String(idx + 1).padStart(2, "0"),
+  }));
+
+  const relatedHrefs = new Set(guide.related.map((r) => r.href));
+  const siblingGuides = publishedGuides()
+    .filter(
+      (g) => g.slug !== guide.slug && !relatedHrefs.has(`/guides/${g.slug}`)
+    )
+    .slice(0, 3);
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+    <article className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <BreadcrumbListSchema
         items={[
           { name: "Home", url: "/" },
@@ -149,115 +214,276 @@ export default async function GuidePage({ params }: Props) {
         citationUrls={c.sources.map((s) => s.url)}
       />
 
-      <Link
-        href="/guides"
-        className="text-sm text-muted-foreground hover:text-foreground"
-      >
-        ← {ui.back}
-      </Link>
-
-      <h1 className="mt-4 text-3xl font-medium tracking-tight text-foreground">
-        {c.title}
-      </h1>
-      <p className="mt-2 text-xs text-muted-foreground">
-        {ui.updated}: {guide.updated}
-      </p>
-
-      {guide.status === "draft" ? (
-        <div className="mt-4 rounded-xl border border-amber-300/70 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
-          <p className="font-semibold">{ui.draft}</p>
-          <p className="mt-1">{ui.draftBody}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 [&>nav]:mb-0">
+          <Breadcrumbs
+            items={[
+              { name: ui.home, href: "/" },
+              { name: ui.guidesCrumb, href: "/guides" },
+              { name: c.title },
+            ]}
+          />
         </div>
-      ) : reviewer ? (
-        <div className="mt-4 rounded-xl border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
-          <p>
-            <span className="font-semibold text-foreground">
-              {ui.reviewedByPrefix}{" "}
-            </span>
-            <Link
-              href="/editorial-policy"
-              className="font-medium text-primary hover:underline"
-            >
-              {reviewer.name}
-            </Link>{" "}
-            — {reviewer.credentials} ({reviewer.affiliation})
-            {guide.reviewedOn ? ` · ${ui.reviewedOn} ${guide.reviewedOn}` : ""}
-          </p>
-          <p className="mt-1">
-            {ui.compiledNotice}{" "}
-            <Link
-              href="/editorial-policy"
-              className="underline hover:text-foreground"
-            >
-              {ui.policyLink}
-            </Link>
-          </p>
-        </div>
-      ) : (
-        <p className="mt-4 rounded-xl border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
-          {ui.compiledNotice}
-        </p>
-      )}
-
-      <p className="mt-6 text-sm leading-relaxed text-muted-foreground sm:text-base">
-        {c.intro}
-      </p>
-
-      <div className="mt-8 space-y-7">
-        {c.sections.map((section) => (
-          <section key={section.heading}>
-            <h2 className="text-lg font-semibold text-foreground">
-              {section.heading}
-            </h2>
-            {section.paragraphs.map((paragraph) => (
-              <p
-                key={paragraph.slice(0, 40)}
-                className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base"
-              >
-                {paragraph}
-              </p>
-            ))}
-          </section>
-        ))}
+        <GuideActionBar locale={locale} url={url} />
       </div>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold text-foreground">{ui.sources}</h2>
-        <ul className="mt-2 space-y-1 text-sm">
-          {c.sources.map((source) => (
-            <li key={source.url}>
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                {source.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Editorial Hero Panel */}
+      <header className="glass-panel-hero mt-4 rounded-2xl p-6 sm:p-8">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="eyebrow inline-flex items-center gap-1.5 text-primary">
+            <BookOpen className="size-3.5" aria-hidden="true" />
+            {ui.eyebrow}
+          </span>
+          {guide.status !== "draft" && reviewer && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/80 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
+              <CheckCircle2 className="size-3" aria-hidden="true" />
+              {reviewer.name}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <Clock className="size-3" aria-hidden="true" />
+            {readMins} {ui.minRead}
+          </span>
+          <span className="text-[11px] text-muted-foreground">
+            {ui.updated}: {guide.updated}
+          </span>
+        </div>
 
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold text-foreground">{ui.related}</h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {guide.related.map((link) => (
-            <li key={link.href}>
+        <h1 className="mt-3 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+          {c.title}
+        </h1>
+
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/85 sm:text-lg">
+          {c.intro}
+        </p>
+
+        {guide.status === "draft" ? (
+          <div className="mt-5 rounded-xl border border-amber-300/70 bg-amber-50/60 p-3.5 text-xs leading-relaxed text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
+            <p className="font-semibold">{ui.draft}</p>
+            <p className="mt-1">{ui.draftBody}</p>
+          </div>
+        ) : reviewer ? (
+          <div className="glass-callout mt-5 rounded-xl p-3.5 text-xs leading-relaxed text-muted-foreground">
+            <p>
+              <span className="font-semibold text-foreground">
+                {ui.reviewedByPrefix}{" "}
+              </span>
               <Link
-                href={link.href}
-                className="inline-flex min-h-11 max-w-full items-center rounded-full border border-border px-3.5 py-2 text-sm whitespace-normal leading-snug text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+                href="/editorial-policy"
+                className="font-medium text-primary hover:underline"
               >
-                {locale === "fr" ? link.fr : link.en}
+                {reviewer.name}
+              </Link>{" "}
+              — {reviewer.credentials} ({reviewer.affiliation})
+              {guide.reviewedOn
+                ? ` · ${ui.reviewedOn} ${guide.reviewedOn}`
+                : ""}
+            </p>
+            <p className="mt-1">
+              {ui.compiledNotice}{" "}
+              <Link
+                href="/editorial-policy"
+                className="font-medium underline underline-offset-2 hover:text-foreground"
+              >
+                {ui.policyLink}
               </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+            </p>
+          </div>
+        ) : (
+          <p className="glass-callout mt-5 rounded-xl p-3.5 text-xs leading-relaxed text-muted-foreground">
+            {ui.compiledNotice}
+          </p>
+        )}
+      </header>
 
-      <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
-        {ui.disclaimer}
-      </p>
+      {/* Two-Column Reading Room */}
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">
+        <div className="min-w-0 space-y-6">
+          <GuideTocSidebar
+            locale={locale}
+            sections={tocSections}
+            variant="mobile"
+          />
+
+          <div className="herbarium-card space-y-8 p-6 sm:p-8">
+            {c.sections.map((section, idx) => {
+              const id = `section-${idx + 1}`;
+              const indexLabel = String(idx + 1).padStart(2, "0");
+              return (
+                <section key={section.heading} id={id} className="scroll-mt-24">
+                  <div className="flex items-baseline gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 font-serif text-lg leading-none text-primary"
+                    >
+                      {indexLabel}
+                    </span>
+                    <h2 className="font-serif text-xl font-medium text-foreground sm:text-2xl">
+                      {section.heading}
+                    </h2>
+                  </div>
+                  <div className="rule mt-2.5" aria-hidden="true" />
+                  <div className="mt-3.5 space-y-3">
+                    {section.paragraphs.map((paragraph) => (
+                      <p
+                        key={paragraph.slice(0, 40)}
+                        className="prose-body text-foreground/85"
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+
+          {/* Primary Sources Card */}
+          <section
+            aria-labelledby="guide-sources-heading"
+            className="herbarium-card p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="guide-sources-heading"
+                className="flex items-center gap-2 font-serif text-lg font-medium text-foreground sm:text-xl"
+              >
+                <BookOpen className="size-4 text-primary" aria-hidden="true" />
+                <span>{ui.sources}</span>
+              </h2>
+              <span className="glass-pill rounded-full px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                {ui.sourcesCount(c.sources.length)}
+              </span>
+            </div>
+            <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {c.sources.map((source) => {
+                const host = sourceHostname(source.url);
+                return (
+                  <li key={source.url} className="min-w-0">
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-card-interactive flex h-full min-h-11 items-start justify-between gap-3 rounded-xl border border-border/75 bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground hover:border-primary/45 hover:text-primary"
+                    >
+                      <span className="min-w-0">
+                        <span className="block font-medium leading-snug">
+                          {source.label}
+                        </span>
+                        {host && (
+                          <span className="mt-0.5 block truncate font-mono text-[11px] text-muted-foreground">
+                            {host}
+                          </span>
+                        )}
+                      </span>
+                      <ExternalLink
+                        className="mt-0.5 size-3.5 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          {/* Where to go next */}
+          <section
+            aria-labelledby="guide-related-heading"
+            className="herbarium-card p-6"
+          >
+            <h2
+              id="guide-related-heading"
+              className="font-serif text-lg font-medium text-foreground sm:text-xl"
+            >
+              {ui.related}
+            </h2>
+            <ul className="mt-3.5 flex flex-wrap gap-2.5">
+              {guide.related.map((link) => (
+                <li key={link.href} className="max-w-full">
+                  <Link
+                    href={link.href}
+                    className="glass-pill inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium whitespace-normal leading-snug text-foreground hover:text-primary"
+                  >
+                    <span>{locale === "fr" ? link.fr : link.en}</span>
+                    <ArrowRight
+                      className="size-3.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Sibling Safety Guides */}
+          {siblingGuides.length > 0 && (
+            <section aria-labelledby="more-guides-heading" className="pt-2">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h2
+                  id="more-guides-heading"
+                  className="font-serif text-xl font-medium text-foreground"
+                >
+                  {ui.moreGuides}
+                </h2>
+                <Link
+                  href="/guides"
+                  className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                >
+                  <ArrowLeft className="size-3.5" aria-hidden="true" />
+                  <span>{ui.back}</span>
+                </Link>
+              </div>
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {siblingGuides.map((sib) => {
+                  const sibCopy = sib[locale];
+                  const sibMins = estimateReadMinutes(sibCopy);
+                  return (
+                    <li key={sib.slug} className="min-w-0">
+                      <Link
+                        href={`/guides/${sib.slug}`}
+                        className="herbarium-card glass-card-interactive group flex h-full flex-col justify-between p-4"
+                      >
+                        <div>
+                          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                            <Clock className="size-3" aria-hidden="true" />
+                            {sibMins} {ui.minRead}
+                          </span>
+                          <h3 className="mt-2 font-serif text-base font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+                            {sibCopy.title}
+                          </h3>
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                            {sibCopy.metaDescription}
+                          </p>
+                        </div>
+                        <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                          {ui.readGuide}
+                          <ArrowRight
+                            className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          <p className="rounded-2xl border border-border/60 bg-[var(--glass-bg)] px-5 py-4 text-xs leading-relaxed text-muted-foreground">
+            {ui.disclaimer}
+          </p>
+        </div>
+
+        <div className="hidden lg:sticky lg:top-20 lg:block no-print">
+          <GuideTocSidebar
+            locale={locale}
+            sections={tocSections}
+            variant="desktop"
+          />
+        </div>
+      </div>
     </article>
   );
 }

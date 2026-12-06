@@ -69,7 +69,7 @@ export function InternalLinkRail({
               <li key={pair.drug_name}>
                 <Link
                   href={pairPath(herbSlug, pair.drug_name)}
-                  className="flex items-center justify-between gap-3 rounded-sm border border-border px-3 py-2 text-sm text-foreground transition-colors hover:border-primary hover:bg-accent"
+                  className="herbarium-card glass-card-interactive flex min-h-11 items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm text-foreground hover:text-primary"
                 >
                   <span>{pair.display_drug_name || pair.drug_name}</span>
                   <span className="text-xs capitalize text-muted-foreground">
@@ -92,7 +92,7 @@ export function InternalLinkRail({
               <li key={peer.slug}>
                 <Link
                   href={`/herbs/${peer.slug}`}
-                  className="inline-block rounded-full border border-border px-3 py-1.5 text-xs text-foreground transition-colors hover:border-primary hover:bg-accent"
+                  className="glass-pill inline-flex min-h-10 max-w-full items-center rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-normal leading-snug text-foreground hover:text-primary"
                 >
                   {peer.name}
                 </Link>
@@ -111,7 +111,7 @@ export function InternalLinkRail({
             <Link
               href={`/herbs/${prev.slug}`}
               rel="prev"
-              className="group flex min-w-0 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="herbarium-card glass-card-interactive group flex min-w-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0">
@@ -130,7 +130,7 @@ export function InternalLinkRail({
             <Link
               href={`/herbs/${next.slug}`}
               rel="next"
-              className="group flex min-w-0 items-center gap-2 text-right text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="herbarium-card glass-card-interactive group flex min-w-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-right text-sm text-muted-foreground hover:text-foreground"
             >
               <span className="min-w-0">
                 <span className="block text-[11px] uppercase tracking-wide">

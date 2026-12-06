@@ -92,6 +92,12 @@ export const toolGroups: ToolNavGroup[] = [
         labelFr: "Comparer deux plantes",
         icon: Scale,
       },
+      {
+        href: "/guides",
+        labelEn: "Safety Guides",
+        labelFr: "Guides de sécurité",
+        icon: BookOpen,
+      },
     ],
   },
   {
