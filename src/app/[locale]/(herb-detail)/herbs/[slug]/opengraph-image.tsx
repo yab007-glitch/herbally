@@ -23,6 +23,13 @@ interface HerbOg {
   name_fr?: string | null;
 }
 
+const SLUG_RE = /^[a-z0-9-]{1,120}$/;
+
+const OG_CACHE_HEADERS = {
+  "Cache-Control":
+    "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
+};
+
 async function loadHerb(slug: string): Promise<HerbOg | null> {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -33,6 +40,7 @@ async function loadHerb(slug: string): Promise<HerbOg | null> {
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(5000),
       }
     );
     if (!res.ok) return null;
@@ -63,9 +71,15 @@ export default async function HerbOpengraphImage({
   params: Promise<{ slug: string; locale: string }>;
 }) {
   const { slug, locale } = await params;
+  if (!SLUG_RE.test(slug)) {
+    return new Response("Not Found", { status: 404 });
+  }
   const fr = locale === "fr";
   const dangerousInfo = getDangerousHerb(slug);
   const herb = await loadHerb(slug);
+  if (!dangerousInfo && !herb) {
+    return new Response("Not Found", { status: 404 });
+  }
   const name =
     (fr ? herb?.name_fr?.trim() : undefined) ||
     herb?.name ||
@@ -167,7 +181,7 @@ export default async function HerbOpengraphImage({
           </div>
         </div>
       </div>,
-      { ...size }
+      { ...size, headers: OG_CACHE_HEADERS }
     );
   }
   const evidenceLabels = fr ? EVIDENCE_LABEL_FR : EVIDENCE_LABEL_EN;
@@ -278,6 +292,6 @@ export default async function HerbOpengraphImage({
         <div style={{ display: "flex" }}>English · Français</div>
       </div>
     </div>,
-    { ...size }
+    { ...size, headers: OG_CACHE_HEADERS }
   );
 }

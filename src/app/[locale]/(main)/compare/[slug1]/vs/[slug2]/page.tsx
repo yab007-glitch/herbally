@@ -1,6 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import {
   AlertTriangle,
@@ -46,7 +46,10 @@ import {
   getCompareFaqItems,
 } from "@/lib/compare/compare-copy";
 import { ComparePairActions } from "@/components/compare/compare-pair-actions";
-import { POPULAR_COMPARISONS } from "@/lib/data/popular-comparisons";
+import {
+  findPopularComparison,
+  POPULAR_COMPARISONS,
+} from "@/lib/data/popular-comparisons";
 
 export { POPULAR_COMPARISONS };
 
@@ -80,6 +83,19 @@ const loadCompareHerb = cache(async (slug: string, locale: string) =>
   getHerbBySlug(slug, { locale, skipCookies: true })
 );
 
+function hasFrTranslation(herb: {
+  name_fr?: string | null;
+  translations?: unknown;
+}): boolean {
+  if (typeof herb.name_fr === "string" && herb.name_fr.trim().length > 0) {
+    return true;
+  }
+  const fr = (herb.translations as Record<string, unknown> | null)?.fr;
+  return Boolean(
+    fr && typeof fr === "object" && Object.keys(fr as object).length > 0
+  );
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug1, slug2 } = await params;
   // /compare/x/vs/x rendered "X vs X" as indexable content. It is not a
@@ -87,6 +103,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (slug1 === slug2) notFound();
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app";
   const metaLocale = await getLocale();
+
+  const popularMatch = findPopularComparison(slug1, slug2);
+  if (popularMatch.status === "reversed") {
+    permanentRedirect(
+      addLocalePrefix(
+        `/compare/${popularMatch.pair.slug1}/vs/${popularMatch.pair.slug2}`,
+        metaLocale
+      )
+    );
+  }
 
   // Use the request locale (not hardcoded "en") so the title/description
   // show localized herb names on /fr pages.
@@ -117,64 +143,102 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const hasDangerous = isDangerousHerb(slug1) || isDangerousHerb(slug2);
+  const isCurated = popularMatch.status === "canonical";
+  const bothHaveFr = hasFrTranslation(herbA) && hasFrTranslation(herbB);
+  const isUntranslatedFr = metaLocale === "fr" && !bothHaveFr;
+
   // Localized so /fr/compare/* does not ship an English title and description.
   const cmpT = await getTranslations({
     locale: metaLocale,
     namespace: "compareMeta",
   });
-  const title = cmpT("title", { a: herbA.name, b: herbB.name });
+  const title = hasDangerous
+    ? metaLocale === "fr"
+      ? `${herbA.name} et ${herbB.name} : avis de quarantaine toxicologique`
+      : `${herbA.name} vs ${herbB.name}: Toxicology Quarantine Notice`
+    : cmpT("title", { a: herbA.name, b: herbB.name });
   // "Ginger vs Turmeric: Difference, Benefits & Which Is Better?" is 58
   // characters, which the layout's " | HerbAlly" suffix pushes to 70. Fall back
   // to the short "<a> vs <b>" title when the long one no longer fits.
-  const titleMeta = fitTitle([
-    title,
-    cmpT("shortTitle", { a: herbA.name, b: herbB.name }),
-  ]);
-  const description = truncateDescription(
-    cmpT("desc", { a: herbA.name, b: herbB.name })
+  const titleMeta = fitTitle(
+    hasDangerous
+      ? [title, `${herbA.name} vs ${herbB.name}`]
+      : [title, cmpT("shortTitle", { a: herbA.name, b: herbB.name })]
   );
+  const ogTitle =
+    typeof titleMeta === "string"
+      ? titleMeta
+      : titleMeta && typeof titleMeta === "object" && "absolute" in titleMeta
+        ? String(titleMeta.absolute)
+        : title;
+  const description = hasDangerous
+    ? truncateDescription(
+        metaLocale === "fr"
+          ? `Avertissement de sécurité : au moins une plante de cette comparaison (${herbA.name} / ${herbB.name}) est en quarantaine toxicologique permanente et impropre à l'usage humain.`
+          : `Safety quarantine notice: at least one botanical in this comparison (${herbA.name} / ${herbB.name}) is under permanent toxicology quarantine and unsafe for human use.`
+      )
+    : truncateDescription(cmpT("desc", { a: herbA.name, b: herbB.name }));
 
   // Without an openGraph object this page inherited the root one, so every
   // comparison shared the homepage title and description in link previews.
   const url =
-    metaLocale === "fr"
+    metaLocale === "fr" && bothHaveFr
       ? `${baseUrl}/fr/compare/${slug1}/vs/${slug2}`
       : `${baseUrl}/compare/${slug1}/vs/${slug2}`;
+
+  const shouldNoindex = hasDangerous || !isCurated || isUntranslatedFr;
 
   return {
     title: titleMeta,
     description,
-    alternates: {
-      canonical: url,
-      languages: {
-        en: `${baseUrl}/compare/${slug1}/vs/${slug2}`,
-        fr: `${baseUrl}/fr/compare/${slug1}/vs/${slug2}`,
-        "x-default": `${baseUrl}/compare/${slug1}/vs/${slug2}`,
-      },
-      types: {
-        "application/rss+xml": `${baseUrl}${metaLocale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
-      },
-    },
+    ...(shouldNoindex ? { robots: { index: false, follow: true } } : {}),
+    alternates: bothHaveFr
+      ? {
+          canonical: url,
+          languages: {
+            en: `${baseUrl}/compare/${slug1}/vs/${slug2}`,
+            fr: `${baseUrl}/fr/compare/${slug1}/vs/${slug2}`,
+            "x-default": `${baseUrl}/compare/${slug1}/vs/${slug2}`,
+          },
+          types: {
+            "application/rss+xml": `${baseUrl}${metaLocale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
+          },
+        }
+      : {
+          canonical: `${baseUrl}/compare/${slug1}/vs/${slug2}`,
+          languages: {
+            en: `${baseUrl}/compare/${slug1}/vs/${slug2}`,
+            "x-default": `${baseUrl}/compare/${slug1}/vs/${slug2}`,
+          },
+          types: {
+            "application/rss+xml": `${baseUrl}/rss.xml`,
+          },
+        },
     openGraph: {
-      title,
+      title: ogTitle,
       description,
       url,
       type: "article",
       siteName: "HerbAlly",
-      locale: metaLocale === "fr" ? "fr_FR" : "en_US",
-      alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_FR"],
+      locale: metaLocale === "fr" && bothHaveFr ? "fr_FR" : "en_US",
+      ...(bothHaveFr
+        ? {
+            alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_FR"],
+          }
+        : {}),
       images: [
         {
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: title,
+          alt: ogTitle,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: ogTitle,
       description,
       images: ["/twitter-image"],
     },
@@ -185,6 +249,15 @@ export default async function ComparePage({ params }: Props) {
   const { slug1, slug2 } = await params;
   if (slug1 === slug2) notFound();
   const locale = await getLocale();
+  const popularMatch = findPopularComparison(slug1, slug2);
+  if (popularMatch.status === "reversed") {
+    permanentRedirect(
+      addLocalePrefix(
+        `/compare/${popularMatch.pair.slug1}/vs/${popularMatch.pair.slug2}`,
+        locale
+      )
+    );
+  }
   const t = await getTranslations({ locale });
   const [resultA, resultB] = await Promise.all([
     loadCompareHerb(slug1, locale),

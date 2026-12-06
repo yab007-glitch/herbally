@@ -134,10 +134,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? title.absolute
         : `${herb.name} Interactions`;
 
+  const hasPublished = pairs.some((p) => p.publicationStatus === "published");
+
   return {
     title,
     description,
-    ...(pairs.length === 0 || (fr && !hasFr)
+    ...(!hasPublished || (fr && !hasFr)
       ? { robots: { index: false, follow: true } }
       : {}),
     alternates: hasFr

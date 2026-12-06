@@ -218,7 +218,7 @@ export const SAFETY_GUIDES: Guide[] = [
         "How the adult herbal reference dose lookup works — and its limits",
       metaTitle: "How the Adult Herbal Reference Dose Lookup Works",
       metaDescription:
-        "How HerbAlly displays unscaled adult monograph reference amounts (18+ only), why it never scales by weight or age, and why product standardization changes interpretation.",
+        "How HerbAlly displays unscaled adult monograph doses (18+ only), why it never scales by weight or age, and why standardized extracts differ.",
       intro:
         "HerbAlly's dosage tool looks up published adult monograph reference amounts and confirms adult eligibility (18+). It does not calculate personalized doses, scale by body weight or surface area, or support pediatric use.",
       sections: [
@@ -258,7 +258,7 @@ export const SAFETY_GUIDES: Guide[] = [
         "Comment fonctionne l'outil de dose adulte de référence — et ses limites",
       metaTitle: "Comment fonctionne l'outil de dose adulte de référence",
       metaDescription:
-        "Comment HerbAlly affiche les repères adultes non ajustés (18+ uniquement), pourquoi aucun calcul selon le poids ou l'âge n'est effectué et pourquoi les extraits diffèrent.",
+        "Comment HerbAlly affiche les repères adultes non ajustés (18+ uniquement), sans calcul par poids ou âge, et pourquoi les extraits diffèrent.",
       intro:
         "L'outil de posologie HerbAlly affiche les repères posologiques adultes publiés dans les monographies et vérifie l'âge adulte (18+). Il ne calcule pas de dose personnalisée, n'ajuste ni selon le poids ni selon l'âge, et exclut toute posologie pédiatrique.",
       sections: [
@@ -347,10 +347,9 @@ export const SAFETY_GUIDES: Guide[] = [
     },
     fr: {
       title: "Plantes et anticoagulants : pourquoi les interactions comptent",
-      metaTitle:
-        "Plantes et anticoagulants : pourquoi les interactions comptent",
+      metaTitle: "Plantes et anticoagulants : risques d'interaction",
       metaDescription:
-        "Aperçu éducatif sur la façon dont les plantes peuvent interférer avec les anticoagulants et les antiplaquettaires, et pourquoi le risque reste parfois invisible.",
+        "Comment certaines plantes interfèrent avec les anticoagulants et antiplaquettaires, et pourquoi le risque hémorragique reste parfois discret.",
       intro:
         "Les anticoagulants ont une marge étroite entre « vous protège » et « vous fait saigner ». Tout ce qui touche la coagulation, la fonction plaquettaire ou le métabolisme du médicament peut vous faire franchir cette ligne sans symptôme évident au début.",
       sections: [
@@ -532,8 +531,7 @@ export const SAFETY_GUIDES: Guide[] = [
     fr: {
       title:
         "Quelles plantes arrêter avant une chirurgie — et quand prévenir l’équipe",
-      metaTitle:
-        "Plantes à arrêter avant une chirurgie : aide-mémoire préopératoire",
+      metaTitle: "Plantes avant une chirurgie : aide-mémoire pré-op",
       metaDescription:
         "Pourquoi arrêter certains suppléments de plantes deux semaines avant une chirurgie : risques de saignement, anesthésie, tension et enzymes hépatiques.",
       intro:
@@ -600,7 +598,7 @@ export const SAFETY_GUIDES: Guide[] = [
         "How to read a Health Canada NPN (Natural Product Number) on your bottle",
       metaTitle: "How to Read a Health Canada NPN on Supplement Labels",
       metaDescription:
-        "What an 8-digit NPN or DIN-HM guarantees in Canada, what it does NOT prove, how extract ratios and Dried Herb Equivalent (DHE) work, and how to look up official cautions.",
+        "What a Canadian 8-digit NPN or DIN-HM confirms and does not prove, how extract ratios and Dried Herb Equivalent (DHE) work, and official cautions.",
       intro:
         "Look closely at any herbal capsule, tea extract, or vitamin bottle sold legally in pharmacies across Canada and Quebec: you will see an eight-digit NPN (Natural Product Number) or DIN-HM (Homeopathic Medicine Number). Knowing what Health Canada actually evaluated behind that number saves guesswork.",
       sections: [
@@ -639,7 +637,7 @@ export const SAFETY_GUIDES: Guide[] = [
         "Comment lire un numéro NPN de Santé Canada sur un flacon de plantes",
       metaTitle: "Lire un numéro NPN de Santé Canada sur un supplément",
       metaDescription:
-        "Ce que garantit un NPN ou DIN-HM à 8 chiffres au Canada, ce qu’il ne garantit pas, comment décoder l’équivalent plante sèche (QBE/DHE) et consulter les mises en garde officielles.",
+        "Ce que confirme un NPN ou DIN-HM à 8 chiffres au Canada, ses limites, comment lire l’équivalent plante sèche (QBE/DHE) et les mises en garde.",
       intro:
         "Sur presque chaque flacon de plantes médicinales, vitamines ou tisanes thérapeutiques vendu au Canada et au Québec figure un numéro à huit chiffres : NPN (Numéro de produit naturel) ou DIN-HM (Médicament homéopathique). Savoir ce que Santé Canada a évalué derrière ce code évite bien des erreurs.",
       sections: [

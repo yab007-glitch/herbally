@@ -1,24 +1,9 @@
-const CACHE_NAME = "herbally-public-v10";
+const CACHE_NAME = "herbally-public-v11";
 const API_CACHE = "herbally-public-api-v5";
 
-// Core public reference pages to pre-cache on install (EN and FR).
-// Personalized or authenticated routes (/garden, /profile, /admin) are
-// intentionally excluded.
-const STATIC_URLS = [
-  "/",
-  "/fr",
-  "/herbs",
-  "/fr/herbs",
-  "/symptoms",
-  "/fr/symptoms",
-  "/calculator",
-  "/fr/calculator",
-  "/faq",
-  "/fr/faq",
-  "/about",
-  "/fr/about",
-  "/offline.html",
-];
+// Lightweight offline shell precache — avoids firing 13+ concurrent HTML
+// origin requests on every first visit while still guaranteeing offline fallback.
+const STATIC_URLS = ["/offline.html", "/manifest.webmanifest", "/icon.svg"];
 
 // Strictly public catalog API endpoints safe for offline fallback.
 const PUBLIC_API_ALLOWLIST = new Set(["/api/herbs/search"]);

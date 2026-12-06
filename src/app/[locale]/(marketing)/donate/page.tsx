@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import {
@@ -8,9 +9,9 @@ import {
   Globe,
   Leaf,
   CheckCircle,
-  XCircle,
   Sparkles,
 } from "lucide-react";
+import { DonateStatusBanner } from "@/components/donations/donate-status-banner";
 import {
   Card,
   CardContent,
@@ -41,6 +42,8 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { siteUrl } from "@/lib/seo/site-url";
 
+export const revalidate = 3600;
+
 export const generateMetadata = () =>
   buildPageMetadata({
     titleKey: "supportUs",
@@ -57,12 +60,7 @@ const costIcons: Record<string, typeof Server> = {
 
 const costKeys = ["hosting", "database", "ai", "domain"] as const;
 
-export default async function DonatePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ success?: string; canceled?: string }>;
-}) {
-  const params = await searchParams;
+export default async function DonatePage() {
   const locale = await getLocale();
   const t = await getTranslations({ locale });
 
@@ -104,44 +102,15 @@ export default async function DonatePage({
             { name: t("donateContent.title") },
           ]}
         />
-        {/* Success/Canceled Messages */}
-        {params.success === "true" && (
-          <Card className="border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/20">
-            <CardContent className="flex items-center gap-4 py-6">
-              <CheckCircle
-                className="size-8 shrink-0 text-emerald-600"
-                aria-hidden="true"
-              />
-              <div>
-                <h2 className="text-lg font-semibold text-emerald-900 dark:text-emerald-100">
-                  {t("donateContent.thankYou")}
-                </h2>
-                <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                  {t("donateContent.thankYouDesc")}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {params.canceled === "true" && (
-          <Card className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20">
-            <CardContent className="flex items-center gap-4 py-6">
-              <XCircle
-                className="size-8 shrink-0 text-amber-600"
-                aria-hidden="true"
-              />
-              <div>
-                <h2 className="text-lg font-semibold text-amber-900 dark:text-amber-100">
-                  {t("donateContent.canceled")}
-                </h2>
-                <p className="text-sm text-amber-700 dark:text-amber-300">
-                  {t("donateContent.canceledDesc")}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        {/* Success/Canceled Messages (client-only so /donate stays ISR-cacheable) */}
+        <Suspense fallback={null}>
+          <DonateStatusBanner
+            thankYouTitle={t("donateContent.thankYou")}
+            thankYouDesc={t("donateContent.thankYouDesc")}
+            canceledTitle={t("donateContent.canceled")}
+            canceledDesc={t("donateContent.canceledDesc")}
+          />
+        </Suspense>
 
         {/* Hero */}
         <div className="text-center space-y-6">

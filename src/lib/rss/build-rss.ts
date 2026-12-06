@@ -224,34 +224,42 @@ export function buildRssFeed(locale: "en" | "fr"): string {
   );
   const nowRfc = new Date(latestTimestamp).toUTCString();
 
-  const itemsXml = [
+  const feedEntries = [
     ...guides.map((g) => {
       const copy = locale === "fr" ? g.fr : g.en;
       const link = `${base}${prefix}/guides/${g.slug}`;
-      const pubDate = new Date(`${g.updated}T12:00:00Z`).toUTCString();
-      return `    <item>
+      const ts = Date.parse(`${g.updated}T12:00:00Z`);
+      return {
+        ts,
+        xml: `    <item>
       <title>${escapeXml(copy.title)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
-      <pubDate>${pubDate}</pubDate>
+      <pubDate>${new Date(ts).toUTCString()}</pubDate>
       <author>info@herbally.app (Yasser Bheekun, MLT)</author>
       <description>${escapeXml(copy.metaDescription)}</description>
-    </item>`;
+    </item>`,
+      };
     }),
     ...TOOL_AND_HUB_ITEMS.map((item) => {
       const copy = locale === "fr" ? item.fr : item.en;
       const link = `${base}${prefix}${item.path}`;
-      const pubDate = new Date(`${item.updated}T12:00:00Z`).toUTCString();
-      return `    <item>
+      const ts = Date.parse(`${item.updated}T12:00:00Z`);
+      return {
+        ts,
+        xml: `    <item>
       <title>${escapeXml(copy.title)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
-      <pubDate>${pubDate}</pubDate>
+      <pubDate>${new Date(ts).toUTCString()}</pubDate>
       <author>info@herbally.app (Yasser Bheekun, MLT)</author>
       <description>${escapeXml(copy.description)}</description>
-    </item>`;
+    </item>`,
+      };
     }),
-  ].join("\n");
+  ].sort((a, b) => b.ts - a.ts);
+
+  const itemsXml = feedEntries.map((entry) => entry.xml).join("\n");
 
   const channelTitle =
     locale === "fr"

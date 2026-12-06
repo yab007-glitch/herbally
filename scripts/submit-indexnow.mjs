@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import {
   DEFAULT_INDEXNOW_BASE_URL,
   buildIndexNowUrlBatches,
-  parseSitemapUrls,
+  filterRecentSitemapEntries,
+  parseSitemapEntries,
 } from "./indexnow-core.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -18,13 +19,18 @@ function parseArgs(argv) {
     keyFile: path.join(ROOT, "public", "indexnow-key.txt"),
     dryRun: false,
     printJson: false,
+    full: false,
+    sinceHours: 72,
     maxBatchSize: 5000,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === "--dry-run") args.dryRun = true;
     else if (token === "--print-json") args.printJson = true;
-    else if (token === "--base-url" && argv[i + 1]) args.baseUrl = argv[++i];
+    else if (token === "--full") args.full = true;
+    else if (token === "--since-hours" && argv[i + 1]) {
+      args.sinceHours = Number(argv[++i]) || 72;
+    } else if (token === "--base-url" && argv[i + 1]) args.baseUrl = argv[++i];
     else if (token === "--sitemap-file" && argv[i + 1]) {
       args.sitemapFile = argv[++i];
     } else if (token === "--key-file" && argv[i + 1]) args.keyFile = argv[++i];
@@ -62,7 +68,12 @@ async function main() {
     sitemapXml = await response.text();
   }
 
-  const sitemapUrls = parseSitemapUrls(sitemapXml);
+  const sitemapEntries = parseSitemapEntries(sitemapXml);
+  const sitemapUrls = args.full
+    ? sitemapEntries.map((e) => e.url)
+    : filterRecentSitemapEntries(sitemapEntries, {
+        sinceHours: args.sinceHours,
+      });
   const batches = buildIndexNowUrlBatches(sitemapUrls, {
     baseUrl,
     maxBatchSize: args.maxBatchSize,

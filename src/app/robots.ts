@@ -10,14 +10,27 @@ export default function robots(): MetadataRoute.Robots {
     "/api/",
     "/profile",
     "/fr/profile",
-    // Query-string URLs that select a client-side state rather than a page:
-    // /calculator?herb=, /herbalist?q=, /?herb=. Canonicalised URLs stay
-    // excluded from crawl budget.
+    "/garden",
+    "/fr/garden",
+    "/embed/",
+    "/fr/embed/",
+    "/login",
+    "/fr/login",
+    "/register",
+    "/fr/register",
+    // Query-string URLs that select a client-side state or filter facet rather
+    // than a canonical page: keep crawl budget focused on canonical monographs.
     "/*?herb=",
     "/*?q=",
     "/*?medications=",
     "/*?intent=",
     "/*?targetType=",
+    "/*?sort=",
+    "/*?evidence=",
+    "/*?review=",
+    "/*?category=",
+    "/*?slug=",
+    "/*?drug=",
   ];
 
   return {

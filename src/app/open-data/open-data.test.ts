@@ -91,7 +91,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     ]) {
       expect(res.status).toBe(200);
       expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
-      expect(res.headers.get("Cache-Control")).toContain("s-maxage=60");
+      expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
     }
 
     const [
@@ -209,8 +209,8 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     expect(privacyManifest.snapshotId).toBe(catalog.snapshotId);
     expect(reviewQueue.snapshotId).toBe(catalog.snapshotId);
     expect(manifest.snapshotId).toBe(catalog.snapshotId);
-    expect(catalog.httpCachePolicy.cacheControl).toContain("s-maxage=60");
-    expect(manifest.httpCachePolicy.cacheControl).toContain("s-maxage=60");
+    expect(catalog.httpCachePolicy.cacheControl).toContain("s-maxage=3600");
+    expect(manifest.httpCachePolicy.cacheControl).toContain("s-maxage=3600");
 
     expect(meds.generatedAt).toBe(catalog.generatedAt);
     expect(ix.generatedAt).toBe(catalog.generatedAt);
@@ -348,7 +348,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       const res = await getSourceMonitorLatestJson();
       expect(res.status).toBe(200);
       expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
-      expect(res.headers.get("Cache-Control")).toContain("s-maxage=60");
+      expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
       const body = (await res.json()) as {
         verificationProvenance: { sourceMonitorRunId: string };
         liveGitHubWorkflowRuns: { fetchedAt: string; sourceMonitor: unknown };
@@ -381,7 +381,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     ]);
     expect(bundleRes.status).toBe(200);
     expect(bundleRes.headers.get("Access-Control-Allow-Origin")).toBe("*");
-    expect(bundleRes.headers.get("Cache-Control")).toContain("s-maxage=60");
+    expect(bundleRes.headers.get("Cache-Control")).toContain("s-maxage=3600");
 
     const bundle = (await bundleRes.json()) as {
       datasetVersion: string;

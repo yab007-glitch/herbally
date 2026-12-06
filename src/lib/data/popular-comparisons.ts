@@ -133,7 +133,88 @@ export interface HerbComparisonLink {
   partnerLabel: string;
 }
 
-function formatPartnerSlug(slug: string): string {
+const FR_PARTNER_LABELS: Readonly<Record<string, string>> = {
+  turmeric: "Curcuma",
+  ginger: "Gingembre",
+  ashwagandha: "Ashwagandha",
+  rhodiola: "Rhodiole",
+  chamomile: "Camomille",
+  valerian: "Valériane",
+  garlic: "Ail",
+  echinacea: "Échinacée",
+  elderberry: "Sureau",
+  "ginkgo-biloba": "Ginkgo biloba",
+  ginseng: "Ginseng",
+  "american-ginseng": "Ginseng américain",
+  lavender: "Lavande",
+  "st-johns-wort": "Millepertuis",
+  kava: "Kava",
+  "milk-thistle": "Chardon-Marie",
+  dandelion: "Pissenlit",
+  nettle: "Ortie",
+  dulse: "Dulse",
+  "irish-moss": "Mousse d'Irlande",
+  psyllium: "Psyllium",
+  hawthorn: "Aubépine",
+  peppermint: "Menthe poivrée",
+  fennel: "Fenouil",
+  hops: "Houblon",
+  vervain: "Verveine",
+  "olive-leaf": "Feuille d'olivier",
+  "omega3-cardiovasc": "Oméga-3",
+  kelp: "Varech",
+  "lions-mane": "Hydne hérisson",
+  reishi: "Reishi",
+  bacopa: "Bacopa",
+  cordyceps: "Cordyceps",
+  "holy-basil": "Basilic sacré",
+  maca: "Maca",
+  "gotu-kola": "Gotu kola",
+  boswellia: "Boswellia",
+  "devils-claw": "Griffe du diable",
+  curcumin: "Curcumine",
+  passionflower: "Passiflore",
+  "lemon-balm": "Mélisse",
+  saffron: "Safran",
+  berberine: "Berbérine",
+  cinnamon: "Cannelle",
+  fenugreek: "Fenugrec",
+  gymnema: "Gymnéma",
+  artichoke: "Artichaut",
+  schisandra: "Schisandra",
+  astragalus: "Astragale",
+  andrographis: "Andrographis",
+  "black-cohosh": "Actée à grappes noires",
+  "red-clover": "Trèfle rouge",
+  "slippery-elm": "Orme rouge",
+  "marshmallow-root": "Guimauve",
+  "green-tea": "Thé vert",
+  cranberry: "Canneberge",
+  "saw-palmetto": "Palmier nain",
+  "licorice-root": "Réglisse",
+  feverfew: "Grande camomille",
+  "bitter-melon-metabolic": "Melon amer",
+  chaga: "Chaga",
+  "turkey-tail": "Tramète versicolore",
+  goldenseal: "Hydraste du Canada",
+  pygeum: "Pygeum",
+  "pumpkin-seed": "Graine de courge",
+  vitex: "Gattilier (Vitex)",
+  "dong-quai": "Angélique chinoise",
+  "hibiscus-sabdariffa": "Hibiscus",
+  "burdock-seed": "Bardane",
+  calendula: "Souci (Calendula)",
+  "aloe-vera": "Aloe vera",
+  moringa: "Moringa",
+  spirulina: "Spiruline",
+  chlorella: "Chlorella",
+  bilberry: "Myrtille",
+};
+
+function formatPartnerSlug(slug: string, locale: "en" | "fr" = "en"): string {
+  if (locale === "fr" && FR_PARTNER_LABELS[slug]) {
+    return FR_PARTNER_LABELS[slug];
+  }
   return slug
     .replace(/-/g, " ")
     .replace(/\b\w/g, (ch) => ch.toUpperCase())
@@ -143,12 +224,35 @@ function formatPartnerSlug(slug: string): string {
 }
 
 /**
+ * Look up whether `(slug1, slug2)` is a curated comparison in canonical order
+ * or reversed order so `/compare/b/vs/a` can 308-redirect to `/compare/a/vs/b`.
+ */
+export function findPopularComparison(
+  slug1: string,
+  slug2: string
+):
+  | { status: "canonical"; pair: PopularComparisonPair }
+  | { status: "reversed"; pair: PopularComparisonPair }
+  | { status: "uncategorized" } {
+  for (const pair of POPULAR_COMPARISONS) {
+    if (pair.slug1 === slug1 && pair.slug2 === slug2) {
+      return { status: "canonical", pair };
+    }
+    if (pair.slug1 === slug2 && pair.slug2 === slug1) {
+      return { status: "reversed", pair };
+    }
+  }
+  return { status: "uncategorized" };
+}
+
+/**
  * Return up to `limit` curated canonical comparison pages involving `slug`
  * so herb monographs pass contextual internal link authority to `/compare/a/vs/b`.
  */
 export function getPopularComparisonsForHerb(
   slug: string,
-  limit = 4
+  limit = 4,
+  locale: "en" | "fr" = "en"
 ): HerbComparisonLink[] {
   const results: HerbComparisonLink[] = [];
   for (const pair of POPULAR_COMPARISONS) {
@@ -158,7 +262,7 @@ export function getPopularComparisonsForHerb(
       slug1: pair.slug1,
       slug2: pair.slug2,
       partnerSlug,
-      partnerLabel: formatPartnerSlug(partnerSlug),
+      partnerLabel: formatPartnerSlug(partnerSlug, locale),
     });
     if (results.length >= limit) break;
   }

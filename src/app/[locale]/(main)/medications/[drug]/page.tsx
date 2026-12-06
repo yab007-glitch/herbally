@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import Link from "next/link";
 import {
@@ -23,7 +23,14 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { FAQSchema } from "@/components/seo/faq-schema";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { getMedicationBySlug } from "@/lib/interactions/medications";
+import {
+  getMedicationBySlug,
+  getRelatedMedications,
+  resolveMedicationRedirectSlug,
+} from "@/lib/interactions/medications";
+import { matchGuidesForMedication } from "@/lib/guides/match-herb-guides";
+import { JsonLd } from "@/components/seo/json-ld";
+import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { findCollisionsForDrug } from "@/lib/interactions/drug-matching-unified";
 import {
   getCollisionWarningBanner,
@@ -104,6 +111,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const med = await loadMedication(drug, locale);
 
   if (!med) {
+    const redirectedSlug = await resolveMedicationRedirectSlug(drug, locale);
+    if (redirectedSlug && redirectedSlug !== drug) {
+      permanentRedirect(
+        addLocalePrefix(`/medications/${redirectedSlug}`, locale)
+      );
+    }
     return {
       title: {
         absolute: fr
@@ -187,7 +200,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           url: `${baseUrl}/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: `${med.drugName} herb interactions`,
+          alt: fr
+            ? `Interactions plantes–${med.drugName}`
+            : `${med.drugName} herb interactions`,
         },
       ],
     },
@@ -207,7 +222,18 @@ export default async function MedicationDetailPage({ params }: Props) {
   const tCommon = await getTranslations({ locale, namespace: "common" });
   const med = await loadMedication(drug, locale);
 
-  if (!med) notFound();
+  if (!med) {
+    const redirectedSlug = await resolveMedicationRedirectSlug(drug, locale);
+    if (redirectedSlug && redirectedSlug !== drug) {
+      permanentRedirect(
+        addLocalePrefix(`/medications/${redirectedSlug}`, locale)
+      );
+    }
+    notFound();
+  }
+
+  const relatedMedications = await getRelatedMedications(med, locale, 6);
+  const relatedGuides = matchGuidesForMedication(med.enDrugName);
 
   const baseUrl = siteUrl();
   const path = `${fr && med.hasFr ? "/fr" : ""}/medications/${med.drugSlug}`;
@@ -268,7 +294,23 @@ export default async function MedicationDetailPage({ params }: Props) {
         title={pageTitle}
         description={pageDescription}
         url={pageUrl}
+        inLanguage={fr ? "fr" : "en"}
         dateModified={med.updatedAt ?? undefined}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: pageTitle,
+          url: pageUrl,
+          numberOfItems: visiblePairs.length,
+          itemListElement: visiblePairs.slice(0, 30).map((pair, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: `${pair.herbName} + ${med.drugName}`,
+            url: `${baseUrl}${addLocalePrefix(pairPath(pair.herbSlug, pair.drugName), locale)}`,
+          })),
+        }}
       />
       <BreadcrumbListSchema
         items={[
@@ -468,6 +510,96 @@ export default async function MedicationDetailPage({ params }: Props) {
           </Link>
         </div>
       </section>
+
+      <section className="no-print grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Link
+          href={addLocalePrefix("/npn-checker", locale)}
+          prefetch={false}
+          className="herbarium-card glass-card-interactive block p-4"
+        >
+          <p className="text-sm font-semibold text-foreground">
+            {fr
+              ? "Décodeur de NPN / DIN-HM Santé Canada"
+              : "Health Canada NPN & DIN-HM Decoder"}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {fr
+              ? "Entrez un numéro NPN à 8 chiffres pour vérifier chaque ingrédient médicinal avec votre traitement."
+              : "Enter an 8-digit supplement NPN to screen every licensed botanical ingredient against your prescriptions."}
+          </p>
+        </Link>
+        <Link
+          href={addLocalePrefix("/surgery-planner", locale)}
+          prefetch={false}
+          className="herbarium-card glass-card-interactive block p-4"
+        >
+          <p className="text-sm font-semibold text-foreground">
+            {fr
+              ? "Planificateur préopératoire de suppléments"
+              : "Pre-Surgery Supplement Checklist"}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {fr
+              ? "Préparez une liste imprimable de vos suppléments pour votre équipe d'anesthésie et de chirurgie."
+              : "Generate a printable perioperative supplement list to review with your anesthesia and surgical team."}
+          </p>
+        </Link>
+      </section>
+
+      {relatedGuides.length > 0 && (
+        <section className="no-print space-y-3">
+          <h2 className="text-xl font-semibold text-foreground">
+            {fr ? "Guides de sécurité associés" : "Related safety guides"}
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {relatedGuides.map((guide) => {
+              const copy = fr ? guide.fr : guide.en;
+              return (
+                <Link
+                  key={guide.slug}
+                  href={addLocalePrefix(`/guides/${guide.slug}`, locale)}
+                  prefetch={false}
+                  className="herbarium-card glass-card-interactive group block p-4"
+                >
+                  <h3 className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+                    {copy.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                    {copy.metaDescription}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {relatedMedications.length > 0 && (
+        <section className="no-print space-y-3">
+          <h2 className="text-xl font-semibold text-foreground">
+            {fr
+              ? "Médicaments aux interactions similaires"
+              : "Related medications with overlapping herb interactions"}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {relatedMedications.map((rel) => (
+              <Link
+                key={rel.drugSlug}
+                href={addLocalePrefix(`/medications/${rel.drugSlug}`, locale)}
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+              >
+                <span>{rel.drugName}</span>
+                <span className="text-muted-foreground">
+                  ({rel.totalInteractions})
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <NewsletterSignup locale={fr ? "fr" : "en"} />
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold text-foreground">

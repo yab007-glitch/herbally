@@ -15,7 +15,10 @@ vi.mock("@/lib/supabase/anonymous", () => ({
       select: () => ({
         eq: (column: string, value: unknown) => {
           eqMock(column, value);
-          return { range: rangeMock };
+          return {
+            order: () => ({ range: rangeMock }),
+            range: rangeMock,
+          };
         },
       }),
     }),

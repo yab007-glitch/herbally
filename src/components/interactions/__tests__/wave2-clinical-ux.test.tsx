@@ -140,13 +140,17 @@ describe("Wave 2 clinical UX, SEO & FR parity components", () => {
 
     const tbody = screen.getByRole("table").querySelector("tbody")!;
     expect(within(tbody).getAllByRole("row")).toHaveLength(5);
-    expect(screen.queryByText("Medication 5")).toBeNull();
+    expect(screen.getByText("Medication 5").closest("tr")).toHaveAttribute(
+      "hidden"
+    );
 
     act(() => {
       window.dispatchEvent(new Event("beforeprint"));
     });
     expect(within(tbody).getAllByRole("row")).toHaveLength(7);
-    expect(screen.getByText("Medication 5")).toBeInTheDocument();
+    expect(screen.getByText("Medication 5").closest("tr")).not.toHaveAttribute(
+      "hidden"
+    );
 
     act(() => {
       window.dispatchEvent(new Event("afterprint"));

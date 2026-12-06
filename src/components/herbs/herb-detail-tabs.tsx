@@ -165,13 +165,13 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
 
   return (
     <div ref={rootRef} className="scroll-mt-24">
-      {/* Desktop: WAI-ARIA tab bar */}
-      <div className="hidden sm:block">
-        <div className="glass-nav sticky top-14 z-30 -mx-4 rounded-b-2xl border-b border-[var(--glass-border)] px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      {/* Desktop: WAI-ARIA tab bar (non-sticky so it never collides with HerbJumpNav) */}
+      <div className="no-print hidden sm:block">
+        <div className="herbarium-card rounded-2xl px-3 py-2">
           <div
             role="tablist"
             aria-label={t("herbTabs.overview")}
-            className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide"
+            className="flex gap-1.5 overflow-x-auto scrollbar-hide"
           >
             {tabConfig.map((tab, idx) => {
               const selected = active === tab.key;
@@ -185,7 +185,7 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  aria-controls="herb-tab-panel"
+                  aria-controls={`herb-tab-panel-${tab.key}`}
                   tabIndex={selected || (active === null && idx === 0) ? 0 : -1}
                   onClick={() => selectTab(tab.key)}
                   onKeyDown={(e) => {
@@ -221,66 +221,67 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
         </div>
       </div>
 
-      {/* Mobile: accordion headers, which select the panel rendered below */}
-      <div className="space-y-2 sm:hidden">
+      {/* Unified SSR-indexable panels: all 5 panels are rendered in the initial
+          DOM (so crawlers and print media read every section) while inactive
+          panels stay collapsed visually via CSS, and mobile accordion triggers
+          sit directly above their own panel instead of detaching below all 5. */}
+      <div className="mt-4 space-y-2.5 sm:mt-6 sm:space-y-0">
         {tabConfig.map((tab) => {
           const isOpen = active === tab.key;
+          const panelId = `herb-tab-panel-${tab.key}`;
+          const content = data
+            ? renderDataPanel(tab.key)
+            : tabs?.find((item) => item.key === tab.key)?.content;
+          if (!content) return null;
+
           return (
-            <div key={tab.key} className="glass-card rounded-2xl">
-              <button
-                type="button"
-                onClick={() => {
-                  if (isOpen) {
-                    setActive(null);
-                  } else {
-                    selectTab(tab.key);
-                  }
-                }}
-                aria-expanded={isOpen}
-                aria-controls="herb-tab-panel"
-                className="flex min-h-11 w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-foreground"
+            <div key={tab.key} className="sm:contents">
+              <div className="glass-card rounded-2xl sm:hidden no-print">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isOpen) {
+                      setActive(null);
+                    } else {
+                      selectTab(tab.key);
+                    }
+                  }}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="flex min-h-11 w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-foreground"
+                >
+                  {t(tab.labelKey)}
+                  <ChevronDown
+                    className={cn(
+                      "size-4 text-muted-foreground transition-transform",
+                      isOpen && "rotate-180"
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+              <div
+                id={panelId}
+                role="tabpanel"
+                aria-labelledby={`herb-tab-${tab.key}`}
+                hidden={!isOpen}
+                className={cn(
+                  isOpen
+                    ? "block pt-3 animate-message-in sm:pt-0"
+                    : "hidden print:block print:pt-6"
+                )}
               >
-                {t(tab.labelKey)}
-                <ChevronDown
-                  className={cn(
-                    "size-4 text-muted-foreground transition-transform",
-                    isOpen && "rotate-180"
-                  )}
-                />
-              </button>
+                {content}
+              </div>
             </div>
           );
         })}
+        {data && (
+          <div className="print-only">
+            <PrintSafetyFooter locale={data.locale === "fr" ? "fr" : "en"} />
+          </div>
+        )}
       </div>
-
-      {/* The single content render. Hidden while the mobile accordion is fully collapsed. */}
-      {active ? (
-        <div
-          id="herb-tab-panel"
-          role="tabpanel"
-          aria-labelledby={`herb-tab-${active}`}
-          className="mt-6 animate-message-in sm:mt-6"
-        >
-          {data
-            ? renderDataPanel(active)
-            : tabs?.find((tab) => tab.key === active)?.content}
-          {data && active !== "safety" && (
-            <div className="print-only mt-6">
-              <HerbSafetyPanel
-                herb={data.herb}
-                interactionCount={data.interactionCount}
-                severityCounts={data.severityCounts}
-                showInteractions={false}
-              />
-            </div>
-          )}
-          {data && (
-            <div className="print-only">
-              <PrintSafetyFooter locale={data.locale === "fr" ? "fr" : "en"} />
-            </div>
-          )}
-        </div>
-      ) : null}
     </div>
   );
 }

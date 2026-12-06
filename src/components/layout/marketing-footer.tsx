@@ -159,7 +159,7 @@ export function MarketingFooter() {
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
                   <Link
-                    href="/clinical-review?intent=signoff"
+                    href="/clinical-review"
                     prefetch={false}
                     className="inline-flex min-h-10 items-center font-medium text-primary hover:underline sm:min-h-0"
                   >
@@ -169,6 +169,7 @@ export function MarketingFooter() {
                 <li>
                   <Link
                     href="/clinical-review?intent=advisory"
+                    rel="nofollow"
                     prefetch={false}
                     className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-0"
                   >

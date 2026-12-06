@@ -3,13 +3,18 @@ import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 const getInteractionPairMock = vi.fn();
+const getHerbPairsMock = vi.fn().mockResolvedValue([]);
 const getRelatedPairsMock = vi.fn();
 const notFoundMock = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
 });
+const permanentRedirectMock = vi.fn((url: string) => {
+  throw new Error(`NEXT_REDIRECT:${url}`);
+});
 
 vi.mock("next/navigation", () => ({
   notFound: () => notFoundMock(),
+  permanentRedirect: (url: string) => permanentRedirectMock(url),
 }));
 
 vi.mock("next-intl/server", () => ({
@@ -23,6 +28,8 @@ vi.mock("@/lib/i18n/page-locale", () => ({
 vi.mock("@/lib/interactions/pairs", () => ({
   getInteractionPair: (herb: string, drug: string, locale: string) =>
     getInteractionPairMock(herb, drug, locale),
+  getHerbPairs: (herb: string, locale: string) =>
+    getHerbPairsMock(herb, locale),
   getInteractionPairs: async () => [],
   getRelatedPairs: (pair: unknown, locale: string) =>
     getRelatedPairsMock(pair, locale),

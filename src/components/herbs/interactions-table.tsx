@@ -172,17 +172,25 @@ export function InteractionsTable({
       (i.description ?? "").toLowerCase().includes(normalizedQuery)
     );
   });
-  const visibleInteractions =
-    !isFiltered && !expanded && !printing
-      ? filteredInteractions.slice(0, initialVisible)
-      : filteredInteractions;
   const hasMore = !isFiltered && sortedInteractions.length > initialVisible;
 
   return (
     <section>
-      <h2 className="mb-2 text-xl font-semibold text-foreground">
-        {t("interactions.title")} ({activeInteractions.length})
-      </h2>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-xl font-semibold text-foreground">
+          {t("interactions.title")} ({activeInteractions.length})
+        </h2>
+        {herbSlug && (
+          <Link
+            href={`/interactions/${herbSlug}`}
+            className="no-print inline-flex min-h-11 items-center text-xs font-medium text-primary hover:underline sm:min-h-0"
+          >
+            {locale === "fr"
+              ? "Voir le dossier complet des interactions →"
+              : "View dedicated interactions hub →"}
+          </Link>
+        )}
+      </div>
       {/* Every pair here came from a source that could not be cited: the legacy
           rows named Natural Medicines (commercial), WHO (all rights reserved) or
           "Clinical Studies" with no link. The attributions are gone from the data,
@@ -401,9 +409,14 @@ export function InteractionsTable({
                 </td>
               </tr>
             ) : (
-              visibleInteractions
+              filteredInteractions
                 .filter((i) => i.publication_status !== "retracted_hold")
-                .map((interaction) => {
+                .map((interaction, idx) => {
+                  const isCollapsed =
+                    !isFiltered &&
+                    !expanded &&
+                    !printing &&
+                    idx >= initialVisible;
                   const statusBadge = getInteractionStatusBadge(
                     interaction.publication_status,
                     locale === "fr" ? "fr" : "en"
@@ -411,7 +424,11 @@ export function InteractionsTable({
                   return (
                     <tr
                       key={interaction.id}
-                      className="transition-colors hover:bg-accent/35"
+                      hidden={isCollapsed}
+                      className={cn(
+                        "transition-colors hover:bg-accent/35",
+                        isCollapsed && "hidden print:table-row"
+                      )}
                     >
                       <td className="px-4 py-3 font-medium text-foreground">
                         {herbSlug ? (

@@ -210,6 +210,29 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Machine-readable discovery and policy files benefit from edge caching.
+        source: "/:file(llms\\.txt|llms-full\\.txt|ads\\.txt|opensearch\\.xml)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          },
+          ...securityHeaders,
+        ],
+      },
+      {
+        source: "/.well-known/security.txt",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          },
+          ...securityHeaders,
+        ],
+      },
+      {
         // Apply to ALL routes (including static assets). The proxy matcher
         // excludes statics, so next.config headers is the uniform layer.
         source: "/:path*",

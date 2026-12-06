@@ -274,20 +274,24 @@ jobs:
           # Record deployed SHA only after post-contract smoke passes
           printf '%s\n' "$DEPLOYED_SHA" > /srv/herbally/.last-deployed-sha
 
-          # Best-effort Cloudflare edge cache purge when secrets are configured
+          # Best-effort Cloudflare edge cache purge + core route warmup when secrets are configured
           if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ZONE_ID:-}" ]; then
             curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
               -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
               -H "Content-Type: application/json" \
               -d '{"purge_everything":true}' >/dev/null || true
             echo "Cloudflare edge cache purged"
+            for warm in "/" "/fr" "/herbs" "/fr/herbs" "/medications" "/herb-drug-interactions" "/symptoms" "/guides" "/sitemap.xml"; do
+              curl -fsS -o /dev/null "https://herbally.app${warm}" || true
+            done
+            echo "Core edge routes warmed"
           fi
 
-          # IndexNow batch submission across all live indexable EN + FR sitemap URLs
+          # IndexNow delta submission (core hubs + URLs modified in last 72h; use --full for manual full sync)
           if command -v node >/dev/null 2>&1; then
-            INDEXNOW_CMD=(node /srv/herbally/scripts/submit-indexnow.mjs)
+            INDEXNOW_CMD=(node /srv/herbally/scripts/submit-indexnow.mjs --since-hours 72)
           else
-            INDEXNOW_CMD=(docker run --rm --network host -v /srv/herbally:/work:ro -w /work node:22-alpine node scripts/submit-indexnow.mjs)
+            INDEXNOW_CMD=(docker run --rm --network host -v /srv/herbally:/work:ro -w /work node:22-alpine node scripts/submit-indexnow.mjs --since-hours 72)
           fi
           if "${INDEXNOW_CMD[@]}"; then
             echo "IndexNow sitemap batches submitted"

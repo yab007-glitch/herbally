@@ -134,6 +134,38 @@ export function HerbSchema({
           : "Not recommended while nursing"
         : undefined
     : undefined;
+  const cleanedContraindications = filteredContraindications
+    .map(stripFieldLabels)
+    .filter(Boolean);
+  const cleanedSideEffects = sideEffects.map(stripFieldLabels).filter(Boolean);
+  const safetyConsiderationParts = !isDangerous
+    ? [
+        pregnancySafety,
+        breastfeedingSafety,
+        cleanedContraindications.length > 0
+          ? `${fr ? "Contre-indications" : "Contraindications"}: ${cleanedContraindications.join("; ")}`
+          : undefined,
+        cleanedSideEffects.length > 0
+          ? `${fr ? "Effets secondaires possibles" : "Possible side effects"}: ${cleanedSideEffects.join("; ")}`
+          : undefined,
+      ].filter((part): part is string => Boolean(part))
+    : [];
+  const safetyConsiderationText =
+    safetyConsiderationParts.length > 0
+      ? safetyConsiderationParts.join(". ")
+      : undefined;
+
+  const recommendedIntake = (() => {
+    if (isDangerous || !herb.dosage_adult) return undefined;
+    const cleanedDose = stripPediatricDosageSentences(herb.dosage_adult);
+    if (!cleanedDose) return undefined;
+    return {
+      "@type": "RecommendedDoseSchedule",
+      doseValue: normalizeDosage(cleanedDose),
+      targetPopulation: fr ? "Adultes" : "Adults",
+    };
+  })();
+
   const resolvedDateModified = (() => {
     const candidates = [
       dateModified,
@@ -144,6 +176,16 @@ export function HerbSchema({
     candidates.sort((a, b) => Date.parse(b) - Date.parse(a));
     return candidates[0];
   })();
+  const dangerousHazardSummary = isDangerous
+    ? Array.from(
+        new Set([...cleanedContraindications, ...cleanedSideEffects])
+      ).filter(
+        (item) =>
+          !/\b(pregnancy|pregnant|breastfeeding|nursing|grossesse|allaitement)\b/i.test(
+            item
+          )
+      )
+    : [];
   const schema = {
     "@context": "https://schema.org",
     "@type": isClinicallyReviewed ? "MedicalWebPage" : "WebPage",
@@ -152,25 +194,39 @@ export function HerbSchema({
     alternateName: herb.scientific_name,
     description: isDangerous
       ? fr
-        ? "Plante toxique en quarantaine permanente, exclue de tout usage médicinal. Contient des toxines potentiellement mortelles ; ne pas ingérer ni utiliser."
-        : "Poisonous botanical quarantined from herbal medicine use. Contains lethal toxins; do not ingest or use."
+        ? `Plante toxique en quarantaine permanente, exclue de tout usage médicinal. Contient des toxines potentiellement mortelles ; ne pas ingérer ni utiliser.${dangerousHazardSummary.length > 0 ? ` Risques documentés : ${dangerousHazardSummary.join("; ")}.` : ""}`
+        : `Poisonous botanical quarantined from herbal medicine use. Contains lethal toxins; do not ingest or use.${dangerousHazardSummary.length > 0 ? ` Documented hazards: ${dangerousHazardSummary.join("; ")}.` : ""}`
       : (herb.description ?? undefined),
     url: url ?? `${siteUrl()}/herbs/${herb.slug}`,
     isPartOf: { "@id": `${siteUrl()}/#website` },
     ...(resolvedDateModified && { dateModified: resolvedDateModified }),
     ...(citationUrls && citationUrls.length > 0 && { citation: citationUrls }),
-    mainEntity: {
-      "@type": isDangerous ? "Thing" : "DietarySupplement",
-      name: herb.name,
-      alternateName: herb.scientific_name,
-      ...(activeCompounds.length > 0 && {
-        chemicalComposition: activeCompounds.join(", "),
-      }),
-      ...(!isDangerous &&
-        traditionalUses.length > 0 && {
-          medicalUse: traditionalUses.join("; "),
-        }),
-    },
+    mainEntity: isDangerous
+      ? {
+          "@type": "Thing",
+          name: herb.name,
+          alternateName: herb.scientific_name,
+          ...(activeCompounds.length > 0 && {
+            description: `${fr ? "Composés toxiques ou actifs" : "Toxic or active compounds"}: ${activeCompounds.join(", ")}`,
+          }),
+        }
+      : {
+          "@type": "DietarySupplement",
+          name: herb.name,
+          alternateName: herb.scientific_name,
+          ...(activeCompounds.length > 0 && {
+            activeIngredient: activeCompounds.join(", "),
+          }),
+          ...(safetyConsiderationText && {
+            safetyConsideration: safetyConsiderationText,
+          }),
+          ...(recommendedIntake && {
+            recommendedIntake,
+          }),
+          ...(traditionalUses.length > 0 && {
+            description: `${fr ? "Usages documentés" : "Documented uses"}: ${traditionalUses.join("; ")}`,
+          }),
+        },
     about: {
       "@type": "HealthTopicContent",
       name: herb.name,
@@ -180,31 +236,6 @@ export function HerbSchema({
           category: herb.herb_categories.name,
         }),
     },
-    safetyConsideration: {
-      "@type": "MedicalEntity",
-      ...(pregnancySafety && { pregnancySafety }),
-      ...(breastfeedingSafety && { breastfeedingSafety }),
-      ...(filteredContraindications.length > 0 && {
-        contraindication: filteredContraindications
-          .map(stripFieldLabels)
-          .join("; "),
-      }),
-      ...(sideEffects.length > 0 && {
-        adverseEffect: sideEffects.map(stripFieldLabels).join("; "),
-      }),
-    },
-    ...(() => {
-      if (isDangerous || !herb.dosage_adult) return {};
-      const cleanedDose = stripPediatricDosageSentences(herb.dosage_adult);
-      if (!cleanedDose) return {};
-      return {
-        doseSchedule: {
-          "@type": "DoseSchedule",
-          doseValue: normalizeDosage(cleanedDose),
-          targetPopulation: fr ? "Adultes" : "Adults",
-        },
-      };
-    })(),
     publisher: {
       "@id": `${siteUrl()}/#organization`,
       "@type": "Organization",
@@ -246,7 +277,9 @@ export function HerbSchema({
       "@id": `${siteUrl()}/#editor-yasser-bheekun`,
       "@type": "Person",
       name: "Yasser Bheekun",
-      jobTitle: "Medical Laboratory Technologist",
+      jobTitle: fr
+        ? "Technologiste médical"
+        : "Medical Laboratory Technologist",
       hasCredential: [
         {
           "@type": "EducationalOccupationalCredential",
@@ -259,7 +292,7 @@ export function HerbSchema({
           name: "CSMLS — Canadian Society for Medical Laboratory Science",
         },
       ],
-      url: `${siteUrl()}/editorial-policy`,
+      url: `${siteUrl()}${fr ? "/fr" : ""}/editorial-policy`,
     },
     // datePublished must be stable. Emitting new Date() on every regeneration
     // makes every herb look freshly published daily — a classic thin-content /

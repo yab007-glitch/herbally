@@ -7,7 +7,8 @@ import {
 } from "@/lib/open-data/snapshot";
 
 export const OPEN_DATA_HTTP_CACHE_POLICY = {
-  cacheControl: "public, max-age=0, s-maxage=60, must-revalidate",
+  cacheControl:
+    "public, max-age=60, s-maxage=3600, stale-while-revalidate=86400",
   corsAllowOrigin: "*",
   isrRevalidateSeconds: 3600,
 } as const;

@@ -94,6 +94,11 @@ import {
 } from "@/lib/data/dangerous-herbs";
 import { matchGuidesForHerb } from "@/lib/guides/match-herb-guides";
 import { getPopularComparisonsForHerb } from "@/lib/data/popular-comparisons";
+import {
+  symptomMeta,
+  SYMPTOM_SLUGS,
+  symptomQueryKeywords,
+} from "@/lib/symptoms/symptom-meta";
 
 // ISR: locale comes from [locale] param and no page-level code reads a request API.
 export const revalidate = 259200;
@@ -251,6 +256,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${baseUrl}/fr/herbs/${slug}`
       : `${baseUrl}/herbs/${slug}`;
   const isUntranslatedFrFallback = metaLocale === "fr" && !hasFr;
+  const ogTitle =
+    typeof titleMeta === "string"
+      ? titleMeta
+      : titleMeta && typeof titleMeta === "object" && "absolute" in titleMeta
+        ? String(titleMeta.absolute)
+        : title;
+  const ogImageUrl = `${baseUrl}${metaLocale === "fr" && hasFr ? "/fr" : ""}/herbs/${slug}/opengraph-image`;
 
   return {
     title: titleMeta,
@@ -279,7 +291,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           },
         },
     openGraph: {
-      title,
+      title: ogTitle,
       description,
       url: canonicalUrl,
       type: "article",
@@ -290,11 +302,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_FR"],
           }
         : {}),
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: ogTitle,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: ogTitle,
       description,
+      images: [ogImageUrl],
     },
     robots: isUntranslatedFrFallback
       ? { index: false, follow: true }
@@ -800,7 +821,29 @@ export default async function HerbDetailPage({ params }: Props) {
   });
   const popularComparisons = isDangerous
     ? []
-    : getPopularComparisonsForHerb(slug, 4);
+    : getPopularComparisonsForHerb(slug, 4, copyLocale);
+
+  const herbKeywordSet = new Set(
+    ((herb.symptom_keywords as string[] | null) ?? []).map((k) =>
+      k.trim().toLowerCase()
+    )
+  );
+  const studiedSymptomHubs =
+    !isDangerous && herbKeywordSet.size > 0
+      ? SYMPTOM_SLUGS.filter((symSlug) =>
+          symptomQueryKeywords(symSlug).some((kw) =>
+            herbKeywordSet.has(kw.toLowerCase())
+          )
+        )
+          .slice(0, 6)
+          .map((symSlug) => ({
+            slug: symSlug,
+            label:
+              t(`symptomMeta.${symSlug}.title`) ||
+              symptomMeta[symSlug]?.title ||
+              symSlug,
+          }))
+      : [];
 
   return (
     <MainPageShell>
@@ -960,13 +1003,59 @@ export default async function HerbDetailPage({ params }: Props) {
             )}
           </div>
 
-          {tableInteractions.length > 0 && (
+          {tableInteractions.length > 0 ? (
             <section id="interactions" className="scroll-mt-28">
               <InteractionsTable
                 interactions={tableInteractions}
                 herbSlug={slug}
               />
             </section>
+          ) : (
+            !isDangerous && (
+              <section
+                id="interactions"
+                className="no-print scroll-mt-28 herbarium-card border-amber-300/60 bg-amber-50/40 p-4 sm:p-5 dark:border-amber-800/60 dark:bg-amber-950/20"
+              >
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div className="space-y-1">
+                    <h2 className="text-base font-semibold text-foreground">
+                      {copyLocale === "fr"
+                        ? "Absence d'interaction répertoriée ≠ sécurité garantie"
+                        : "No recorded interaction ≠ guaranteed safe"}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {copyLocale === "fr"
+                        ? `Aucune interaction médicamenteuse n'est encore enregistrée dans notre base pour ${herb.name}. Vérifiez toujours vos médicaments et vos produits NPN avec un pharmacien.`
+                        : `No drug interactions are currently logged in our database for ${herb.name}. Always screen your full prescription stack and product NPN with a pharmacist.`}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <Link
+                      href={`/herb-drug-interactions?herb=${slug}`}
+                      rel="nofollow"
+                      className={buttonVariants({
+                        size: "sm",
+                        className: "min-h-11",
+                      })}
+                    >
+                      {copyLocale === "fr"
+                        ? "Vérifier mes médicaments"
+                        : "Screen Medications"}
+                    </Link>
+                    <Link
+                      href="/npn-checker"
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                        className: "min-h-11",
+                      })}
+                    >
+                      {copyLocale === "fr" ? "Décodeur NPN" : "NPN Decoder"}
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            )
           )}
 
           {!isDangerous && (
@@ -1131,6 +1220,7 @@ export default async function HerbDetailPage({ params }: Props) {
                 prev={prev}
                 next={next}
                 symptomPeers={symptomPeers}
+                symptomHubs={studiedSymptomHubs}
                 relatedHerbs={relatedHerbs}
                 relatedHeading={t("herbDetail.relatedHerbs")}
                 relatedGuides={compactRelatedGuides}

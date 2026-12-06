@@ -11,6 +11,11 @@ export type CompactRelatedGuide = {
   metaDescription: string;
 };
 
+export type StudiedSymptomHubLink = {
+  slug: string;
+  label: string;
+};
+
 export function HerbRelatedSection({
   locale,
   herbSlug,
@@ -19,6 +24,7 @@ export function HerbRelatedSection({
   prev,
   next,
   symptomPeers,
+  symptomHubs = [],
   relatedHerbs,
   relatedHeading,
   relatedGuides = [],
@@ -35,6 +41,7 @@ export function HerbRelatedSection({
   prev: LinkHerb | null;
   next: LinkHerb | null;
   symptomPeers: LinkHerb[];
+  symptomHubs?: StudiedSymptomHubLink[];
   relatedHerbs: Array<{ name: string; slug: string; scientific_name: string }>;
   relatedHeading: string;
   relatedGuides?: Array<Guide | CompactRelatedGuide>;
@@ -42,6 +49,33 @@ export function HerbRelatedSection({
 }) {
   return (
     <>
+      {symptomHubs.length > 0 && (
+        <section
+          aria-labelledby="studied-symptoms-heading"
+          className="pt-4 no-print"
+        >
+          <h2
+            id="studied-symptoms-heading"
+            className="mb-3 text-xl font-semibold text-foreground"
+          >
+            {locale === "fr"
+              ? "Domaines de santé étudiés"
+              : "Studied symptom hubs"}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {symptomHubs.map((hub) => (
+              <Link
+                key={hub.slug}
+                href={`/symptoms/${hub.slug}`}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+              >
+                {hub.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section
         aria-labelledby="internal-links-heading"
         className="pt-4 no-print"

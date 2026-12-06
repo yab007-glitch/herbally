@@ -15,6 +15,7 @@ import { DailyHerbBanner } from "@/components/herbs/daily-herb-banner";
 import { ChipLegend } from "@/components/herbs/chip-legend";
 import { RecentlyViewed } from "@/components/herbs/recently-viewed";
 import { JsonLd } from "@/components/seo/json-ld";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { getHerbs } from "@/lib/actions/herbs";
 import { getCachedPublishedHerbCount } from "@/lib/data/herb-count";
@@ -239,6 +240,13 @@ export default async function HerbsPage({
   return (
     <HerbsMessagesProvider locale={locale}>
       <div>
+        <WebPageSchema
+          type="CollectionPage"
+          title={t("herbs.title")}
+          description={t("herbs.subtitle")}
+          url={`${siteUrl()}${prefix}/herbs`}
+          inLanguage={locale === "fr" ? "fr" : "en"}
+        />
         <BreadcrumbListSchema
           items={[
             {
@@ -361,6 +369,7 @@ export default async function HerbsPage({
                     review,
                     anchor: null,
                   })}
+                  rel="nofollow"
                   aria-current={category === cat.slug ? "true" : undefined}
                   className="inline-flex min-h-11 items-center"
                 >
@@ -422,6 +431,7 @@ export default async function HerbsPage({
                           review,
                           anchor: null,
                         })}
+                        rel="nofollow"
                         aria-current={
                           category === cat.slug ? "true" : undefined
                         }
@@ -482,6 +492,7 @@ export default async function HerbsPage({
                 review,
                 anchor: null,
               })}
+              rel="nofollow"
               aria-current={sort === "evidence" ? "true" : undefined}
               className="inline-flex min-h-11 items-center"
             >
@@ -512,6 +523,7 @@ export default async function HerbsPage({
                 review,
                 anchor: null,
               })}
+              rel="nofollow"
               aria-current={evidence === "clinical" ? "true" : undefined}
               className="inline-flex min-h-11 items-center"
             >
@@ -568,6 +580,7 @@ export default async function HerbsPage({
                   review: review === item.key ? undefined : item.key,
                   anchor: null,
                 })}
+                rel="nofollow"
                 aria-current={review === item.key ? "true" : undefined}
                 className="inline-flex min-h-11 items-center"
               >
