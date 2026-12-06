@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
 
 export const revalidate = 86400;
@@ -201,20 +202,58 @@ export default async function EditorialPolicyPage() {
           { name: c.title, url: "/editorial-policy" },
         ]}
       />
+      <Breadcrumbs
+        items={[
+          { name: locale === "fr" ? "Accueil" : "Home", href: "/" },
+          { name: c.title },
+        ]}
+      />
       <p className="eyebrow mb-3">HerbAlly</p>
-      <h1 className="text-balance text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+      <h1 className="text-balance font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
         {c.title}
       </h1>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
         {c.intro}
       </p>
 
+      <nav
+        aria-label={locale === "fr" ? "Navigation rapide" : "On this page"}
+        className="herbarium-card no-print mt-6 p-4"
+      >
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {locale === "fr" ? "Sections" : "Jump to"}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {c.sections.map((section, idx) => (
+            <a
+              key={section.heading}
+              href={`#policy-section-${idx}`}
+              className="glass-pill inline-flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium text-foreground hover:text-primary"
+            >
+              {section.heading}
+            </a>
+          ))}
+          <a
+            href="#clinical-governance-protocol"
+            className="glass-pill inline-flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium text-foreground hover:text-primary"
+          >
+            {locale === "fr"
+              ? "Gouvernance clinique & SLA"
+              : "Clinical Governance & SLAs"}
+          </a>
+        </div>
+      </nav>
+
       <div className="rule my-8" />
 
       <div className="space-y-9">
-        {c.sections.map((section) => (
-          <section key={section.heading}>
-            <h2 className="text-lg font-medium text-foreground">
+        {c.sections.map((section, idx) => (
+          <section
+            key={section.heading}
+            id={`policy-section-${idx}`}
+            className="scroll-mt-24"
+          >
+            <h2 className="font-serif text-lg font-medium text-foreground">
               {section.heading}
             </h2>
             <div className="mt-2 space-y-3">
@@ -236,7 +275,7 @@ export default async function EditorialPolicyPage() {
       <section
         id="clinical-governance-protocol"
         aria-labelledby="governance-protocol-heading"
-        className="space-y-6 rounded-2xl border border-border bg-muted/20 p-5 sm:p-6"
+        className="herbarium-card space-y-6 p-5 sm:p-6 scroll-mt-24"
       >
         <div>
           <p className="eyebrow">
@@ -246,7 +285,7 @@ export default async function EditorialPolicyPage() {
           </p>
           <h2
             id="governance-protocol-heading"
-            className="mt-1 text-xl font-semibold text-foreground"
+            className="mt-1 font-serif text-xl font-medium text-foreground"
           >
             {locale === "fr"
               ? "Protocole d'intégration des réviseurs cliniques, comité consultatif et délais SLA"
@@ -399,8 +438,8 @@ export default async function EditorialPolicyPage() {
 
       <div className="rule my-8" />
 
-      <section className="rounded-sm border border-border bg-accent/40 p-5">
-        <h2 className="text-base font-medium text-foreground">
+      <section className="glass-callout rounded-2xl p-5 sm:p-6">
+        <h2 className="font-serif text-base font-medium text-foreground">
           {c.contactHeading}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

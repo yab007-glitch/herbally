@@ -2,6 +2,7 @@ import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { siteUrl } from "@/lib/seo/site-url";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -27,9 +28,23 @@ export default async function PrivacyPage() {
     t(`privacy.howWeUse.items.${i}`)
   );
 
+  const quickLinks = [
+    { id: "overview", label: t("privacy.overview.title") },
+    { id: "collection", label: t("privacy.infoWeCollect.title") },
+    {
+      id: "subprocessors-heading",
+      label: locale === "fr" ? "Sous-traitants" : "Sub-processors",
+    },
+    {
+      id: "law25-governance-heading",
+      label: locale === "fr" ? "Responsable Loi 25" : "Privacy Officer",
+    },
+    { id: "your-rights", label: t("privacy.yourRights.title") },
+  ];
+
   return (
     <MarketingMessagesProvider locale={locale}>
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <WebPageSchema
           title={t("privacy.title")}
           description={t("meta.privacyDesc")}
@@ -41,23 +56,49 @@ export default async function PrivacyPage() {
             { name: t("privacy.title"), url: "/privacy" },
           ]}
         />
-        <h1 className="mb-2 text-3xl font-bold tracking-tight text-foreground">
+        <Breadcrumbs
+          items={[
+            { name: t("common.breadcrumbHome"), href: "/" },
+            { name: t("privacy.title") },
+          ]}
+        />
+        <h1 className="mb-2 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {t("privacy.title")}
         </h1>
-        <p className="mb-8 text-sm text-muted-foreground">
+        <p className="mb-6 text-sm text-muted-foreground">
           {t("privacy.lastUpdated")}
         </p>
 
+        <nav
+          aria-label={locale === "fr" ? "Navigation rapide" : "On this page"}
+          className="herbarium-card no-print mb-8 p-4"
+        >
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {locale === "fr" ? "Sections" : "Jump to"}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {quickLinks.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="glass-pill inline-flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </nav>
+
         <div className="space-y-8 text-sm leading-relaxed text-muted-foreground">
-          <section>
-            <h2 className="mb-3 text-lg font-semibold text-foreground">
+          <section id="overview" className="scroll-mt-24">
+            <h2 className="mb-3 font-serif text-lg font-medium text-foreground">
               {t("privacy.overview.title")}
             </h2>
             <p>{t("privacy.overview.text")}</p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-lg font-semibold text-foreground">
+          <section id="collection" className="scroll-mt-24">
+            <h2 className="mb-3 font-serif text-lg font-medium text-foreground">
               {t("privacy.infoWeCollect.title")}
             </h2>
             <p>{t("privacy.infoWeCollect.text")}</p>
@@ -138,10 +179,14 @@ export default async function PrivacyPage() {
             <p>{t("privacy.dataRetention.text")}</p>
           </section>
 
-          <section aria-labelledby="subprocessors-heading">
+          <section
+            id="subprocessors-heading"
+            aria-labelledby="subprocessors-heading-label"
+            className="scroll-mt-24"
+          >
             <h2
-              id="subprocessors-heading"
-              className="mb-3 text-lg font-semibold text-foreground"
+              id="subprocessors-heading-label"
+              className="mb-3 font-serif text-lg font-medium text-foreground"
             >
               {locale === "fr"
                 ? "Sous-traitants, données traitées, conservation et suppression"
@@ -166,7 +211,7 @@ export default async function PrivacyPage() {
                   ? "Tableau des sous-traitants et traitements de données"
                   : "Data processors and storage table"
               }
-              className="overflow-x-auto rounded-lg border border-border focus-visible:outline-2 focus-visible:outline-ring"
+              className="herbarium-card overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
             >
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="border-b border-border bg-muted/40 text-foreground">
@@ -361,10 +406,14 @@ export default async function PrivacyPage() {
             </div>
           </section>
 
-          <section aria-labelledby="law25-governance-heading">
+          <section
+            id="law25-governance-heading"
+            aria-labelledby="law25-governance-heading-label"
+            className="scroll-mt-24"
+          >
             <h2
-              id="law25-governance-heading"
-              className="mb-3 text-lg font-semibold text-foreground"
+              id="law25-governance-heading-label"
+              className="mb-3 font-serif text-lg font-medium text-foreground"
             >
               {locale === "fr"
                 ? "Responsable de la protection des renseignements personnels (Loi 25)"
@@ -377,8 +426,8 @@ export default async function PrivacyPage() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-lg font-semibold text-foreground">
+          <section id="your-rights" className="scroll-mt-24">
+            <h2 className="mb-3 font-serif text-lg font-medium text-foreground">
               {t("privacy.yourRights.title")}
             </h2>
             <p>{t("privacy.yourRights.text")}</p>

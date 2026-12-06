@@ -17,6 +17,7 @@ vi.mock("@/lib/i18n/metadata", () => ({
 
 vi.mock("next-intl", () => ({
   useLocale: () => "en",
+  useTranslations: () => (key: string) => key,
 }));
 
 vi.mock("next-intl/server", () => ({

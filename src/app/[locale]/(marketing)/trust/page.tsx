@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
 
@@ -301,6 +302,14 @@ export default async function TrustCenterPage() {
           },
         ]}
       />
+      <Breadcrumbs
+        items={[
+          { name: fr ? "Accueil" : "Home", href: "/" },
+          {
+            name: fr ? "Sécurité et vérification" : "Security & Verification",
+          },
+        ]}
+      />
 
       <header className="space-y-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-primary">
@@ -308,7 +317,7 @@ export default async function TrustCenterPage() {
             ? "Vérification technique publique"
             : "Public Technical Verification"}
         </p>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {title}
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -524,7 +533,7 @@ export default async function TrustCenterPage() {
                 href={`${GITHUB_REPO}/actions/workflows/${wf.workflow}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3 hover:border-primary/50"
+                className="herbarium-card glass-card-interactive flex flex-col gap-1 p-3.5"
               >
                 <span className="break-all font-mono text-xs font-semibold text-primary underline underline-offset-4">
                   actions/workflows/{wf.workflow}
@@ -704,10 +713,7 @@ export default async function TrustCenterPage() {
           </h2>
           <div className="mt-3 space-y-2.5">
             {MIGRATIONS.map((m) => (
-              <div
-                key={m.file}
-                className="rounded-lg border border-border bg-card p-3.5"
-              >
+              <div key={m.file} className="herbarium-card p-3.5">
                 <a
                   href={`${GITHUB_REPO}/blob/main/supabase/migrations/${m.file}`}
                   target="_blank"

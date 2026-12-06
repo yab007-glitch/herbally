@@ -74,7 +74,7 @@ export default async function WidgetsPage() {
               {t("eyebrow")}
             </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("heading")}
           </h1>
           <p className="text-base text-muted-foreground sm:text-lg">
@@ -90,7 +90,7 @@ export default async function WidgetsPage() {
 
         <section
           aria-labelledby="open-data-heading"
-          className="mt-10 space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
+          className="herbarium-card mt-10 space-y-4 p-5 sm:p-6"
         >
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
             <Database className="size-4" aria-hidden="true" />
@@ -102,7 +102,7 @@ export default async function WidgetsPage() {
           </div>
           <h2
             id="open-data-heading"
-            className="text-xl font-semibold text-foreground"
+            className="font-serif text-xl font-medium text-foreground"
           >
             {fr
               ? "Catalogue JSON ouvert, flux RSS et spécifications IA"

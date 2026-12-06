@@ -439,7 +439,7 @@ export function ProfileClient() {
             </div>
           ))}
           {showAddPatient && (
-            <div className="space-y-3 rounded-lg border p-4">
+            <div className="herbarium-card space-y-3 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="pf-name">{t("profile.name")}</Label>
@@ -458,7 +458,7 @@ export function ProfileClient() {
                     id="pf-rel"
                     value={pRel}
                     onChange={(e) => setPRel(e.target.value)}
-                    className="h-9 w-full rounded-lg border bg-transparent px-3 text-sm"
+                    className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <option value="self">{t("profile.self")}</option>
                     <option value="partner">{t("profile.partner")}</option>

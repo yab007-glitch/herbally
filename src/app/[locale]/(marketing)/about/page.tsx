@@ -10,6 +10,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
@@ -52,7 +53,7 @@ export default async function AboutPage() {
   const url = locale === "fr" ? `${siteUrl()}/fr/about` : `${siteUrl()}/about`;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <WebPageSchema
         title={t("aboutContent.header")}
         description={t("aboutContent.subtitle")}
@@ -64,22 +65,28 @@ export default async function AboutPage() {
           { name: t("aboutContent.header"), url: "/about" },
         ]}
       />
+      <Breadcrumbs
+        items={[
+          { name: t("common.breadcrumbHome"), href: "/" },
+          { name: t("aboutContent.header") },
+        ]}
+      />
       {/* Header */}
-      <div className="mb-16 text-center">
-        <div className="mb-4 inline-flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <Leaf className="size-8" />
+      <div className="mb-14 text-center">
+        <div className="glass-pill mb-4 inline-flex size-16 items-center justify-center rounded-full text-primary">
+          <Leaf className="size-8" aria-hidden="true" />
         </div>
-        <h1 className="text-4xl font-bold tracking-tight text-foreground">
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {t("aboutContent.header")}
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+        <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
           {t("aboutContent.subtitle")}
         </p>
       </div>
 
       {/* What is HerbAlly */}
-      <section className="mb-16">
-        <h2 className="mb-4 text-2xl font-bold text-foreground">
+      <section className="mb-14">
+        <h2 className="mb-4 font-serif text-2xl font-medium text-foreground">
           {t("aboutContent.whatIsTitle")}
         </h2>
         <div className="space-y-4 text-muted-foreground">
@@ -89,15 +96,15 @@ export default async function AboutPage() {
       </section>
 
       {/* Our Mission */}
-      <section className="mb-16">
-        <h2 className="mb-4 text-2xl font-bold text-foreground">
+      <section className="mb-14">
+        <h2 className="mb-4 font-serif text-2xl font-medium text-foreground">
           {t("aboutContent.mission.title")}
         </h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          <Card>
+          <Card className="herbarium-card">
             <CardContent className="pt-2 text-center">
               <div className="mb-3 inline-flex size-10 items-center justify-center rounded-lg bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                <BookOpen className="size-5" />
+                <BookOpen className="size-5" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-foreground">
                 {t("aboutContent.mission.educate")}
@@ -107,10 +114,10 @@ export default async function AboutPage() {
               </p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="herbarium-card">
             <CardContent className="pt-2 text-center">
               <div className="mb-3 inline-flex size-10 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
-                <Shield className="size-5" />
+                <Shield className="size-5" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-foreground">
                 {t("aboutContent.mission.protect")}
@@ -120,10 +127,10 @@ export default async function AboutPage() {
               </p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="herbarium-card">
             <CardContent className="pt-2 text-center">
               <div className="mb-3 inline-flex size-10 items-center justify-center rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
-                <Heart className="size-5" />
+                <Heart className="size-5" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-foreground">
                 {t("aboutContent.mission.empower")}
@@ -137,26 +144,23 @@ export default async function AboutPage() {
       </section>
 
       {/* How It Works */}
-      <section className="mb-16">
-        <h2 className="mb-8 text-center text-2xl font-bold text-foreground">
+      <section className="mb-14">
+        <h2 className="mb-8 text-center font-serif text-2xl font-medium text-foreground">
           {t("aboutContent.howItWorks.title")}
         </h2>
-        <div className="space-y-8">
+        <div className="space-y-6">
           {howItWorks.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.step} className="flex gap-6">
+              <div key={item.step} className="herbarium-card flex gap-5 p-5">
                 <div className="flex shrink-0 flex-col items-center">
-                  <div className="flex size-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
+                  <div className="flex size-11 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground">
                     {item.step}
                   </div>
-                  {item.step < howItWorks.length && (
-                    <div className="mt-2 h-full w-px bg-border" />
-                  )}
                 </div>
-                <div className="pb-8">
+                <div>
                   <div className="flex items-center gap-2">
-                    <Icon className="size-5 text-primary" />
+                    <Icon className="size-5 text-primary" aria-hidden="true" />
                     <h3 className="text-lg font-semibold text-foreground">
                       {item.title}
                     </h3>
@@ -172,8 +176,8 @@ export default async function AboutPage() {
       </section>
 
       {/* Free & Donation-Supported */}
-      <section className="mb-16">
-        <h2 className="mb-4 text-2xl font-bold text-foreground">
+      <section className="mb-14">
+        <h2 className="mb-4 font-serif text-2xl font-medium text-foreground">
           {t("aboutContent.freeTitle")}
         </h2>
         <div className="space-y-4 text-muted-foreground">
@@ -231,8 +235,8 @@ export default async function AboutPage() {
       </section>
 
       {/* What HerbAlly Is — and Is Not */}
-      <section className="mb-10 rounded-2xl border border-border bg-muted/20 p-6">
-        <h2 className="mb-3 text-xl font-bold text-foreground">
+      <section className="glass-callout mb-10 rounded-2xl p-6">
+        <h2 className="mb-3 font-serif text-xl font-medium text-foreground">
           {locale === "fr"
             ? "Ce qu'est HerbAlly — et ce qu'il n'est pas"
             : "What HerbAlly Is — and Is Not"}
@@ -278,8 +282,8 @@ export default async function AboutPage() {
       </section>
 
       {/* Team / Reviewer of Record Section */}
-      <section className="rounded-2xl border border-border bg-card p-6">
-        <h2 className="mb-3 text-2xl font-bold text-foreground">
+      <section className="herbarium-card p-6">
+        <h2 className="mb-3 font-serif text-2xl font-medium text-foreground">
           {t("aboutContent.team.title")}
         </h2>
         <p className="leading-relaxed text-muted-foreground">
@@ -312,8 +316,8 @@ export default async function AboutPage() {
       </div>
 
       {/* Contact Section */}
-      <section className="mt-16">
-        <h2 className="mb-4 text-2xl font-bold text-foreground">
+      <section className="herbarium-card mt-12 p-6">
+        <h2 className="mb-4 font-serif text-2xl font-medium text-foreground">
           {t("contact.title")}
         </h2>
         <p className="text-muted-foreground">{t("contact.intro")}</p>

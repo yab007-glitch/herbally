@@ -4,6 +4,7 @@ import { getLocale } from "@/lib/i18n/page-locale";
 import { siteUrl } from "@/lib/seo/site-url";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { CopyTextButton } from "@/components/shared/copy-text-button";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
@@ -148,14 +149,19 @@ export default async function OpenDataPortalPage() {
     ? "Flux JSON publics synchronisés sur un instantané atomique partagé, vérifiables par empreinte SHA-256 et contrat OpenAPI 3.1."
     : "Public JSON feeds synchronized to a single atomic snapshotId, independently verifiable via SHA-256 digests and an OpenAPI 3.1 schema.";
 
+  const cliVerifySnippet = `curl -fsSL ${baseUrl}/open-data/manifest.json | jq .files\ncurl -fsSL ${baseUrl}/open-data/interactions.json | shasum -a 256`;
+
   const dataCatalogSchema = {
     "@context": "https://schema.org",
     "@type": "DataCatalog",
     name: "HerbAlly Open Botanical Safety Data Catalog",
     description,
     url: pageUrl,
+    inLanguage: fr ? "fr" : "en",
+    isPartOf: { "@id": `${baseUrl}/#website` },
     license: "https://creativecommons.org/licenses/by/4.0/",
     publisher: {
+      "@id": `${baseUrl}/#organization`,
       "@type": "Organization",
       name: "HerbAlly",
       url: baseUrl,
@@ -213,7 +219,7 @@ export default async function OpenDataPortalPage() {
             ? "Jeux de données ouverts · CC BY 4.0"
             : "Public Open Data · CC BY 4.0"}
         </p>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {title}
         </h1>
         <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -353,8 +359,8 @@ export default async function OpenDataPortalPage() {
           </table>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-card p-4 text-sm">
+        <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+          <div className="herbarium-card p-5 text-sm">
             <h3 className="font-semibold text-foreground">
               {fr
                 ? "Surveillance & manifests complémentaires"
@@ -419,12 +425,19 @@ export default async function OpenDataPortalPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-4 text-sm">
-            <h3 className="font-semibold text-foreground">
-              {fr
-                ? "Vérification locale en ligne de commande"
-                : "Verify Checksums Locally (CLI)"}
-            </h3>
+          <div className="herbarium-card p-5 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold text-foreground">
+                {fr
+                  ? "Vérification locale en ligne de commande"
+                  : "Verify Checksums Locally (CLI)"}
+              </h3>
+              <CopyTextButton
+                text={cliVerifySnippet}
+                label={fr ? "Copier" : "Copy CLI"}
+                copiedLabel={fr ? "Copié" : "Copied"}
+              />
+            </div>
             <pre
               tabIndex={0}
               role="region"
@@ -435,8 +448,7 @@ export default async function OpenDataPortalPage() {
               }
               className="mt-2 overflow-x-auto rounded-lg border border-border/70 bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
-              {`curl -fsSL ${baseUrl}/open-data/manifest.json | jq .files
-curl -fsSL ${baseUrl}/open-data/interactions.json | shasum -a 256`}
+              {cliVerifySnippet}
             </pre>
             <div className="mt-3 flex flex-wrap gap-3 text-xs font-medium">
               <Link href="/trust" className="text-primary hover:underline">

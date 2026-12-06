@@ -34,33 +34,38 @@ export function EmbedChecker() {
   const resultsRef = useRef<HTMLDivElement>(null);
   const herbRef = useRef<HTMLInputElement>(null);
 
-  const searchHerbs = useCallback(async (term: string) => {
-    if (term.length < 2) {
-      setHerbResults([]);
-      setShowResults(false);
-      return;
-    }
-    searchAbort.current?.abort();
-    const controller = new AbortController();
-    searchAbort.current = controller;
-    try {
-      const res = await fetch(
-        `/api/herbs/search?q=${encodeURIComponent(term)}`,
-        { signal: controller.signal }
-      );
-      if (!res.ok) {
+  const resolvedLocale = locale === "fr" ? "fr" : "en";
+
+  const searchHerbs = useCallback(
+    async (term: string) => {
+      if (term.length < 2) {
         setHerbResults([]);
         setShowResults(false);
         return;
       }
-      const data = await res.json();
-      setHerbResults(Array.isArray(data) ? data.slice(0, 5) : []);
-      setShowResults(true);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") return;
-      setHerbResults([]);
-    }
-  }, []);
+      searchAbort.current?.abort();
+      const controller = new AbortController();
+      searchAbort.current = controller;
+      try {
+        const res = await fetch(
+          `/api/herbs/search?q=${encodeURIComponent(term)}&locale=${resolvedLocale}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) {
+          setHerbResults([]);
+          setShowResults(false);
+          return;
+        }
+        const data = await res.json();
+        setHerbResults(Array.isArray(data) ? data.slice(0, 5) : []);
+        setShowResults(true);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setHerbResults([]);
+      }
+    },
+    [resolvedLocale]
+  );
 
   useEffect(() => {
     if (searchTimeout.current) clearTimeout(searchTimeout.current);
