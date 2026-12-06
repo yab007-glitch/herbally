@@ -5,6 +5,7 @@ import { UnifiedMobileBar } from "@/components/layout/unified-mobile-bar";
 import { MarketingFooter } from "@/components/layout/marketing-footer";
 import { DeferredFloatingChat } from "@/components/layout/deferred-floating-chat";
 import { AdConsent } from "@/components/ads/ad-consent";
+import { BackToTop } from "@/components/shared/back-to-top";
 
 export default function MarketingLayout({
   children,
@@ -23,6 +24,7 @@ export default function MarketingLayout({
       <AdConsent />
       <UnifiedMobileBar />
       <DeferredFloatingChat />
+      <BackToTop />
     </div>
   );
 }

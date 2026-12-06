@@ -3,6 +3,8 @@ import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { Mail, Shield, Scale } from "lucide-react";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { CopyTextButton } from "@/components/shared/copy-text-button";
 import { siteUrl } from "@/lib/seo/site-url";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -27,18 +29,21 @@ export default async function ContactPage() {
       title: t("contact.generalTitle"),
       text: t("contact.generalText"),
       email: "info@herbally.app",
+      emailParts: ["info", "herbally.app"] as const,
     },
     {
       icon: Shield,
       title: t("contact.privacyTitle"),
       text: t("contact.privacyText"),
       email: "privacy@herbally.app",
+      emailParts: ["privacy", "herbally.app"] as const,
     },
     {
       icon: Scale,
       title: t("contact.termsTitle"),
       text: t("contact.termsText"),
       email: "legal@herbally.app",
+      emailParts: ["legal", "herbally.app"] as const,
     },
   ];
 
@@ -46,7 +51,7 @@ export default async function ContactPage() {
     locale === "fr" ? `${siteUrl()}/fr/contact` : `${siteUrl()}/contact`;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <WebPageSchema
         title={t("contact.title")}
         description={t("contact.intro")}
@@ -58,12 +63,20 @@ export default async function ContactPage() {
           { name: t("contact.title"), url: "/contact" },
         ]}
       />
-      <h1 className="text-4xl font-bold tracking-tight text-foreground">
+      <Breadcrumbs
+        items={[
+          { name: t("common.breadcrumbHome"), href: "/" },
+          { name: t("contact.title") },
+        ]}
+      />
+      <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
         {t("contact.title")}
       </h1>
-      <p className="mt-4 text-lg text-muted-foreground">{t("contact.intro")}</p>
+      <p className="mt-4 text-base text-muted-foreground sm:text-lg">
+        {t("contact.intro")}
+      </p>
 
-      <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+      <div className="glass-callout mt-6 rounded-2xl p-4 text-sm text-muted-foreground sm:p-5">
         <p className="font-semibold text-foreground">
           Yasser Bheekun — MLT (OPTMQ · CSMLS)
         </p>
@@ -74,31 +87,35 @@ export default async function ContactPage() {
         </p>
       </div>
 
-      <div className="mt-10 space-y-6">
-        {entries.map(({ icon: Icon, title, text, email }) => (
-          <section
-            key={email}
-            className="rounded-lg border bg-card p-6 shadow-sm"
-          >
-            <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+      <div className="mt-8 space-y-5">
+        {entries.map(({ icon: Icon, title, text, email, emailParts }) => (
+          <section key={email} className="herbarium-card p-6">
+            <h2 className="flex items-center gap-2 font-serif text-xl font-medium text-foreground">
               <Icon className="size-5 text-primary" aria-hidden="true" />
               {title}
             </h2>
             <p className="mt-2 text-muted-foreground">{text}</p>
-            <p className="mt-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${email}`}
                 className="font-medium text-primary underline hover:no-underline"
               >
                 {email}
               </a>
-            </p>
+              <CopyTextButton
+                emailParts={emailParts}
+                label={locale === "fr" ? "Copier l'adresse" : "Copy email"}
+                copiedLabel={
+                  locale === "fr" ? "Adresse copiée" : "Email copied"
+                }
+              />
+            </div>
           </section>
         ))}
       </div>
 
-      <div className="mt-6 rounded-lg border bg-card p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-foreground">
+      <div className="herbarium-card mt-6 p-6">
+        <h2 className="font-serif text-xl font-medium text-foreground">
           {locale === "fr"
             ? "Portail des réviseurs cliniques (SSO LinkedIn)"
             : "Clinical Reviewer Edit Portal (LinkedIn SSO)"}
@@ -121,7 +138,7 @@ export default async function ContactPage() {
       </div>
 
       <div className="mt-12">
-        <h2 className="mb-4 text-2xl font-bold text-foreground">
+        <h2 className="mb-4 font-serif text-2xl font-medium text-foreground">
           {t("contact.linksTitle")}
         </h2>
         <ul className="space-y-2 text-muted-foreground">

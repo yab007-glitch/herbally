@@ -19,6 +19,11 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { CopyTextButton } from "@/components/shared/copy-text-button";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteUrl } from "@/lib/seo/site-url";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { addLocalePrefix } from "@/lib/i18n/routing";
@@ -94,8 +99,45 @@ export default async function SponsorsPage() {
   const methodologyHref = addLocalePrefix("/methodology", locale);
   const privacyHref = addLocalePrefix("/privacy", locale);
 
+  const base = siteUrl();
+  const sponsorsUrl = `${base}${addLocalePrefix("/sponsors", locale)}`;
+  const homeUrl = `${base}${addLocalePrefix("/", locale)}`;
+  const homeLabel = locale === "fr" ? "Accueil" : "Home";
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+      <WebPageSchema
+        title={t("sponsorship.title")}
+        description={t("sponsorship.subtitle")}
+        url={sponsorsUrl}
+      />
+      <JsonLd
+        id="sponsors-breadcrumb-schema"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: homeLabel,
+              item: homeUrl,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: t("sponsorship.eyebrow"),
+              item: sponsorsUrl,
+            },
+          ],
+        }}
+      />
+      <Breadcrumbs
+        items={[
+          { name: t("common.breadcrumbHome"), href: "/" },
+          { name: t("sponsorship.eyebrow") },
+        ]}
+      />
       <header className="glass-panel-hero relative overflow-hidden rounded-3xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +154,7 @@ export default async function SponsorsPage() {
             </span>
           </div>
 
-          <h1 className="mt-5 max-w-3xl text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          <h1 className="mt-5 max-w-3xl text-balance font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             {t("sponsorship.title")}
           </h1>
           <p className="mt-4 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
@@ -156,7 +198,7 @@ export default async function SponsorsPage() {
           {t("sponsorship.current.description")}
         </p>
 
-        <div className="mt-5 rounded-2xl border border-dashed border-border bg-muted/30 px-5 py-8 text-center sm:px-8 sm:py-10">
+        <div className="herbarium-card mt-5 border-dashed px-5 py-8 text-center sm:px-8 sm:py-10">
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-background text-muted-foreground ring-1 ring-border/60">
             <CircleDashed className="size-6" aria-hidden="true" />
           </div>
@@ -192,10 +234,7 @@ export default async function SponsorsPage() {
             const Icon = costIcons[key];
 
             return (
-              <li
-                key={key}
-                className="rounded-2xl border border-border/60 bg-card p-5 ring-1 ring-foreground/5"
-              >
+              <li key={key} className="herbarium-card p-5">
                 <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Icon className="size-5" aria-hidden="true" />
                 </div>
@@ -210,7 +249,7 @@ export default async function SponsorsPage() {
           })}
         </ul>
 
-        <p className="mt-4 rounded-xl border border-border/60 bg-muted/40 p-4 text-sm leading-6 text-muted-foreground">
+        <p className="glass-callout mt-4 rounded-xl p-4 text-sm leading-6 text-muted-foreground">
           {t("sponsorship.costs.terms")}
         </p>
       </section>
@@ -228,10 +267,7 @@ export default async function SponsorsPage() {
 
         <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {audienceKeys.map((key) => (
-            <div
-              key={key}
-              className="rounded-2xl border border-border/60 bg-card p-5 ring-1 ring-foreground/5"
-            >
+            <div key={key} className="herbarium-card p-5">
               <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {t(`sponsorship.audience.stats.${key}.label`)}
               </dt>
@@ -263,10 +299,7 @@ export default async function SponsorsPage() {
 
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           {packageKeys.map((key) => (
-            <article
-              key={key}
-              className="flex flex-col rounded-2xl border border-border/60 bg-card p-5 ring-1 ring-foreground/5"
-            >
+            <article key={key} className="herbarium-card flex flex-col p-5">
               <h3 className="text-sm font-semibold text-foreground">
                 {t(`sponsorship.packages.items.${key}.name`)}
               </h3>
@@ -302,13 +335,13 @@ export default async function SponsorsPage() {
         <p className="mt-4 text-xs leading-5 text-muted-foreground">
           {t("sponsorship.packages.currency")}
         </p>
-        <p className="mt-3 rounded-xl border border-border/60 bg-muted/40 p-4 text-sm leading-6 text-muted-foreground">
+        <p className="glass-callout mt-3 rounded-xl p-4 text-sm leading-6 text-muted-foreground">
           {t("sponsorship.packages.note")}
         </p>
       </section>
 
       <section className="mt-14" aria-labelledby="independence-heading">
-        <div className="rounded-3xl border border-border/60 bg-card p-5 ring-1 ring-foreground/5 sm:p-8">
+        <div className="herbarium-card rounded-3xl p-5 sm:p-8">
           <div className="flex items-start gap-3">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <ShieldCheck className="size-5" aria-hidden="true" />
@@ -360,10 +393,7 @@ export default async function SponsorsPage() {
 
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           {supportTypes.map(({ key, icon: Icon }) => (
-            <article
-              key={key}
-              className="rounded-2xl border border-border/60 bg-card p-5 ring-1 ring-foreground/5"
-            >
+            <article key={key} className="herbarium-card p-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Icon className="size-5" aria-hidden="true" />
@@ -384,7 +414,7 @@ export default async function SponsorsPage() {
       </section>
 
       <section className="mt-14" aria-labelledby="firewall-heading">
-        <div className="rounded-3xl border border-border/70 bg-muted/30 p-5 sm:p-7">
+        <div className="glass-callout rounded-3xl p-5 sm:p-7">
           <h2
             id="firewall-heading"
             className="text-xl font-bold tracking-tight text-foreground"
@@ -444,6 +474,13 @@ export default async function SponsorsPage() {
                 {renderTextWithSafeEmail(t("sponsorship.contact.emailLabel"))}
                 <Mail className="size-4" aria-hidden="true" />
               </a>
+              <CopyTextButton
+                emailParts={["info", "herbally.app"]}
+                label={locale === "fr" ? "Copier l'adresse" : "Copy email"}
+                copiedLabel={
+                  locale === "fr" ? "Adresse copiée" : "Email copied"
+                }
+              />
               <p className="max-w-xs text-xs leading-5 text-muted-foreground">
                 {t("sponsorship.contact.noOffer")}
               </p>

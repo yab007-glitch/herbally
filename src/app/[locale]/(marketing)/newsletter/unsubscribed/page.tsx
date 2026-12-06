@@ -46,21 +46,23 @@ export default async function NewsletterUnsubscribedPage({
   const copy = COPY[locale][key];
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-20 sm:px-6">
-      <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-        {copy.title}
-      </h1>
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        {copy.body}
-      </p>
-      <p className="mt-8 text-sm">
-        <Link
-          href="/herbs"
-          className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
-        >
-          {locale === "fr" ? "Parcourir les plantes" : "Browse the herbs"}
-        </Link>
-      </p>
+    <div className="mx-auto max-w-xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="glass-panel-hero rounded-2xl p-6 sm:p-8">
+        <h1 className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+          {copy.title}
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {copy.body}
+        </p>
+        <p className="mt-8 text-sm">
+          <Link
+            href="/herbs"
+            className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            {locale === "fr" ? "Parcourir les plantes" : "Browse the herbs"}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

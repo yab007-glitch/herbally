@@ -333,4 +333,41 @@ describe("Navigation IA, deduplication, canonical naming, and pluralization", ()
     expect(en.aboutContent.freeText1).not.toMatch(legacyRe);
     expect(fr.aboutContent.freeText1).not.toMatch(legacyRe);
   });
+
+  it("keeps desktop nav links single-line and supports Arrow/Home/End/Escape keyboard nav on Tools menu", () => {
+    render(
+      <NextIntlClientProvider
+        locale="fr"
+        messages={fr as unknown as AbstractIntlMessages}
+        timeZone="America/Toronto"
+      >
+        <UnifiedNavbar />
+      </NextIntlClientProvider>
+    );
+
+    const gardenLink = screen.getByRole("link", { name: fr.nav.garden });
+    expect(gardenLink).toHaveClass("whitespace-nowrap");
+
+    const toolsBtn = screen.getByRole("button", { name: fr.nav.tools });
+    expect(toolsBtn).toHaveClass("whitespace-nowrap");
+
+    fireEvent.click(toolsBtn);
+    const menu = screen.getByRole("menu");
+    const items = within(menu).getAllByRole("menuitem");
+    expect(items.length).toBeGreaterThan(2);
+
+    items[0].focus();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(items[1]);
+
+    fireEvent.keyDown(menu, { key: "End" });
+    expect(document.activeElement).toBe(items[items.length - 1]);
+
+    fireEvent.keyDown(menu, { key: "Home" });
+    expect(document.activeElement).toBe(items[0]);
+
+    fireEvent.keyDown(menu, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(toolsBtn);
+  });
 });

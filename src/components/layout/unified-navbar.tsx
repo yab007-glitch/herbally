@@ -171,6 +171,8 @@ export function UnifiedNavbar() {
   const [showLangDrawer, setShowLangDrawer] = useState(false);
   const [toolsOpenPath, setToolsOpenPath] = useState<string | null>(null);
   const toolsRef = useRef<HTMLDivElement>(null);
+  const toolsTriggerRef = useRef<HTMLButtonElement>(null);
+  const toolsMenuRef = useRef<HTMLDivElement>(null);
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
@@ -204,6 +206,7 @@ export function UnifiedNavbar() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setToolsOpenPath(null);
+        toolsTriggerRef.current?.focus();
       }
     };
     document.addEventListener("pointerdown", handlePointerDown);
@@ -249,7 +252,7 @@ export function UnifiedNavbar() {
                   prefetch={false}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-sm transition-all",
+                    "relative inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-all",
                     isActive
                       ? "bg-primary/12 font-medium text-foreground ring-1 ring-primary/25 shadow-[inset_0_1px_0_0_var(--glass-highlight)]"
                       : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
@@ -262,6 +265,7 @@ export function UnifiedNavbar() {
 
             <div className="relative" ref={toolsRef}>
               <button
+                ref={toolsTriggerRef}
                 type="button"
                 aria-expanded={toolsOpen}
                 aria-haspopup="menu"
@@ -271,8 +275,23 @@ export function UnifiedNavbar() {
                     prev === pathname ? null : pathname
                   )
                 }
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setToolsOpenPath(pathname);
+                    const focusLast = e.key === "ArrowUp";
+                    window.requestAnimationFrame(() => {
+                      const items =
+                        toolsMenuRef.current?.querySelectorAll<HTMLElement>(
+                          '[role="menuitem"]'
+                        );
+                      if (!items || items.length === 0) return;
+                      (focusLast ? items[items.length - 1] : items[0]).focus();
+                    });
+                  }
+                }}
                 className={cn(
-                  "inline-flex min-h-10 items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   isToolsActive(pathname)
                     ? "bg-primary/12 font-medium text-foreground ring-1 ring-primary/25 shadow-[inset_0_1px_0_0_var(--glass-highlight)]"
                     : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
@@ -289,8 +308,37 @@ export function UnifiedNavbar() {
               </button>
               {toolsOpen && (
                 <div
+                  ref={toolsMenuRef}
                   id="nav-tools-menu"
                   role="menu"
+                  onKeyDown={(e) => {
+                    const items = Array.from(
+                      toolsMenuRef.current?.querySelectorAll<HTMLElement>(
+                        '[role="menuitem"]'
+                      ) ?? []
+                    );
+                    if (items.length === 0) return;
+                    const idx = items.indexOf(
+                      document.activeElement as HTMLElement
+                    );
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      items[(idx + 1) % items.length].focus();
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      items[(idx - 1 + items.length) % items.length].focus();
+                    } else if (e.key === "Home") {
+                      e.preventDefault();
+                      items[0].focus();
+                    } else if (e.key === "End") {
+                      e.preventDefault();
+                      items[items.length - 1].focus();
+                    } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      setToolsOpenPath(null);
+                      toolsTriggerRef.current?.focus();
+                    }
+                  }}
                   className="glass-popover absolute right-0 top-full z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-2xl p-1.5 text-popover-foreground lg:left-0 lg:right-auto"
                 >
                   {toolGroups.map((group, idx) => (

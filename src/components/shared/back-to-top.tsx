@@ -25,11 +25,11 @@ export function BackToTop() {
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label={t("common.backToTopLabel")}
       className={cn(
-        "no-print fixed bottom-20 right-4 z-40 inline-flex size-11 items-center justify-center rounded-full border border-border/90 bg-card/95 text-foreground shadow-md backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent md:bottom-[4.5rem] md:right-4",
+        "glass-pill no-print fixed bottom-20 right-4 z-40 inline-flex size-11 items-center justify-center rounded-full text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:bottom-[4.5rem] md:right-4",
         visible ? "opacity-100" : "opacity-0 pointer-events-none"
       )}
     >
-      <ArrowUp className="size-4" />
+      <ArrowUp className="size-4" aria-hidden="true" />
     </button>
   );
 }

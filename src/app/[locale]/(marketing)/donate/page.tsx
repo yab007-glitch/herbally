@@ -36,6 +36,10 @@ const DonationButtons = dynamic(
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { MarketingMessagesProvider } from "@/components/i18n/marketing-messages-provider";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { siteUrl } from "@/lib/seo/site-url";
 
 export const generateMetadata = () =>
   buildPageMetadata({
@@ -78,9 +82,28 @@ export default async function DonatePage({
   // so real, sourced testimonials can be restored later without a
   // re-translation round.
 
+  const donateUrl = `${siteUrl()}${locale === "fr" ? "/fr" : ""}/donate`;
+
   return (
     <MarketingMessagesProvider locale={locale}>
-      <div className="mx-auto max-w-4xl space-y-12 py-8">
+      <div className="mx-auto max-w-4xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
+        <WebPageSchema
+          title={t("donateContent.title")}
+          description={t("donateContent.subtitle")}
+          url={donateUrl}
+        />
+        <BreadcrumbListSchema
+          items={[
+            { name: "Home", url: "/" },
+            { name: t("donateContent.title"), url: "/donate" },
+          ]}
+        />
+        <Breadcrumbs
+          items={[
+            { name: t("common.breadcrumbHome"), href: "/" },
+            { name: t("donateContent.title") },
+          ]}
+        />
         {/* Success/Canceled Messages */}
         {params.success === "true" && (
           <Card className="border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/20">
@@ -123,29 +146,35 @@ export default async function DonatePage({
         {/* Hero */}
         <div className="text-center space-y-6">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-rose-600 shadow-xl shadow-pink-500/20">
-            <Heart className="h-10 w-10 text-white fill-white" />
+            <Heart
+              className="h-10 w-10 text-white fill-white"
+              aria-hidden="true"
+            />
           </div>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="font-serif text-3xl font-medium tracking-tight sm:text-5xl">
             {t("donateContent.title")}
           </h1>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
+          <p className="mx-auto max-w-2xl text-base text-muted-foreground sm:text-lg">
             {t("donateContent.subtitle")}
           </p>
 
           {/* Quick Stats */}
-          <div className="flex flex-wrap justify-center gap-6 pt-4">
-            <div className="flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm">
-              <Leaf className="size-4 text-primary" />
+          <div className="flex flex-wrap justify-center gap-3 pt-4 sm:gap-4">
+            <div className="glass-pill flex items-center gap-2 rounded-full px-4 py-2 text-sm">
+              <Leaf className="size-4 text-primary" aria-hidden="true" />
               <span>
                 <strong>{t("donateContent.herbsStat")}</strong>
               </span>
             </div>
-            <div className="flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm">
-              <Sparkles className="size-4 text-primary" />
+            <div className="glass-pill flex items-center gap-2 rounded-full px-4 py-2 text-sm">
+              <Sparkles className="size-4 text-primary" aria-hidden="true" />
               <span>{t("donateContent.freeAI")}</span>
             </div>
-            <div className="flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm">
-              <Heart className="size-4 text-pink-500 fill-pink-500" />
+            <div className="glass-pill flex items-center gap-2 rounded-full px-4 py-2 text-sm">
+              <Heart
+                className="size-4 text-pink-500 fill-pink-500"
+                aria-hidden="true"
+              />
               <span>{t("donateContent.freeForever")}</span>
             </div>
           </div>
@@ -154,7 +183,7 @@ export default async function DonatePage({
         {/* Donation Buttons */}
         <div className="space-y-4">
           <div className="text-center">
-            <h2 className="text-2xl font-bold">
+            <h2 className="font-serif text-2xl font-medium">
               {t("donateContent.chooseImpact")}
             </h2>
             <p className="text-muted-foreground mt-1">
@@ -162,16 +191,16 @@ export default async function DonatePage({
             </p>
           </div>
           <DonationButtons />
-          <p className="mx-auto max-w-2xl rounded-lg border border-border/70 bg-muted/40 px-4 py-3 text-center text-xs leading-relaxed text-muted-foreground">
+          <p className="glass-callout mx-auto max-w-2xl rounded-xl px-4 py-3 text-center text-xs leading-relaxed text-muted-foreground">
             {t("donateContent.taxNote")}
           </p>
         </div>
 
         {/* Monthly Costs Breakdown */}
-        <Card className="border-border/50">
+        <Card className="herbarium-card">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Database className="size-5 text-primary" />
+            <CardTitle className="flex items-center gap-2 font-serif text-xl font-medium">
+              <Database className="size-5 text-primary" aria-hidden="true" />
               {t("donateContent.whereMoneyGoes")}
             </CardTitle>
             <CardDescription>
@@ -185,10 +214,13 @@ export default async function DonatePage({
                 return (
                   <div
                     key={cost.key}
-                    className="flex items-start gap-3 rounded-lg border border-border/50 p-4"
+                    className="flex items-start gap-3 rounded-xl border border-border/60 bg-background/50 p-4"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                      <Icon className="h-5 w-5 text-primary" />
+                      <Icon
+                        className="h-5 w-5 text-primary"
+                        aria-hidden="true"
+                      />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
@@ -219,16 +251,22 @@ export default async function DonatePage({
         </Card>
 
         {/* How We Operate */}
-        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+        <Card className="herbarium-card">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Heart className="size-5 text-pink-500 fill-pink-500" />
+            <CardTitle className="flex items-center gap-2 font-serif text-xl font-medium">
+              <Heart
+                className="size-5 text-pink-500 fill-pink-500"
+                aria-hidden="true"
+              />
               {t("donateContent.promiseTitle")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm text-muted-foreground">
             <div className="flex items-start gap-3">
-              <CheckCircle className="size-5 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle
+                className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <p>
                 <strong className="text-foreground">
                   {t("donateContent.noAds")}
@@ -237,7 +275,10 @@ export default async function DonatePage({
               </p>
             </div>
             <div className="flex items-start gap-3">
-              <CheckCircle className="size-5 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle
+                className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <p>
                 <strong className="text-foreground">
                   {t("donateContent.noPremium")}
@@ -246,7 +287,10 @@ export default async function DonatePage({
               </p>
             </div>
             <div className="flex items-start gap-3">
-              <CheckCircle className="size-5 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle
+                className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <p>
                 <strong className="text-foreground">
                   {t("donateContent.noDataSelling")}
@@ -255,7 +299,10 @@ export default async function DonatePage({
               </p>
             </div>
             <div className="flex items-start gap-3">
-              <CheckCircle className="size-5 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle
+                className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <p>
                 <strong className="text-foreground">
                   {t("donateContent.openCosts")}

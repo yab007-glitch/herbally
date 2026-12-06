@@ -19,6 +19,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import {
   ClinicalEditRequestClient,
   type ClinicalEditInitialTarget,
@@ -265,6 +266,12 @@ export default async function ClinicalReviewPage({
           },
         ]}
       />
+      <Breadcrumbs
+        items={[
+          { name: fr ? "Accueil" : "Home", href: "/" },
+          { name: fr ? "Révision clinique" : "Clinical Review" },
+        ]}
+      />
 
       <header className="space-y-4">
         <p className="eyebrow">
@@ -280,7 +287,7 @@ export default async function ClinicalReviewPage({
                 ? "Contributions ouvertes et gouvernance"
                 : "Open Herb Edit & Clinical Sign-Off Portal"}
         </p>
-        <h1 className="text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="text-balance font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {isAdvisoryIntent
             ? fr
               ? "Rejoindre le comité consultatif clinique (SSO LinkedIn)"
@@ -304,7 +311,7 @@ export default async function ClinicalReviewPage({
         </p>
 
         <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
-          <div className="rounded-xl border border-border bg-muted/30 p-3.5 text-xs">
+          <div className="herbarium-card p-4 text-xs">
             <p className="flex items-center gap-1.5 font-semibold text-foreground">
               <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
               {fr ? "Identité vérifiée (~2 min)" : "LinkedIn SSO (~2 min)"}
@@ -315,7 +322,7 @@ export default async function ClinicalReviewPage({
                 : "Anchors each clinical sign-off or edit to an authenticated LinkedIn identity with no extra account."}
             </p>
           </div>
-          <div className="rounded-xl border border-border bg-muted/30 p-3.5 text-xs">
+          <div className="herbarium-card p-4 text-xs">
             <p className="flex items-center gap-1.5 font-semibold text-foreground">
               <Stethoscope className="size-4 text-primary" aria-hidden="true" />
               {fr
@@ -328,7 +335,7 @@ export default async function ClinicalReviewPage({
                 : "Optionally display 'Clinically reviewed by Name, PharmD/MD' on signed records and the audit log."}
             </p>
           </div>
-          <div className="rounded-xl border border-border bg-muted/30 p-3.5 text-xs">
+          <div className="herbarium-card p-4 text-xs">
             <p className="flex items-center gap-1.5 font-semibold text-foreground">
               <Users className="size-4 text-primary" aria-hidden="true" />
               {fr
@@ -425,12 +432,12 @@ export default async function ClinicalReviewPage({
       {/* Clear 5-Step Onboarding & Licence Privacy Sequence (D34/D35/D38) */}
       <section
         aria-labelledby="onboarding-sequence-heading"
-        className="mt-6 rounded-2xl border border-border bg-card p-4 text-xs sm:p-5"
+        className="herbarium-card mt-6 p-4 text-xs sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="onboarding-sequence-heading"
-            className="text-sm font-semibold text-foreground"
+            className="font-serif text-base font-medium text-foreground"
           >
             {fr
               ? "Comment fonctionne la validation clinique (en 5 étapes)"
@@ -462,7 +469,7 @@ export default async function ClinicalReviewPage({
           ).map((step) => (
             <li
               key={step}
-              className="rounded-lg border border-border/70 bg-muted/20 p-2.5 font-medium text-foreground"
+              className="rounded-lg border border-border/70 bg-background/60 p-2.5 font-medium text-foreground"
             >
               {step}
             </li>

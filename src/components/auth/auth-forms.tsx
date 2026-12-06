@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,8 +46,59 @@ function FormCard({
   );
 }
 
+function PasswordInput({
+  id,
+  name,
+  autoComplete,
+  placeholder,
+  minLength,
+  describedBy,
+  showLabel,
+  hideLabel,
+}: {
+  id: string;
+  name: string;
+  autoComplete: string;
+  placeholder: string;
+  minLength?: number;
+  describedBy?: string;
+  showLabel: string;
+  hideLabel: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <Input
+        id={id}
+        name={name}
+        type={visible ? "text" : "password"}
+        required
+        minLength={minLength}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        aria-describedby={describedBy}
+        className="h-11 pr-11"
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((prev) => !prev)}
+        aria-pressed={visible}
+        aria-label={visible ? hideLabel : showLabel}
+        className="absolute right-1 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        {visible ? (
+          <EyeOff className="size-4" aria-hidden="true" />
+        ) : (
+          <Eye className="size-4" aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+}
+
 export function LoginForm() {
   const t = useTranslations("auth");
+  const isFr = /mot de passe|courriel|connexion/i.test(t("login.password"));
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnTo = searchParams.get("returnTo") || "";
@@ -73,32 +125,36 @@ export function LoginForm() {
             required
             autoComplete="email"
             placeholder={t("login.emailPlaceholder")}
+            className="h-11"
           />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="password">{t("login.password")}</Label>
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
-            required
             autoComplete="current-password"
             placeholder={t("login.passwordPlaceholder")}
+            showLabel={isFr ? "Afficher le mot de passe" : "Show password"}
+            hideLabel={isFr ? "Masquer le mot de passe" : "Hide password"}
           />
         </div>
         {!state.success && state.error && <FieldError message={state.error} />}
-        <Button type="submit" disabled={pending} className="w-full">
+        <Button type="submit" disabled={pending} className="min-h-11 w-full">
           {pending ? t("login.submitting") : t("login.submit")}
         </Button>
-        <div className="flex flex-col gap-1 text-center text-xs text-muted-foreground">
-          <Link href="/forgot-password" className="hover:text-foreground">
+        <div className="flex flex-col items-center gap-1 text-center text-xs text-muted-foreground">
+          <Link
+            href="/forgot-password"
+            className="inline-flex min-h-10 items-center hover:text-foreground"
+          >
             {t("login.forgotPassword")}
           </Link>
           <span>
             {t("login.noAccount")}{" "}
             <Link
               href="/register"
-              className="text-primary underline underline-offset-4 hover:text-primary/80"
+              className="inline-flex min-h-10 items-center text-primary underline underline-offset-4 hover:text-primary/80"
             >
               {t("login.register")}
             </Link>
@@ -111,6 +167,9 @@ export function LoginForm() {
 
 export function RegisterForm() {
   const t = useTranslations("auth");
+  const isFr = /mot de passe|courriel|inscription/i.test(
+    t("register.password")
+  );
   const [state, formAction, pending] = useActionState(
     async (_prev: ActionResponse, fd: FormData) => register(fd),
     initialState
@@ -127,6 +186,7 @@ export function RegisterForm() {
             required
             autoComplete="name"
             placeholder={t("register.fullNamePlaceholder")}
+            className="h-11"
           />
         </div>
         <div className="space-y-1.5">
@@ -138,19 +198,24 @@ export function RegisterForm() {
             required
             autoComplete="email"
             placeholder={t("login.emailPlaceholder")}
+            className="h-11"
           />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="reg-password">{t("register.password")}</Label>
-          <Input
+          <PasswordInput
             id="reg-password"
             name="password"
-            type="password"
-            required
             minLength={12}
             autoComplete="new-password"
             placeholder={t("register.passwordPlaceholder")}
+            describedBy="reg-password-hint"
+            showLabel={isFr ? "Afficher le mot de passe" : "Show password"}
+            hideLabel={isFr ? "Masquer le mot de passe" : "Hide password"}
           />
+          <p id="reg-password-hint" className="text-xs text-muted-foreground">
+            {isFr ? "Minimum 12 caractères." : "Minimum 12 characters."}
+          </p>
         </div>
         {state?.success ? (
           <p
@@ -162,14 +227,14 @@ export function RegisterForm() {
         ) : (
           state?.error && <FieldError message={state.error} />
         )}
-        <Button type="submit" disabled={pending} className="w-full">
+        <Button type="submit" disabled={pending} className="min-h-11 w-full">
           {pending ? t("register.submitting") : t("register.submit")}
         </Button>
         <p className="text-center text-xs text-muted-foreground">
           {t("register.haveAccount")}{" "}
           <Link
             href="/login"
-            className="text-primary underline underline-offset-4 hover:text-primary/80"
+            className="inline-flex min-h-10 items-center text-primary underline underline-offset-4 hover:text-primary/80"
           >
             {t("register.signIn")}
           </Link>
@@ -201,6 +266,7 @@ export function ForgotPasswordForm() {
             required
             autoComplete="email"
             placeholder={t("forgot.emailPlaceholder")}
+            className="h-11"
           />
         </div>
         {state?.success ? (
@@ -213,13 +279,13 @@ export function ForgotPasswordForm() {
         ) : (
           state?.error && <FieldError message={state.error} />
         )}
-        <Button type="submit" disabled={pending} className="w-full">
+        <Button type="submit" disabled={pending} className="min-h-11 w-full">
           {pending ? t("forgot.submitting") : t("forgot.submit")}
         </Button>
         <p className="text-center text-xs">
           <Link
             href="/login"
-            className="text-primary underline underline-offset-4 hover:text-primary/80"
+            className="inline-flex min-h-10 items-center text-primary underline underline-offset-4 hover:text-primary/80"
           >
             {t("forgot.back")}
           </Link>
@@ -231,6 +297,7 @@ export function ForgotPasswordForm() {
 
 export function ResetPasswordForm() {
   const t = useTranslations("auth");
+  const isFr = /mot de passe|réinitialiser/i.test(t("reset.password"));
   const [state, formAction, pending] = useActionState(
     async (_prev: ActionResponse, fd: FormData) => resetPassword(fd),
     initialState
@@ -241,15 +308,19 @@ export function ResetPasswordForm() {
       <form action={formAction} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="new-password">{t("reset.password")}</Label>
-          <Input
+          <PasswordInput
             id="new-password"
             name="password"
-            type="password"
-            required
             minLength={12}
             autoComplete="new-password"
             placeholder={t("reset.passwordPlaceholder")}
+            describedBy="reset-password-hint"
+            showLabel={isFr ? "Afficher le mot de passe" : "Show password"}
+            hideLabel={isFr ? "Masquer le mot de passe" : "Hide password"}
           />
+          <p id="reset-password-hint" className="text-xs text-muted-foreground">
+            {isFr ? "Minimum 12 caractères." : "Minimum 12 characters."}
+          </p>
         </div>
         {state?.success ? (
           <p
@@ -261,13 +332,13 @@ export function ResetPasswordForm() {
         ) : (
           state?.error && <FieldError message={state.error} />
         )}
-        <Button type="submit" disabled={pending} className="w-full">
+        <Button type="submit" disabled={pending} className="min-h-11 w-full">
           {pending ? t("reset.submitting") : t("reset.submit")}
         </Button>
         <p className="text-center text-xs">
           <Link
             href="/login"
-            className="text-primary underline underline-offset-4 hover:text-primary/80"
+            className="inline-flex min-h-10 items-center text-primary underline underline-offset-4 hover:text-primary/80"
           >
             {t("reset.back")}
           </Link>

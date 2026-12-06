@@ -9,6 +9,7 @@ import {
   FileCheck,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { ChipLegend } from "@/components/herbs/chip-legend";
 import { getTranslations } from "next-intl/server";
@@ -45,6 +46,7 @@ export default async function MethodologyPage() {
   ]);
 
   const methodologySections = sectionKeys.map(({ key, icon }) => ({
+    key,
     icon,
     title: t(`methodologyContent.${key}.title`),
     content: t(`methodologyContent.${key}.content`),
@@ -75,6 +77,8 @@ export default async function MethodologyPage() {
               name: t("methodologyContent.title"),
               description: t("methodologyContent.subtitle"),
               url,
+              inLanguage: locale === "fr" ? "fr" : "en",
+              isPartOf: { "@id": `${siteUrl()}/#website` },
               publishingPrinciples: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
               ...(reviewer && {
                 author: {
@@ -98,12 +102,14 @@ export default async function MethodologyPage() {
                 },
               }),
               mainEntity: {
+                "@id": `${siteUrl()}/#organization`,
                 "@type": "Organization",
                 name: "HerbAlly",
                 url: siteUrl(),
                 publishingPrinciples: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
               },
               publisher: {
+                "@id": `${siteUrl()}/#organization`,
                 "@type": "Organization",
                 name: "HerbAlly",
                 url: siteUrl(),
@@ -112,14 +118,47 @@ export default async function MethodologyPage() {
           }}
         />
 
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">
+        <Breadcrumbs
+          items={[
+            { name: t("common.breadcrumbHome"), href: "/" },
+            { name: t("methodologyContent.title") },
+          ]}
+        />
+
+        <div className="mb-10 text-center">
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("methodologyContent.title")}
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground">
+          <p className="mt-4 text-base text-muted-foreground sm:text-lg">
             {t("methodologyContent.subtitle")}
           </p>
         </div>
+
+        <nav
+          aria-label={locale === "fr" ? "Navigation rapide" : "On this page"}
+          className="herbarium-card no-print mb-8 p-4"
+        >
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {locale === "fr" ? "Sections" : "Jump to"}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {methodologySections.map((section) => (
+              <a
+                key={section.key}
+                href={`#methodology-${section.key}`}
+                className="glass-pill inline-flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {section.title}
+              </a>
+            ))}
+            <a
+              href="#governance-coverage"
+              className="glass-pill inline-flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium text-foreground hover:text-primary"
+            >
+              {locale === "fr" ? "Gouvernance" : "Governance"}
+            </a>
+          </div>
+        </nav>
 
         {/* The label key that used to sit in a collapsed block on every herb entry.
           Same explanations, one address, and the entries link here. */}
@@ -129,10 +168,14 @@ export default async function MethodologyPage() {
 
         <div className="space-y-8">
           {methodologySections.map((section) => (
-            <Card key={section.title}>
+            <Card
+              key={section.key}
+              id={`methodology-${section.key}`}
+              className="herbarium-card scroll-mt-24"
+            >
               <CardHeader>
                 <CardTitle>
-                  <h2 className="flex items-center gap-3">
+                  <h2 className="flex items-center gap-3 font-serif font-medium">
                     <section.icon
                       className="size-6 text-primary"
                       aria-hidden="true"
@@ -517,7 +560,7 @@ export default async function MethodologyPage() {
 
           {governanceStats.available ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <div className="rounded-xl border border-border bg-card p-4">
+              <div className="herbarium-card p-4">
                 <p className="text-xs font-medium text-muted-foreground">
                   {locale === "fr"
                     ? "Fiches plantes publiées"
@@ -529,7 +572,7 @@ export default async function MethodologyPage() {
                   )}
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4">
+              <div className="herbarium-card p-4">
                 <p className="text-xs font-medium text-muted-foreground">
                   {locale === "fr"
                     ? "Fiches avec source primaire vérifiée"
@@ -541,7 +584,7 @@ export default async function MethodologyPage() {
                   )}
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4">
+              <div className="herbarium-card p-4">
                 <p className="text-xs font-medium text-muted-foreground">
                   {locale === "fr"
                     ? "Médicaments et classes"
@@ -553,7 +596,7 @@ export default async function MethodologyPage() {
                   )}
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4">
+              <div className="herbarium-card p-4">
                 <p className="text-xs font-medium text-muted-foreground">
                   {locale === "fr"
                     ? "Monographies révisées par clinicien"
@@ -565,7 +608,7 @@ export default async function MethodologyPage() {
                   )}
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4">
+              <div className="herbarium-card p-4">
                 <p className="text-xs font-medium text-muted-foreground">
                   {locale === "fr"
                     ? "Interactions (approuvées / total)"
@@ -588,14 +631,14 @@ export default async function MethodologyPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-border bg-muted/30 p-4 text-xs text-muted-foreground">
+            <div className="glass-callout rounded-xl p-4 text-xs text-muted-foreground">
               {locale === "fr"
                 ? "Les compteurs en direct ne sont pas disponibles dans cet environnement de construction."
                 : "Live governance metrics are temporarily unavailable in this environment."}
             </div>
           )}
 
-          <Card>
+          <Card className="herbarium-card">
             <CardHeader>
               <CardTitle className="text-base">
                 {locale === "fr"
@@ -653,29 +696,29 @@ export default async function MethodologyPage() {
         </section>
 
         {/* CTA */}
-        <div className="mt-12 rounded-lg border bg-muted/50 p-8 text-center">
-          <h2 className="text-xl font-bold text-foreground">
+        <div className="herbarium-card mt-12 p-6 text-center sm:p-8">
+          <h2 className="font-serif text-xl font-medium text-foreground">
             {t("methodologyContent.questionsTitle")}
           </h2>
           <p className="mt-2 text-muted-foreground">
             {t("methodologyContent.questionsDesc")}
           </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <Link
               href="/editorial-policy"
-              className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+              className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-foreground hover:text-primary"
             >
               {t("footer.editorialPolicy")}
             </Link>
             <Link
               href="/clinical-review"
-              className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+              className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-foreground hover:text-primary"
             >
               {locale === "fr" ? "Révision clinique" : "Clinical Review Portal"}
             </Link>
             <Link
               href="/trust"
-              className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+              className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-foreground hover:text-primary"
             >
               {locale === "fr"
                 ? "Sécurité et vérification"
@@ -683,13 +726,13 @@ export default async function MethodologyPage() {
             </Link>
             <Link
               href="/faq"
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_22px_-8px_var(--glass-glow)] hover:brightness-105"
             >
               {t("methodologyContent.viewFaq")}
             </Link>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+              className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-foreground hover:text-primary"
             >
               {t("methodologyContent.contactUs")}
             </Link>

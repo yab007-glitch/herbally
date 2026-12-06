@@ -5,7 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { MarketingMessagesProvider } from "@/components/i18n/marketing-messages-provider";
 import { FaqSearch } from "./faq-search";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { siteUrl } from "@/lib/seo/site-url";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 
 export const generateMetadata = () =>
   buildPageMetadata({
@@ -55,10 +59,18 @@ export default async function FAQPage() {
     })),
   }));
 
+  const base = siteUrl();
+  const faqUrl = `${base}${addLocalePrefix("/faq", locale)}`;
+
   // Build FAQ schema for SEO
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: t("faqContent.title"),
+    description: t("faqContent.subtitle"),
+    url: faqUrl,
+    inLanguage: locale === "fr" ? "fr" : "en",
+    isPartOf: { "@id": `${base}/#website` },
     mainEntity: faqCategories.flatMap((cat) =>
       cat.questions.map((q) => ({
         "@type": "Question",
@@ -73,7 +85,12 @@ export default async function FAQPage() {
 
   return (
     <MarketingMessagesProvider locale={locale}>
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <WebPageSchema
+          title={t("faqContent.title")}
+          description={t("faqContent.subtitle")}
+          url={faqUrl}
+        />
         <BreadcrumbListSchema
           items={[
             { name: "Home", url: "/" },
@@ -87,11 +104,18 @@ export default async function FAQPage() {
           }}
         />
 
-        <div className="mb-12 text-center">
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">
+        <Breadcrumbs
+          items={[
+            { name: t("common.breadcrumbHome"), href: "/" },
+            { name: t("faqContent.title") },
+          ]}
+        />
+
+        <div className="mb-10 text-center">
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("faqContent.title")}
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
             {t("faqContent.subtitle")}
           </p>
         </div>
@@ -100,24 +124,24 @@ export default async function FAQPage() {
           <FaqSearch categories={faqCategories} />
         </div>
 
-        <div className="mt-12 rounded-lg border bg-muted/50 p-6 text-center">
-          <h2 className="text-xl font-bold text-foreground">
+        <div className="herbarium-card mt-12 p-6 text-center sm:p-8">
+          <h2 className="font-serif text-xl font-medium text-foreground sm:text-2xl">
             {t("faqContent.stillHaveQuestions")}
           </h2>
           <p className="mt-2 text-muted-foreground">
             {t("faqContent.askVirtualHerbalist")}
           </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link
               href="/herbalist"
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_22px_-8px_var(--glass-glow)] transition-all hover:brightness-105"
             >
               <MessageCircle className="size-4" aria-hidden="true" />
               {t("faqContent.askHerbalistBtn")}
             </Link>
             <Link
               href="/symptoms"
-              className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-foreground hover:text-primary"
             >
               <Stethoscope className="size-4" aria-hidden="true" />
               {t("faqContent.findHerbsBtn")}
