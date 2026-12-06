@@ -965,7 +965,7 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
 
       // 4. Expanded disclosure (<details>) state & axe-core check on clinical-review or interaction page
       await page.goto("/clinical-review?intent=signoff", {
-        waitUntil: "domcontentloaded",
+        waitUntil: "load",
       });
       await page.evaluate((mode) => {
         document.documentElement.classList.toggle("dark", mode === "dark");
@@ -978,6 +978,10 @@ test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () =>
           "open",
           ""
         );
+        // Reset scroll to the top after toggling the disclosure so the sticky
+        // header sits in its natural top flow slot and never bisects an
+        // unrelated sibling control above <details> during the full-DOM scan.
+        await page.evaluate(() => window.scrollTo(0, 0));
         const expandedAxe = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .analyze();

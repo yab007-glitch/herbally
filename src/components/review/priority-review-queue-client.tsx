@@ -127,7 +127,7 @@ export function PriorityReviewQueueClient({
     <section
       id="priority-queue"
       aria-labelledby="priority-queue-heading"
-      className="glass-card mt-20 rounded-3xl p-5 sm:p-7"
+      className="glass-card mt-20 scroll-mt-24 rounded-3xl p-5 sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
@@ -231,7 +231,7 @@ export function PriorityReviewQueueClient({
       </div>
 
       {/* Expandable advanced reviewer filters (R2-07) */}
-      <details className="mt-3 rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 text-xs">
+      <details className="mt-3 scroll-mt-24 rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 text-xs">
         <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground">
           {fr
             ? `Filtres cliniques avancés${hasAdvancedFilter ? " (actifs)" : ""}`
