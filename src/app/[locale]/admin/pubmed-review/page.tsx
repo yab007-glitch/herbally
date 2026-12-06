@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { getAdminAccess } from "@/lib/auth/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { markSheetReviewedAction } from "@/lib/actions/pubmed-review";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,7 +21,13 @@ export default async function AdminPubmedReviewPage({
 }: {
   searchParams: Promise<{ page?: string }>;
 }) {
-  const page = Number((await searchParams).page ?? "1") || 1;
+  const access = await getAdminAccess();
+  if (access.status !== "authorized") {
+    notFound();
+  }
+
+  const rawPage = Number.parseInt((await searchParams).page ?? "1", 10);
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
   const from = (page - 1) * PAGE_SIZE;
 
   let rows: {

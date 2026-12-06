@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Search } from "lucide-react";
+import { getAdminAccess } from "@/lib/auth/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { escapeForIlike } from "@/lib/utils/ilike";
 
@@ -14,9 +16,15 @@ export default async function AdminHerbsPage({
 }: {
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
+  const access = await getAdminAccess();
+  if (access.status !== "authorized") {
+    notFound();
+  }
+
   const params = await searchParams;
   const query = params.q || "";
-  const page = parseInt(params.page || "1", 10);
+  const rawPage = Number.parseInt(params.page || "1", 10);
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
   const pageSize = 50;
   const offset = (page - 1) * pageSize;
 

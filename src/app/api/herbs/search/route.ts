@@ -12,6 +12,7 @@ import { logger } from "@/lib/utils/logger";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 import { rankHerbResults } from "@/lib/search/rank-results";
 import { dedupeSymptomResults } from "@/lib/search/symptom-results";
 import { isDangerousHerb } from "@/lib/data/dangerous-herbs";
@@ -23,7 +24,6 @@ const searchBodySchema = z.object({
 
 const PUBLIC_SEARCH_HEADERS = {
   "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
-  Vary: "x-locale",
 };
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 
@@ -104,12 +104,14 @@ async function searchHerbs(
               .or(anchorConditions)
               .limit(40)
           : Promise.resolve({ data: [], error: null }),
-        supabase
-          .from("herbs_public" as never)
-          .select(herbColumns)
-          .eq("is_published", true)
-          .or(textConditions)
-          .limit(40),
+        textConditions
+          ? supabase
+              .from("herbs_public" as never)
+              .select(herbColumns)
+              .eq("is_published", true)
+              .or(textConditions)
+              .limit(40)
+          : Promise.resolve({ data: [], error: null }),
       ]);
 
     const { data: symptomResults, error: symptomError } = symptomResponse;
@@ -324,10 +326,14 @@ export async function GET(request: NextRequest) {
   );
   const limit =
     Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(limitRaw, 50) : 50;
-  return searchHerbs(term, getLocale(request), true, limit);
+  const explicitLocale = request.nextUrl.searchParams.get("locale");
+  const hasExplicitLocale = explicitLocale === "en" || explicitLocale === "fr";
+  return searchHerbs(term, getLocale(request), hasExplicitLocale, limit);
 }
 
 export async function POST(request: NextRequest) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
   const { success } = await rateLimit(
     rateLimitKey("herbs-search", getClientIP(request)),
     30,

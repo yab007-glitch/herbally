@@ -87,21 +87,42 @@ function getAiProbeStatusNonBlocking(): Check {
   return aiProbeCache.result;
 }
 
-export async function GET(request: NextRequest) {
-  // Rate limit health endpoint to prevent abuse
-  const { success } = await rateLimit(
-    rateLimitKey("health", getClientIP(request)),
-    30,
-    60_000
+function isLocalLoopbackHealthcheck(request: NextRequest): boolean {
+  const host = (request.headers.get("host") ?? "").toLowerCase();
+  const hasProxyHeader =
+    Boolean(request.headers.get("cf-connecting-ip")) ||
+    Boolean(request.headers.get("x-forwarded-for")) ||
+    Boolean(request.headers.get("x-real-ip"));
+  if (hasProxyHeader) return false;
+  return (
+    host === "127.0.0.1" ||
+    host.startsWith("127.0.0.1:") ||
+    host === "localhost" ||
+    host.startsWith("localhost:") ||
+    host === "[::1]" ||
+    host.startsWith("[::1]:")
   );
-  if (!success) {
-    return NextResponse.json(
-      { error: "Too many requests" },
-      {
-        status: 429,
-        headers: { "Retry-After": "60", "Cache-Control": "no-store" },
-      }
+}
+
+export async function GET(request: NextRequest) {
+  // Rate limit external health probes while exempting Docker's local loopback
+  // HEALTHCHECK (127.0.0.1:3000/api/health) so external traffic cannot share
+  // the `"unknown"` bucket and self-DoS container health status.
+  if (!isLocalLoopbackHealthcheck(request)) {
+    const { success } = await rateLimit(
+      rateLimitKey("health", getClientIP(request)),
+      30,
+      60_000
     );
+    if (!success) {
+      return NextResponse.json(
+        { error: "Too many requests" },
+        {
+          status: 429,
+          headers: { "Retry-After": "60", "Cache-Control": "no-store" },
+        }
+      );
+    }
   }
   const checks: Record<string, Check> = {};
 
@@ -115,7 +136,17 @@ export async function GET(request: NextRequest) {
       };
     } else {
       const dbStart = Date.now();
-      const { error } = await supabase.from("herbs").select("id").limit(1);
+      const query = supabase.from("herbs").select("id").limit(1);
+      const { error } =
+        typeof (query as { abortSignal?: unknown }).abortSignal === "function"
+          ? await (
+              query as unknown as {
+                abortSignal: (
+                  signal: AbortSignal
+                ) => Promise<{ error: unknown }>;
+              }
+            ).abortSignal(AbortSignal.timeout(3000))
+          : await query;
       const dbLatency = Date.now() - dbStart;
 
       if (error) {

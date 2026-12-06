@@ -68,9 +68,9 @@ export async function chatCompletion(
   let lastErr: Error | undefined;
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 60000);
       const res = await fetch(`${baseUrl}/chat/completions`, {
         signal: controller.signal,
         method: "POST",
@@ -116,6 +116,7 @@ export async function chatCompletion(
       }
       return content;
     } catch (err) {
+      clearTimeout(timeoutId);
       lastErr = err instanceof Error ? err : new Error(String(err));
       if (attempt < maxRetries) {
         const backoff = Math.min(1000 * 2 ** attempt, 30000);

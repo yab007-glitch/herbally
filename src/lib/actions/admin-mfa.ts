@@ -196,6 +196,13 @@ export async function verifyAdminTotpCode(
 export async function removeAdminTotpFactor(
   factorId: string
 ): Promise<VerifyTotpResult> {
+  if (await isMfaRateLimited("admin-mfa-unenroll")) {
+    return {
+      success: false,
+      error: "Too many authenticator removal attempts. Please wait and retry.",
+    };
+  }
+
   const access = await getAdminAccess();
   if (access.status !== "authorized") {
     return { success: false, error: "2FA session required to manage factors." };

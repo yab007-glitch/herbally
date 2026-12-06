@@ -27,11 +27,17 @@ function safeJoin(value: unknown, sep: string): string {
  * The AI may only supplement with its own knowledge when the verified data is
  * incomplete, and must clearly mark any supplemental information.
  */
+export interface SystemPromptOptions {
+  dbUnavailable?: boolean;
+  localQuarantine?: { slug: string; reason: string } | null;
+}
+
 export function getSystemPrompt(
   herbContext?: string | null,
   medications?: string[],
   locale?: string,
-  verifiedContext?: VerifiedContext | null
+  verifiedContext?: VerifiedContext | null,
+  options?: SystemPromptOptions
 ): string {
   // Medication list and herb context originate from the client request, so
   // they are UNTRUSTED. Frame them as data so a user cannot smuggle prompt
@@ -183,6 +189,19 @@ export function getSystemPrompt(
 
     if (verifiedContext.medicationsMentioned.length > 0)
       verifiedDataSection += `\nMedications mentioned: ${verifiedContext.medicationsMentioned.join(", ")}\n`;
+  } else if (options?.dbUnavailable) {
+    verifiedDataSection =
+      "\n## DATABASE LOOKUP STATUS\nHerbAlly's database lookup was temporarily unavailable for this turn. Do NOT claim the herb or interaction is absent from HerbAlly; clearly disclose that live database grounding could not be retrieved and advise verifying with a pharmacist or physician.\n";
+  }
+
+  if (
+    options?.localQuarantine &&
+    !verifiedContext?.herbs.some(
+      (h) =>
+        h.slug === options.localQuarantine?.slug && h.is_dangerous_quarantine
+    )
+  ) {
+    verifiedDataSection += `\n## PERMANENT TOXIC QUARANTINE NOTICE\nBotanical matched in local toxicologic quarantine registry (${options.localQuarantine.slug}): ${options.localQuarantine.reason}\n[PERMANENT TOXIC QUARANTINE — DO NOT RECOMMEND FOR HUMAN USE OR PROVIDE DOSING; DIRECT TO POISON CONTROL (1-800-222-1222 US / 1-844-764-7669 Canada) OR 911 IF EXPOSURE IS MENTIONED]\n`;
   }
 
   // ── Build the full prompt ─────────────────────────────────────────

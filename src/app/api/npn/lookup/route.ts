@@ -13,6 +13,7 @@ import {
 } from "@/lib/npn/lnhpd";
 import { resolveHerb } from "@/lib/interactions/resolve-herb";
 import { getHerbPairs } from "@/lib/interactions/pairs";
+import { isDangerousHerb } from "@/lib/data/dangerous-herbs";
 import { isPediatricOnlyOrTaggedDose } from "@/lib/herbs/regulatory-evidence";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
@@ -80,9 +81,11 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const locale: "en" | "fr" =
-    parsedQuery.data?.locale === "fr" ||
-    request.headers.get("x-locale") === "fr"
+  const explicitLocale = parsedQuery.data?.locale;
+  const hasExplicitLocale = explicitLocale === "en" || explicitLocale === "fr";
+  const locale: "en" | "fr" = hasExplicitLocale
+    ? explicitLocale
+    : request.headers.get("x-locale") === "fr"
       ? "fr"
       : "en";
 
@@ -141,12 +144,16 @@ export async function GET(request: NextRequest) {
     const purposesSection = resolveSection<LnhpdPurposeRow>(purposesRes);
     const risksSection = resolveSection<LnhpdRiskRow>(risksRes);
     const dosesSection = resolveSection<LnhpdDoseRow>(dosesRes);
+    const nonMedicinalSection = resolveSection<{ ingredient_name?: string }>(
+      nonMedicinalRes
+    );
 
     const sectionStatus = {
       ingredients: ingredientsSection.status,
       purposes: purposesSection.status,
       risks: risksSection.status,
       doses: dosesSection.status,
+      nonMedicinal: nonMedicinalSection.status,
     };
 
     const unavailableSections = (
@@ -157,7 +164,11 @@ export async function GET(request: NextRequest) {
       .filter(([, status]) => status === "unavailable")
       .map(([section]) => section);
 
-    if (unavailableSections.length === 4) {
+    const coreUnavailableCount = (
+      ["ingredients", "purposes", "risks", "doses"] as const
+    ).filter((key) => sectionStatus[key] === "unavailable").length;
+
+    if (coreUnavailableCount === 4) {
       logger.error("npn_lookup_all_sections_failed", { npn, lnhpdId });
       return NextResponse.json(
         {
@@ -175,9 +186,6 @@ export async function GET(request: NextRequest) {
     const rawPurposes = purposesSection.rows;
     const rawRisks = risksSection.rows;
     const rawDoses = dosesSection.rows;
-    const nonMedicinalSection = resolveSection<{ ingredient_name?: string }>(
-      nonMedicinalRes
-    );
     const nonMedicinalIngredients = Array.from(
       new Set(
         nonMedicinalSection.rows
@@ -204,6 +212,7 @@ export async function GET(request: NextRequest) {
         name: string;
         scientificName: string;
         interactionCount: number;
+        isDangerous: boolean;
       } | null
     >();
 
@@ -217,12 +226,16 @@ export async function GET(request: NextRequest) {
             return;
           }
           const pairs = await getHerbPairs(matched.slug, locale);
+          const activePairs = pairs.filter(
+            (p) => p.publicationStatus !== "retracted_hold"
+          );
           herbMatchMap.set(key, {
             slug: matched.slug,
             name:
               locale === "fr" && matched.frName ? matched.frName : matched.name,
             scientificName: matched.scientific_name,
-            interactionCount: pairs.length,
+            interactionCount: activePairs.length,
+            isDangerous: isDangerousHerb(matched.slug),
           });
         } catch (err) {
           herbMatchingUnavailable = true;
@@ -324,10 +337,10 @@ export async function GET(request: NextRequest) {
       },
       {
         headers: {
-          "Cache-Control": partial
-            ? "no-store"
-            : "public, s-maxage=3600, stale-while-revalidate=86400",
-          Vary: "x-locale",
+          "Cache-Control":
+            partial || !hasExplicitLocale
+              ? "no-store"
+              : "public, s-maxage=3600, stale-while-revalidate=86400",
         },
       }
     );

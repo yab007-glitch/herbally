@@ -273,16 +273,17 @@ async function setHerbReview(
   if (!ok || !supabase) return { success: false, error: "Not authorized" };
 
   const id = str(formData, "herb_id");
-  const slug = str(formData, "slug");
-  if (!id || !slug) return { success: false, error: "Missing herb id or slug" };
+  if (!id) return { success: false, error: "Missing herb id" };
 
   const { data: prior, error: readError } = await supabase
     .from("herbs")
-    .select("provenance")
+    .select("slug, provenance")
     .eq("id", id)
     .maybeSingle();
-  if (readError || !prior)
+  if (readError || !prior || !prior.slug)
     return { success: false, error: "Could not load the herb" };
+
+  const slug = prior.slug;
 
   const reviewedOn = reviewed ? new Date().toISOString().slice(0, 10) : null;
   const provenance = {

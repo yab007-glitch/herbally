@@ -21,6 +21,7 @@ import { resolvePregnancyNursingStatus } from "@/lib/herbs/canonical-safety";
 import { stripPediatricDosageSentences } from "@/lib/herbs/regulatory-evidence";
 import { getLocaleFromRequest } from "@/lib/i18n/server-locale";
 import { sanitizeFilterValue } from "@/lib/utils/ilike";
+import { matchDrugQueryUnified } from "@/lib/interactions/drug-matching-unified";
 import {
   COMMON_HERB_NAMES,
   NON_HERB_WORDS,
@@ -165,14 +166,17 @@ async function extractHerbNames(message: string): Promise<string[]> {
   if (supabase && searchTerms.length > 0) {
     try {
       const conditions = searchTerms
-        .map((w) => {
-          const s = sanitizeFilterValue(w);
-          return `name.ilike.%${s}%,scientific_name.ilike.%${s}%,name_fr.ilike.%${s}%`;
-        })
+        .map((w) => sanitizeFilterValue(w))
+        .filter((s) => s.length > 0)
+        .map(
+          (s) =>
+            `name.ilike.%${s}%,scientific_name.ilike.%${s}%,name_fr.ilike.%${s}%`
+        )
         .join(",");
+      if (!conditions) return priority;
       const { data } = await supabase
         .from("herbs_public" as never)
-        .select("name, scientific_name, slug, translations")
+        .select("name, scientific_name, slug, name_fr")
         .eq("is_published", true)
         .or(conditions)
         .order("name")
@@ -180,9 +184,7 @@ async function extractHerbNames(message: string): Promise<string[]> {
 
       const candidates = (data ?? []).map((row) => {
         const record = row as Record<string, unknown>;
-        const translations = record.translations as
-          { fr?: { name?: unknown } } | null | undefined;
-        const frName = translations?.fr?.name;
+        const frName = record.name_fr;
         return {
           name: String(record.name ?? ""),
           scientific_name:
@@ -304,14 +306,22 @@ async function lookupHerb(
   try {
     const s = sanitizeFilterValue(name);
     const slug = sanitizeFilterValue(name.toLowerCase().replace(/\s+/g, "-"));
+    if (!s && !slug) return null;
+    const parts: string[] = [];
+    if (s) {
+      parts.push(
+        `name.ilike.${s}`,
+        `scientific_name.ilike.${s}`,
+        `name_fr.ilike.${s}`
+      );
+    }
+    if (slug) parts.push(`slug.eq.${slug}`);
     const { data, error } = await supabase
       .from("herbs_public" as never)
       .select(
-        `${PUBLIC_HERB_COLUMNS}, herb_categories(*), drug_interactions(*)`
+        `${PUBLIC_HERB_COLUMNS}, drug_interactions(drug_name,severity,mechanism,description,source,publication_status,translations)`
       )
-      .or(
-        `name.ilike.${s},scientific_name.ilike.${s},slug.eq.${slug},name_fr.ilike.${s}`
-      )
+      .or(parts.join(","))
       .eq("is_published", true)
       .limit(1)
       .single();
@@ -328,29 +338,29 @@ async function lookupHerb(
 }
 
 async function lookupInteractions(
-  herbNames: string[],
+  herbSlugs: string[],
   medicationNames: string[]
 ): Promise<VerifiedInteraction[]> {
   const supabase = getAnonClient();
-  if (!supabase || herbNames.length === 0 || medicationNames.length === 0)
-    return [];
+  const cleanSlugs = herbSlugs.map((s) => s.trim()).filter(Boolean);
+  const cleanMeds = medicationNames
+    .map((m) => m.trim())
+    .filter((m) => sanitizeFilterValue(m).length > 0);
+  if (!supabase || cleanSlugs.length === 0 || cleanMeds.length === 0) return [];
 
   try {
-    const drugConditions = medicationNames
-      .map((n) => `drug_name.ilike.%${sanitizeFilterValue(n)}%`)
-      .join(",");
-
     const { data } = await supabase
       .from("drug_interactions")
-      .select("*, herbs!inner(name)")
-      .or(drugConditions)
-      .limit(20);
+      .select(
+        "drug_name,severity,mechanism,description,source,publication_status,herbs!inner(name,slug)"
+      )
+      .in("herbs.slug", cleanSlugs);
 
     if (!data) return [];
 
     const result: VerifiedInteraction[] = [];
     for (const ix of data) {
-      const row = ix as Record<string, unknown>;
+      const row = ix as unknown as Record<string, unknown>;
       const publicationStatus = String(
         row.publication_status ?? "legacy_unreviewed"
       );
@@ -368,14 +378,11 @@ async function lookupInteractions(
         row.description ?? "Consult healthcare provider"
       );
 
-      const herbMatch = herbNames.some((n) =>
-        herbName.toLowerCase().includes(n)
-      );
-      const drugMatch = medicationNames.some((n) =>
-        drugName.toLowerCase().includes(n)
+      const drugMatch = cleanMeds.some((med) =>
+        matchDrugQueryUnified(med, drugName)
       );
 
-      if (herbMatch && drugMatch) {
+      if (drugMatch) {
         result.push({
           herb_name: herbName,
           drug_name: drugName,
@@ -413,14 +420,26 @@ async function batchLookupHerbs(
           const slug = sanitizeFilterValue(
             n.toLowerCase().replace(/\s+/g, "-")
           );
-          return `name.ilike.${s},scientific_name.ilike.${s},slug.eq.${slug},name_fr.ilike.${s}`;
+          const parts: string[] = [];
+          if (s) {
+            parts.push(
+              `name.ilike.${s}`,
+              `scientific_name.ilike.${s}`,
+              `name_fr.ilike.${s}`
+            );
+          }
+          if (slug) parts.push(`slug.eq.${slug}`);
+          return parts.join(",");
         })
+        .filter(Boolean)
         .join(",");
+
+      if (!conditions) return [];
 
       const { data, error } = await supabase
         .from("herbs_public" as never)
         .select(
-          `${PUBLIC_HERB_COLUMNS}, herb_categories(*), drug_interactions(*)`
+          `${PUBLIC_HERB_COLUMNS}, drug_interactions(drug_name,severity,mechanism,description,source,publication_status,translations)`
         )
         .or(conditions)
         .eq("is_published", true)
@@ -476,7 +495,7 @@ export async function fetchVerifiedContext(
   const herbs = await batchLookupHerbs(herbNames.slice(0, 5), resolvedLocale);
 
   const interactionsPromise = lookupInteractions(
-    herbs.map((h) => h.name.toLowerCase()),
+    herbs.map((h) => h.slug).filter(Boolean),
     medNames
   );
   await attachRegulatorRecords(herbs);

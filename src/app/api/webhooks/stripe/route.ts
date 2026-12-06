@@ -16,6 +16,8 @@ if (stripeKey) {
     // package's own LatestApiVersion constant, so the pin tracks the SDK.
     stripeInstance = new Stripe(stripeKey, {
       apiVersion: Stripe.API_VERSION,
+      timeout: 15_000,
+      maxNetworkRetries: 1,
     });
   } catch (e) {
     logger.error("stripe_init_failed", {
@@ -238,7 +240,7 @@ async function claimEvent(event: Stripe.Event): Promise<boolean> {
       // Row exists from a prior delivery. Only skip if it finished cleanly.
       const { data, error: readError } = await admin
         .from("webhook_events")
-        .select("status")
+        .select("status, processed_at")
         .eq("id", event.id)
         .maybeSingle();
 
@@ -252,7 +254,15 @@ async function claimEvent(event: Stripe.Event): Promise<boolean> {
       }
       if (data?.status === "done") return false; // already handled — skip
 
-      // 'processing' (stale crash) or 'failed' (prior throw) → reprocess.
+      if (data?.status === "processing" && data.processed_at) {
+        const ageMs = Date.now() - Date.parse(String(data.processed_at));
+        if (Number.isFinite(ageMs) && ageMs >= 0 && ageMs < 60_000) {
+          // Another delivery is actively processing this event — skip duplicate.
+          return false;
+        }
+      }
+
+      // 'processing' (stale crash > 60s) or 'failed' (prior throw) → reprocess.
       await admin
         .from("webhook_events")
         .update({

@@ -84,7 +84,7 @@ describe("admin & pubmed cache invalidation", () => {
 
   it("purges all per-slug tags immediately and revalidates EN + FR paths in reviewHerbAction", async () => {
     const maybeSingleMock = vi.fn().mockResolvedValue({
-      data: { provenance: {} },
+      data: { slug: "turmeric", provenance: {} },
       error: null,
     });
     const updateEqMock = vi.fn().mockResolvedValue({ error: null });

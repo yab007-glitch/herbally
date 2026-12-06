@@ -1,5 +1,7 @@
+import { notFound } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertTriangle } from "lucide-react";
+import { getAdminAccess } from "@/lib/auth/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata = {
@@ -7,6 +9,11 @@ export const metadata = {
 };
 
 export default async function AdminInteractionsPage() {
+  const access = await getAdminAccess();
+  if (access.status !== "authorized") {
+    notFound();
+  }
+
   let interactions: {
     id: string;
     herb_name: string;

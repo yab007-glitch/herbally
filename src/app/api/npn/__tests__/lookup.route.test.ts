@@ -106,6 +106,7 @@ describe("GET /api/npn/lookup partial upstream failure handling", () => {
       purposes: "ok",
       risks: "ok",
       doses: "ok",
+      nonMedicinal: "ok",
     });
   });
 
