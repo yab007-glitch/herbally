@@ -158,6 +158,10 @@ describe("ProfileClient", () => {
     ).toBeInTheDocument();
 
     fireEvent.click(deletePatientBtn);
+    const confirmBtn = await screen.findByRole("button", {
+      name: /^confirm$/i,
+    });
+    fireEvent.click(confirmBtn);
 
     await waitFor(() => {
       expect(toastErrorMock).toHaveBeenCalledWith("Failed to delete profile");

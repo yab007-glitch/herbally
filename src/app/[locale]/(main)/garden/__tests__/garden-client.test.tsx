@@ -89,7 +89,10 @@ describe("GardenClient", () => {
 
     render(<GardenClient />);
 
-    const heading = await screen.findByRole("heading", { level: 2 });
+    const heading = await screen.findByRole("heading", {
+      level: 2,
+      name: "garden.emptyTitle",
+    });
     expect(heading).toHaveTextContent("garden.emptyTitle");
     expect(
       screen.getByRole("link", { name: /garden\.exploreHerbs/i })

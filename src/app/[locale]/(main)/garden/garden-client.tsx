@@ -19,12 +19,17 @@ import {
   Scale,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Sprout,
   Stethoscope,
   Trash2,
+  UserCheck,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  MEDICATION_SUGGESTIONS,
+  matchMedicationSuggestions,
+} from "@/lib/interactions/medication-suggestions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -84,16 +89,7 @@ interface LiveStackSummary {
   stackAlerts: StackAlert[];
 }
 
-const COMMON_MEDICATIONS = [
-  "Warfarin",
-  "Apixaban",
-  "Sertraline",
-  "Levothyroxine",
-  "Metformin",
-  "Atorvastatin",
-  "Aspirin",
-  "Clopidogrel",
-] as const;
+const QUICK_MED_PRESETS = MEDICATION_SUGGESTIONS.slice(0, 8);
 
 const SEVERITY_STYLE: Record<InteractionSeverity, string> = {
   contraindicated:
@@ -140,6 +136,9 @@ export function GardenClient() {
     () => readSessionStack().drugs
   );
   const [drugDraft, setDrugDraft] = useState("");
+  const [drugDropdownOpen, setDrugDropdownOpen] = useState(false);
+  const [importingProfileMeds, setImportingProfileMeds] = useState(false);
+  const [hasAuthCookie, setHasAuthCookie] = useState(false);
   const [streak, setStreak] = useState({ current: 0, longest: 0 });
   const [explored, setExplored] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -165,6 +164,10 @@ export function GardenClient() {
     const timer = setTimeout(() => {
       setStreak(recordVisit());
       setExplored(getExploredCount());
+      setHasAuthCookie(
+        typeof document !== "undefined" &&
+          /(?:^|;\s*)sb-[^;=]+-auth-token/.test(document.cookie)
+      );
       setMounted(true);
     }, 0);
     return () => clearTimeout(timer);
@@ -310,6 +313,43 @@ export function GardenClient() {
     if (clean.length < 2 || sessionDrugs.length >= MAX_REGIMEN_ITEMS) return;
     syncSessionDrugs([...sessionDrugs, clean]);
     setDrugDraft("");
+    setDrugDropdownOpen(false);
+  };
+
+  const handleImportProfileMeds = async () => {
+    if (importingProfileMeds) return;
+    setImportingProfileMeds(true);
+    try {
+      const { getUserMedications } = await import("@/lib/actions/profile");
+      const res = await getUserMedications();
+      if (!res.success || !res.data || res.data.length === 0) {
+        toast.info(
+          fr
+            ? "Aucun médicament enregistré dans votre profil."
+            : "No saved medications found in your profile."
+        );
+        return;
+      }
+      const names = res.data.map((m) => m.drug_name).filter(Boolean);
+      const merged = dedupeRegimenTerms(
+        [...sessionDrugs, ...names],
+        MAX_REGIMEN_ITEMS
+      );
+      syncSessionDrugs(merged);
+      toast.success(
+        fr
+          ? `${names.length} médicament(s) importé(s) pour cette session`
+          : `Imported ${names.length} medication(s) for this session`
+      );
+    } catch {
+      toast.error(
+        fr
+          ? "Impossible d'importer vos médicaments du profil."
+          : "Could not import medications from your profile."
+      );
+    } finally {
+      setImportingProfileMeds(false);
+    }
   };
 
   const handleRemoveDrug = (drugName: string) => {
@@ -342,6 +382,15 @@ export function GardenClient() {
     const payload = buildGardenStackPayload(validGarden, sessionDrugs);
     writeSessionStack(payload.herbs, payload.drugs);
   };
+
+  const drugSuggestions = useMemo(
+    () =>
+      matchMedicationSuggestions(drugDraft, fr, {
+        exclude: sessionDrugs,
+        limit: 5,
+      }),
+    [drugDraft, fr, sessionDrugs]
+  );
 
   if (!mounted) {
     return (
@@ -487,21 +536,33 @@ export function GardenClient() {
                 "flex size-10 shrink-0 items-center justify-center rounded-xl ring-1",
                 totalSignals > 0
                   ? "bg-amber-500/15 text-amber-700 ring-amber-500/30 dark:text-amber-300"
-                  : "bg-emerald-500/12 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300"
+                  : canScreenRegimen
+                    ? "bg-sky-500/12 text-sky-700 ring-sky-500/25 dark:text-sky-300"
+                    : "bg-muted text-muted-foreground ring-border"
               )}
             >
               {totalSignals > 0 ? (
                 <AlertTriangle className="size-5" aria-hidden="true" />
               ) : (
-                <ShieldCheck className="size-5" aria-hidden="true" />
+                <Info className="size-5" aria-hidden="true" />
               )}
             </div>
             <div>
               <p className="text-2xl font-bold tabular-nums text-foreground">
-                {activeCheckingLive ? "…" : totalSignals}
+                {!canScreenRegimen
+                  ? "—"
+                  : activeCheckingLive
+                    ? "…"
+                    : totalSignals}
               </p>
               <p className="text-xs text-muted-foreground">
-                {fr ? "Signaux détectés" : "Live signals"}
+                {!canScreenRegimen
+                  ? fr
+                    ? "Non vérifié"
+                    : "Not screened yet"
+                  : fr
+                    ? "Signaux détectés"
+                    : "Live signals"}
               </p>
             </div>
           </div>
@@ -540,14 +601,14 @@ export function GardenClient() {
                 ? "Radar d'interactions en direct"
                 : "Live regimen safety radar"}
             </p>
-            <p
+            <h2
               id="garden-regimen-radar-heading"
               className="mt-1 font-display text-lg font-semibold text-foreground sm:text-xl"
             >
               {fr
                 ? "Vos médicaments actuels (session uniquement)"
                 : "Current medications (session-only)"}
-            </p>
+            </h2>
           </div>
           <span className="glass-pill rounded-full px-3 py-1 text-[11px] font-medium text-muted-foreground">
             {fr
@@ -557,28 +618,74 @@ export function GardenClient() {
         </div>
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-          <div className="flex flex-1 gap-2">
-            <Input
-              aria-label={
-                fr
-                  ? "Ajouter un médicament à la session"
-                  : "Add session medication"
-              }
-              value={drugDraft}
-              onChange={(e) => setDrugDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAddDrug(drugDraft);
+          <div className="relative flex flex-1 gap-2">
+            <div className="relative flex-1">
+              <Input
+                aria-label={
+                  fr
+                    ? "Ajouter un médicament à la session"
+                    : "Add session medication"
                 }
-              }}
-              placeholder={
-                fr
-                  ? "ex. Warfarine, Sertraline, Metformine..."
-                  : "e.g. Warfarin, Sertraline, Metformin..."
-              }
-              className="h-11"
-            />
+                value={drugDraft}
+                onFocus={() => setDrugDropdownOpen(true)}
+                onBlur={() =>
+                  window.setTimeout(() => setDrugDropdownOpen(false), 150)
+                }
+                onChange={(e) => {
+                  setDrugDraft(e.target.value);
+                  setDrugDropdownOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (drugSuggestions.length > 0 && drugDropdownOpen) {
+                      handleAddDrug(drugSuggestions[0].label);
+                    } else {
+                      handleAddDrug(drugDraft);
+                    }
+                  } else if (e.key === "Escape") {
+                    setDrugDropdownOpen(false);
+                  }
+                }}
+                placeholder={
+                  fr
+                    ? "ex. Warfarine, Eliquis, Synthroid, Metformine..."
+                    : "e.g. Warfarin, Eliquis, Synthroid, Metformin..."
+                }
+                className="h-11"
+              />
+              {drugDropdownOpen && drugSuggestions.length > 0 && (
+                <ul
+                  role="listbox"
+                  aria-label={
+                    fr ? "Suggestions de médicaments" : "Medication suggestions"
+                  }
+                  className="glass-popover absolute left-0 right-0 top-full z-30 mt-1.5 divide-y divide-border/60 overflow-hidden rounded-xl border border-border shadow-lg"
+                >
+                  {drugSuggestions.map((item) => (
+                    <li key={item.canonicalEn}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          handleAddDrug(item.label);
+                        }}
+                        className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-muted/70"
+                      >
+                        <span className="font-medium text-foreground">
+                          {item.label}
+                        </span>
+                        {item.matchedAlias && (
+                          <span className="text-[11px] text-muted-foreground">
+                            ({item.matchedAlias})
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             <Button
               type="button"
               variant="secondary"
@@ -593,6 +700,26 @@ export function GardenClient() {
               <Plus className="size-4" aria-hidden="true" />
             </Button>
           </div>
+          {hasAuthCookie && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={importingProfileMeds}
+              onClick={handleImportProfileMeds}
+              className="min-h-11 shrink-0 gap-1.5 rounded-xl"
+            >
+              <UserCheck className="size-4 text-primary" aria-hidden="true" />
+              <span>
+                {importingProfileMeds
+                  ? fr
+                    ? "Importation..."
+                    : "Importing..."
+                  : fr
+                    ? "Importer de mon profil"
+                    : "Import from Profile"}
+              </span>
+            </Button>
+          )}
         </div>
 
         {/* Active session medication pills + quick presets */}
@@ -617,22 +744,29 @@ export function GardenClient() {
               </button>
             </span>
           ))}
-          {COMMON_MEDICATIONS.filter(
+          {QUICK_MED_PRESETS.filter(
             (m) =>
-              !sessionDrugs.some((d) => d.toLowerCase() === m.toLowerCase())
+              !sessionDrugs.some(
+                (d) =>
+                  d.toLowerCase() === m.canonicalEn.toLowerCase() ||
+                  d.toLowerCase() === m.canonicalFr.toLowerCase()
+              )
           )
             .slice(0, sessionDrugs.length === 0 ? 6 : 3)
-            .map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => handleAddDrug(preset)}
-                className="glass-pill inline-flex min-h-9 items-center gap-1 rounded-full px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
-              >
-                <Plus className="size-3 text-primary" aria-hidden="true" />
-                <span>{preset}</span>
-              </button>
-            ))}
+            .map((preset) => {
+              const label = fr ? preset.canonicalFr : preset.canonicalEn;
+              return (
+                <button
+                  key={preset.canonicalEn}
+                  type="button"
+                  onClick={() => handleAddDrug(label)}
+                  className="glass-pill inline-flex min-h-11 items-center gap-1 rounded-full px-3 py-1 text-xs text-muted-foreground hover:text-foreground sm:min-h-9"
+                >
+                  <Plus className="size-3 text-primary" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
         </div>
 
         {/* Live screening result output */}
@@ -835,14 +969,14 @@ export function GardenClient() {
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p
+            <h2
               id="garden-quick-add-heading"
               className="text-sm font-semibold text-foreground"
             >
               {fr
                 ? "Ajouter rapidement une plante à Mon Jardin"
                 : "Quick-add an herb to My Garden"}
-            </p>
+            </h2>
             <p className="text-xs text-muted-foreground">
               {fr
                 ? "Recherchez parmi les 3 100+ fiches publiées sans quitter cette page."

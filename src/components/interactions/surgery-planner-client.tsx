@@ -95,9 +95,20 @@ export function SurgeryPlannerClient() {
       setGardenHerbsAvailable(gardenNames);
       setStackHerbsAvailable(stackNames);
 
-      const from = new URLSearchParams(window.location.search).get("from");
-      const sourceNames =
-        from === "garden" ? gardenNames : from === "stack" ? stackNames : [];
+      const qs = new URLSearchParams(window.location.search);
+      const from = qs.get("from");
+      const queryHerbs = (qs.get("herb") ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 2);
+      const sourceNames = [
+        ...(from === "garden"
+          ? gardenNames
+          : from === "stack"
+            ? stackNames
+            : []),
+        ...queryHerbs,
+      ];
       if (sourceNames.length > 0) {
         setItems((prev) => {
           const seen = new Set(prev.map((x) => x.name.toLowerCase()));
@@ -367,7 +378,7 @@ export function SurgeryPlannerClient() {
                 <button
                   type="button"
                   onClick={() => importNames(gardenHerbsAvailable)}
-                  className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-full border-primary/35 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/15"
+                  className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full border-primary/35 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/15"
                 >
                   <Sprout className="size-3.5" aria-hidden="true" />
                   <span>
@@ -440,41 +451,65 @@ export function SurgeryPlannerClient() {
                   </button>
                 </div>
                 <div className="no-print mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <Input
-                    value={item.preparation}
-                    onChange={(e) =>
-                      updateItemField(item.name, "preparation", e.target.value)
-                    }
-                    placeholder={
-                      fr
-                        ? "Forme / préparation (ex. gélule, tisane)"
-                        : "Form / preparation (e.g. extract, tea)"
-                    }
-                    aria-label={`${item.name} ${fr ? "préparation" : "preparation"}`}
-                    className="h-11 text-xs"
-                  />
-                  <Input
-                    value={item.dose}
-                    onChange={(e) =>
-                      updateItemField(item.name, "dose", e.target.value)
-                    }
-                    placeholder={
-                      fr
-                        ? "Dose / fréquence (optionnel)"
-                        : "Dose / frequency (optional)"
-                    }
-                    aria-label={`${item.name} ${fr ? "dose" : "dose"}`}
-                    className="h-11 text-xs"
-                  />
-                  <Input
-                    type="date"
-                    value={item.lastUsed}
-                    onChange={(e) =>
-                      updateItemField(item.name, "lastUsed", e.target.value)
-                    }
-                    aria-label={`${item.name} ${fr ? "dernière prise" : "last used date"}`}
-                    className="h-11 text-xs"
-                  />
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={`surgery-prep-${item.name}`}
+                      className="block text-[11px] font-medium text-muted-foreground"
+                    >
+                      {fr ? "Forme / préparation" : "Form / preparation"}
+                    </label>
+                    <Input
+                      id={`surgery-prep-${item.name}`}
+                      value={item.preparation}
+                      onChange={(e) =>
+                        updateItemField(
+                          item.name,
+                          "preparation",
+                          e.target.value
+                        )
+                      }
+                      placeholder={
+                        fr ? "ex. gélule, tisane" : "e.g. extract, tea"
+                      }
+                      className="h-11 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={`surgery-dose-${item.name}`}
+                      className="block text-[11px] font-medium text-muted-foreground"
+                    >
+                      {fr ? "Dose / fréquence" : "Dose / frequency"}
+                    </label>
+                    <Input
+                      id={`surgery-dose-${item.name}`}
+                      value={item.dose}
+                      onChange={(e) =>
+                        updateItemField(item.name, "dose", e.target.value)
+                      }
+                      placeholder={
+                        fr ? "ex. 500 mg / jour" : "e.g. 500 mg daily"
+                      }
+                      className="h-11 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={`surgery-last-${item.name}`}
+                      className="block text-[11px] font-medium text-muted-foreground"
+                    >
+                      {fr ? "Date de dernière prise" : "Last used date"}
+                    </label>
+                    <Input
+                      id={`surgery-last-${item.name}`}
+                      type="date"
+                      value={item.lastUsed}
+                      onChange={(e) =>
+                        updateItemField(item.name, "lastUsed", e.target.value)
+                      }
+                      className="h-11 text-xs"
+                    />
+                  </div>
                 </div>
                 {(item.preparation || item.dose || item.lastUsed) && (
                   <p className="mt-1.5 text-[11px] text-muted-foreground">

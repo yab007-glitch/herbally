@@ -952,6 +952,9 @@ export default async function HerbDetailPage({ params }: Props) {
           )}
 
           <DangerousHerbBanner slug={slug} locale={copyLocale} />
+          {!isDangerous && (
+            <UserInteractionAlert herbSlug={slug} herbName={herb.name} />
+          )}
           <HerbHeroV2
             herb={heroHerb}
             provenance={isDangerous ? null : compactProvenance}
@@ -1019,10 +1022,6 @@ export default async function HerbDetailPage({ params }: Props) {
                 {herb.description}
               </p>
             ) : null}
-
-            {!isDangerous && (
-              <UserInteractionAlert herbSlug={slug} herbName={herb.name} />
-            )}
           </div>
 
           {tableInteractions.length > 0 ? (

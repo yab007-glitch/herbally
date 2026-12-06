@@ -21,6 +21,7 @@ import { InteractionExplainer } from "@/components/herbs/interaction-explainer";
 import { EmbedSnippet } from "@/components/embed/embed-snippet";
 import { StackChecker } from "@/components/interactions/stack-checker";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
+import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { InteractionChecker } from "../interaction-checker";
@@ -571,6 +572,8 @@ export default async function HerbDrugInteractionsPage() {
             </div>
           </details>
         </section>
+
+        <NewsletterSignup locale={fr ? "fr" : "en"} />
       </div>
     </ToolsMessagesProvider>
   );

@@ -1,8 +1,19 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { User, Plus, Trash2, Heart, Pill, Calculator } from "lucide-react";
+import { LocalizedLink as Link } from "@/components/i18n/localized-link";
+import {
+  User,
+  Plus,
+  Trash2,
+  Heart,
+  Pill,
+  Calculator,
+  Layers,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { writeSessionStack } from "@/lib/garden/regimen-sync";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -116,6 +127,7 @@ export function ProfileClient({
   const [medName, setMedName] = useState("");
   const [medDosage, setMedDosage] = useState("");
   const [medFreq, setMedFreq] = useState("");
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
     const [p, h, m, d, c] = await Promise.all([
@@ -403,6 +415,13 @@ export function ProfileClient({
                 : "I explicitly consent (adults 18+ only) for HerbAlly to store my adult profiles, health conditions, allergies, medications, and adult dosage history on my account."}
             </span>
           </label>
+          {!healthDataConsent && (
+            <p className="mt-2.5 rounded-lg border border-amber-300/70 bg-amber-50/60 px-3 py-2 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200">
+              {locale === "fr"
+                ? "Cochez la case ci-dessus pour activer l'enregistrement de vos médicaments, affections ou profils adultes. Vous pouvez révoquer ce consentement à tout moment."
+                : "Check the box above before saving medications, conditions, or adult profiles. You can revoke this consent at any time."}
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -440,29 +459,56 @@ export function ProfileClient({
                     {t("profile.relationship")}:{" "}
                     {t(`profile.${p.relationship}`)}
                     {p.weight_kg && ` · ${p.weight_kg} kg`}
-                    {p.age_years && ` · ${p.age_years} yrs`}
+                    {p.age_years &&
+                      ` · ${p.age_years} ${locale === "fr" ? "ans" : "yrs"}`}
                     {p.height_cm && ` · ${p.height_cm} cm`}
                   </p>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 {!p.is_default && (
                   <Button
                     size="sm"
                     variant="ghost"
+                    className="min-h-11"
                     onClick={() => handleSetDefault(p.id)}
                   >
                     {t("profile.setDefault")}
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`${t("profile.deletePatient")}: ${p.name}`}
-                  onClick={() => handleDeletePatient(p.id)}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
+                {confirmDeleteKey === `patient:${p.id}` ? (
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="min-h-11"
+                      onClick={() => {
+                        setConfirmDeleteKey(null);
+                        void handleDeletePatient(p.id);
+                      }}
+                    >
+                      {locale === "fr" ? "Confirmer" : "Confirm"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="min-h-11"
+                      onClick={() => setConfirmDeleteKey(null)}
+                    >
+                      {t("profile.cancel")}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="min-h-11 min-w-11"
+                    aria-label={`${t("profile.deletePatient")}: ${p.name}`}
+                    onClick={() => setConfirmDeleteKey(`patient:${p.id}`)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                )}
               </div>
             </div>
           ))}
@@ -589,11 +635,12 @@ export function ProfileClient({
                 onChange={(e) => setNewCondition(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAddCondition()}
                 placeholder={t("profile.addCondition")}
-                className="h-8"
+                className="h-11"
               />
               <Button
                 size="sm"
                 variant="outline"
+                className="h-11 min-w-11"
                 aria-label={t("profile.addCondition")}
                 onClick={handleAddCondition}
               >
@@ -626,11 +673,12 @@ export function ProfileClient({
                 onChange={(e) => setNewAllergy(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAddAllergy()}
                 placeholder={t("profile.addAllergy")}
-                className="h-8"
+                className="h-11"
               />
               <Button
                 size="sm"
                 variant="outline"
+                className="h-11 min-w-11"
                 aria-label={t("profile.addAllergy")}
                 onClick={handleAddAllergy}
               >
@@ -669,14 +717,39 @@ export function ProfileClient({
                   {m.frequency && `${m.frequency}`}
                 </p>
               </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={`${t("profile.removeMedication")}: ${m.drug_name}`}
-                onClick={() => handleRemoveMedication(m.id)}
-              >
-                <Trash2 className="size-4" />
-              </Button>
+              {confirmDeleteKey === `med:${m.id}` ? (
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="min-h-11"
+                    onClick={() => {
+                      setConfirmDeleteKey(null);
+                      void handleRemoveMedication(m.id);
+                    }}
+                  >
+                    {locale === "fr" ? "Confirmer" : "Confirm"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="min-h-11"
+                    onClick={() => setConfirmDeleteKey(null)}
+                  >
+                    {t("profile.cancel")}
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="min-h-11 min-w-11"
+                  aria-label={`${t("profile.removeMedication")}: ${m.drug_name}`}
+                  onClick={() => setConfirmDeleteKey(`med:${m.id}`)}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              )}
             </div>
           ))}
           {showAddMed && (
@@ -731,14 +804,39 @@ export function ProfileClient({
             </div>
           )}
           {!showAddMed && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowAddMed(true)}
-            >
-              <Plus className="size-4 mr-1" />
-              {t("profile.addMedication")}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="min-h-11"
+                onClick={() => setShowAddMed(true)}
+              >
+                <Plus className="size-4 mr-1" />
+                {t("profile.addMedication")}
+              </Button>
+              {medications.length > 0 && (
+                <Link
+                  href="/herb-drug-interactions#stack-checker"
+                  onClick={() =>
+                    writeSessionStack(
+                      [],
+                      medications.map((m) => m.drug_name)
+                    )
+                  }
+                  className={buttonVariants({
+                    size: "sm",
+                    className: "min-h-11 gap-1.5",
+                  })}
+                >
+                  <Layers className="size-4" aria-hidden="true" />
+                  <span>
+                    {locale === "fr"
+                      ? "Vérifier mes médicaments enregistrés"
+                      : "Screen my saved medications"}
+                  </span>
+                </Link>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>
@@ -779,12 +877,20 @@ export function ProfileClient({
                         </div>
                       ) : (
                         <>
-                          <p className="font-medium">{c.calculated_dose}</p>
+                          <p className="font-medium text-foreground">
+                            {c.notes ? `${c.notes} — ` : ""}
+                            {c.calculated_dose}
+                          </p>
                           <p className="text-xs text-muted-foreground">
-                            {c.formula_used}
+                            {c.formula_used === "adult_reference"
+                              ? locale === "fr"
+                                ? "Référence adulte (18+)"
+                                : "Adult reference (18+)"
+                              : c.formula_used}
                             {c.patient_weight_kg &&
                               ` · ${c.patient_weight_kg} kg`}
-                            {c.patient_age != null && ` · ${c.patient_age} yrs`}
+                            {c.patient_age != null &&
+                              ` · ${c.patient_age} ${locale === "fr" ? "ans" : "yrs"}`}
                           </p>
                         </>
                       )}

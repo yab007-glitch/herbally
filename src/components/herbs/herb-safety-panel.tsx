@@ -80,6 +80,18 @@ export function HerbSafetyPanel({
   );
   const effectivePregnancySafe = verdictToBoolean(safetyStatus.pregnancy);
   const effectiveNursingSafe = verdictToBoolean(safetyStatus.nursing);
+  const pregSplit = safetyStatus.pregnancyRouteSplit;
+  const nurseSplit = safetyStatus.nursingRouteSplit;
+  const showPregSplit =
+    pregSplit &&
+    pregSplit.oral !== null &&
+    pregSplit.topical !== null &&
+    pregSplit.oral !== pregSplit.topical;
+  const showNurseSplit =
+    nurseSplit &&
+    nurseSplit.oral !== null &&
+    nurseSplit.topical !== null &&
+    nurseSplit.oral !== nurseSplit.topical;
   const totalInteractions = interactionCount ?? interactions.length;
 
   return (
@@ -115,37 +127,67 @@ export function HerbSafetyPanel({
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex flex-wrap gap-4">
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-2">
               {effectivePregnancySafe === true ? (
-                <ShieldCheck className="size-5 text-success" />
+                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" />
               ) : effectivePregnancySafe === false ? (
-                <ShieldX className="size-5 text-destructive" />
+                <ShieldX className="mt-0.5 size-5 shrink-0 text-destructive" />
               ) : (
-                <CircleHelp className="size-5 text-muted-foreground" />
+                <CircleHelp className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
               )}
-              <span className="text-sm">
-                {effectivePregnancySafe === true
-                  ? t("herbDetail.safePregnancy")
-                  : effectivePregnancySafe === false
-                    ? t("herbDetail.notSafePregnancy")
-                    : t("safetyGlance.unknown")}
-              </span>
+              <div className="text-sm">
+                <span>
+                  {effectivePregnancySafe === true
+                    ? t("herbDetail.safePregnancy")
+                    : effectivePregnancySafe === false
+                      ? t("herbDetail.notSafePregnancy")
+                      : t("safetyGlance.unknown")}
+                </span>
+                {showPregSplit && pregSplit && (
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t("safetyGlance.orally")}:{" "}
+                    {pregSplit.oral
+                      ? t("safetyGlance.safe")
+                      : t("safetyGlance.unsafe")}
+                    {" · "}
+                    {t("safetyGlance.topically")}:{" "}
+                    {pregSplit.topical
+                      ? t("safetyGlance.safe")
+                      : t("safetyGlance.unsafe")}
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-2">
               {effectiveNursingSafe === true ? (
-                <ShieldCheck className="size-5 text-success" />
+                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" />
               ) : effectiveNursingSafe === false ? (
-                <ShieldX className="size-5 text-destructive" />
+                <ShieldX className="mt-0.5 size-5 shrink-0 text-destructive" />
               ) : (
-                <CircleHelp className="size-5 text-muted-foreground" />
+                <CircleHelp className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
               )}
-              <span className="text-sm">
-                {effectiveNursingSafe === true
-                  ? t("herbDetail.safeNursing")
-                  : effectiveNursingSafe === false
-                    ? t("herbDetail.notSafeNursing")
-                    : t("safetyGlance.unknown")}
-              </span>
+              <div className="text-sm">
+                <span>
+                  {effectiveNursingSafe === true
+                    ? t("herbDetail.safeNursing")
+                    : effectiveNursingSafe === false
+                      ? t("herbDetail.notSafeNursing")
+                      : t("safetyGlance.unknown")}
+                </span>
+                {showNurseSplit && nurseSplit && (
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t("safetyGlance.orally")}:{" "}
+                    {nurseSplit.oral
+                      ? t("safetyGlance.safe")
+                      : t("safetyGlance.unsafe")}
+                    {" · "}
+                    {t("safetyGlance.topically")}:{" "}
+                    {nurseSplit.topical
+                      ? t("safetyGlance.safe")
+                      : t("safetyGlance.unsafe")}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
           {herb.contraindications && herb.contraindications.length > 0 && (
@@ -213,16 +255,30 @@ export function HerbSafetyPanel({
             : "Poison Control (US): 1-800-222-1222 · Poison Control (Canada): 1-844-764-7669 · Emergency: 911"}
         </div>
       ) : (
-        <div className="flex justify-center">
+        <div className="flex flex-wrap justify-center gap-2.5">
+          {totalInteractions > 0 && (
+            <Link
+              href={`/interactions/${herb.slug}`}
+              className={cn(
+                buttonVariants({ variant: "default", size: "lg" }),
+                "min-h-11 rounded-full"
+              )}
+            >
+              <AlertTriangle className="mr-2 size-4" aria-hidden="true" />
+              {fr
+                ? "Voir le dossier complet des interactions"
+                : "View full interactions hub"}
+            </Link>
+          )}
           <Link
             href={`/herbalist?herb=${herb.slug}`}
             rel="nofollow"
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
-              "rounded-full"
+              "min-h-11 rounded-full"
             )}
           >
-            <AlertTriangle className="mr-2 size-4" />
+            <AlertTriangle className="mr-2 size-4" aria-hidden="true" />
             {t("herbDetail.checkInteractions")}
           </Link>
         </div>

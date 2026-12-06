@@ -22,8 +22,14 @@ import {
   Sparkles,
   Sprout,
   Trash2,
+  UserCheck,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  MEDICATION_SUGGESTIONS,
+  type MedicationSuggestionEntry,
+} from "@/lib/interactions/medication-suggestions";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
@@ -58,163 +64,6 @@ const SeverityMatrix = dynamic(() =>
 
 const STORAGE_KEY = "herbally-my-stack-v1";
 const MAX_ITEMS = 10;
-
-interface MedicationSuggestionEntry {
-  canonicalEn: string;
-  canonicalFr: string;
-  aliases: string[];
-}
-
-const MEDICATION_SUGGESTIONS: MedicationSuggestionEntry[] = [
-  {
-    canonicalEn: "Warfarin",
-    canonicalFr: "Warfarine",
-    aliases: ["Coumadin", "Jantoven"],
-  },
-  { canonicalEn: "Apixaban", canonicalFr: "Apixaban", aliases: ["Eliquis"] },
-  {
-    canonicalEn: "Rivaroxaban",
-    canonicalFr: "Rivaroxaban",
-    aliases: ["Xarelto"],
-  },
-  {
-    canonicalEn: "Dabigatran",
-    canonicalFr: "Dabigatran",
-    aliases: ["Pradaxa"],
-  },
-  {
-    canonicalEn: "Clopidogrel",
-    canonicalFr: "Clopidogrel",
-    aliases: ["Plavix"],
-  },
-  {
-    canonicalEn: "Aspirin",
-    canonicalFr: "Aspirine",
-    aliases: ["ASA", "Acide acétylsalicylique"],
-  },
-  {
-    canonicalEn: "Levothyroxine",
-    canonicalFr: "Lévothyroxine",
-    aliases: ["Synthroid", "Eltroxin"],
-  },
-  {
-    canonicalEn: "Atorvastatin",
-    canonicalFr: "Atorvastatine",
-    aliases: ["Lipitor"],
-  },
-  {
-    canonicalEn: "Rosuvastatin",
-    canonicalFr: "Rosuvastatine",
-    aliases: ["Crestor"],
-  },
-  {
-    canonicalEn: "Metformin",
-    canonicalFr: "Metformine",
-    aliases: ["Glucophage"],
-  },
-  { canonicalEn: "Sertraline", canonicalFr: "Sertraline", aliases: ["Zoloft"] },
-  {
-    canonicalEn: "Escitalopram",
-    canonicalFr: "Escitalopram",
-    aliases: ["Cipralex", "Lexapro"],
-  },
-  { canonicalEn: "Fluoxetine", canonicalFr: "Fluoxétine", aliases: ["Prozac"] },
-  { canonicalEn: "Citalopram", canonicalFr: "Citalopram", aliases: ["Celexa"] },
-  {
-    canonicalEn: "Venlafaxine",
-    canonicalFr: "Venlafaxine",
-    aliases: ["Effexor"],
-  },
-  {
-    canonicalEn: "Duloxetine",
-    canonicalFr: "Duloxétine",
-    aliases: ["Cymbalta"],
-  },
-  {
-    canonicalEn: "Ibuprofen",
-    canonicalFr: "Ibuprofène",
-    aliases: ["Advil", "Motrin"],
-  },
-  {
-    canonicalEn: "Acetaminophen",
-    canonicalFr: "Acétaminophène",
-    aliases: ["Tylenol", "Paracétamol"],
-  },
-  { canonicalEn: "Digoxin", canonicalFr: "Digoxine", aliases: ["Lanoxin"] },
-  {
-    canonicalEn: "Cyclosporine",
-    canonicalFr: "Cyclosporine",
-    aliases: ["Neoral", "Sandimmune"],
-  },
-  {
-    canonicalEn: "Tacrolimus",
-    canonicalFr: "Tacrolimus",
-    aliases: ["Prograf"],
-  },
-  { canonicalEn: "Lithium", canonicalFr: "Lithium", aliases: ["Carbolith"] },
-  {
-    canonicalEn: "Semaglutide",
-    canonicalFr: "Sémaglutide",
-    aliases: ["Ozempic", "Wegovy", "Rybelsus"],
-  },
-  {
-    canonicalEn: "Omeprazole",
-    canonicalFr: "Oméprazole",
-    aliases: ["Prilosec", "Losec"],
-  },
-  {
-    canonicalEn: "Amlodipine",
-    canonicalFr: "Amlodipine",
-    aliases: ["Norvasc"],
-  },
-  {
-    canonicalEn: "Lisinopril",
-    canonicalFr: "Lisinopril",
-    aliases: ["Zestril", "Prinivil"],
-  },
-  {
-    canonicalEn: "Metoprolol",
-    canonicalFr: "Métoprolol",
-    aliases: ["Lopressor", "Betaloc"],
-  },
-  {
-    canonicalEn: "Prednisone",
-    canonicalFr: "Prednisone",
-    aliases: ["Deltasone"],
-  },
-  { canonicalEn: "Alprazolam", canonicalFr: "Alprazolam", aliases: ["Xanax"] },
-  { canonicalEn: "Lorazepam", canonicalFr: "Lorazépam", aliases: ["Ativan"] },
-  {
-    canonicalEn: "Zolpidem",
-    canonicalFr: "Zolpidem",
-    aliases: ["Ambien", "Sublinox"],
-  },
-  {
-    canonicalEn: "Amiodarone",
-    canonicalFr: "Amiodarone",
-    aliases: ["Cordarone"],
-  },
-  {
-    canonicalEn: "Carbamazepine",
-    canonicalFr: "Carbamazépine",
-    aliases: ["Tegretol"],
-  },
-  {
-    canonicalEn: "Phenytoin",
-    canonicalFr: "Phénytoïne",
-    aliases: ["Dilantin"],
-  },
-  {
-    canonicalEn: "Methotrexate",
-    canonicalFr: "Méthotrexate",
-    aliases: ["Trexall"],
-  },
-  {
-    canonicalEn: "Tamoxifen",
-    canonicalFr: "Tamoxifène",
-    aliases: ["Nolvadex"],
-  },
-];
 
 interface StackApiResponse {
   checkedAt: string;
@@ -275,6 +124,8 @@ export function StackChecker() {
   const [activeDrugIndex, setActiveDrugIndex] = useState(-1);
   const [copiedBrief, setCopiedBrief] = useState(false);
   const [gardenHerbNames, setGardenHerbNames] = useState<string[]>([]);
+  const [hasAuthCookie, setHasAuthCookie] = useState(false);
+  const [importingProfileMeds, setImportingProfileMeds] = useState(false);
   const [resultFocusNonce, setResultFocusNonce] = useState(0);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -350,21 +201,61 @@ export function StackChecker() {
             herbs?: unknown;
             drugs?: unknown;
           };
-          if (Array.isArray(parsed.herbs)) {
-            setHerbs(
-              parsed.herbs
+          const initialHerbs = Array.isArray(parsed.herbs)
+            ? parsed.herbs
                 .filter((x): x is string => typeof x === "string")
                 .slice(0, MAX_ITEMS)
-            );
-          }
-          if (Array.isArray(parsed.drugs)) {
-            setDrugs(
-              parsed.drugs
+            : [];
+          const initialDrugs = Array.isArray(parsed.drugs)
+            ? parsed.drugs
                 .filter((x): x is string => typeof x === "string")
                 .slice(0, MAX_ITEMS)
-            );
-          }
+            : [];
+          const qs = new URLSearchParams(window.location.search);
+          const queryHerbs = (qs.get("herb") ?? "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter((s) => s.length >= 2);
+          const queryDrugs = (qs.get("drug") ?? "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter((s) => s.length >= 2);
+
+          const mergeTerms = (base: string[], extras: string[]) => {
+            const seen = new Set(base.map((x) => x.toLowerCase()));
+            const next = [...base];
+            for (const item of extras) {
+              if (next.length >= MAX_ITEMS) break;
+              if (!seen.has(item.toLowerCase())) {
+                seen.add(item.toLowerCase());
+                next.push(item);
+              }
+            }
+            return next;
+          };
+
+          const mergedHerbs = mergeTerms(initialHerbs, queryHerbs);
+          const mergedDrugs = mergeTerms(initialDrugs, queryDrugs);
+          if (mergedHerbs.length > 0) setHerbs(mergedHerbs);
+          if (mergedDrugs.length > 0) setDrugs(mergedDrugs);
+        } else {
+          const qs = new URLSearchParams(window.location.search);
+          const queryHerbs = (qs.get("herb") ?? "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter((s) => s.length >= 2)
+            .slice(0, MAX_ITEMS);
+          const queryDrugs = (qs.get("drug") ?? "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter((s) => s.length >= 2)
+            .slice(0, MAX_ITEMS);
+          if (queryHerbs.length > 0) setHerbs(queryHerbs);
+          if (queryDrugs.length > 0) setDrugs(queryDrugs);
         }
+        setHasAuthCookie(
+          /(?:^|;\s*)sb-[^;=]+-auth-token/.test(document.cookie)
+        );
         const savedGarden = getGarden()
           .filter((g) => g && g.slug && g.name && !isDangerousHerb(g.slug))
           .map((g) => g.name);
@@ -887,12 +778,78 @@ export function StackChecker() {
 
         {/* Medications column */}
         <div className="rounded-xl border border-border/80 bg-secondary/35 p-4">
-          <label
-            htmlFor="stack-drug-input"
-            className="text-sm font-medium text-foreground"
-          >
-            {t("drugsHeading")} ({drugs.length}/{MAX_ITEMS})
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="stack-drug-input"
+              className="text-sm font-medium text-foreground"
+            >
+              {t("drugsHeading")} ({drugs.length}/{MAX_ITEMS})
+            </label>
+            {hasAuthCookie && (
+              <button
+                type="button"
+                disabled={importingProfileMeds}
+                onClick={async () => {
+                  if (importingProfileMeds) return;
+                  setImportingProfileMeds(true);
+                  try {
+                    const { getUserMedications } =
+                      await import("@/lib/actions/profile");
+                    const res = await getUserMedications();
+                    if (!res.success || !res.data || res.data.length === 0) {
+                      toast.info(
+                        locale === "fr"
+                          ? "Aucun médicament enregistré dans votre profil."
+                          : "No saved medications found in your profile."
+                      );
+                      return;
+                    }
+                    const seen = new Set(drugs.map((d) => d.toLowerCase()));
+                    const next = [...drugs];
+                    let added = 0;
+                    for (const row of res.data) {
+                      if (next.length >= MAX_ITEMS) break;
+                      const clean = row.drug_name.trim();
+                      if (clean && !seen.has(clean.toLowerCase())) {
+                        seen.add(clean.toLowerCase());
+                        next.push(clean);
+                        added += 1;
+                      }
+                    }
+                    if (added > 0) {
+                      setDrugs(next);
+                      invalidateResult();
+                      toast.success(
+                        locale === "fr"
+                          ? `${added} médicament(s) importé(s) de votre profil`
+                          : `Imported ${added} medication(s) from your profile`
+                      );
+                    }
+                  } catch {
+                    toast.error(
+                      locale === "fr"
+                        ? "Impossible d'importer vos médicaments du profil."
+                        : "Could not import medications from your profile."
+                    );
+                  } finally {
+                    setImportingProfileMeds(false);
+                  }
+                }}
+                className="inline-flex min-h-9 items-center gap-1 rounded-full border border-primary/30 bg-card px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-60"
+              >
+                <UserCheck className="size-3.5" aria-hidden="true" />
+                <span>
+                  {importingProfileMeds
+                    ? locale === "fr"
+                      ? "Importation..."
+                      : "Importing..."
+                    : locale === "fr"
+                      ? "Importer de mon profil"
+                      : "Import from Profile"}
+                </span>
+              </button>
+            )}
+          </div>
           <div className="mt-2 flex gap-2">
             <div className="relative flex-1">
               <Input

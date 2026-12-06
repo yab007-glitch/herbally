@@ -9,7 +9,6 @@ import {
   StaticArrowRightIcon,
   StaticInfoIcon,
   StaticPillIcon,
-  StaticShieldCheckIcon,
 } from "@/components/shared/static-icons";
 import { MedicationGardenBridge } from "@/components/interactions/medication-garden-bridge";
 import { getTranslations } from "next-intl/server";
@@ -100,8 +99,7 @@ function SeverityIcon({ severity }: { severity: InteractionSeverity }) {
     return <StaticAlertOctagonIcon className={cls} />;
   }
   if (severity === "severe") return <StaticAlertTriangleIcon className={cls} />;
-  if (severity === "moderate") return <StaticInfoIcon className={cls} />;
-  return <StaticShieldCheckIcon className={cls} />;
+  return <StaticInfoIcon className={cls} />;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

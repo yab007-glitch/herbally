@@ -282,27 +282,31 @@ export default async function MedicationsIndexPage() {
         locale={locale}
       />
 
-      {/* Server-rendered crawlable A–Z index so all 145+ /medications/[drug] pages remain 1 click from /medications in SSR HTML */}
-      <section
-        aria-labelledby="medications-az-index-heading"
-        className="herbarium-card space-y-4 p-5 sm:p-6"
-      >
-        <div className="space-y-1">
-          <h2
-            id="medications-az-index-heading"
-            className="font-serif text-lg font-medium text-foreground sm:text-xl"
-          >
-            {fr
-              ? `Index alphabétique complet (${medications.length} médicaments & classes)`
-              : `Complete A–Z Medication Index (${medications.length} drugs & classes)`}
-          </h2>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {fr
-              ? "Accès direct à chaque fiche médicament–plante répertoriée dans notre base."
-              : "Direct links to every medication and drug-class monograph documented in HerbAlly."}
-          </p>
-        </div>
-        <ul className="flex flex-wrap gap-2">
+      {/* Server-rendered crawlable A–Z index inside a collapsible disclosure so
+          all 145+ /medications/[drug] links remain 1 click in SSR HTML without
+          creating a wall of links on mobile. */}
+      <details className="herbarium-card group p-5 sm:p-6">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
+          <div className="space-y-1">
+            <h2
+              id="medications-az-index-heading"
+              className="font-serif text-lg font-medium text-foreground sm:text-xl"
+            >
+              {fr
+                ? `Index alphabétique complet (${medications.length} médicaments & classes)`
+                : `Complete A–Z Medication Index (${medications.length} drugs & classes)`}
+            </h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {fr
+                ? "Ouvrir l'index complet pour accéder directement à chaque fiche médicament–plante."
+                : "Expand to browse direct links to every documented medication and drug-class monograph."}
+            </p>
+          </div>
+          <span className="glass-pill shrink-0 rounded-full px-3 py-1 text-xs font-medium text-primary">
+            {fr ? "Afficher A–Z" : "Browse A–Z"}
+          </span>
+        </summary>
+        <ul className="mt-4 flex flex-wrap gap-2 border-t border-border/60 pt-4">
           {[...medications]
             .sort((a, b) =>
               a.drugName.localeCompare(b.drugName, fr ? "fr" : "en")
@@ -312,7 +316,7 @@ export default async function MedicationsIndexPage() {
                 <Link
                   href={addLocalePrefix(`/medications/${med.drugSlug}`, locale)}
                   prefetch={false}
-                  className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+                  className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-foreground hover:text-primary sm:min-h-10"
                 >
                   <span>{med.drugName}</span>
                   <span className="tabular-nums text-[11px] text-muted-foreground">
@@ -322,7 +326,7 @@ export default async function MedicationsIndexPage() {
               </li>
             ))}
         </ul>
-      </section>
+      </details>
 
       <section className="herbarium-card flex flex-col justify-between gap-4 border-l-4 border-l-primary p-5 sm:flex-row sm:items-center sm:p-6">
         <div>

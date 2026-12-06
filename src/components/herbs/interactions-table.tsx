@@ -311,7 +311,7 @@ export function InteractionsTable({
           </div>
           <div
             className="flex flex-wrap gap-1.5"
-            role="radiogroup"
+            role="group"
             aria-label={
               locale === "fr" ? "Filtrer par gravité" : "Filter by severity"
             }
@@ -327,11 +327,10 @@ export function InteractionsTable({
                 <button
                   key={sev}
                   type="button"
-                  role="radio"
-                  aria-checked={active}
+                  aria-pressed={active}
                   onClick={() => setSeverityFilter(sev)}
                   className={cn(
-                    "inline-flex min-h-9 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    "inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors sm:min-h-9",
                     active
                       ? "border-primary bg-primary text-primary-foreground"
                       : "glass-pill text-muted-foreground hover:text-foreground"
@@ -389,23 +388,43 @@ export function InteractionsTable({
                   colSpan={3}
                   className="px-4 py-8 text-center text-sm text-muted-foreground"
                 >
-                  <p>
+                  <p className="font-medium text-foreground">
                     {locale === "fr"
-                      ? "Aucune interaction ne correspond à ce filtre."
+                      ? "Aucune interaction répertoriée ne correspond à ce filtre."
                       : "No documented interactions match this filter."}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      setSeverityFilter("all");
-                    }}
-                    className="no-print glass-pill mt-3 inline-flex min-h-10 items-center rounded-full px-4 text-xs font-medium text-primary hover:underline"
-                  >
+                  <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
                     {locale === "fr"
-                      ? "Réinitialiser les filtres"
-                      : "Reset filters"}
-                  </button>
+                      ? "L'absence de résultat dans ce tableau ne garantit jamais l'innocuité — vérifiez votre liste complète ou consultez un pharmacien."
+                      : "Absence of a match in this table never proves a combination is safe — run the full stack checker or confirm with a pharmacist."}
+                  </p>
+                  <div className="no-print mt-3 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery("");
+                        setSeverityFilter("all");
+                      }}
+                      className="glass-pill inline-flex min-h-11 items-center rounded-full px-4 text-xs font-medium text-primary hover:underline"
+                    >
+                      {locale === "fr"
+                        ? "Réinitialiser les filtres"
+                        : "Reset filters"}
+                    </button>
+                    <Link
+                      href={
+                        herbSlug
+                          ? `/herb-drug-interactions?herb=${encodeURIComponent(herbSlug)}#stack-checker`
+                          : "/herb-drug-interactions#stack-checker"
+                      }
+                      rel="nofollow"
+                      className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-primary/10 px-4 text-xs font-semibold text-primary hover:bg-primary/15"
+                    >
+                      {locale === "fr"
+                        ? "Ouvrir le vérificateur complet →"
+                        : "Open full stack checker →"}
+                    </Link>
+                  </div>
                 </td>
               </tr>
             ) : (

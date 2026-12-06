@@ -180,7 +180,9 @@ describe("InteractionsTable", () => {
     expect(screen.getByText("Amlodipine").closest("tr")).toHaveAttribute(
       "hidden"
     );
-    expect(screen.getByRole("button")).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: /interactions\.showMore/i })
+    ).toBeDefined();
   });
 
   it("surfaces publication status badges per row and renders an accurate mixed-status summary", () => {

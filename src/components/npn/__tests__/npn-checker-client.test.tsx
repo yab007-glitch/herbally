@@ -31,6 +31,7 @@ describe("NpnCheckerClient partial failure UI", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    window.history.replaceState(null, "", "/");
   });
 
   it("displays a partial-record warning and explicit risks-unavailable alert when Health Canada risks fail", async () => {
@@ -159,6 +160,7 @@ describe("NpnCheckerClient stale-state and race-condition protection", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    window.history.replaceState(null, "", "/");
   });
 
   it("clears prior product data when a second lookup fails (network throw)", async () => {

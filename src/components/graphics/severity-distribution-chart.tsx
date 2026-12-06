@@ -55,10 +55,10 @@ const SEVERITY_META: Record<
   mild: {
     labelEn: "Mild",
     labelFr: "Léger",
-    barClass: "bg-emerald-500 dark:bg-emerald-400",
-    dotClass: "bg-emerald-500 dark:bg-emerald-400",
+    barClass: "bg-yellow-500 dark:bg-yellow-400",
+    dotClass: "bg-yellow-500 dark:bg-yellow-400",
     activeClass:
-      "border-emerald-300 bg-emerald-50/85 ring-2 ring-emerald-400/35 dark:border-emerald-700 dark:bg-emerald-950/35 dark:ring-emerald-500/30",
+      "border-yellow-400 bg-yellow-50/85 ring-2 ring-yellow-400/35 dark:border-yellow-600 dark:bg-yellow-950/35 dark:ring-yellow-500/30",
   },
 };
 

@@ -6,7 +6,7 @@ import { useLocalizedRouter as useRouter } from "@/components/i18n/use-localized
 import { MessageCircle, X, Send, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ADS_LAUNCH_GATE, isAdEligiblePath } from "@/lib/ads/policy";
 
 /** Session flag: the teaser has already been shown this visit. */
@@ -50,6 +50,8 @@ function writeStorage(set: () => void): void {
  */
 export function FloatingChatButton() {
   const t = useTranslations();
+  const locale = useLocale();
+  const fr = locale === "fr";
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -112,11 +114,30 @@ export function FloatingChatButton() {
     };
   }, []);
 
-  const quickQuestions = [
-    t("herbalistPage.widgetQ1"),
-    t("herbalistPage.widgetQ2"),
-    t("herbalistPage.widgetQ3"),
-  ];
+  const herbSlugMatch = pathname?.match(/^\/(?:fr\/)?herbs\/([^/?#]+)/);
+  const currentHerbLabel = herbSlugMatch?.[1]
+    ? decodeURIComponent(herbSlugMatch[1])
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+    : null;
+
+  const quickQuestions = currentHerbLabel
+    ? fr
+      ? [
+          `Quelles sont les interactions médicamenteuses de ${currentHerbLabel} ?`,
+          `${currentHerbLabel} : effets secondaires et contre-indications ?`,
+          `${currentHerbLabel} est-il sûr pendant la grossesse ou l'allaitement ?`,
+        ]
+      : [
+          `What medications interact with ${currentHerbLabel}?`,
+          `What are the side effects and cautions for ${currentHerbLabel}?`,
+          `Is ${currentHerbLabel} safe during pregnancy or nursing?`,
+        ]
+    : [
+        t("herbalistPage.widgetQ1"),
+        t("herbalistPage.widgetQ2"),
+        t("herbalistPage.widgetQ3"),
+      ];
 
   // Homepage only: "/" is the English home, "/fr" the French one.
   const isHome = pathname === "/" || pathname === "/fr";
@@ -183,9 +204,17 @@ export function FloatingChatButton() {
   }, [teaser]);
 
   useEffect(() => {
-    if (open && inputRef.current) {
+    if (!open) return;
+    if (inputRef.current) {
       inputRef.current.focus();
     }
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
   }, [open]);
 
   const dismissTeaser = useCallback(() => {
@@ -309,13 +338,23 @@ export function FloatingChatButton() {
           className="glass-popover fixed bottom-36 right-4 z-40 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl md:bottom-20 max-md:hidden no-print"
         >
           {/* Header */}
-          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-            <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Leaf className="size-3.5" />
+          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <div className="flex items-center gap-2">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Leaf className="size-3.5" aria-hidden="true" />
+              </div>
+              <span className="text-sm font-medium text-foreground">
+                {t("herbalistPage.title")}
+              </span>
             </div>
-            <span className="text-sm font-medium text-foreground">
-              {t("herbalistPage.title")}
-            </span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={t("herbalistPage.widgetClose")}
+              className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Quick questions */}
@@ -344,15 +383,17 @@ export function FloatingChatButton() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t("herbalistPage.widgetPlaceholder")}
-              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none"
+              aria-label={t("herbalistPage.widgetPlaceholder")}
+              className="min-h-10 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none"
             />
             <Button
               size="sm"
               onClick={() => handleSend()}
               disabled={!input.trim()}
-              className="size-8 p-0 rounded-lg"
+              aria-label={fr ? "Envoyer le message" : "Send message"}
+              className="size-10 p-0 rounded-lg"
             >
-              <Send className="size-3.5" />
+              <Send className="size-4" aria-hidden="true" />
             </Button>
           </div>
         </div>

@@ -30,6 +30,7 @@ import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import { useSyncExternalStore, useEffect } from "react";
+import { toast } from "sonner";
 import {
   addToGarden,
   removeFromGarden,
@@ -101,6 +102,11 @@ export function HerbHeroV2({
   const handleSave = () => {
     if (saved) {
       removeFromGarden(herb.slug);
+      toast.success(
+        fr
+          ? `${herb.name} retiré de Mon Jardin`
+          : `Removed ${herb.name} from My Garden`
+      );
     } else {
       addToGarden({
         id: herb.id,
@@ -109,6 +115,11 @@ export function HerbHeroV2({
         scientific_name: herb.scientific_name,
         image_url: herb.image_url,
       });
+      toast.success(
+        fr
+          ? `${herb.name} enregistré dans Mon Jardin`
+          : `Saved ${herb.name} to My Garden`
+      );
     }
   };
 
@@ -162,7 +173,7 @@ export function HerbHeroV2({
                 type="button"
                 onClick={handleSave}
                 className={cn(
-                  "no-print absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card md:backdrop-blur-md transition-transform hover:scale-105",
+                  "no-print absolute -right-2 -top-2 flex size-11 items-center justify-center rounded-full shadow-md ring-2 ring-card md:backdrop-blur-md transition-transform hover:scale-105",
                   saved
                     ? "bg-rose-600 text-white"
                     : "bg-[var(--glass-bg-strong)] text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
@@ -289,10 +300,25 @@ export function HerbHeroV2({
             interactions={interactions}
             href={safetyHref}
             isDangerous={dangerous}
+            herbSlug={herb.slug}
+            herbName={herb.name}
           />
         )}
 
         <div className="no-print flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+          {!dangerous && (
+            <Link
+              href={`/herb-drug-interactions?herb=${encodeURIComponent(herb.name)}#stack-checker`}
+              rel="nofollow"
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "min-h-11 rounded-full px-4"
+              )}
+            >
+              <Layers className="mr-1 size-3.5" aria-hidden="true" />
+              {fr ? "Vérifier avec mon médicament" : "Check with my medication"}
+            </Link>
+          )}
           {!dangerous && (
             <Link
               href={`/herbalist?herb=${herb.slug}`}
@@ -300,8 +326,8 @@ export function HerbHeroV2({
               // The parameter is a client-side preselection, not a different page.
               rel="nofollow"
               className={cn(
-                buttonVariants({ size: "sm" }),
-                "min-h-10 rounded-full px-4"
+                buttonVariants({ size: "sm", variant: "outline" }),
+                "min-h-11 rounded-full px-4"
               )}
             >
               <MessageCircle className="mr-1 size-3.5" aria-hidden="true" />
@@ -317,7 +343,7 @@ export function HerbHeroV2({
               rel="nofollow"
               className={cn(
                 buttonVariants({ size: "sm", variant: "outline" }),
-                "min-h-10 rounded-full px-4"
+                "min-h-11 rounded-full px-4"
               )}
             >
               <Calculator className="mr-1 size-3.5" aria-hidden="true" />
@@ -330,7 +356,7 @@ export function HerbHeroV2({
               rel="nofollow"
               className={cn(
                 buttonVariants({ size: "sm", variant: "outline" }),
-                "min-h-10 rounded-full px-4"
+                "min-h-11 rounded-full px-4"
               )}
             >
               <Scale className="mr-1 size-3.5" aria-hidden="true" />
@@ -339,22 +365,11 @@ export function HerbHeroV2({
           )}
           {!dangerous && (
             <Link
-              href="/herb-drug-interactions#stack-checker"
+              href={`/surgery-planner?herb=${encodeURIComponent(herb.name)}`}
+              rel="nofollow"
               className={cn(
                 buttonVariants({ size: "sm", variant: "outline" }),
-                "min-h-10 rounded-full px-4"
-              )}
-            >
-              <Layers className="mr-1 size-3.5" aria-hidden="true" />
-              {fr ? "Bilan multiple" : "Stack Checker"}
-            </Link>
-          )}
-          {!dangerous && (
-            <Link
-              href="/surgery-planner"
-              className={cn(
-                buttonVariants({ size: "sm", variant: "outline" }),
-                "min-h-10 rounded-full px-4"
+                "min-h-11 rounded-full px-4"
               )}
             >
               <CalendarClock className="mr-1 size-3.5" aria-hidden="true" />

@@ -29,6 +29,8 @@ import {
   type GuideCopy,
 } from "@/lib/guides/guides";
 import { getReviewer } from "@/lib/data/reviewers";
+import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 /**
  * A guide detail page.
@@ -478,6 +480,36 @@ export default async function GuidePage({ params }: Props) {
               </ul>
             </section>
           )}
+
+          {/* Mobile & reader conversion CTA */}
+          <section className="herbarium-card flex flex-col justify-between gap-3 border-l-4 border-l-primary p-5 sm:flex-row sm:items-center no-print">
+            <div className="space-y-1">
+              <h2 className="font-serif text-lg font-medium text-foreground">
+                {locale === "fr"
+                  ? "Vérifiez vos plantes avec vos médicaments"
+                  : "Check your herbs against your prescriptions"}
+              </h2>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {locale === "fr"
+                  ? "Testez jusqu'à 10 plantes et 10 médicaments d'un coup, gratuitement et sans compte."
+                  : "Screen up to 10 herbs and 10 medications together — free, private, no account required."}
+              </p>
+            </div>
+            <Link
+              href="/herb-drug-interactions#stack-checker"
+              className={buttonVariants({
+                size: "sm",
+                className: "min-h-11 shrink-0 rounded-full px-5",
+              })}
+            >
+              {locale === "fr"
+                ? "Ouvrir le vérificateur"
+                : "Open Stack Checker"}
+              <ArrowRight className="ml-1 size-3.5" aria-hidden="true" />
+            </Link>
+          </section>
+
+          <NewsletterSignup locale={locale} />
 
           <p className="rounded-2xl border border-border/60 bg-[var(--glass-bg)] px-5 py-4 text-xs leading-relaxed text-muted-foreground">
             {ui.disclaimer}
