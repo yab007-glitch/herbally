@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedLink } from "@/components/i18n/localized-link";
+
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { Calculator, Info, Leaf, Sprout } from "lucide-react";
 import { AlertTriangle } from "lucide-react";
@@ -950,6 +952,28 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                 />
                 {t("calculatorForm.disclaimer")}
               </div>
+              <div className="no-print flex flex-wrap gap-2 border-t border-border/60 pt-3">
+                <LocalizedLink
+                  href={
+                    activeHerbSlug
+                      ? `/interactions/${activeHerbSlug}`
+                      : snapshot.herbName
+                        ? `/herb-drug-interactions?herb=${encodeURIComponent(snapshot.herbName)}`
+                        : "/herb-drug-interactions#stack-checker"
+                  }
+                  className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-foreground hover:text-primary"
+                >
+                  {fr
+                    ? "Vérifier les interactions médicamenteuses"
+                    : "Check herb–drug interactions"}
+                </LocalizedLink>
+                <LocalizedLink
+                  href="/surgery-planner"
+                  className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-foreground hover:text-primary"
+                >
+                  {fr ? "Liste pré-chirurgie" : "Pre-Surgery Checklist"}
+                </LocalizedLink>
+              </div>
               <div className="print-only">
                 <PrintSafetyFooter
                   locale={locale === "fr" ? "fr" : "en"}
@@ -973,7 +997,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
         )}
 
         {/* Formula Info */}
-        <Card className="glass-card">
+        <Card className="glass-card no-print">
           <CardHeader>
             <CardTitle className="font-serif text-base font-medium">
               {t("calculatorForm.adultReferenceTitle")}

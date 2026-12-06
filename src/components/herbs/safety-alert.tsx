@@ -202,6 +202,7 @@ export function PregnancyAlert({
   className,
 }: PregnancyAlertProps) {
   const t = useTranslations();
+  const fr = useLocale() === "fr";
 
   // A null field used to be coerced to `false` by the caller, so the 3,095
   // herbs whose pregnancy status was never established were labelled "not
@@ -214,13 +215,18 @@ export function PregnancyAlert({
   const unsafeNursing = nursingSafe === false;
 
   if (pregnancySafe === true && nursingSafe === true) {
+    const localizedLevel = fr
+      ? evidenceLevel === "limited"
+        ? "limitées"
+        : evidenceLevel
+      : evidenceLevel;
     return (
       <SafetyAlert
         severity="info"
         title={t("safety.pregnancySafetyTitle")}
         className={className}
       >
-        {t("safety.pregnancySafeMsg", { level: evidenceLevel })}
+        {t("safety.pregnancySafeMsg", { level: localizedLevel })}
       </SafetyAlert>
     );
   }
@@ -229,7 +235,7 @@ export function PregnancyAlert({
     return (
       <SafetyAlert
         severity="critical"
-        title={`⚠️ ${t("safety.notSafeTitle")}`}
+        title={t("safety.notSafeTitle")}
         className={className}
       >
         <div className="space-y-2">

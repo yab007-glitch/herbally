@@ -107,6 +107,15 @@ export function SymptomHerbsList({
                 : `${evidencePrefix} ${lvl}`}
             </Button>
           ))}
+          {levelFilter !== "all" && (
+            <button
+              type="button"
+              onClick={() => setLevelFilter("all")}
+              className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {fr ? "Réinitialiser" : "Reset"}
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">

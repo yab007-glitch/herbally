@@ -9,6 +9,7 @@ import {
   type HerbReviewFilter,
 } from "@/lib/search/herb-list-url";
 import { SmartSearch } from "@/components/herbs/smart-search";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DailyHerbBanner } from "@/components/herbs/daily-herb-banner";
 import { ChipLegend } from "@/components/herbs/chip-legend";
@@ -269,6 +270,13 @@ export default async function HerbsPage({
           }}
         />
 
+        <Breadcrumbs
+          items={[
+            { name: t("common.breadcrumbHome"), href: "/" },
+            { name: t("herbs.title") },
+          ]}
+        />
+
         {/* Header */}
         <header className="mb-7 space-y-2">
           <p className="eyebrow">
@@ -336,7 +344,7 @@ export default async function HerbsPage({
                   className={
                     !category
                       ? "min-h-10 cursor-pointer px-3.5"
-                      : "min-h-10 cursor-pointer bg-card px-3.5 hover:border-primary/50"
+                      : "glass-pill min-h-10 cursor-pointer px-3.5 hover:border-primary/50"
                   }
                 >
                   {t("herbs.all")}
@@ -361,7 +369,7 @@ export default async function HerbsPage({
                     className={
                       category === cat.slug
                         ? "min-h-10 cursor-pointer px-3.5"
-                        : "min-h-10 cursor-pointer bg-card px-3.5 hover:border-primary/50"
+                        : "glass-pill min-h-10 cursor-pointer px-3.5 hover:border-primary/50"
                     }
                   >
                     {cat.name}
@@ -426,7 +434,7 @@ export default async function HerbsPage({
                           className={
                             category === cat.slug
                               ? "min-h-10 cursor-pointer px-3.5"
-                              : "min-h-10 cursor-pointer bg-card px-3.5 hover:border-primary/50"
+                              : "glass-pill min-h-10 cursor-pointer px-3.5 hover:border-primary/50"
                           }
                         >
                           {cat.name}
@@ -459,7 +467,7 @@ export default async function HerbsPage({
                 className={
                   sort === "name"
                     ? "min-h-10 cursor-pointer px-3"
-                    : "min-h-10 cursor-pointer bg-card px-3 hover:border-primary/50"
+                    : "glass-pill min-h-10 cursor-pointer px-3 hover:border-primary/50"
                 }
               >
                 {t("herbs.sortName")}
@@ -482,7 +490,7 @@ export default async function HerbsPage({
                 className={
                   sort === "evidence"
                     ? "min-h-10 cursor-pointer px-3"
-                    : "min-h-10 cursor-pointer bg-card px-3 hover:border-primary/50"
+                    : "glass-pill min-h-10 cursor-pointer px-3 hover:border-primary/50"
                 }
               >
                 {t("herbs.sortEvidence")}
@@ -512,7 +520,7 @@ export default async function HerbsPage({
                 className={
                   evidence === "clinical"
                     ? "min-h-10 cursor-pointer px-3"
-                    : "min-h-10 cursor-pointer bg-card px-3 hover:border-primary/50"
+                    : "glass-pill min-h-10 cursor-pointer px-3 hover:border-primary/50"
                 }
               >
                 {locale === "fr"
@@ -568,7 +576,7 @@ export default async function HerbsPage({
                   className={
                     review === item.key
                       ? "min-h-10 cursor-pointer px-3"
-                      : "min-h-10 cursor-pointer bg-card px-3 hover:border-primary/50"
+                      : "glass-pill min-h-10 cursor-pointer px-3 hover:border-primary/50"
                   }
                 >
                   {locale === "fr" ? item.fr : item.en}
@@ -581,7 +589,7 @@ export default async function HerbsPage({
         {/* Results info — the total is the count for the current
           search+category+sort combination, not the whole database. */}
         {(query || category || evidence || review || sort === "evidence") && (
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+          <div className="glass-card mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
             {herbs.length > 0 && (
               <p className="text-sm text-muted-foreground">
                 {query
@@ -596,7 +604,7 @@ export default async function HerbsPage({
             )}
             <Link
               href="/herbs"
-              className="inline-flex min-h-11 items-center text-sm text-primary hover:underline"
+              className="glass-pill inline-flex min-h-10 items-center rounded-full px-3.5 text-xs font-medium text-primary hover:underline"
             >
               {t("herbs.clearAll")}
             </Link>
@@ -629,10 +637,18 @@ export default async function HerbsPage({
         >
           {herbs.length > 0 ? (
             <>
-              <p className="mb-3 text-xs text-muted-foreground">
-                {locale === "fr"
-                  ? `Affichage ${(page - 1) * 20 + 1}–${(page - 1) * 20 + herbs.length} sur ${total} plantes`
-                  : `Showing ${(page - 1) * 20 + 1}–${(page - 1) * 20 + herbs.length} of ${total} medicinal herbs`}
+              <p className="mb-3 text-xs text-muted-foreground tabular-nums">
+                {(() => {
+                  const numFmt = new Intl.NumberFormat(
+                    locale === "fr" ? "fr-CA" : "en-US"
+                  );
+                  const start = numFmt.format((page - 1) * 20 + 1);
+                  const end = numFmt.format((page - 1) * 20 + herbs.length);
+                  const totalFmt = numFmt.format(total);
+                  return locale === "fr"
+                    ? `Affichage ${start}–${end} sur ${totalFmt} plantes`
+                    : `Showing ${start}–${end} of ${totalFmt} medicinal herbs`;
+                })()}
               </p>
               <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {herbs.map((herb) => {

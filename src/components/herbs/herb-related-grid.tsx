@@ -42,7 +42,10 @@ export function HerbRelatedSection({
 }) {
   return (
     <>
-      <section aria-labelledby="internal-links-heading" className="pt-4">
+      <section
+        aria-labelledby="internal-links-heading"
+        className="pt-4 no-print"
+      >
         <h2 id="internal-links-heading" className="sr-only">
           {locale === "fr"
             ? "Autres plantes et interactions"
@@ -59,7 +62,10 @@ export function HerbRelatedSection({
       </section>
 
       {relatedGuides.length > 0 && (
-        <section aria-labelledby="related-guides-heading" className="pt-4">
+        <section
+          aria-labelledby="related-guides-heading"
+          className="pt-4 no-print"
+        >
           <h2
             id="related-guides-heading"
             className="mb-3 text-xl font-semibold text-foreground"
@@ -96,7 +102,10 @@ export function HerbRelatedSection({
       )}
 
       {popularComparisons.length > 0 && (
-        <section aria-labelledby="compare-pairs-heading" className="pt-4">
+        <section
+          aria-labelledby="compare-pairs-heading"
+          className="pt-4 no-print"
+        >
           <h2
             id="compare-pairs-heading"
             className="mb-3 text-xl font-semibold text-foreground"
@@ -122,7 +131,10 @@ export function HerbRelatedSection({
       )}
 
       {relatedHerbs.length > 0 && (
-        <section aria-labelledby="related-herbs-heading" className="pt-4">
+        <section
+          aria-labelledby="related-herbs-heading"
+          className="pt-4 no-print"
+        >
           <h2
             id="related-herbs-heading"
             className="mb-4 text-xl font-semibold text-foreground"

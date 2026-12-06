@@ -15,6 +15,7 @@ import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider
 import { siteUrl } from "@/lib/seo/site-url";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { WebApplicationSchema } from "@/components/seo/web-app-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { InteractionExplainer } from "@/components/herbs/interaction-explainer";
 import { EmbedSnippet } from "@/components/embed/embed-snippet";
@@ -63,6 +64,26 @@ export default async function HerbDrugInteractionsPage() {
           title={t("heading")}
           description={t("intro")}
           url={url}
+        />
+        <WebApplicationSchema
+          name={t("heading")}
+          description={t("intro")}
+          url={url}
+          featureList={
+            fr
+              ? [
+                  "Vérification par paire plante-médicament",
+                  "Analyse multi-plantes et classes thérapeutiques",
+                  "Détection de 7 voies pharmacologiques cumulatives",
+                  "Résumé clinique imprimable et export JSON Open Data",
+                ]
+              : [
+                  "Single herb-drug interaction lookup",
+                  "Multi-herb & multi-medication stack analysis",
+                  "7 cumulative pharmacology pathway detectors",
+                  "Printable consultation brief & CC BY 4.0 open dataset",
+                ]
+          }
         />
         <script
           type="application/ld+json"
@@ -160,9 +181,13 @@ export default async function HerbDrugInteractionsPage() {
         <header className="mt-5 space-y-3">
           <p className="eyebrow inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
             <AlertTriangle className="size-4" aria-hidden="true" />
-            <span>{t("heading")}</span>
+            <span>
+              {fr
+                ? "Pharmacovigilance & interactions"
+                : "Herb–Drug Clinical Checker"}
+            </span>
           </p>
-          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("heading")}
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -253,7 +278,7 @@ export default async function HerbDrugInteractionsPage() {
           This used to be a card explaining that the checker lives on the
           homepage, with a button that sent the visitor there — on the one page
           whose subject is checking a combination. */}
-        <section id="single-checker" className="mt-10 scroll-mt-24">
+        <section id="single-checker" className="mt-10 scroll-mt-24 no-print">
           <h2 className="mb-3 font-serif text-xl font-medium text-foreground">
             {t("checkerCtaTitle")}
           </h2>
@@ -265,7 +290,7 @@ export default async function HerbDrugInteractionsPage() {
         </div>
 
         {/* Companion clinical safety tools in a balanced 3-column strip */}
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 no-print">
           <section className="herbarium-card flex flex-col justify-between p-5">
             <div>
               <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -347,11 +372,11 @@ export default async function HerbDrugInteractionsPage() {
           </section>
         </div>
 
-        <div className="mt-10">
+        <div className="mt-10 no-print">
           <InteractionExplainer />
         </div>
 
-        <section className="mt-10 space-y-3">
+        <section className="mt-10 space-y-3 no-print">
           <h2 className="font-serif text-xl font-medium text-foreground">
             {t("commonHeading")}
           </h2>
@@ -360,7 +385,7 @@ export default async function HerbDrugInteractionsPage() {
               <Link
                 key={h.slug}
                 href={`/herbs/${h.slug}`}
-                className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent hover:text-primary"
+                className="glass-pill inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-foreground hover:text-primary"
               >
                 {t(h.nameKey)}
               </Link>
@@ -368,7 +393,7 @@ export default async function HerbDrugInteractionsPage() {
           </div>
         </section>
 
-        <section className="herbarium-card mt-10 p-6">
+        <section className="herbarium-card mt-10 p-6 no-print">
           <h2 className="font-serif text-xl font-medium text-foreground">
             {t("ctaTitle")}
           </h2>
@@ -389,7 +414,7 @@ export default async function HerbDrugInteractionsPage() {
         {/* Segregated audience section for clinicians & developers */}
         <section
           aria-labelledby="for-clinicians-developers-heading"
-          className="mt-10 space-y-3 rounded-2xl border border-border/80 bg-muted/20 p-5 sm:p-6"
+          className="herbarium-card mt-10 space-y-3 p-5 sm:p-6 no-print"
         >
           <h2
             id="for-clinicians-developers-heading"
@@ -405,10 +430,7 @@ export default async function HerbDrugInteractionsPage() {
               : "Technical pathway taxonomy, OpenAPI feeds, embed code, and clinician stewardship — kept separate from patient guidance."}
           </p>
 
-          <details
-            id="stack-capabilities"
-            className="rounded-xl border border-border bg-card px-4 py-3"
-          >
+          <details id="stack-capabilities" className="herbarium-card px-4 py-3">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
               {fr
                 ? "Pour cliniciens & développeurs : 7 classes pharmacologiques, Consultation Brief & Open Data"
@@ -514,7 +536,7 @@ export default async function HerbDrugInteractionsPage() {
 
           <details
             id="clinician-developer-embed"
-            className="rounded-xl border border-border bg-card px-4 py-3"
+            className="herbarium-card px-4 py-3"
           >
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
               {fr
@@ -537,7 +559,7 @@ export default async function HerbDrugInteractionsPage() {
 
           <details
             id="clinician-stewardship"
-            className="rounded-xl border border-border bg-card px-4 py-3"
+            className="herbarium-card px-4 py-3"
           >
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
               {fr

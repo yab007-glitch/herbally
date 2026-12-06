@@ -1,5 +1,9 @@
 "use client";
 
+import { PrintPageButton } from "@/components/shared/print-page-button";
+import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
+import { X as ClearIcon } from "lucide-react";
+
 import {
   useEffect,
   useMemo,
@@ -423,7 +427,7 @@ export function NpnCheckerClient() {
           e.preventDefault();
           void lookupNpn(npnInput);
         }}
-        className="glass-panel-hero rounded-2xl p-5 sm:p-6"
+        className="glass-panel-hero no-print rounded-2xl p-5 sm:p-6"
       >
         <label
           htmlFor="npn-number-input"
@@ -432,23 +436,44 @@ export function NpnCheckerClient() {
           {t("inputLabel")}
         </label>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-          <Input
-            id="npn-number-input"
-            value={npnInput}
-            onChange={(e) => {
-              setNpnInput(e.target.value);
-              npnGenRef.current += 1;
-              npnAbortRef.current?.abort();
-              npnAbortRef.current = null;
-              setLoading(false);
-              setError(null);
-              setData(null);
-              invalidateMedCheck();
-            }}
-            placeholder={t("inputPlaceholder")}
-            inputMode="numeric"
-            className="h-11 sm:flex-1"
-          />
+          <div className="relative flex-1">
+            <Input
+              id="npn-number-input"
+              value={npnInput}
+              onChange={(e) => {
+                setNpnInput(e.target.value);
+                npnGenRef.current += 1;
+                npnAbortRef.current?.abort();
+                npnAbortRef.current = null;
+                setLoading(false);
+                setError(null);
+                setData(null);
+                invalidateMedCheck();
+              }}
+              placeholder={t("inputPlaceholder")}
+              inputMode="numeric"
+              className="h-11 pr-10"
+            />
+            {npnInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNpnInput("");
+                  npnGenRef.current += 1;
+                  npnAbortRef.current?.abort();
+                  npnAbortRef.current = null;
+                  setLoading(false);
+                  setError(null);
+                  setData(null);
+                  invalidateMedCheck();
+                }}
+                aria-label={fr ? "Effacer le numéro NPN" : "Clear NPN input"}
+                className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <ClearIcon className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
           <Button type="submit" disabled={loading} className="min-h-11">
             <FileSearch className="mr-1.5 size-4" />
             {loading ? t("searchingButton") : t("searchButton")}
@@ -717,7 +742,7 @@ export function NpnCheckerClient() {
           {matchedHerbsCount > 0 && (
             <form
               onSubmit={checkBottleAgainstMed}
-              className="rounded-xl border border-primary/30 bg-primary/5 p-4"
+              className="no-print rounded-xl border border-primary/30 bg-primary/5 p-4"
             >
               <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
                 <Pill className="size-4 text-primary" />
@@ -756,16 +781,33 @@ export function NpnCheckerClient() {
                 </div>
               )}
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                <Input
-                  aria-label={t("medCheckPlaceholder")}
-                  value={medInput}
-                  onChange={(e) => {
-                    setMedInput(e.target.value);
-                    invalidateMedCheck();
-                  }}
-                  placeholder={t("medCheckPlaceholder")}
-                  className="h-11 bg-background sm:flex-1"
-                />
+                <div className="relative flex-1">
+                  <Input
+                    aria-label={t("medCheckPlaceholder")}
+                    value={medInput}
+                    onChange={(e) => {
+                      setMedInput(e.target.value);
+                      invalidateMedCheck();
+                    }}
+                    placeholder={t("medCheckPlaceholder")}
+                    className="h-11 bg-background pr-10"
+                  />
+                  {medInput && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMedInput("");
+                        invalidateMedCheck();
+                      }}
+                      aria-label={
+                        fr ? "Effacer le médicament" : "Clear medication input"
+                      }
+                      className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <ClearIcon className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
                 <Button
                   type="submit"
                   disabled={checkingMed}
@@ -1024,6 +1066,12 @@ export function NpnCheckerClient() {
               )}
             </div>
           )}
+          <div className="no-print flex justify-end border-t border-border/60 pt-4">
+            <PrintPageButton locale={fr ? "fr" : "en"} />
+          </div>
+          <div className="print-only">
+            <PrintSafetyFooter locale={fr ? "fr" : "en"} />
+          </div>
         </div>
       )}
     </div>

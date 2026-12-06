@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useLocale, useTranslations } from "next-intl";
 import type { Interaction } from "@/lib/types/interactions";
 import { drugSlug, pairPath } from "@/lib/interactions/pair-url";
@@ -13,6 +14,7 @@ import {
   getInteractionStatusBadge,
   summarizeInteractionPublicationStatus,
 } from "@/lib/interactions/evidence";
+import { cn } from "@/lib/utils";
 
 export type { Interaction };
 
@@ -106,6 +108,28 @@ export function InteractionsTable({
   const t = useTranslations();
   const locale = useLocale() === "fr" ? "fr" : "en";
   const [expanded, setExpanded] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  const [query, setQuery] = useState("");
+  const [severityFilter, setSeverityFilter] = useState<string>("all");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("print")
+        : null;
+    const onBeforePrint = () => setPrinting(true);
+    const onAfterPrint = () => setPrinting(false);
+    const onMediaChange = (e: MediaQueryListEvent) => setPrinting(e.matches);
+    window.addEventListener("beforeprint", onBeforePrint);
+    window.addEventListener("afterprint", onAfterPrint);
+    mql?.addEventListener?.("change", onMediaChange);
+    return () => {
+      window.removeEventListener("beforeprint", onBeforePrint);
+      window.removeEventListener("afterprint", onAfterPrint);
+      mql?.removeEventListener?.("change", onMediaChange);
+    };
+  }, []);
 
   const activeInteractions = interactions.filter(
     (i) => i.publication_status !== "retracted_hold"
@@ -135,10 +159,24 @@ export function InteractionsTable({
   // Never hide Contraindicated or Severe interactions behind the 5-row collapse.
   const criticalCount = severityCounts.contraindicated + severityCounts.severe;
   const initialVisible = Math.max(INITIAL_COUNT, criticalCount);
-  const displayInteractions = expanded
-    ? sortedInteractions
-    : sortedInteractions.slice(0, initialVisible);
-  const hasMore = sortedInteractions.length > initialVisible;
+  const normalizedQuery = query.trim().toLowerCase();
+  const isFiltered = severityFilter !== "all" || normalizedQuery.length > 0;
+  const filteredInteractions = sortedInteractions.filter((i) => {
+    if (severityFilter !== "all" && i.severity !== severityFilter) {
+      return false;
+    }
+    if (!normalizedQuery) return true;
+    const drug = (i.display_drug_name || i.drug_name).toLowerCase();
+    return (
+      drug.includes(normalizedQuery) ||
+      (i.description ?? "").toLowerCase().includes(normalizedQuery)
+    );
+  });
+  const visibleInteractions =
+    !isFiltered && !expanded && !printing
+      ? filteredInteractions.slice(0, initialVisible)
+      : filteredInteractions;
+  const hasMore = !isFiltered && sortedInteractions.length > initialVisible;
 
   return (
     <section>
@@ -217,6 +255,92 @@ export function InteractionsTable({
         )}
       </div>
 
+      {activeInteractions.length >= 4 && (
+        <div className="no-print mb-4 space-y-2.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={
+                  locale === "fr"
+                    ? "Filtrer par médicament ou effet..."
+                    : "Filter by medication or effect..."
+                }
+                aria-label={
+                  locale === "fr"
+                    ? "Filtrer les interactions médicamenteuses"
+                    : "Filter drug interactions"
+                }
+                className="h-11 rounded-full pl-10 pr-10"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label={
+                    locale === "fr" ? "Effacer le filtre" : "Clear filter"
+                  }
+                  className="absolute right-1.5 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <span
+              aria-live="polite"
+              className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums"
+            >
+              {locale === "fr"
+                ? `${filteredInteractions.length} sur ${sortedInteractions.length} fiches`
+                : `Showing ${filteredInteractions.length} of ${sortedInteractions.length} pairs`}
+            </span>
+          </div>
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="radiogroup"
+            aria-label={
+              locale === "fr" ? "Filtrer par gravité" : "Filter by severity"
+            }
+          >
+            {(
+              ["all", "contraindicated", "severe", "moderate", "mild"] as const
+            ).map((sev) => {
+              const count =
+                sev === "all" ? sortedInteractions.length : severityCounts[sev];
+              if (sev !== "all" && count === 0) return null;
+              const active = severityFilter === sev;
+              return (
+                <button
+                  key={sev}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setSeverityFilter(sev)}
+                  className={cn(
+                    "inline-flex min-h-9 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "glass-pill text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {sev === "all"
+                    ? locale === "fr"
+                      ? `Toutes (${count})`
+                      : `All (${count})`
+                    : `${t(`interactions.severity.${sev}`)} (${count})`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div
         tabIndex={0}
         role="region"
@@ -230,115 +354,154 @@ export function InteractionsTable({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border/75 bg-secondary/50">
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <th
+                scope="col"
+                className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              >
                 {t("interactions.headers.drug")}
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <th
+                scope="col"
+                className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              >
                 {t("interactions.headers.severity")}
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <th
+                scope="col"
+                className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              >
                 {t("interactions.headers.description")}
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
-            {displayInteractions
-              .filter((i) => i.publication_status !== "retracted_hold")
-              .map((interaction) => {
-                const statusBadge = getInteractionStatusBadge(
-                  interaction.publication_status,
-                  locale === "fr" ? "fr" : "en"
-                );
-                return (
-                  <tr
-                    key={interaction.id}
-                    className="transition-colors hover:bg-accent/35"
+            {filteredInteractions.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={3}
+                  className="px-4 py-8 text-center text-sm text-muted-foreground"
+                >
+                  <p>
+                    {locale === "fr"
+                      ? "Aucune interaction ne correspond à ce filtre."
+                      : "No documented interactions match this filter."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setSeverityFilter("all");
+                    }}
+                    className="no-print glass-pill mt-3 inline-flex min-h-10 items-center rounded-full px-4 text-xs font-medium text-primary hover:underline"
                   >
-                    <td className="px-4 py-3 font-medium text-foreground">
-                      {herbSlug ? (
-                        <div className="space-y-1">
-                          <Link
-                            href={pairPath(herbSlug, interaction.drug_name)}
-                            className="hover:text-primary hover:underline transition-colors"
-                          >
-                            {interaction.display_drug_name ||
-                              interaction.drug_name}
-                          </Link>
-                          <div>
+                    {locale === "fr"
+                      ? "Réinitialiser les filtres"
+                      : "Reset filters"}
+                  </button>
+                </td>
+              </tr>
+            ) : (
+              visibleInteractions
+                .filter((i) => i.publication_status !== "retracted_hold")
+                .map((interaction) => {
+                  const statusBadge = getInteractionStatusBadge(
+                    interaction.publication_status,
+                    locale === "fr" ? "fr" : "en"
+                  );
+                  return (
+                    <tr
+                      key={interaction.id}
+                      className="transition-colors hover:bg-accent/35"
+                    >
+                      <td className="px-4 py-3 font-medium text-foreground">
+                        {herbSlug ? (
+                          <div className="space-y-1">
                             <Link
-                              href={`/medications/${drugSlug(interaction.drug_name)}`}
-                              className="text-xs font-normal text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+                              href={pairPath(herbSlug, interaction.drug_name)}
+                              className="hover:text-primary hover:underline transition-colors"
                             >
-                              {t("interactions.allHerbsForDrug")}
+                              {interaction.display_drug_name ||
+                                interaction.drug_name}
                             </Link>
+                            <div>
+                              <Link
+                                href={`/medications/${drugSlug(interaction.drug_name)}`}
+                                className="text-xs font-normal text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+                              >
+                                {t("interactions.allHerbsForDrug")}
+                              </Link>
+                            </div>
                           </div>
-                        </div>
-                      ) : (
-                        interaction.display_drug_name || interaction.drug_name
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-col items-start gap-1">
-                        {interaction.publication_status === "published" ? (
-                          <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${severityColors[interaction.severity] || ""}`}
-                          >
-                            {t(`interactions.severity.${interaction.severity}`)}
-                          </span>
                         ) : (
-                          <span className="inline-flex rounded-full border border-amber-400/70 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-                            {locale === "fr"
-                              ? `Signal ${t(`interactions.severity.${interaction.severity}`)} potentiel (non révisé)`
-                              : `Potential ${t(`interactions.severity.${interaction.severity}`)} (Unreviewed)`}
-                          </span>
+                          interaction.display_drug_name || interaction.drug_name
                         )}
-                        <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${statusBadge.toneClass}`}
-                        >
-                          {statusBadge.label}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {interaction.description}
-                      {interaction.source_url && (
-                        <a
-                          href={interaction.source_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-1 block text-xs text-primary hover:underline"
-                        >
-                          {getInteractionSourceLabel(
-                            interaction.source_url,
-                            locale
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col items-start gap-1">
+                          {interaction.publication_status === "published" ? (
+                            <span
+                              className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${severityColors[interaction.severity] || ""}`}
+                            >
+                              {t(
+                                `interactions.severity.${interaction.severity}`
+                              )}
+                            </span>
+                          ) : (
+                            <span className="inline-flex rounded-full border border-amber-400/70 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+                              {locale === "fr"
+                                ? `Signal ${t(`interactions.severity.${interaction.severity}`)} potentiel (non révisé)`
+                                : `Potential ${t(`interactions.severity.${interaction.severity}`)} (Unreviewed)`}
+                            </span>
                           )}
-                        </a>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
+                          <span
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${statusBadge.toneClass}`}
+                          >
+                            {statusBadge.label}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {interaction.description}
+                        {interaction.source_url && (
+                          <a
+                            href={interaction.source_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-1 block text-xs text-primary hover:underline"
+                          >
+                            {getInteractionSourceLabel(
+                              interaction.source_url,
+                              locale
+                            )}
+                          </a>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+            )}
           </tbody>
         </table>
       </div>
 
       {hasMore && (
-        <div className="mt-3 flex justify-center">
+        <div className="no-print mt-3 flex justify-center">
           <Button
             variant="ghost"
             size="sm"
             type="button"
+            aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
             className="text-muted-foreground"
           >
             {expanded ? (
               <>
-                <ChevronUp className="size-4" />
+                <ChevronUp className="size-4" aria-hidden="true" />
                 {t("interactions.showLess")}
               </>
             ) : (
               <>
-                <ChevronDown className="size-4" />
+                <ChevronDown className="size-4" aria-hidden="true" />
                 {t("interactions.showMore", {
                   count: sortedInteractions.length - initialVisible,
                 })}

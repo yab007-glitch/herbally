@@ -1,7 +1,15 @@
 "use client";
 
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { MessageCircle, Calculator, Heart, Scale } from "lucide-react";
+import {
+  MessageCircle,
+  Calculator,
+  CalendarClock,
+  Heart,
+  Layers,
+  Scale,
+} from "lucide-react";
+import { PrintPageButton } from "@/components/shared/print-page-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { HerbImage } from "@/components/herbs/HerbImage";
@@ -154,7 +162,7 @@ export function HerbHeroV2({
                 type="button"
                 onClick={handleSave}
                 className={cn(
-                  "absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card md:backdrop-blur-md transition-transform hover:scale-105",
+                  "no-print absolute -right-2 -top-2 flex size-10 items-center justify-center rounded-full shadow-md ring-2 ring-card md:backdrop-blur-md transition-transform hover:scale-105",
                   saved
                     ? "bg-rose-600 text-white"
                     : "bg-[var(--glass-bg-strong)] text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
@@ -284,7 +292,7 @@ export function HerbHeroV2({
           />
         )}
 
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+        <div className="no-print flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
           {!dangerous && (
             <Link
               href={`/herbalist?herb=${herb.slug}`}
@@ -306,6 +314,7 @@ export function HerbHeroV2({
           {allowCalculator && (
             <Link
               href={`/calculator?herb=${herb.slug}`}
+              rel="nofollow"
               className={cn(
                 buttonVariants({ size: "sm", variant: "outline" }),
                 "min-h-10 rounded-full px-4"
@@ -328,6 +337,31 @@ export function HerbHeroV2({
               {fr ? "Comparer" : "Compare"}
             </Link>
           )}
+          {!dangerous && (
+            <Link
+              href="/herb-drug-interactions#stack-checker"
+              className={cn(
+                buttonVariants({ size: "sm", variant: "outline" }),
+                "min-h-10 rounded-full px-4"
+              )}
+            >
+              <Layers className="mr-1 size-3.5" aria-hidden="true" />
+              {fr ? "Bilan multiple" : "Stack Checker"}
+            </Link>
+          )}
+          {!dangerous && (
+            <Link
+              href="/surgery-planner"
+              className={cn(
+                buttonVariants({ size: "sm", variant: "outline" }),
+                "min-h-10 rounded-full px-4"
+              )}
+            >
+              <CalendarClock className="mr-1 size-3.5" aria-hidden="true" />
+              {fr ? "Liste préopératoire" : "Surgery Checklist"}
+            </Link>
+          )}
+          <PrintPageButton locale={fr ? "fr" : "en"} />
           {!dangerous && (
             <SuggestHerbEditTrigger herbSlug={herb.slug} herbName={herb.name} />
           )}

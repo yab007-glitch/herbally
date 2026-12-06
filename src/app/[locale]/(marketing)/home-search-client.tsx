@@ -19,9 +19,11 @@ import {
   AlertTriangle,
   Check,
   Copy,
+  Layers,
   MessageCircle,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 
 type Labels = {
@@ -131,6 +133,10 @@ function formatEvidenceLevel(level: string | null, fr: boolean): string {
   const normalized = level.trim().toLowerCase();
   const known: Record<string, { en: string; fr: string }> = {
     "strong-evidence": { en: "Strong evidence", fr: "Preuves solides" },
+    "well-documented": {
+      en: "Well-documented evidence",
+      fr: "Preuves bien documentées",
+    },
     "moderate-evidence": { en: "Moderate evidence", fr: "Preuves modérées" },
     "limited-evidence": { en: "Limited evidence", fr: "Preuves limitées" },
     "theoretical-evidence": {
@@ -151,22 +157,30 @@ function formatEvidenceLevel(level: string | null, fr: boolean): string {
 const SUGGESTIONS = [
   {
     herb: "St. John's Wort",
+    herbFr: "Millepertuis",
     med: "SSRI antidepressants",
+    medFr: "antidépresseurs ISRS",
     query: "Is St. John's Wort safe to take with SSRIs?",
   },
   {
     herb: "Turmeric",
+    herbFr: "Curcuma",
     med: "blood thinners like warfarin",
+    medFr: "anticoagulants (warfarine)",
     query: "Can I take turmeric with blood thinners?",
   },
   {
     herb: "Ginkgo biloba",
+    herbFr: "Ginkgo biloba",
     med: "aspirin",
+    medFr: "aspirine",
     query: "Is ginkgo safe with aspirin?",
   },
   {
     herb: "Echinacea",
+    herbFr: "Échinacée",
     med: "immunosuppressants",
+    medFr: "immunosuppresseurs",
     query: "Can I take echinacea with immunosuppressants?",
   },
 ];
@@ -390,8 +404,12 @@ export function HomeSearchClient({
 
     if (!herbName || !medName) {
       const query = herbName
-        ? `Tell me about ${herbName}`
-        : `Tell me about ${medName}`;
+        ? fr
+          ? `Parle-moi de ${herbName}`
+          : `Tell me about ${herbName}`
+        : fr
+          ? `Parle-moi de ${medName}`
+          : `Tell me about ${medName}`;
       router.push(`/herbalist?q=${encodeURIComponent(query)}`);
       return;
     }
@@ -602,48 +620,71 @@ export function HomeSearchClient({
             <label htmlFor="home-herb" className="eyebrow mb-1.5 block">
               {labels.herbLabel}
             </label>
-            <input
-              id="home-herb"
-              ref={herbRef}
-              type="text"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded={isHerbListboxOpen}
-              aria-controls="home-herb-listbox"
-              aria-activedescendant={activeHerbOptionId}
-              value={herbInput}
-              onChange={(e) => {
-                justSelected.current = null;
-                herbSuggestionsDismissedRef.current = false;
-                latestHerbInputRef.current = e.target.value;
-                setHerbInput(e.target.value);
-                invalidateCheck();
-              }}
-              onKeyDown={handleKeyDown}
-              onFocus={() => {
-                herbSuggestionsDismissedRef.current = false;
-                const clean = herbInput.trim();
-                if (clean.length < 2 || justSelected.current === clean) return;
-                if (herbResults.length > 0) {
-                  setShowHerbResults(true);
-                } else {
-                  if (searchTimeout.current)
-                    clearTimeout(searchTimeout.current);
-                  searchTimeout.current = setTimeout(
-                    () => searchHerbs(clean),
-                    200
-                  );
-                }
-              }}
-              onBlur={(e) => {
-                const related = e.relatedTarget as Node | null;
-                if (related && resultsRef.current?.contains(related)) return;
-                closeHerbSuggestions();
-              }}
-              placeholder={labels.herbPlaceholder}
-              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              autoComplete="off"
-            />
+            <div className="relative">
+              <input
+                id="home-herb"
+                ref={herbRef}
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={isHerbListboxOpen}
+                aria-controls="home-herb-listbox"
+                aria-activedescendant={activeHerbOptionId}
+                value={herbInput}
+                onChange={(e) => {
+                  justSelected.current = null;
+                  herbSuggestionsDismissedRef.current = false;
+                  latestHerbInputRef.current = e.target.value;
+                  setHerbInput(e.target.value);
+                  invalidateCheck();
+                }}
+                onKeyDown={handleKeyDown}
+                onFocus={() => {
+                  herbSuggestionsDismissedRef.current = false;
+                  const clean = herbInput.trim();
+                  if (clean.length < 2 || justSelected.current === clean)
+                    return;
+                  if (herbResults.length > 0) {
+                    setShowHerbResults(true);
+                  } else {
+                    if (searchTimeout.current)
+                      clearTimeout(searchTimeout.current);
+                    searchTimeout.current = setTimeout(
+                      () => searchHerbs(clean),
+                      200
+                    );
+                  }
+                }}
+                onBlur={(e) => {
+                  const related = e.relatedTarget as Node | null;
+                  if (related && resultsRef.current?.contains(related)) return;
+                  closeHerbSuggestions();
+                }}
+                placeholder={labels.herbPlaceholder}
+                className={cn(
+                  "h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  herbInput && "pr-11"
+                )}
+                autoComplete="off"
+              />
+              {herbInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    justSelected.current = null;
+                    latestHerbInputRef.current = "";
+                    setHerbInput("");
+                    closeHerbSuggestions();
+                    invalidateCheck();
+                    herbRef.current?.focus();
+                  }}
+                  aria-label={fr ? "Effacer la plante" : "Clear herb input"}
+                  className="absolute right-1 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
             {isHerbListboxOpen && (
               <ul
                 id="home-herb-listbox"
@@ -695,19 +736,40 @@ export function HomeSearchClient({
             <label htmlFor="home-med" className="eyebrow mb-1.5 block">
               {labels.medLabel}
             </label>
-            <input
-              id="home-med"
-              ref={medRef}
-              type="text"
-              value={medInput}
-              onChange={(e) => {
-                setMedInput(e.target.value);
-                invalidateCheck();
-              }}
-              onFocus={() => closeHerbSuggestions()}
-              placeholder={labels.medPlaceholder}
-              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            />
+            <div className="relative">
+              <input
+                id="home-med"
+                ref={medRef}
+                type="text"
+                value={medInput}
+                onChange={(e) => {
+                  setMedInput(e.target.value);
+                  invalidateCheck();
+                }}
+                onFocus={() => closeHerbSuggestions()}
+                placeholder={labels.medPlaceholder}
+                className={cn(
+                  "h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  medInput && "pr-11"
+                )}
+              />
+              {medInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMedInput("");
+                    invalidateCheck();
+                    medRef.current?.focus();
+                  }}
+                  aria-label={
+                    fr ? "Effacer le médicament" : "Clear medication input"
+                  }
+                  className="absolute right-1 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
 
           <Button
@@ -1246,8 +1308,23 @@ export function HomeSearchClient({
                             className: "min-h-11",
                           })}
                         >
-                          <MessageCircle className="mr-1 size-4" />
+                          <MessageCircle
+                            className="mr-1 size-4"
+                            aria-hidden="true"
+                          />
                           {labels.checkerAskHerbalist}
+                        </Link>
+                        <Link
+                          href="/herb-drug-interactions#stack-checker"
+                          className={buttonVariants({
+                            variant: "outline",
+                            className: "min-h-11",
+                          })}
+                        >
+                          <Layers className="mr-1 size-4" aria-hidden="true" />
+                          {fr
+                            ? "Ouvrir le bilan multiple"
+                            : "Open in Full Stack Checker"}
                         </Link>
                       </div>
                     </>
@@ -1516,7 +1593,7 @@ export function HomeSearchClient({
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       {labels.checkerAiNote}
                     </p>
-                    <div className="mt-2.5">
+                    <div className="mt-2.5 flex flex-wrap gap-2">
                       <Link
                         href={`/herbalist?q=${encodeURIComponent(
                           labels.checkerAskPrompt
@@ -1528,8 +1605,23 @@ export function HomeSearchClient({
                           className: "min-h-11",
                         })}
                       >
-                        <MessageCircle className="mr-1.5 size-4" />
+                        <MessageCircle
+                          className="mr-1.5 size-4"
+                          aria-hidden="true"
+                        />
                         {labels.checkerAskHerbalist}
+                      </Link>
+                      <Link
+                        href="/herb-drug-interactions#stack-checker"
+                        className={buttonVariants({
+                          variant: "outline",
+                          className: "min-h-11",
+                        })}
+                      >
+                        <Layers className="mr-1.5 size-4" aria-hidden="true" />
+                        {fr
+                          ? "Ouvrir le bilan multiple"
+                          : "Open in Full Stack Checker"}
                       </Link>
                     </div>
                   </div>
@@ -1547,12 +1639,14 @@ export function HomeSearchClient({
                 type="button"
                 disabled={checking}
                 onClick={() => {
-                  justSelected.current = s.herb;
-                  latestHerbInputRef.current = s.herb;
+                  const pickedHerb = fr ? s.herbFr : s.herb;
+                  const pickedMed = fr ? s.medFr : s.med;
+                  justSelected.current = pickedHerb;
+                  latestHerbInputRef.current = pickedHerb;
                   closeHerbSuggestions();
-                  setHerbInput(s.herb);
-                  setMedInput(s.med);
-                  void handleCheck(s.herb, s.med);
+                  setHerbInput(pickedHerb);
+                  setMedInput(pickedMed);
+                  void handleCheck(pickedHerb, pickedMed);
                 }}
                 className="glass-pill min-h-11 rounded-full px-3.5 py-2 text-left text-xs font-medium text-foreground disabled:opacity-50"
               >

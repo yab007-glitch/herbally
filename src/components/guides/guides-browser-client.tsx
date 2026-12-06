@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, Clock, Search, X } from "lucide-react";
+import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ export interface GuideSummaryItem {
   intro: string;
   readMinutes: number;
   reviewerName: string | null;
+  isFeatured?: boolean;
 }
 
 export interface GuidesBrowserLabels {
@@ -188,7 +190,11 @@ export function GuidesBrowserClient({
               </button>
             )}
           </div>
-          <p className="shrink-0 text-xs font-medium text-muted-foreground">
+          <p
+            role="status"
+            aria-live="polite"
+            className="shrink-0 text-xs font-medium text-muted-foreground"
+          >
             {labels.showingCount
               .replace("{shown}", String(filtered.length))
               .replace("{total}", String(items.length))}
@@ -220,7 +226,15 @@ export function GuidesBrowserClient({
 
       {/* Results */}
       {filtered.length === 0 ? (
-        <div className="herbarium-card p-8 text-center">
+        <div
+          role="status"
+          aria-live="polite"
+          className="herbarium-card p-8 text-center"
+        >
+          <ApothecaryEmptyIllustration
+            variant="search"
+            className="mx-auto mb-2 size-24"
+          />
           <p className="text-sm text-muted-foreground">{labels.noResults}</p>
           <button
             type="button"
@@ -234,16 +248,23 @@ export function GuidesBrowserClient({
           </button>
         </div>
       ) : isFiltered ? (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {filtered.map((item) => (
-            <GuideSummaryCard key={item.slug} item={item} labels={labels} />
-          ))}
-        </ul>
+        <section aria-labelledby="filtered-guides-heading">
+          <h2 id="filtered-guides-heading" className="sr-only">
+            {labels.showingCount.includes("sur")
+              ? "Guides filtrés"
+              : "Filtered guides"}
+          </h2>
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {filtered.map((item) => (
+              <GuideSummaryCard key={item.slug} item={item} labels={labels} />
+            ))}
+          </ul>
+        </section>
       ) : (
         <div className="space-y-12">
           {sections.map((section) => {
             const sectionItems = filtered.filter(
-              (item) => item.category === section.id
+              (item) => item.category === section.id && !item.isFeatured
             );
             if (sectionItems.length === 0) return null;
             return (

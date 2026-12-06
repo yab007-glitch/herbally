@@ -148,7 +148,8 @@ export async function generateMetadata(): Promise<Metadata> {
 function serializeGuideItem(
   guide: Guide,
   category: GuideCategoryId,
-  locale: "en" | "fr"
+  locale: "en" | "fr",
+  isFeatured = false
 ): GuideSummaryItem {
   const copy = guide[locale];
   const reviewer = getReviewer(guide.reviewedBy);
@@ -160,6 +161,7 @@ function serializeGuideItem(
     intro: copy.intro,
     readMinutes: estimateReadMinutes(copy),
     reviewerName: reviewer?.name ?? null,
+    isFeatured,
   };
 }
 
@@ -172,16 +174,15 @@ export default async function GuidesIndexPage() {
   const featured =
     SAFETY_GUIDES.find((g) => g.slug === "how-to-check-an-interaction") ??
     SAFETY_GUIDES[0];
-  const remainingSafety = SAFETY_GUIDES.filter(
-    (g) => g.slug !== featured?.slug
-  );
   const featuredCopy = featured?.[locale];
   const featuredReviewer = featured ? getReviewer(featured.reviewedBy) : null;
   const allPublishedGuides = publishedGuides();
   const guidesUrl = `${base}${prefix}/guides`;
 
   const browserItems: GuideSummaryItem[] = [
-    ...remainingSafety.map((g) => serializeGuideItem(g, "safety", locale)),
+    ...SAFETY_GUIDES.map((g) =>
+      serializeGuideItem(g, "safety", locale, g.slug === featured?.slug)
+    ),
     ...CONDITION_GUIDES.map((g) => serializeGuideItem(g, "condition", locale)),
     ...HERB_SAFETY_GUIDES.map((g) => serializeGuideItem(g, "herb", locale)),
   ];

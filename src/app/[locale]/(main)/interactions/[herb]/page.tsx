@@ -44,6 +44,7 @@ import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { canShowDoseCalculator } from "@/lib/data/dangerous-herbs";
 
@@ -295,6 +296,26 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
             },
           ]}
         />
+        {sortedPairs.length > 0 && (
+          <JsonLd
+            id="herb-interactions-itemlist-schema"
+            data={{
+              "@context": "https://schema.org",
+              "@type": "ItemList",
+              name: title,
+              url: pageUrl,
+              numberOfItems: sortedPairs.length,
+              itemListElement: sortedPairs.slice(0, 50).map((pair, idx) => ({
+                "@type": "ListItem",
+                position: idx + 1,
+                name: `${herb.name} + ${
+                  (fr && pair.localizedDrugName) || pair.drugName
+                }`,
+                url: `${baseUrl}${addLocalePrefix(`/interactions/${herb.slug}/${pair.drugSlug}`, locale)}`,
+              })),
+            }}
+          />
+        )}
 
         <Breadcrumbs
           items={[
@@ -332,7 +353,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
                 : `No curated drug interaction pair is recorded yet for ${herb.name} in our table. Absence of a curated record does not prove safety — confirm with your pharmacist.`}
           </p>
           <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <StaticInfoIcon className="size-3.5 text-amber-600" />
+            <StaticInfoIcon className="size-3.5 text-amber-600 dark:text-amber-400" />
             <span>
               {
                 summarizeInteractionPublicationStatus(
@@ -421,6 +442,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
             <Link
               href={addLocalePrefix(`/calculator?herb=${herb.slug}`, locale)}
               prefetch={false}
+              rel="nofollow"
               className={buttonVariants({
                 variant: "ghost",
                 className:
