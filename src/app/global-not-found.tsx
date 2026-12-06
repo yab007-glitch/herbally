@@ -55,7 +55,10 @@ export default function GlobalNotFound() {
               404
             </p>
             <div className="space-y-2">
-              <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+              <h1
+                style={{ fontFamily: "Georgia, serif" }}
+                className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
+              >
                 Page not found
               </h1>
               <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">

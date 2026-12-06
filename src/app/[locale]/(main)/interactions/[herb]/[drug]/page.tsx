@@ -52,6 +52,7 @@ import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { ClinicianSignOffBanner } from "@/components/review/clinician-signoff-banner";
 import { CopyInteractionSummaryButton } from "@/components/interactions/copy-interaction-summary-button";
 import { InteractionPairRadarBridge } from "@/components/interactions/interaction-radar-bridge";
+import { InteractionPathwayDiagram } from "@/components/graphics/interaction-pathway-diagram";
 import { PrintPageButton } from "@/components/shared/print-page-button";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 
@@ -868,6 +869,16 @@ export default async function InteractionPairPage({ params }: Props) {
               </strong>
               {prepCtx.detail}
             </p>
+
+            <InteractionPathwayDiagram
+              herbName={pair.herbName}
+              herbScientificName={pair.herbScientificName}
+              drugName={displayDrug}
+              severity={pair.severity}
+              medScope={medScope}
+              isClinicianApproved={isClinicianApproved}
+              locale={fr ? "fr" : "en"}
+            />
           </>
         );
       })()}

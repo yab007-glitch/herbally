@@ -47,6 +47,7 @@ import {
   SaveCalcButton,
 } from "./profile-integration";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
+import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
 
 const unitOptions = ["mg", "ml", "g", "drops"] as const;
 
@@ -360,7 +361,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px]">
       {/* Form */}
-      <Card className="glass-panel-hero">
+      <Card className="no-print glass-panel-hero">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 font-serif text-xl font-medium">
             <Calculator className="size-5 text-primary" aria-hidden="true" />
@@ -536,7 +537,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                     aria-label={
                       fr ? "Monographies suggérées" : "Suggested monographs"
                     }
-                    className="glass-card absolute left-0 right-0 top-[76px] z-20 max-h-60 overflow-y-auto rounded-xl p-1.5 shadow-lg"
+                    className="glass-card absolute left-0 right-0 top-full z-20 mt-1.5 max-h-60 overflow-y-auto rounded-xl p-1.5 shadow-lg"
                   >
                     {isSearchingHerbs && herbSuggestions.length === 0 ? (
                       <p className="px-3 py-2 text-xs text-muted-foreground">
@@ -959,10 +960,11 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
           </Card>
         ) : (
           <Card className="glass-card border-dashed border-[var(--glass-border-outer)]">
-            <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary/14 text-primary ring-1 ring-primary/25 shadow-[0_0_24px_-4px_var(--glass-glow)]">
-                <Calculator className="size-6" aria-hidden="true" />
-              </span>
+            <CardContent className="flex flex-col items-center justify-center py-10 text-center">
+              <ApothecaryEmptyIllustration
+                variant="calculator"
+                className="mb-3"
+              />
               <p className="max-w-xs text-sm font-medium leading-relaxed text-muted-foreground">
                 {t("calculatorForm.enterDetailsPrompt")}
               </p>

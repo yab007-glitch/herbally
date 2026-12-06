@@ -89,7 +89,7 @@ export function AdConsent({ reload }: AdConsentProps = {}) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        className="no-print text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
       >
         {t("settings")}
       </button>
@@ -103,7 +103,7 @@ export function AdConsent({ reload }: AdConsentProps = {}) {
       role="dialog"
       aria-modal="false"
       aria-label={t("consentTitle")}
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-border bg-background p-4 shadow-2xl"
+      className="no-print fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-border bg-background p-4 shadow-2xl"
     >
       <p className="text-sm font-semibold text-foreground">
         {t("consentTitle")}

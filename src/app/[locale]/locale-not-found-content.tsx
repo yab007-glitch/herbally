@@ -1,6 +1,7 @@
 "use client";
 
-import { Leaf, ArrowLeft, Search, ShieldAlert, Sparkles } from "lucide-react";
+import { ArrowLeft, Search, ShieldAlert, Sparkles } from "lucide-react";
+import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { useTranslations } from "next-intl";
@@ -18,13 +19,11 @@ export function LocaleNotFoundContent() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4 py-12 text-center">
       <div className="glass-panel-hero flex w-full max-w-lg flex-col items-center gap-6 rounded-3xl p-8 sm:p-10">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-primary/14 text-primary ring-1 ring-primary/25 shadow-[0_0_24px_-4px_var(--glass-glow)]">
-          <Leaf className="size-8" aria-hidden />
-        </div>
+        <ApothecaryEmptyIllustration variant="not-found" />
         <div className="space-y-2">
-          <h2 className="font-serif text-2xl font-medium tracking-tight sm:text-3xl">
+          <h1 className="font-serif text-2xl font-medium tracking-tight sm:text-3xl">
             {t("title")}
-          </h2>
+          </h1>
           <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
             {t("message")}
           </p>

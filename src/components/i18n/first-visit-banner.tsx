@@ -87,12 +87,14 @@ export function FirstVisitBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="glass-popover fixed bottom-20 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl px-3.5 py-2.5 sm:bottom-5"
+      className="no-print glass-popover fixed bottom-20 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl px-3.5 py-2.5 sm:bottom-5"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2 text-xs sm:text-sm">
           <Globe className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          <span className="truncate text-foreground">{switchTo}</span>
+          <span className="truncate text-foreground">
+            {detected === "fr" ? "Français disponible" : "English available"}
+          </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <button

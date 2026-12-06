@@ -9,6 +9,11 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { InteractionChecker } from "./interaction-checker";
 import { HeroVisual } from "./hero-visual";
 import { HowItWorks } from "./how-it-works";
+import {
+  BotanicalHeroMotif,
+  HeroClinicalVignette,
+} from "@/components/graphics/botanical-hero-motif";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { WelcomeToast } from "@/components/auth/welcome-toast";
 import { HerbImage } from "@/components/herbs/HerbImage";
 import { HERB_PHOTOS } from "@/lib/herbs/photo-credits";
@@ -191,8 +196,9 @@ export default async function HomePage() {
       </Suspense>
 
       {/* Atmospheric botanical hero band */}
-      <div className="botanical-hero-wash border-b border-border/50">
-        <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-5 px-4 pt-5 pb-8 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-14 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14 lg:pt-16 lg:pb-16">
+      <div className="botanical-hero-wash relative overflow-x-clip border-b border-border/50">
+        <BotanicalHeroMotif />
+        <div className="relative mx-auto grid w-full max-w-5xl grid-cols-1 gap-5 px-4 pt-5 pb-8 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-14 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14 lg:pt-16 lg:pb-16">
           <div className="min-w-0 text-center lg:pt-2 lg:text-left">
             {/* Server-rendered hero — this is the LCP element.
                 No logo mark here: the header already carries it, and a second
@@ -249,6 +255,7 @@ export default async function HomePage() {
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
+            <HeroClinicalVignette locale={locale} />
           </div>
 
           {/* The checker reads as one tool, not a stack of loose fields:
@@ -286,445 +293,454 @@ export default async function HomePage() {
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
+            <HeroClinicalVignette locale={locale} />
           </div>
         </div>
       </div>
 
       {/* Clear Safety & Evidence Orientation upfront — archival numbered ledger */}
-      <section
-        aria-labelledby="how-to-read-heading"
-        className="mx-auto w-full max-w-5xl px-4 pt-8 pb-2 sm:px-6 sm:pt-10"
-      >
-        <div className="mb-3 flex items-center gap-3">
-          <h2
-            id="how-to-read-heading"
-            className="eyebrow text-muted-foreground"
-          >
-            {fr
-              ? "Comment interpréter HerbAlly en toute sécurité"
-              : "How to Read HerbAlly Safely"}
-          </h2>
-          <div className="rule flex-1" aria-hidden="true" />
-        </div>
-        <ol className="herbarium-card grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border/70">
-          {safetyPrinciples.map((item, idx) => (
-            <li
-              key={item.num}
-              className={
-                idx === 0
-                  ? "lg:pr-5"
-                  : idx === safetyPrinciples.length - 1
-                    ? "lg:pl-5"
-                    : "lg:px-5"
-              }
+      <ScrollReveal as="section" className="w-full">
+        <section
+          aria-labelledby="how-to-read-heading"
+          className="mx-auto w-full max-w-5xl px-4 pt-8 pb-2 sm:px-6 sm:pt-10"
+        >
+          <div className="mb-3 flex items-center gap-3">
+            <h2
+              id="how-to-read-heading"
+              className="eyebrow text-muted-foreground"
             >
-              <span
-                aria-hidden="true"
-                className="font-serif text-lg leading-none text-primary"
-              >
-                {item.num}
-              </span>
-              <p className="mt-2 text-sm font-semibold text-foreground">
-                {item.title}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {item.body}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <HeroVisual />
-
-      {/* Phase 2 explainer — library overview, 4 flagship tools, and Botanical Specimen Gallery */}
-      <section className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-            {t("home.explainerTitle")}
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {t("home.explainerBody")}
-          </p>
-        </div>
-
-        <div className="mt-12">
-          <div className="mb-5 flex items-center gap-3">
-            <h3 className="font-serif text-xl font-medium text-foreground">
-              {t("home.featuresTitle")}
-            </h3>
+              {fr
+                ? "Comment interpréter HerbAlly en toute sécurité"
+                : "How to Read HerbAlly Safely"}
+            </h2>
             <div className="rule flex-1" aria-hidden="true" />
           </div>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {FEATURES.map((f) => (
-              <li key={f.href}>
-                <Link
-                  href={f.href}
-                  prefetch={false}
-                  className="herbarium-card glass-card-interactive group flex h-full flex-col justify-between p-5 text-left sm:p-6"
+          <ol className="herbarium-card grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border/70">
+            {safetyPrinciples.map((item, idx) => (
+              <li
+                key={item.num}
+                className={
+                  idx === 0
+                    ? "lg:pr-5"
+                    : idx === safetyPrinciples.length - 1
+                      ? "lg:pl-5"
+                      : "lg:px-5"
+                }
+              >
+                <span
+                  aria-hidden="true"
+                  className="font-serif text-lg leading-none text-primary"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary ring-1 ring-primary/25 shadow-[0_6px_16px_-6px_var(--glass-glow)] transition-all group-hover:bg-primary group-hover:text-primary-foreground">
-                        <f.icon className="size-5" aria-hidden="true" />
-                      </span>
-                      <ArrowRight
-                        className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <p className="mt-4 font-serif text-lg font-medium text-foreground transition-colors group-hover:text-primary">
-                      {t(f.titleKey)}
-                    </p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      {t(f.descKey)}
-                    </p>
-                  </div>
-                </Link>
+                  {item.num}
+                </span>
+                <p className="mt-2 text-sm font-semibold text-foreground">
+                  {item.title}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {item.body}
+                </p>
               </li>
             ))}
-          </ul>
+          </ol>
+        </section>
+      </ScrollReveal>
 
-          <div className="glass-card mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl px-5 py-3.5 text-xs sm:text-sm">
-            <Link
-              href="/herb-drug-interactions#stack-checker"
-              prefetch={false}
-              className="inline-flex min-h-10 items-center gap-1.5 font-medium text-primary hover:underline"
-            >
-              <Layers className="size-4" aria-hidden="true" />
-              {t("home.stackLinkLabel")} →
-            </Link>
-            <span className="hidden text-border sm:inline" aria-hidden="true">
-              •
-            </span>
-            <Link
-              href="/npn-checker"
-              prefetch={false}
-              className="inline-flex min-h-10 items-center gap-1.5 font-medium text-primary hover:underline"
-            >
-              <ShieldCheck className="size-4" aria-hidden="true" />
-              {t("home.npnLinkLabel")} →
-            </Link>
-          </div>
-        </div>
+      <ScrollReveal delayMs={60}>
+        <HeroVisual />
+      </ScrollReveal>
 
-        {/* Popular herbs — Botanical Specimen Gallery */}
-        <div className="mt-14">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <h3 className="font-serif text-xl font-medium text-foreground">
-              {t("home.popularTitle")}
-            </h3>
-            <div className="rule hidden flex-1 sm:block" aria-hidden="true" />
-            <Link
-              href="/herbs"
-              prefetch={false}
-              className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-primary hover:underline sm:text-sm"
-            >
-              {fr ? "Explorer toutes les plantes" : "Explore all herbs"}
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
+      {/* Phase 2 explainer — library overview, 4 flagship tools, and Botanical Specimen Gallery */}
+      <ScrollReveal delayMs={80}>
+        <section className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              {t("home.explainerTitle")}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {t("home.explainerBody")}
+            </p>
           </div>
-          <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
-            {POPULAR_HERBS.map((h) => {
-              const photo = HERB_PHOTOS[h.slug];
-              const herbLabel =
-                "nameKey" in h ? t(h.nameKey) : fr ? h.labelFr : h.labelEn;
-              return (
-                <li key={h.slug}>
+
+          <div className="mt-12">
+            <div className="mb-5 flex items-center gap-3">
+              <h3 className="font-serif text-xl font-medium text-foreground">
+                {t("home.featuresTitle")}
+              </h3>
+              <div className="rule flex-1" aria-hidden="true" />
+            </div>
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {FEATURES.map((f) => (
+                <li key={f.href}>
                   <Link
-                    href={`/herbs/${h.slug}`}
+                    href={f.href}
                     prefetch={false}
-                    className="herbarium-card glass-card-interactive group flex h-full flex-col overflow-hidden"
+                    className="herbarium-card glass-card-interactive group flex h-full flex-col justify-between p-5 text-left sm:p-6"
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-border/60 bg-accent">
-                      {photo ? (
-                        <Image
-                          src={photo.src}
-                          alt=""
-                          fill
-                          sizes="(max-width: 640px) 46vw, 240px"
-                          className="object-cover transition-transform duration-500 group-hover:scale-105 dark:brightness-[0.88] dark:contrast-[1.06]"
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary ring-1 ring-primary/25 shadow-[0_6px_16px_-6px_var(--glass-glow)] transition-all group-hover:bg-primary group-hover:text-primary-foreground">
+                          <f.icon className="size-5" aria-hidden="true" />
+                        </span>
+                        <ArrowRight
+                          className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+                          aria-hidden="true"
                         />
-                      ) : (
-                        <HerbImage
-                          name={herbLabel}
-                          className="size-full border-0 transition-transform duration-500 group-hover:scale-105"
-                        />
-                      )}
-                    </div>
-                    <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-3.5">
-                      <div className="min-w-0">
-                        <p className="font-serif text-[15px] font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
-                          {herbLabel}
-                        </p>
-                        <p className="mt-0.5 truncate text-[11px] italic text-muted-foreground">
-                          {h.binomial}
-                        </p>
                       </div>
-                      <ArrowRight
-                        className="mt-1 size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
-                        aria-hidden="true"
-                      />
+                      <p className="mt-4 font-serif text-lg font-medium text-foreground transition-colors group-hover:text-primary">
+                        {t(f.titleKey)}
+                      </p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                        {t(f.descKey)}
+                      </p>
                     </div>
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
-          {/* Required CC BY / CC BY-SA photo attribution for local botanical plates */}
-          <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
-            {fr
-              ? "Crédits photographiques (Wikimedia Commons) : "
-              : "Botanical photograph credits (Wikimedia Commons): "}
-            {creditedPopularPhotos.map(({ herb, credit }, idx) => (
-              <span key={herb.slug}>
-                {idx > 0 ? " · " : ""}
-                {"nameKey" in herb
-                  ? t(herb.nameKey)
-                  : fr
-                    ? herb.labelFr
-                    : herb.labelEn}{" "}
-                —{" "}
-                {credit.commonsPage ? (
-                  <a
-                    href={credit.commonsPage}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="underline underline-offset-2 hover:text-foreground"
-                  >
-                    {credit.artist}
-                  </a>
-                ) : (
-                  credit.artist
-                )}{" "}
-                (
-                {credit.licenceUrl ? (
-                  <a
-                    href={credit.licenceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="underline underline-offset-2 hover:text-foreground"
-                  >
-                    {credit.licence}
-                  </a>
-                ) : (
-                  credit.licence
-                )}
-                )
+              ))}
+            </ul>
+
+            <div className="glass-card mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl px-5 py-3.5 text-xs sm:text-sm">
+              <Link
+                href="/herb-drug-interactions#stack-checker"
+                prefetch={false}
+                className="inline-flex min-h-10 items-center gap-1.5 font-medium text-primary hover:underline"
+              >
+                <Layers className="size-4" aria-hidden="true" />
+                {t("home.stackLinkLabel")} →
+              </Link>
+              <span className="hidden text-border sm:inline" aria-hidden="true">
+                •
               </span>
-            ))}
-            .
-          </p>
-        </div>
+              <Link
+                href="/npn-checker"
+                prefetch={false}
+                className="inline-flex min-h-10 items-center gap-1.5 font-medium text-primary hover:underline"
+              >
+                <ShieldCheck className="size-4" aria-hidden="true" />
+                {t("home.npnLinkLabel")} →
+              </Link>
+            </div>
+          </div>
 
-        <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
-          {t("home.explainerNote")}
-        </p>
-
-        {/* Pillar SEO internal linking hub: 1-click authority flow into Guides, Comparisons, and Symptom hubs */}
-        <div className="mt-14">
-          <div className="mb-5 flex items-center gap-3">
-            <h3 className="font-serif text-xl font-medium text-foreground">
+          {/* Popular herbs — Botanical Specimen Gallery */}
+          <div className="mt-14">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <h3 className="font-serif text-xl font-medium text-foreground">
+                {t("home.popularTitle")}
+              </h3>
+              <div className="rule hidden flex-1 sm:block" aria-hidden="true" />
+              <Link
+                href="/herbs"
+                prefetch={false}
+                className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-primary hover:underline sm:text-sm"
+              >
+                {fr ? "Explorer toutes les plantes" : "Explore all herbs"}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+            <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
+              {POPULAR_HERBS.map((h) => {
+                const photo = HERB_PHOTOS[h.slug];
+                const herbLabel =
+                  "nameKey" in h ? t(h.nameKey) : fr ? h.labelFr : h.labelEn;
+                return (
+                  <li key={h.slug}>
+                    <Link
+                      href={`/herbs/${h.slug}`}
+                      prefetch={false}
+                      className="herbarium-card glass-card-interactive group flex h-full flex-col overflow-hidden"
+                    >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-border/60 bg-accent">
+                        {photo ? (
+                          <Image
+                            src={photo.src}
+                            alt=""
+                            fill
+                            sizes="(max-width: 640px) 46vw, 240px"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105 dark:brightness-[0.88] dark:contrast-[1.06]"
+                          />
+                        ) : (
+                          <HerbImage
+                            name={herbLabel}
+                            className="size-full border-0 transition-transform duration-500 group-hover:scale-105"
+                          />
+                        )}
+                      </div>
+                      <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-3.5">
+                        <div className="min-w-0">
+                          <p className="font-serif text-[15px] font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+                            {herbLabel}
+                          </p>
+                          <p className="mt-0.5 truncate text-[11px] italic text-muted-foreground">
+                            {h.binomial}
+                          </p>
+                        </div>
+                        <ArrowRight
+                          className="mt-1 size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {/* Required CC BY / CC BY-SA photo attribution for local botanical plates */}
+            <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
               {fr
-                ? "Guides cliniques, comparaisons et symptômes"
-                : "Safety Guides, Herb Comparisons & Symptoms"}
-            </h3>
-            <div className="rule hidden flex-1 sm:block" aria-hidden="true" />
+                ? "Crédits photographiques (Wikimedia Commons) : "
+                : "Botanical photograph credits (Wikimedia Commons): "}
+              {creditedPopularPhotos.map(({ herb, credit }, idx) => (
+                <span key={herb.slug}>
+                  {idx > 0 ? " · " : ""}
+                  {"nameKey" in herb
+                    ? t(herb.nameKey)
+                    : fr
+                      ? herb.labelFr
+                      : herb.labelEn}{" "}
+                  —{" "}
+                  {credit.commonsPage ? (
+                    <a
+                      href={credit.commonsPage}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="underline underline-offset-2 hover:text-foreground"
+                    >
+                      {credit.artist}
+                    </a>
+                  ) : (
+                    credit.artist
+                  )}{" "}
+                  (
+                  {credit.licenceUrl ? (
+                    <a
+                      href={credit.licenceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="underline underline-offset-2 hover:text-foreground"
+                    >
+                      {credit.licence}
+                    </a>
+                  ) : (
+                    credit.licence
+                  )}
+                  )
+                </span>
+              ))}
+              .
+            </p>
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="herbarium-card flex h-full flex-col justify-between p-5">
-              <div>
-                <h4 className="font-serif text-base font-medium text-foreground">
-                  {fr ? "Guides de sécurité" : "Safety Guides"}
-                </h4>
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  <li>
-                    <Link
-                      href="/guides/herbs-and-blood-thinners"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Plantes et anticoagulants"
-                        : "Herbs & blood thinners"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/guides/st-johns-wort-and-medications"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Millepertuis et médicaments"
-                        : "St. John's wort & medications"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/guides/turmeric-curcumin-drug-interactions-safety"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Sécurité du curcuma & curcumine"
-                        : "Turmeric & curcumin safety"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/guides/ashwagandha-safety-thyroid-liver-interactions"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Ashwagandha : thyroïde & foie"
-                        : "Ashwagandha: thyroid & liver"}
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div className="mt-4 border-t border-border/60 pt-3">
-                <Link
-                  href="/guides"
-                  prefetch={false}
-                  className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-                >
-                  {fr ? "Tous les 24 guides" : "Browse all 24 guides"}
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
 
-            <div className="herbarium-card flex h-full flex-col justify-between p-5">
-              <div>
-                <h4 className="font-serif text-base font-medium text-foreground">
-                  {fr ? "Comparaisons populaires" : "Herb Comparisons"}
-                </h4>
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  <li>
-                    <Link
-                      href="/compare/turmeric/vs/ginger"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr ? "Curcuma vs Gingembre" : "Turmeric vs Ginger"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/compare/ashwagandha/vs/rhodiola"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Ashwagandha vs Rhodiole"
-                        : "Ashwagandha vs Rhodiola"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/compare/berberine/vs/cinnamon"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr ? "Berbérine vs Cannelle" : "Berberine vs Cinnamon"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/compare/lions-mane/vs/reishi"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Crinière de lion vs Reishi"
-                        : "Lion's Mane vs Reishi"}
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div className="mt-4 border-t border-border/60 pt-3">
-                <Link
-                  href="/compare"
-                  prefetch={false}
-                  className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-                >
-                  {fr ? "Comparer deux plantes" : "Compare any 2 herbs"}
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+          <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
+            {t("home.explainerNote")}
+          </p>
 
-            <div className="herbarium-card flex h-full flex-col justify-between p-5">
-              <div>
-                <h4 className="font-serif text-base font-medium text-foreground">
-                  {fr ? "Symptômes & préparation" : "Symptoms & Planners"}
-                </h4>
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  <li>
-                    <Link
-                      href="/symptoms/sleep"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr ? "Plantes et sommeil" : "Herbs for sleep"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/symptoms/anxiety"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Plantes, stress et anxiété"
-                        : "Herbs for anxiety & stress"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/symptoms/inflammation"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Plantes et inflammation"
-                        : "Herbs for inflammation"}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/surgery-planner"
-                      prefetch={false}
-                      className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      {fr
-                        ? "Liste préopératoire (chirurgie)"
-                        : "Pre-surgery checklist"}
-                    </Link>
-                  </li>
-                </ul>
+          {/* Pillar SEO internal linking hub: 1-click authority flow into Guides, Comparisons, and Symptom hubs */}
+          <div className="mt-14">
+            <div className="mb-5 flex items-center gap-3">
+              <h3 className="font-serif text-xl font-medium text-foreground">
+                {fr
+                  ? "Guides cliniques, comparaisons et symptômes"
+                  : "Safety Guides, Herb Comparisons & Symptoms"}
+              </h3>
+              <div className="rule hidden flex-1 sm:block" aria-hidden="true" />
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="herbarium-card flex h-full flex-col justify-between p-5">
+                <div>
+                  <h4 className="font-serif text-base font-medium text-foreground">
+                    {fr ? "Guides de sécurité" : "Safety Guides"}
+                  </h4>
+                  <ul className="mt-3 space-y-1.5 text-sm">
+                    <li>
+                      <Link
+                        href="/guides/herbs-and-blood-thinners"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Plantes et anticoagulants"
+                          : "Herbs & blood thinners"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/guides/st-johns-wort-and-medications"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Millepertuis et médicaments"
+                          : "St. John's wort & medications"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/guides/turmeric-curcumin-drug-interactions-safety"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Sécurité du curcuma & curcumine"
+                          : "Turmeric & curcumin safety"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/guides/ashwagandha-safety-thyroid-liver-interactions"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Ashwagandha : thyroïde & foie"
+                          : "Ashwagandha: thyroid & liver"}
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-4 border-t border-border/60 pt-3">
+                  <Link
+                    href="/guides"
+                    prefetch={false}
+                    className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                  >
+                    {fr ? "Tous les 24 guides" : "Browse all 24 guides"}
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
-              <div className="mt-4 border-t border-border/60 pt-3">
-                <Link
-                  href="/symptoms"
-                  prefetch={false}
-                  className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-                >
-                  {fr ? "Tous les symptômes" : "Browse all symptom hubs"}
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
+
+              <div className="herbarium-card flex h-full flex-col justify-between p-5">
+                <div>
+                  <h4 className="font-serif text-base font-medium text-foreground">
+                    {fr ? "Comparaisons populaires" : "Herb Comparisons"}
+                  </h4>
+                  <ul className="mt-3 space-y-1.5 text-sm">
+                    <li>
+                      <Link
+                        href="/compare/turmeric/vs/ginger"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr ? "Curcuma vs Gingembre" : "Turmeric vs Ginger"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/compare/ashwagandha/vs/rhodiola"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Ashwagandha vs Rhodiole"
+                          : "Ashwagandha vs Rhodiola"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/compare/berberine/vs/cinnamon"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr ? "Berbérine vs Cannelle" : "Berberine vs Cinnamon"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/compare/lions-mane/vs/reishi"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Crinière de lion vs Reishi"
+                          : "Lion's Mane vs Reishi"}
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-4 border-t border-border/60 pt-3">
+                  <Link
+                    href="/compare"
+                    prefetch={false}
+                    className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                  >
+                    {fr ? "Comparer deux plantes" : "Compare any 2 herbs"}
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="herbarium-card flex h-full flex-col justify-between p-5">
+                <div>
+                  <h4 className="font-serif text-base font-medium text-foreground">
+                    {fr ? "Symptômes & préparation" : "Symptoms & Planners"}
+                  </h4>
+                  <ul className="mt-3 space-y-1.5 text-sm">
+                    <li>
+                      <Link
+                        href="/symptoms/sleep"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr ? "Plantes et sommeil" : "Herbs for sleep"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/symptoms/anxiety"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Plantes, stress et anxiété"
+                          : "Herbs for anxiety & stress"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/symptoms/inflammation"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Plantes et inflammation"
+                          : "Herbs for inflammation"}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/surgery-planner"
+                        prefetch={false}
+                        className="inline-flex min-h-10 items-center text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {fr
+                          ? "Liste préopératoire (chirurgie)"
+                          : "Pre-surgery checklist"}
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-4 border-t border-border/60 pt-3">
+                  <Link
+                    href="/symptoms"
+                    prefetch={false}
+                    className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                  >
+                    {fr ? "Tous les symptômes" : "Browse all symptom hubs"}
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </ScrollReveal>
 
       {/* Editorial: what the checker does and does not do. Server-rendered prose
           is what a crawler (and a first-time visitor) can actually judge the
           site on — the tool alone gives neither one anything to read. */}
-      <HowItWorks locale={locale} />
+      <ScrollReveal delayMs={60}>
+        <HowItWorks locale={locale} />
+      </ScrollReveal>
     </>
   );
 }
