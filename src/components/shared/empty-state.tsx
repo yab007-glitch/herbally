@@ -1,32 +1,19 @@
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { Leaf, Search, MessageCircle, Pill } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import {
+  ApothecaryEmptyIllustration,
+  type EmptyIllustrationVariant,
+} from "@/components/graphics/apothecary-empty-illustration";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
-
-type IllustrationVariant =
-  "herbs" | "search" | "chat" | "medications" | "default";
-
-const illustrationConfig: Record<
-  IllustrationVariant,
-  { icon: LucideIcon; gradient: string }
-> = {
-  herbs: { icon: Leaf, gradient: "from-emerald-500/20 to-teal-500/20" },
-  search: { icon: Search, gradient: "from-blue-500/20 to-cyan-500/20" },
-  chat: {
-    icon: MessageCircle,
-    gradient: "from-purple-500/20 to-indigo-500/20",
-  },
-  medications: { icon: Pill, gradient: "from-amber-500/20 to-orange-500/20" },
-  default: { icon: Leaf, gradient: "from-muted to-muted" },
-};
 
 interface EmptyStateProps {
   icon?: LucideIcon;
   title: string;
   description: string;
-  variant?: IllustrationVariant;
+  variant?: EmptyIllustrationVariant;
+  headingLevel?: "h2" | "h3";
   action?: {
     label: string;
     onClick?: () => void;
@@ -36,37 +23,37 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({
-  icon,
+  icon: CustomIcon,
   title,
   description,
   variant = "default",
+  headingLevel = "h2",
   action,
   className,
 }: EmptyStateProps) {
-  const config = illustrationConfig[variant];
-  const Icon = icon || config.icon;
+  const Heading = headingLevel;
 
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border/60 px-6 py-14 text-center",
+        "herbarium-card flex flex-col items-center justify-center border-dashed border-[var(--glass-border-outer)] px-6 py-12 text-center",
         className
       )}
     >
-      {/* Illustration */}
-      <div className="relative mb-6">
+      {CustomIcon ? (
         <div
-          className={cn(
-            "absolute -inset-4 rounded-full bg-gradient-to-br blur-xl opacity-60",
-            config.gradient
-          )}
-        />
-        <div className="relative flex size-16 items-center justify-center rounded-full bg-muted/80 text-muted-foreground ring-1 ring-border/50">
-          <Icon className="size-7" />
+          aria-hidden="true"
+          className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-primary/12 text-primary ring-1 ring-primary/25 shadow-[0_0_24px_-6px_var(--glass-glow)]"
+        >
+          <CustomIcon className="size-7" aria-hidden="true" />
         </div>
-      </div>
+      ) : (
+        <ApothecaryEmptyIllustration variant={variant} className="mb-4" />
+      )}
 
-      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+      <Heading className="font-serif text-xl font-medium text-foreground">
+        {title}
+      </Heading>
       <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
@@ -75,12 +62,19 @@ export function EmptyState({
         (action.href ? (
           <Link
             href={action.href}
-            className={cn(buttonVariants({ size: "sm" }), "mt-5")}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "mt-5 min-h-11 rounded-full px-5"
+            )}
           >
             {action.label}
           </Link>
         ) : (
-          <Button onClick={action.onClick} className="mt-5" size="sm">
+          <Button
+            onClick={action.onClick}
+            className="mt-5 min-h-11 rounded-full px-5"
+            size="sm"
+          >
             {action.label}
           </Button>
         ))}

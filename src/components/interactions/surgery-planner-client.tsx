@@ -6,7 +6,9 @@ import { useLocale } from "next-intl";
 import {
   AlertTriangle,
   CalendarClock,
+  Check,
   CheckCircle2,
+  Copy,
   Layers,
   Plus,
   Printer,
@@ -16,6 +18,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
+import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { getGarden } from "@/lib/garden/local-garden";
 import { readSessionStack } from "@/lib/garden/regimen-sync";
@@ -23,6 +27,7 @@ import {
   SURGERY_HERB_RULES,
   buildSurgeryWashoutPlan,
   getSurgeryRuleSource,
+  matchSurgeryHerb,
   type WashoutCategory,
 } from "@/lib/interactions/surgery-washout";
 
@@ -78,6 +83,7 @@ export function SurgeryPlannerClient() {
     []
   );
   const [stackHerbsAvailable, setStackHerbsAvailable] = useState<string[]>([]);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -180,6 +186,21 @@ export function SurgeryPlannerClient() {
   };
 
   const herbNames = useMemo(() => items.map((i) => i.name), [items]);
+  const itemMeta = useMemo(() => {
+    const bySlug = new Map<string, SurgerySupplementItem>();
+    const byRaw = new Map<string, SurgerySupplementItem>();
+    for (const item of items) {
+      const clean = item.name.trim().toLowerCase();
+      if (clean && !byRaw.has(clean)) {
+        byRaw.set(clean, item);
+      }
+      const rule = matchSurgeryHerb(item.name);
+      if (rule && !bySlug.has(rule.slug)) {
+        bySlug.set(rule.slug, item);
+      }
+    }
+    return { bySlug, byRaw };
+  }, [items]);
   const plan = useMemo(
     () =>
       buildSurgeryWashoutPlan(
@@ -194,6 +215,64 @@ export function SurgeryPlannerClient() {
     plan.daysUntilSurgery !== null &&
     plan.daysUntilSurgery < 0;
   const generatedIso = new Date().toISOString().slice(0, 10);
+
+  const formatItemDetails = (entry?: SurgerySupplementItem): string => {
+    if (!entry) return "";
+    return [
+      entry.preparation &&
+        `${fr ? "Forme" : "Form"}: ${entry.preparation.trim()}`,
+      entry.dose && `${fr ? "Dose" : "Dose"}: ${entry.dose.trim()}`,
+      entry.lastUsed &&
+        `${fr ? "Dernière prise" : "Last used"}: ${entry.lastUsed.trim()}`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
+
+  const handleCopySummary = async () => {
+    if (!plan) return;
+    const header = plan.isUnknownOrUrgent
+      ? fr
+        ? `Liste préopératoire HerbAlly (chirurgie urgente / date non fixée) — ${generatedIso}`
+        : `HerbAlly Pre-Surgery Supplement Checklist (urgent / unscheduled) — ${generatedIso}`
+      : fr
+        ? `Liste préopératoire HerbAlly — Intervention : ${surgeryDate} (généré le ${generatedIso})`
+        : `HerbAlly Pre-Surgery Supplement Checklist — Surgery: ${surgeryDate} (generated ${generatedIso})`;
+
+    const lines: string[] = [header, ""];
+    for (const { rule, stopDateIso } of plan.matched) {
+      const entry = itemMeta.bySlug.get(rule.slug);
+      const details = formatItemDetails(entry);
+      const windowLabel = stopDateIso
+        ? fr
+          ? `À discuter avant le ${stopDateIso} (J-${rule.daysBefore})`
+          : `Discuss by ${stopDateIso} (${rule.daysBefore}d reference window)`
+        : fr
+          ? `Repère : ${rule.daysBefore} jours`
+          : `Reference window: ${rule.daysBefore}d`;
+      lines.push(
+        `- ${fr ? rule.frName : rule.enName} [${categoryLabel(rule.category, fr)}] — ${windowLabel}${details ? ` | ${details}` : ""}`
+      );
+    }
+    for (const unmatchedName of plan.unmatched) {
+      const entry = itemMeta.byRaw.get(unmatchedName.trim().toLowerCase());
+      const details = formatItemDetails(entry);
+      lines.push(`- ${unmatchedName}${details ? ` (${details})` : ""}`);
+    }
+    lines.push(
+      "",
+      fr
+        ? "Éducatif uniquement (18+) : remettre cette liste complète à l'équipe chirurgicale et d'anesthésie."
+        : "Educational aid only (18+): share all items with your surgical and anesthesia team."
+    );
+    try {
+      await navigator.clipboard?.writeText(lines.join("\n"));
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2400);
+    } catch {
+      setCopiedSummary(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -428,8 +507,9 @@ export function SurgeryPlannerClient() {
       )}
 
       {!plan || items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-6 text-center text-sm text-muted-foreground">
-          <p>
+        <div className="herbarium-card border-dashed border-[var(--glass-border-outer)] p-6 text-center text-sm text-muted-foreground sm:p-8">
+          <ApothecaryEmptyIllustration variant="surgery" className="mb-3" />
+          <p className="mx-auto max-w-lg leading-relaxed">
             {fr
               ? "Choisissez la date prévue de votre intervention et ajoutez vos plantes ou suppléments pour préparer une liste de vérification à remettre à votre chirurgien ou anesthésiste."
               : "Select your scheduled surgery date and add any herbs or supplements you take to prepare a review checklist for your surgical or anesthesia team."}
@@ -438,7 +518,7 @@ export function SurgeryPlannerClient() {
             type="button"
             variant="outline"
             size="sm"
-            className="no-print mt-3 min-h-11"
+            className="no-print mt-4 min-h-11 rounded-full px-5"
             onClick={loadSampleChecklist}
           >
             {fr ? "Charger un exemple de liste" : "Load example checklist"}
@@ -447,17 +527,17 @@ export function SurgeryPlannerClient() {
       ) : isPastSurgeryDate ? (
         <div
           role="alert"
-          className="rounded-2xl border border-destructive/40 bg-destructive/5 p-5 text-sm text-destructive sm:p-6"
+          className="herbarium-card border-destructive/40 bg-destructive/5 p-5 text-sm text-destructive sm:p-6"
         >
           {fr
             ? "La date d'intervention sélectionnée est déjà passée. Choisissez aujourd'hui ou une date future (ou cochez « Date inconnue / chirurgie urgente »)."
             : 'The selected surgery date is in the past. Please choose today or a future date (or check "Date unknown / urgent procedure").'}
         </div>
       ) : (
-        <div className="print-sheet space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <div className="print-sheet herbarium-card space-y-5 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-foreground">
+              <h2 className="font-serif text-xl font-medium text-foreground">
                 {fr
                   ? "Liste préopératoire des suppléments pour votre équipe chirurgicale"
                   : "Pre-Surgery Supplement Review Checklist for Your Surgical Team"}
@@ -472,17 +552,48 @@ export function SurgeryPlannerClient() {
                     : `Surgery date: ${surgeryDate} (${plan.daysUntilSurgery} day${plan.daysUntilSurgery === 1 ? "" : "s"} from today) · Generated ${generatedIso}`}
               </p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="no-print"
-              onClick={() => window.print()}
-            >
-              <Printer className="mr-1.5 size-4" />
-              {fr ? "Imprimer pour le chirurgien" : "Print for surgeon"}
-            </Button>
+            <div className="no-print flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-11 gap-1.5 rounded-full px-4"
+                onClick={() => void handleCopySummary()}
+              >
+                {copiedSummary ? (
+                  <Check className="size-4 text-primary" aria-hidden="true" />
+                ) : (
+                  <Copy className="size-4" aria-hidden="true" />
+                )}
+                <span>
+                  {copiedSummary
+                    ? fr
+                      ? "Liste copiée"
+                      : "Checklist copied"
+                    : fr
+                      ? "Copier la liste"
+                      : "Copy checklist"}
+                </span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-11 gap-1.5 rounded-full px-4"
+                onClick={() => window.print()}
+              >
+                <Printer className="size-4" aria-hidden="true" />
+                {fr ? "Imprimer pour le chirurgien" : "Print for surgeon"}
+              </Button>
+            </div>
           </div>
+          <span className="sr-only" aria-live="polite">
+            {copiedSummary
+              ? fr
+                ? "Liste préopératoire copiée dans le presse-papiers."
+                : "Pre-surgery checklist copied to clipboard."
+              : ""}
+          </span>
 
           <div className="rounded-lg border border-amber-300 bg-amber-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
             <strong>
@@ -497,71 +608,86 @@ export function SurgeryPlannerClient() {
 
           {plan.matched.length > 0 ? (
             <ul className="space-y-3">
-              {plan.matched.map(({ rule, stopDateIso, alreadyPastWindow }) => (
-                <li
-                  key={rule.slug}
-                  className="rounded-xl border border-border bg-background/60 p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <CalendarClock
-                        className="size-4 text-primary"
-                        aria-hidden="true"
-                      />
-                      <Link
-                        href={`/herbs/${rule.slug}`}
-                        className="text-base font-semibold text-foreground hover:text-primary hover:underline"
-                      >
-                        {fr ? rule.frName : rule.enName}
-                      </Link>
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                        {categoryLabel(rule.category, fr)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-                        {stopDateIso
-                          ? fr
-                            ? `À discuter avant le ${stopDateIso} (repère : J-${rule.daysBefore})`
-                            : `Discuss with surgical team by ${stopDateIso} (${rule.daysBefore}d reference window)`
-                          : fr
-                            ? `Repère courant : ${rule.daysBefore} jours (à confirmer d'urgence)`
-                            : `Reference review window: ${rule.daysBefore} days (confirm urgently)`}
-                      </span>
-                      {alreadyPastWindow && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-red-300 bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-900 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200">
-                          <AlertTriangle className="size-3" />
-                          {fr ? "Délai déjà entamé" : "Window started"}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {fr ? rule.frRationale : rule.enRationale}
-                  </p>
-                  {(() => {
-                    const src = getSurgeryRuleSource(rule.slug);
-                    return (
-                      <p className="mt-1.5 text-[11px] text-muted-foreground">
-                        {fr ? "Source : " : "Source: "}
-                        <a
-                          href={src.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline hover:text-foreground"
+              {plan.matched.map(({ rule, stopDateIso, alreadyPastWindow }) => {
+                const entry = itemMeta.bySlug.get(rule.slug);
+                const detailsText = formatItemDetails(entry);
+                return (
+                  <li
+                    key={rule.slug}
+                    className="glass-card print-keep-together rounded-xl p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <CalendarClock
+                          className="size-4 text-primary"
+                          aria-hidden="true"
+                        />
+                        <Link
+                          href={`/herbs/${rule.slug}`}
+                          className="text-base font-semibold text-foreground hover:text-primary hover:underline"
                         >
-                          {fr ? src.labelFr : src.labelEn}
-                        </a>
+                          {fr ? rule.frName : rule.enName}
+                        </Link>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          {categoryLabel(rule.category, fr)}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                          {stopDateIso
+                            ? fr
+                              ? `À discuter avant le ${stopDateIso} (repère : J-${rule.daysBefore})`
+                              : `Discuss with surgical team by ${stopDateIso} (${rule.daysBefore}d reference window)`
+                            : fr
+                              ? `Repère courant : ${rule.daysBefore} jours (à confirmer d'urgence)`
+                              : `Reference review window: ${rule.daysBefore} days (confirm urgently)`}
+                        </span>
+                        {alreadyPastWindow && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-red-300 bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-900 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200">
+                            <AlertTriangle
+                              className="size-3"
+                              aria-hidden="true"
+                            />
+                            {fr ? "Délai déjà entamé" : "Window started"}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    {detailsText && (
+                      <p className="glass-pill mt-2 inline-flex flex-wrap items-center rounded-lg px-2.5 py-1 text-xs font-medium text-foreground">
+                        {detailsText}
                       </p>
-                    );
-                  })()}
-                </li>
-              ))}
+                    )}
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {fr ? rule.frRationale : rule.enRationale}
+                    </p>
+                    {(() => {
+                      const src = getSurgeryRuleSource(rule.slug);
+                      return (
+                        <p className="mt-1.5 text-[11px] text-muted-foreground">
+                          {fr ? "Source : " : "Source: "}
+                          <a
+                            href={src.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-foreground"
+                          >
+                            {fr ? src.labelFr : src.labelEn}
+                          </a>
+                        </p>
+                      );
+                    })()}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
-            <div className="flex items-center gap-2 rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
-              <CheckCircle2 className="size-4 text-primary" />
+            <div className="glass-card flex items-center gap-2 rounded-xl p-4 text-sm text-muted-foreground">
+              <CheckCircle2
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
               <span>
                 {fr
                   ? "Aucune plante de cette liste ne figure dans les repères préopératoires de saignement, sédation ou CYP450 ci-dessus — déclarez-les tout de même en consultation préopératoire."
@@ -571,24 +697,47 @@ export function SurgeryPlannerClient() {
           )}
 
           {plan.unmatched.length > 0 && (
-            <div className="rounded-xl border border-border/70 bg-muted/20 p-4 text-xs text-muted-foreground">
+            <div className="glass-card print-keep-together rounded-xl p-4 text-xs text-muted-foreground">
               <p className="font-semibold text-foreground">
                 {fr
                   ? "Suppléments sans repère spécifique — à déclarer également :"
                   : "Supplements without a specific checklist entry (still disclose at pre-op):"}
               </p>
-              <p className="mt-1">{plan.unmatched.join(", ")}</p>
+              <ul className="mt-2 space-y-1">
+                {plan.unmatched.map((unmatchedName) => {
+                  const entry = itemMeta.byRaw.get(
+                    unmatchedName.trim().toLowerCase()
+                  );
+                  const detailsText = formatItemDetails(entry);
+                  return (
+                    <li key={unmatchedName} className="text-foreground/90">
+                      <span className="font-medium">{unmatchedName}</span>
+                      {detailsText ? (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          — {detailsText}
+                        </span>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           )}
 
           <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" />
+            <ShieldCheck
+              className="mt-0.5 size-3.5 shrink-0 text-primary"
+              aria-hidden="true"
+            />
             <span>
               {fr
                 ? `Document généré le ${generatedIso} à des fins de discussion préopératoire (aligné sur l'ASA et les cliniques canadiennes, repères courants de 7 à 14 jours selon la plante). Votre chirurgien ou anesthésiste détient l'autorité exclusive sur toute décision d'arrêt ou de maintien ; n'arrêtez jamais un médicament prescrit de vous-même.`
                 : `Printable checklist generated ${generatedIso} as an educational aid aligned with ASA patient advisories and Canadian surgical guides (typical 7–14 day review window). Your surgical and anesthesia team retains sole authority on whether and when any supplement is paused — never stop prescribed medications independently.`}
             </span>
           </p>
+
+          <PrintSafetyFooter locale={fr ? "fr" : "en"} />
         </div>
       )}
     </div>

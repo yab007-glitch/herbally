@@ -65,6 +65,9 @@ export function stripLocalePrefix(pathname: string): string {
 export function addLocalePrefix(pathname: string, locale: Locale): string {
   if (locale === DEFAULT_LOCALE) return pathname;
   if (pathname === "/") return LOCALE_PREFIX;
+  if (pathname === LOCALE_PREFIX || pathname.startsWith(LOCALE_PREFIX + "/")) {
+    return pathname;
+  }
   return LOCALE_PREFIX + pathname;
 }
 

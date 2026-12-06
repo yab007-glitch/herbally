@@ -20,11 +20,7 @@ interface HerbOg {
   name: string;
   scientific_name: string;
   evidence_level: string | null;
-  translations?: {
-    fr?: {
-      name?: string;
-    };
-  } | null;
+  name_fr?: string | null;
 }
 
 async function loadHerb(slug: string): Promise<HerbOg | null> {
@@ -33,7 +29,7 @@ async function loadHerb(slug: string): Promise<HerbOg | null> {
   if (!base || !key) return null;
   try {
     const res = await fetch(
-      `${base}/rest/v1/herbs?slug=eq.${encodeURIComponent(slug)}&is_published=eq.true&select=name,scientific_name,evidence_level,translations&limit=1`,
+      `${base}/rest/v1/herbs?slug=eq.${encodeURIComponent(slug)}&is_published=eq.true&select=name,scientific_name,evidence_level,name_fr&limit=1`,
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         next: { revalidate: 3600 },
@@ -71,7 +67,7 @@ export default async function HerbOpengraphImage({
   const dangerousInfo = getDangerousHerb(slug);
   const herb = await loadHerb(slug);
   const name =
-    (fr ? herb?.translations?.fr?.name?.trim() : undefined) ||
+    (fr ? herb?.name_fr?.trim() : undefined) ||
     herb?.name ||
     slug.replace(/-/g, " ");
   const scientific = herb?.scientific_name ?? "";

@@ -26,10 +26,13 @@ export function PrintSafetyFooter({
       aria-label={
         isFr ? "Avis de sécurité à l'impression" : "Printed safety notice"
       }
-      className="mt-4 rounded-xl border border-amber-300 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+      className="print-keep-together mt-4 rounded-xl border border-amber-300 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
     >
       <div className="flex items-start gap-2">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
+        <AlertTriangle
+          className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400"
+          aria-hidden="true"
+        />
         <div className="space-y-1">
           {hasAdultAge && (
             <p className="font-semibold">

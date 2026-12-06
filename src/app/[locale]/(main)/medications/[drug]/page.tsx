@@ -38,6 +38,7 @@ import { pairPath } from "@/lib/interactions/pair-url";
 import { cn } from "@/lib/utils";
 import { ClinicianReviewDisclosure } from "@/components/review/clinician-review-disclosure";
 import { PrintPageButton } from "@/components/shared/print-page-button";
+import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 import { MedicationInteractionList } from "@/components/interactions/medication-interaction-list";
 
 export const revalidate = 3600;
@@ -271,15 +272,24 @@ export default async function MedicationDetailPage({ params }: Props) {
       />
       <BreadcrumbListSchema
         items={[
-          { name: "Home", url: "/" },
+          {
+            name: tCommon("breadcrumbHome"),
+            url: addLocalePrefix("/", locale),
+          },
           {
             name: fr
               ? "Interactions plante-médicament"
               : "Herb–Drug Interactions",
-            url: "/herb-drug-interactions",
+            url: addLocalePrefix("/herb-drug-interactions", locale),
           },
-          { name: fr ? "Médicaments" : "Medications", url: "/medications" },
-          { name: med.drugName, url: `/medications/${med.drugSlug}` },
+          {
+            name: fr ? "Médicaments" : "Medications",
+            url: addLocalePrefix("/medications", locale),
+          },
+          {
+            name: med.drugName,
+            url: addLocalePrefix(`/medications/${med.drugSlug}`, locale),
+          },
         ]}
       />
       <FAQSchema items={faqs} />
@@ -328,7 +338,7 @@ export default async function MedicationDetailPage({ params }: Props) {
             : `${med.totalInteractions} recorded ${med.drugName}–herb interaction signals (spanning human studies, case reports, and pharmacological/theoretical mechanisms). Select any record for full evidence details and review status.`}
         </p>
         <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <StaticInfoIcon className="size-3.5 text-amber-600" />
+          <StaticInfoIcon className="size-3.5 text-amber-600 dark:text-amber-400" />
           <span>
             {
               summarizeInteractionPublicationStatus(
@@ -376,19 +386,6 @@ export default async function MedicationDetailPage({ params }: Props) {
         );
       })()}
 
-      <dl className="glass-card grid grid-cols-2 gap-3 rounded-2xl p-4 tabular-nums sm:grid-cols-4">
-        {SEVERITY_ORDER.map((sev) => (
-          <div key={sev}>
-            <dt className="text-xs font-medium text-muted-foreground">
-              {severityLabel(sev, fr)}
-            </dt>
-            <dd className="mt-1 text-xl font-bold text-foreground">
-              {med.countsBySeverity[sev]}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
       <div className="glass-card rounded-xl px-4 py-3 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">
           {fr
@@ -406,6 +403,8 @@ export default async function MedicationDetailPage({ params }: Props) {
       </div>
 
       <MedicationInteractionList
+        countsBySeverity={med.countsBySeverity}
+        totalInteractions={med.totalInteractions}
         groups={Array.from(grouped.entries()).map(([sev, items]) => ({
           severity: sev,
           items: items.map((pair) => ({
@@ -431,7 +430,7 @@ export default async function MedicationDetailPage({ params }: Props) {
         fr={fr}
       />
 
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center">
+      <section className="no-print herbarium-card flex flex-col justify-between gap-4 border-primary/25 bg-primary/5 p-5 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-semibold text-foreground">
             {fr
@@ -494,6 +493,8 @@ export default async function MedicationDetailPage({ params }: Props) {
           ? "Informations éducatives uniquement — pas un avis médical. Confirmez toujours toute prise ou interruption avec votre médecin ou votre pharmacien."
           : "Educational information only — not medical advice. Always verify with a healthcare professional or pharmacist before combining or stopping any medication."}
       </p>
+
+      <PrintSafetyFooter locale={fr ? "fr" : "en"} />
 
       <ClinicianReviewDisclosure
         locale={fr ? "fr" : "en"}

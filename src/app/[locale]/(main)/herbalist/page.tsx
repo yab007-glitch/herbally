@@ -5,8 +5,15 @@ import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { WebApplicationSchema } from "@/components/seo/web-app-schema";
+import { BotanicalAiEmblem } from "@/components/graphics/apothecary-empty-illustration";
 import { ContinueExploring } from "@/components/shared/continue-exploring";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
+import { addLocalePrefix } from "@/lib/i18n/routing";
+import { siteUrl } from "@/lib/seo/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -85,24 +92,75 @@ export default async function PharmacistPage({
     }
   }
 
+  const tMeta = await getTranslations({ locale, namespace: "meta" });
+  const fr = locale === "fr";
+  const pageUrl = `${siteUrl()}${addLocalePrefix("/herbalist", locale)}`;
+
   return (
     <ToolsMessagesProvider locale={locale}>
+      <WebPageSchema
+        title={tMeta("virtualHerbalist")}
+        description={tMeta("virtualHerbalistDesc")}
+        url={pageUrl}
+        inLanguage={fr ? "fr" : "en"}
+      />
+      <WebApplicationSchema
+        name={t("herbalistPage.title")}
+        description={tMeta("virtualHerbalistDesc")}
+        url={pageUrl}
+        featureList={
+          fr
+            ? [
+                "Interrogation préalable de la base HerbAlly sur 3 122 plantes",
+                "Blocage strict des urgences médicales et posologies pédiatriques",
+                "Réponses sourcées avec liens vers les monographies complètes",
+              ]
+            : [
+                "Grounded first in HerbAlly's 3,122-monograph reference database",
+                "Strict guardrails against emergency triage and pediatric dosing",
+                "Source-linked replies pointing back to primary herb sheets",
+              ]
+        }
+      />
+      <BreadcrumbListSchema
+        items={[
+          {
+            name: t("common.breadcrumbHome"),
+            url: addLocalePrefix("/", locale),
+          },
+          {
+            name: t("herbalistPage.title"),
+            url: addLocalePrefix("/herbalist", locale),
+          },
+        ]}
+      />
       <div>
-        <header className="mb-6 space-y-2">
-          <p className="eyebrow">
-            {locale === "fr"
-              ? "Assistant IA éducatif"
-              : "Educational AI assistant"}
-          </p>
-          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
-            {t("herbalistPage.title")}
-          </h1>
+        <Breadcrumbs
+          items={[
+            { name: t("common.breadcrumbHome"), href: "/" },
+            { name: t("herbalistPage.title") },
+          ]}
+        />
+        <header className="mb-6 space-y-3">
+          <div className="flex items-start gap-4">
+            <BotanicalAiEmblem />
+            <div className="min-w-0 space-y-1.5">
+              <p className="eyebrow">
+                {locale === "fr"
+                  ? "Assistant IA éducatif"
+                  : "Educational AI assistant"}
+              </p>
+              <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+                {t("herbalistPage.title")}
+              </h1>
+            </div>
+          </div>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {t("herbalistPage.subtitle")}
           </p>
           <p
             role="note"
-            className="mt-3 rounded-xl border border-border/80 bg-secondary/45 px-4 py-3 text-xs leading-relaxed text-muted-foreground"
+            className="glass-callout mt-3 rounded-xl px-4 py-3 text-xs leading-relaxed text-muted-foreground"
           >
             {locale === "fr"
               ? "Assistant IA éducatif (non un clinicien) : interroge d'abord la base structurée HerbAlly, refuse les urgences médicales ou posologies pédiatriques et relaie votre question à Ollama Cloud sans identifiant nominatif (n'inscrivez aucun nom ni dossier médical)."
