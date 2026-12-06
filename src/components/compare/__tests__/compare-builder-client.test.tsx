@@ -87,4 +87,16 @@ describe("CompareBuilderClient", () => {
 
     expect(mockPush).toHaveBeenCalledWith("/compare/ginger/vs/turmeric");
   });
+
+  it("filters comparison pairs by topic chip selection", () => {
+    render(<CompareBuilderClient pairs={SAMPLE_PAIRS} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Stress & sleep" }));
+    expect(
+      screen.getByText("Showing 2 of 3 comparison pairs")
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Turmeric vs Ginger: what's the difference?")
+    ).toBeNull();
+  });
 });

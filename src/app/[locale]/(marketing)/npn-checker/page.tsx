@@ -72,7 +72,7 @@ export default async function NpnCheckerPage() {
               {t("eyebrow")}
             </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("heading")}
           </h1>
           <p className="text-base text-muted-foreground sm:text-lg">
@@ -81,7 +81,7 @@ export default async function NpnCheckerPage() {
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <Link
               href="/methodology"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-2.5 py-1 font-medium text-slate-800 hover:underline dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+              className="glass-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 font-medium whitespace-normal leading-snug text-foreground/85 hover:underline"
             >
               <ShieldCheck
                 className="size-3.5 text-slate-600 dark:text-slate-400"
@@ -113,7 +113,7 @@ export default async function NpnCheckerPage() {
           <NpnCheckerClient />
         </div>
 
-        <section className="mt-10 space-y-3 rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <section className="herbarium-card mt-10 space-y-3 p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-foreground">
             {t("explainerTitle")}
           </h2>
@@ -139,7 +139,7 @@ export default async function NpnCheckerPage() {
           </div>
         </section>
 
-        <details className="no-print mt-8 rounded-2xl border border-border/70 bg-muted/20 px-4 py-3">
+        <details className="herbarium-card no-print mt-8 px-5 py-3">
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
             {locale === "fr"
               ? "Pour cliniciens et partenaires : Valider une fiche ou soutenir HerbAlly"

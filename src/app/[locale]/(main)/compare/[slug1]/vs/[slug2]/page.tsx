@@ -271,7 +271,7 @@ export default async function ComparePage({ params }: Props) {
             ]}
           />
           <Link
-            href="/herbs"
+            href="/compare"
             className={buttonVariants({
               variant: "ghost",
               size: "sm",
@@ -279,9 +279,9 @@ export default async function ComparePage({ params }: Props) {
             })}
           >
             <ArrowLeft className="size-4" />
-            {t("herbDetail.backToHerbs")}
+            {locale === "fr" ? "Toutes les comparaisons" : "All comparisons"}
           </Link>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="mt-4 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {t("compare.title", { name1: herbA.name, name2: herbB.name })}
           </h1>
           <p className="mt-1 text-muted-foreground">{t("compare.subtitle")}</p>
@@ -328,8 +328,10 @@ export default async function ComparePage({ params }: Props) {
         </div>
 
         {/* Names */}
-        <div className="glass-card grid grid-cols-[1fr_2fr_2fr] gap-4 rounded-2xl p-4 sm:p-5">
-          <div className="font-medium text-foreground">{t("compare.herb")}</div>
+        <div className="glass-panel-hero grid grid-cols-1 gap-4 rounded-2xl p-5 sm:grid-cols-[1fr_2fr_2fr] sm:p-6">
+          <div className="hidden font-medium text-foreground sm:block">
+            {t("compare.herb")}
+          </div>
           <div>
             <h2 className="text-xl font-bold text-foreground">{herbA.name}</h2>
             <p className="text-sm italic text-muted-foreground">
@@ -515,7 +517,12 @@ export default async function ComparePage({ params }: Props) {
             className="overflow-x-auto p-4 sm:p-6 focus-visible:outline-2 focus-visible:outline-ring"
           >
             <div className="min-w-[540px]">
-              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm">
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b border-border/80 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div>{t("compare.herb")}</div>
+                <div className="text-foreground">{herbA.name}</div>
+                <div className="text-foreground">{herbB.name}</div>
+              </div>
+              <div className="grid grid-cols-[1fr_2fr_2fr] gap-4 border-b py-3 text-sm transition-colors hover:bg-accent/20">
                 <div className="font-medium text-foreground">
                   {t("compare.description")}
                 </div>
@@ -763,10 +770,10 @@ export default async function ComparePage({ params }: Props) {
                 ? "Questions fréquentes"
                 : "Frequently asked questions"}
             </h2>
-            <div className="divide-y rounded-2xl border">
+            <div className="herbarium-card divide-y divide-border/70">
               {compareFaqs.map((faq) => (
-                <details key={faq.question} className="px-4 py-3">
-                  <summary className="cursor-pointer font-medium text-foreground">
+                <details key={faq.question} className="px-5 py-3.5">
+                  <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground">
                     {faq.question}
                   </summary>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

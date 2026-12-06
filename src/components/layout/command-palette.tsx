@@ -30,6 +30,7 @@ import {
 import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import { useSetLocale } from "@/components/i18n/use-set-locale";
 import { useTheme } from "@/components/theme/use-theme";
+import { GUIDE_SEARCH_INDEX } from "@/lib/guides/guide-search-index";
 import { cn } from "@/lib/utils";
 
 type PaletteEvidenceLevel = "A" | "B" | "C" | "D" | "Traditional" | string;
@@ -45,7 +46,7 @@ interface HerbHit {
 
 interface PaletteItem {
   id: string;
-  group: "herb" | "tool" | "medication" | "action";
+  group: "herb" | "guide" | "tool" | "medication" | "action";
   title: string;
   subtitle?: string;
   href?: string;
@@ -529,6 +530,29 @@ export function CommandPalette({
       });
     }
 
+    if (q) {
+      const matchedGuides = GUIDE_SEARCH_INDEX.filter(
+        (g) =>
+          g.titleEn.toLowerCase().includes(q) ||
+          g.titleFr.toLowerCase().includes(q) ||
+          g.subEn.toLowerCase().includes(q) ||
+          g.subFr.toLowerCase().includes(q) ||
+          g.slug.includes(q) ||
+          g.keywords.includes(q)
+      ).slice(0, 5);
+
+      for (const guide of matchedGuides) {
+        out.push({
+          id: `guide-${guide.slug}`,
+          group: "guide",
+          title: fr ? guide.titleFr : guide.titleEn,
+          subtitle: fr ? guide.subFr : guide.subEn,
+          href: `/guides/${guide.slug}`,
+          icon: BookOpen,
+        });
+      }
+    }
+
     const matchedMeds = HIGH_RISK_MEDS.filter((m) => {
       if (!q) return false;
       return (
@@ -622,6 +646,7 @@ export function CommandPalette({
 
   const groupLabels: Record<PaletteItem["group"], string> = {
     herb: fr ? "Plantes médicinales" : "Medicinal herbs",
+    guide: fr ? "Guides de sécurité" : "Safety guides",
     tool: fr ? "Outils cliniques & hubs" : "Clinical tools & hubs",
     medication: fr ? "Médicaments ciblés" : "Medications",
     action: fr ? "Actions rapides" : "Quick actions",

@@ -192,13 +192,13 @@ export default async function HomePage() {
 
       {/* Atmospheric botanical hero band */}
       <div className="botanical-hero-wash border-b border-border/50">
-        <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 px-4 pt-8 pb-10 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-14 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14 lg:pt-16 lg:pb-16">
+        <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-5 px-4 pt-5 pb-8 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-14 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14 lg:pt-16 lg:pb-16">
           <div className="min-w-0 text-center lg:pt-2 lg:text-left">
             {/* Server-rendered hero — this is the LCP element.
                 No logo mark here: the header already carries it, and a second
                 leaf on the same screen pushed the form below the fold on a
                 phone. */}
-            <div className="mb-4 hidden justify-center sm:flex lg:justify-start">
+            <div className="mb-3 hidden justify-center sm:mb-4 sm:flex lg:justify-start">
               <p className="eyebrow glass-pill inline-flex max-w-full items-center gap-2 rounded-2xl px-3.5 py-1.5 text-left leading-snug text-foreground/85 sm:rounded-full">
                 <span
                   aria-hidden="true"
@@ -210,16 +210,16 @@ export default async function HomePage() {
             <h1 className="break-words text-balance text-3xl font-medium tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
               {t("home.heroTitle")}
             </h1>
-            <p className="mx-auto mt-4 max-w-lg text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[1.0625rem] lg:mx-0">
+            <p className="mx-auto mt-2.5 max-w-lg text-pretty text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-[1.0625rem] lg:mx-0">
               {t("home.heroSubtitle")}
             </p>
-            <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground lg:justify-start">
+            <p className="mt-2.5 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground sm:mt-4 lg:justify-start">
               {fr
                 ? "Référence éducative · Pas une validation clinique · Aucun compte requis · EN & FR"
                 : "Educational screening reference · Not clinical clearance · No account required · EN & FR"}
             </p>
-            {/* Task-oriented secondary entry points: medication-first, full-stack, and herb library */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-sm lg:justify-start">
+            {/* Desktop shortcut pills beside hero copy; relocated under the primary checker on < lg so the main CTA sits cleanly above the fold on phones. */}
+            <div className="hidden lg:mt-6 lg:flex lg:flex-wrap lg:items-center lg:gap-2.5 lg:text-sm">
               <Link
                 href="/medications"
                 prefetch={false}
@@ -254,7 +254,39 @@ export default async function HomePage() {
           {/* The checker reads as one tool, not a stack of loose fields:
               a hairline panel groups the labels, inputs and the button, and its
               top edge aligns cleanly with the headline. */}
-          <InteractionChecker className="w-full" showBrowseLink={false} />
+          <div className="space-y-4">
+            <InteractionChecker className="w-full" showBrowseLink={false} />
+            <div className="flex flex-wrap items-center justify-center gap-2 text-sm lg:hidden">
+              <Link
+                href="/medications"
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full border-primary/35 bg-primary/12 px-3.5 py-2 text-[13px] font-medium text-primary hover:bg-primary/18"
+              >
+                {fr
+                  ? "Commencer par mon médicament"
+                  : "Start with my medication"}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/herb-drug-interactions#stack-checker"
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium text-foreground hover:text-primary"
+              >
+                {fr
+                  ? "Vérifier plusieurs plantes"
+                  : "Check full supplement stack"}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/herbs"
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium text-muted-foreground hover:text-primary"
+              >
+                {t("home.heroButton")}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
 

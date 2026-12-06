@@ -63,4 +63,21 @@ describe("CommandPalette", () => {
     fireEvent.keyDown(input, { key: "Escape" });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("surfaces matching safety guides when searching by clinical topic", () => {
+    const onOpenChange = vi.fn();
+    render(<CommandPalette open onOpenChange={onOpenChange} />);
+
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "statin" } });
+    const guideOpt = screen.getByRole("option", {
+      name: /Herbs and statins/i,
+    });
+    expect(guideOpt).toBeInTheDocument();
+
+    fireEvent.click(guideOpt);
+    expect(mockPush).toHaveBeenCalledWith(
+      "/guides/herbs-and-statins-cholesterol-medications"
+    );
+  });
 });

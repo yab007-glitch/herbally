@@ -80,7 +80,7 @@ export function HerbRelatedSection({
                 <Link
                   key={guide.slug}
                   href={`/guides/${guide.slug}`}
-                  className="group rounded-2xl border p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
+                  className="herbarium-card glass-card-interactive group block p-4"
                 >
                   <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                     {gCopy.title}
@@ -110,7 +110,7 @@ export function HerbRelatedSection({
               <Link
                 key={`${pair.slug1}-${pair.slug2}`}
                 href={`/compare/${pair.slug1}/vs/${pair.slug2}`}
-                className="inline-flex min-h-11 max-w-full shrink items-center rounded-full border border-border px-4 py-2 text-sm font-medium whitespace-normal leading-snug text-foreground transition-colors hover:border-primary/40 hover:bg-muted/40 hover:text-primary"
+                className="glass-pill inline-flex min-h-11 max-w-full shrink items-center rounded-full px-4 py-2 text-sm font-medium whitespace-normal leading-snug text-foreground hover:text-primary"
               >
                 {locale === "fr"
                   ? `${herbName ?? herbSlug} vs ${pair.partnerLabel}`
@@ -138,7 +138,7 @@ export function HerbRelatedSection({
                 <Link
                   key={related.slug}
                   href={`/herbs/${related.slug}`}
-                  className="group rounded-2xl border p-4 transition-colors hover:bg-muted/50"
+                  className="herbarium-card glass-card-interactive group block p-4"
                 >
                   <h3 className="font-medium text-foreground group-hover:text-primary transition-colors">
                     {showName ? related.name : related.scientific_name}

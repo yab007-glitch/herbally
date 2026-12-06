@@ -78,12 +78,12 @@ export default async function SurgeryPlannerPage() {
           <CalendarClock className="size-4" aria-hidden="true" />
           <span>{fr ? "Sécurité préopératoire" : "Pre-Operative Safety"}</span>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {heading}
         </h1>
         <p className="text-base text-muted-foreground sm:text-lg">{intro}</p>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-2.5 py-1 font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200">
+          <span className="glass-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 font-medium whitespace-normal leading-snug text-foreground/85">
             <ShieldCheck
               className="size-3.5 text-slate-600 dark:text-slate-400"
               aria-hidden="true"
@@ -101,7 +101,7 @@ export default async function SurgeryPlannerPage() {
         <SurgeryPlannerClient />
       </div>
 
-      <section className="no-print mt-10 flex flex-wrap gap-4 rounded-2xl border border-border bg-muted/30 p-5 text-sm">
+      <section className="herbarium-card no-print mt-10 flex flex-wrap gap-4 p-5 text-sm">
         <Link
           href="/guides/herbs-to-stop-before-surgery"
           className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
@@ -126,7 +126,7 @@ export default async function SurgeryPlannerPage() {
         </Link>
       </section>
 
-      <details className="no-print mt-8 rounded-2xl border border-border/70 bg-muted/20 px-4 py-3">
+      <details className="herbarium-card no-print mt-8 px-5 py-3">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
           {fr
             ? "Pour cliniciens et partenaires : Valider une fiche ou soutenir HerbAlly"

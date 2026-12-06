@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Clock } from "lucide-react";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { buildAlternateUrls } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
@@ -16,6 +17,11 @@ import { CONDITION_GUIDES } from "@/lib/guides/condition-guides";
 import { HERB_SAFETY_GUIDES } from "@/lib/guides/herb-safety-guides";
 import { getReviewer } from "@/lib/data/reviewers";
 import { buttonVariants } from "@/components/ui/button-variants";
+import {
+  GuidesBrowserClient,
+  type GuideCategoryId,
+  type GuideSummaryItem,
+} from "@/components/guides/guides-browser-client";
 
 function estimateReadMinutes(copy: GuideCopy): number {
   const words = [
@@ -52,7 +58,16 @@ const COPY = {
     minRead: "min read",
     draft: "Draft — not yet reviewed",
     crumbs: ["Home", "Guides"],
-    back: "All guides",
+    searchPlaceholder: "Search guides by herb, medication, or topic...",
+    searchAriaLabel: "Search guides",
+    clearSearchAria: "Clear guide search",
+    allCategory: "All guides",
+    safetyCategory: "Safety & labels",
+    conditionCategory: "Medications & conditions",
+    herbCategory: "Drug classes & herbs",
+    showingCount: "Showing {shown} of {total} guides",
+    noResults: "No guides matched your filter.",
+    clearFilters: "Clear filters",
   },
   fr: {
     eyebrow: "Bibliothèque preuves & sécurité",
@@ -73,7 +88,16 @@ const COPY = {
     minRead: "min de lecture",
     draft: "Brouillon — non révisé",
     crumbs: ["Accueil", "Guides"],
-    back: "Tous les guides",
+    searchPlaceholder: "Filtrer les guides par plante, médicament ou sujet...",
+    searchAriaLabel: "Filtrer les guides",
+    clearSearchAria: "Effacer la recherche",
+    allCategory: "Tous",
+    safetyCategory: "Sécurité & étiquettes",
+    conditionCategory: "Médicaments & situations",
+    herbCategory: "Classes & plantes clés",
+    showingCount: "{shown} guides affichés sur {total}",
+    noResults: "Aucun guide ne correspond à votre filtre.",
+    clearFilters: "Réinitialiser les filtres",
   },
 } as const;
 
@@ -95,8 +119,6 @@ export async function generateMetadata(): Promise<Metadata> {
         "application/rss+xml": `${siteUrl()}${locale === "fr" ? "/rss-fr.xml" : "/rss.xml"}`,
       },
     },
-    // A child page without its own openGraph inherits the root layout's, whose
-    // url is the homepage. Restate it so shares point at the guides index.
     openGraph: {
       title: c.metaTitle,
       description: c.metaDescription,
@@ -123,63 +145,22 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function GuideCard({
-  guide,
-  locale,
-  c,
-}: {
-  guide: Guide;
-  locale: "en" | "fr";
-  c: (typeof COPY)["en"] | (typeof COPY)["fr"];
-}) {
-  const g = guide[locale];
+function serializeGuideItem(
+  guide: Guide,
+  category: GuideCategoryId,
+  locale: "en" | "fr"
+): GuideSummaryItem {
+  const copy = guide[locale];
   const reviewer = getReviewer(guide.reviewedBy);
-  const mins = estimateReadMinutes(g);
-
-  return (
-    <li className="h-full">
-      <article className="herbarium-card group flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 sm:p-6">
-        <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          {guide.status === "draft" ? (
-            <span className="inline-flex items-center rounded-full border border-amber-400/80 bg-amber-50 px-2.5 py-0.5 font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-              {c.draft}
-            </span>
-          ) : reviewer ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/80 bg-emerald-50/90 px-2.5 py-0.5 font-medium text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
-              <CheckCircle2 className="size-3" aria-hidden="true" />
-              {c.reviewedTag} · {reviewer.name}
-            </span>
-          ) : null}
-          <span className="inline-flex items-center gap-1 text-muted-foreground">
-            <Clock className="size-3" aria-hidden="true" />
-            {mins} {c.minRead}
-          </span>
-        </div>
-
-        <h3 className="mt-3 font-serif text-lg font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
-          <Link href={`/guides/${guide.slug}`} className="hover:underline">
-            {g.title}
-          </Link>
-        </h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-          {g.intro}
-        </p>
-
-        <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3.5">
-          <Link
-            href={`/guides/${guide.slug}`}
-            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
-          >
-            {c.readMore}
-            <ArrowRight
-              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
-      </article>
-    </li>
-  );
+  return {
+    slug: guide.slug,
+    category,
+    status: guide.status,
+    title: copy.title,
+    intro: copy.intro,
+    readMinutes: estimateReadMinutes(copy),
+    reviewerName: reviewer?.name ?? null,
+  };
 }
 
 export default async function GuidesIndexPage() {
@@ -198,6 +179,12 @@ export default async function GuidesIndexPage() {
   const featuredReviewer = featured ? getReviewer(featured.reviewedBy) : null;
   const allPublishedGuides = publishedGuides();
   const guidesUrl = `${base}${prefix}/guides`;
+
+  const browserItems: GuideSummaryItem[] = [
+    ...remainingSafety.map((g) => serializeGuideItem(g, "safety", locale)),
+    ...CONDITION_GUIDES.map((g) => serializeGuideItem(g, "condition", locale)),
+    ...HERB_SAFETY_GUIDES.map((g) => serializeGuideItem(g, "herb", locale)),
+  ];
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
@@ -243,15 +230,19 @@ export default async function GuidesIndexPage() {
         }}
       />
 
+      <Breadcrumbs
+        items={[{ name: c.crumbs[0], href: "/" }, { name: c.crumbs[1] }]}
+      />
+
       <header className="max-w-3xl space-y-3">
         <p className="eyebrow">{c.eyebrow}</p>
-        <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {c.title}
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
           {c.intro}
         </p>
-        <p className="rounded-xl border border-border/80 bg-secondary/45 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+        <p className="glass-callout rounded-xl px-4 py-3 text-xs leading-relaxed text-muted-foreground">
           {c.provenanceNotice}
         </p>
       </header>
@@ -307,59 +298,29 @@ export default async function GuidesIndexPage() {
         </section>
       )}
 
-      {/* Safety, evidence & labels */}
-      <section aria-labelledby="safety-guides-heading" className="mt-12">
-        <div className="mb-5 flex items-center gap-3">
-          <h2
-            id="safety-guides-heading"
-            className="font-serif text-xl font-medium text-foreground sm:text-2xl"
-          >
-            {c.safetySectionTitle}
-          </h2>
-          <div className="rule flex-1" aria-hidden="true" />
-        </div>
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {remainingSafety.map((guide) => (
-            <GuideCard key={guide.slug} guide={guide} locale={locale} c={c} />
-          ))}
-        </ul>
-      </section>
-
-      {/* Medications & special situations */}
-      <section aria-labelledby="condition-guides-heading" className="mt-12">
-        <div className="mb-5 flex items-center gap-3">
-          <h2
-            id="condition-guides-heading"
-            className="font-serif text-xl font-medium text-foreground sm:text-2xl"
-          >
-            {c.conditionSectionTitle}
-          </h2>
-          <div className="rule flex-1" aria-hidden="true" />
-        </div>
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {CONDITION_GUIDES.map((guide) => (
-            <GuideCard key={guide.slug} guide={guide} locale={locale} c={c} />
-          ))}
-        </ul>
-      </section>
-
-      {/* Drug classes, lactation & key herbs */}
-      <section aria-labelledby="herb-guides-heading" className="mt-12">
-        <div className="mb-5 flex items-center gap-3">
-          <h2
-            id="herb-guides-heading"
-            className="font-serif text-xl font-medium text-foreground sm:text-2xl"
-          >
-            {c.herbSectionTitle}
-          </h2>
-          <div className="rule flex-1" aria-hidden="true" />
-        </div>
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {HERB_SAFETY_GUIDES.map((guide) => (
-            <GuideCard key={guide.slug} guide={guide} locale={locale} c={c} />
-          ))}
-        </ul>
-      </section>
+      {/* Interactive Guides Discovery Grid */}
+      <GuidesBrowserClient
+        items={browserItems}
+        labels={{
+          searchPlaceholder: c.searchPlaceholder,
+          searchAriaLabel: c.searchAriaLabel,
+          clearSearchAria: c.clearSearchAria,
+          allCategory: c.allCategory,
+          safetyCategory: c.safetyCategory,
+          conditionCategory: c.conditionCategory,
+          herbCategory: c.herbCategory,
+          safetyHeading: c.safetySectionTitle,
+          conditionHeading: c.conditionSectionTitle,
+          herbHeading: c.herbSectionTitle,
+          reviewedTag: c.reviewedTag,
+          draftTag: c.draft,
+          minRead: c.minRead,
+          readMore: c.readMore,
+          showingCount: c.showingCount,
+          noResults: c.noResults,
+          clearFilters: c.clearFilters,
+        }}
+      />
     </div>
   );
 }

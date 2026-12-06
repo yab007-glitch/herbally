@@ -85,6 +85,7 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
     return (
       canonical === "/herbs" ||
       canonical.startsWith("/herbs/") ||
+      canonical.startsWith("/guides") ||
       canonical.startsWith("/symptoms") ||
       canonical.startsWith("/compare")
     );

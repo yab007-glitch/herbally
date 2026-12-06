@@ -334,6 +334,136 @@ function HerbSlotPicker({
   );
 }
 
+const COMPARE_TOPICS: ReadonlyArray<{
+  id:
+    | "all"
+    | "stress"
+    | "inflammation"
+    | "metabolic"
+    | "brain"
+    | "immune"
+    | "liver";
+  labelEn: string;
+  labelFr: string;
+  slugs: ReadonlySet<string>;
+}> = [
+  { id: "all", labelEn: "All topics", labelFr: "Tous", slugs: new Set() },
+  {
+    id: "stress",
+    labelEn: "Stress & sleep",
+    labelFr: "Stress & sommeil",
+    slugs: new Set([
+      "ashwagandha",
+      "rhodiola",
+      "chamomile",
+      "valerian",
+      "lavender",
+      "passionflower",
+      "lemon-balm",
+      "hops",
+      "kava",
+      "st-johns-wort",
+      "saffron",
+      "holy-basil",
+      "vervain",
+      "maca",
+    ]),
+  },
+  {
+    id: "inflammation",
+    labelEn: "Pain & inflammation",
+    labelFr: "Douleur & inflammation",
+    slugs: new Set([
+      "turmeric",
+      "curcumin",
+      "ginger",
+      "boswellia",
+      "devils-claw",
+      "feverfew",
+      "calendula",
+      "aloe-vera",
+      "omega3-cardiovasc",
+    ]),
+  },
+  {
+    id: "metabolic",
+    labelEn: "Heart & metabolic",
+    labelFr: "Coeur & métabolisme",
+    slugs: new Set([
+      "berberine",
+      "cinnamon",
+      "fenugreek",
+      "gymnema",
+      "bitter-melon-metabolic",
+      "garlic",
+      "hawthorn",
+      "hibiscus-sabdariffa",
+      "green-tea",
+      "olive-leaf",
+      "psyllium",
+    ]),
+  },
+  {
+    id: "brain",
+    labelEn: "Brain & mushrooms",
+    labelFr: "Cerveau & champignons",
+    slugs: new Set([
+      "lions-mane",
+      "reishi",
+      "cordyceps",
+      "chaga",
+      "turkey-tail",
+      "bacopa",
+      "ginkgo-biloba",
+      "gotu-kola",
+      "ginseng",
+      "american-ginseng",
+      "bilberry",
+    ]),
+  },
+  {
+    id: "immune",
+    labelEn: "Immune & gut",
+    labelFr: "Immunité & digestion",
+    slugs: new Set([
+      "echinacea",
+      "elderberry",
+      "astragalus",
+      "andrographis",
+      "goldenseal",
+      "peppermint",
+      "fennel",
+      "licorice-root",
+      "slippery-elm",
+      "marshmallow-root",
+      "moringa",
+      "spirulina",
+      "chlorella",
+    ]),
+  },
+  {
+    id: "liver",
+    labelEn: "Liver & hormonal",
+    labelFr: "Foie & équilibre hormonal",
+    slugs: new Set([
+      "milk-thistle",
+      "dandelion",
+      "artichoke",
+      "schisandra",
+      "burdock-seed",
+      "black-cohosh",
+      "red-clover",
+      "vitex",
+      "dong-quai",
+      "saw-palmetto",
+      "pygeum",
+      "pumpkin-seed",
+      "nettle",
+      "cranberry",
+    ]),
+  },
+];
+
 function CompareUrlPrefill({
   onPrefill,
 }: {
@@ -363,6 +493,8 @@ export function CompareBuilderClient({
   const [herbA, setHerbA] = useState<HerbOption | null>(null);
   const [herbB, setHerbB] = useState<HerbOption | null>(null);
   const [pairFilter, setPairFilter] = useState("");
+  const [activeTopic, setActiveTopic] =
+    useState<(typeof COMPARE_TOPICS)[number]["id"]>("all");
   const herbBInputRef = useRef<HTMLInputElement | null>(null);
   const hasPrefilledRef = useRef(false);
 
@@ -384,15 +516,25 @@ export function CompareBuilderClient({
 
   const filteredPairs = useMemo(() => {
     const q = pairFilter.trim().toLowerCase();
-    if (!q) return pairs;
-    return pairs.filter(
-      (p) =>
+    const topicConfig = COMPARE_TOPICS.find((t) => t.id === activeTopic);
+    return pairs.filter((p) => {
+      if (
+        topicConfig &&
+        topicConfig.id !== "all" &&
+        !topicConfig.slugs.has(p.slug1) &&
+        !topicConfig.slugs.has(p.slug2)
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         p.name1.toLowerCase().includes(q) ||
         p.name2.toLowerCase().includes(q) ||
         p.slug1.includes(q) ||
         p.slug2.includes(q)
-    );
-  }, [pairFilter, pairs]);
+      );
+    });
+  }, [activeTopic, pairFilter, pairs]);
 
   const handleCompare = () => {
     if (!canCompare || !herbA || !herbB) return;
@@ -567,6 +709,28 @@ export function CompareBuilderClient({
               className="h-10 pl-9"
             />
           </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {COMPARE_TOPICS.map((topic) => {
+            const active = activeTopic === topic.id;
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setActiveTopic(topic.id)}
+                className={cn(
+                  "inline-flex min-h-10 max-w-full items-center rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-normal leading-snug transition-all",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground shadow-[0_4px_14px_-4px_var(--glass-glow)]"
+                    : "glass-pill text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {fr ? topic.labelFr : topic.labelEn}
+              </button>
+            );
+          })}
         </div>
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">

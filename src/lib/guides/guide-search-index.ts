@@ -1,0 +1,215 @@
+export interface GuideSearchEntry {
+  slug: string;
+  titleEn: string;
+  titleFr: string;
+  subEn: string;
+  subFr: string;
+  keywords: string;
+}
+
+/**
+ * Lightweight client-safe guide metadata index for CommandPalette search.
+ * Kept separate from `guides.ts` so full prose guides are never pulled into client bundles.
+ */
+export const GUIDE_SEARCH_INDEX: readonly GuideSearchEntry[] = [
+  {
+    slug: "how-to-check-an-interaction",
+    titleEn: "How to check a herb–drug interaction safely",
+    titleFr: "Comment vérifier une interaction plante–médicament",
+    subEn: "Reading severity tiers & preparing pharmacist questions",
+    subFr: "Comprendre les niveaux de risque et préparer vos questions",
+    keywords: "check interaction checker warning severe pharmacist",
+  },
+  {
+    slug: "how-to-read-herb-evidence",
+    titleEn: "How to read herb evidence: traditional vs clinical",
+    titleFr: "Comment lire les niveaux de preuve sur les plantes",
+    subEn: "Grades A, B, C, Trad, D and trial hierarchy explained",
+    subFr: "Niveaux A, B, C, Trad, D et hiérarchie des essais cliniques",
+    keywords: "evidence grade clinical trials rct meta-analysis traditional",
+  },
+  {
+    slug: "how-the-dosage-calculator-works",
+    titleEn: "How adult herbal reference doses work (18+)",
+    titleFr: "Comment fonctionne la référence posologique adulte",
+    subEn: "Unscaled monograph ranges and why weight/age aren't scaled",
+    subFr: "Plages de monographies adultes non ajustées selon le poids",
+    keywords: "dosage calculator dose reference adult 18+ monograph",
+  },
+  {
+    slug: "herbs-and-blood-thinners",
+    titleEn: "Herbs and blood thinners: bleeding interactions",
+    titleFr: "Plantes et anticoagulants : risques hémorragiques",
+    subEn: "Warfarin, apixaban, rivaroxaban, clopidogrel & aspirin",
+    subFr: "Warfarine, apixaban, rivaroxaban, clopidogrel et aspirine",
+    keywords: "warfarin coumadin doac apixaban rivaroxaban bleeding thinners",
+  },
+  {
+    slug: "herbs-for-sleep-and-anxiety",
+    titleEn: "Herbs for sleep & anxiety: what evidence shows",
+    titleFr: "Plantes pour le sommeil et l'anxiété : preuves",
+    subEn: "Valerian, passionflower, chamomile, lavender & sedative cautions",
+    subFr: "Valériane, passiflore, camomille, lavande et cumul sédatif",
+    keywords: "sleep insomnia anxiety stress valerian chamomile passionflower",
+  },
+  {
+    slug: "herbs-to-stop-before-surgery",
+    titleEn: "Herbs to review before scheduled surgery",
+    titleFr: "Plantes à vérifier avant une chirurgie",
+    subEn: "Bleeding, anesthesia sedation & ASA pre-op planning",
+    subFr: "Saignement, anesthésie et planification préopératoire",
+    keywords: "surgery pre-op operation anesthesia bleeding garlic ginkgo",
+  },
+  {
+    slug: "how-to-read-health-canada-npn",
+    titleEn: "How to read a Health Canada NPN / DIN-HM label",
+    titleFr: "Décoder un numéro NPN ou DIN-HM de Santé Canada",
+    subEn: "8-digit licences, QCE extract ratios & LNHPD status",
+    subFr: "Licences à 8 chiffres, ratios QBE et statut BDPSNH",
+    keywords: "npn din-hm health canada lnhpd licence bottle label",
+  },
+  {
+    slug: "st-johns-wort-and-medications",
+    titleEn: "St. John's wort & prescription interactions",
+    titleFr: "Millepertuis et médicaments : induction majeure",
+    subEn: "CYP3A4 / P-gp induction, transplant drugs & serotonin excess",
+    subFr: "Induction CYP3A4 / P-gp, greffes et risque sérotoninergique",
+    keywords: "st johns wort hypericum cyp3a4 p-gp serotonin interactions",
+  },
+  {
+    slug: "liver-safety-and-herbal-supplements",
+    titleEn: "Liver safety & herbal supplements (NIH LiverTox)",
+    titleFr: "Sécurité hépatique des plantes (NIH LiverTox)",
+    subEn: "DILI likelihood categories, concentrated extracts & alerts",
+    subFr: "Catégories LiverTox, extraits concentrés et signes d'alerte",
+    keywords: "liver livertox hepatotoxicity dili kava green tea comfrey",
+  },
+  {
+    slug: "pregnancy-and-herbal-teas",
+    titleEn: "Pregnancy and herbal teas: cautious guidance",
+    titleFr: "Grossesse et tisanes : repères de prudence",
+    subEn: "FDA PLLR narrative standards vs culinary & medicinal herbs",
+    subFr: "Critères PLLR, usage culinaire vs extraits pendant la grossesse",
+    keywords: "pregnancy pregnant teas pllr lactation safety avoid",
+  },
+  {
+    slug: "herbs-and-antidepressants",
+    titleEn: "Herbs and antidepressants (SSRIs / SNRIs / MAOIs)",
+    titleFr: "Plantes et antidépresseurs (ISRS / IRSN / IMAO)",
+    subEn: "Serotonin syndrome overlap, CYP metabolism & mood extracts",
+    subFr: "Syndrome sérotoninergique, métabolisme CYP et plantes",
+    keywords: "antidepressant ssri snri maoi sertraline fluoxetine serotonin",
+  },
+  {
+    slug: "herbs-and-diabetes-medications",
+    titleEn: "Herbs and diabetes medications: hypoglycemia risks",
+    titleFr: "Plantes et diabète : risque d'hypoglycémie",
+    subEn: "Additive glucose drops with metformin, insulin & sulfonylureas",
+    subFr: "Cumul hypoglycémiant avec metformine, insuline et sulfamides",
+    keywords:
+      "diabetes glucose insulin metformin hypoglycemia berberine cinnamon",
+  },
+  {
+    slug: "herbs-and-blood-pressure-medications",
+    titleEn: "Herbs and blood pressure medications",
+    titleFr: "Plantes et médicaments contre l'hypertension",
+    subEn: "Hypotension overlap vs licorice glycyrrhizin pressure spikes",
+    subFr: "Hypotension cumulative vs hausse tensionnelle par la réglisse",
+    keywords:
+      "blood pressure hypertension lisinopril amlodipine licorice hawthorn",
+  },
+  {
+    slug: "herbs-and-thyroid-medications",
+    titleEn: "Herbs and thyroid medications (levothyroxine)",
+    titleFr: "Plantes et médicaments pour la thyroïde",
+    subEn: "Absorption spacing, iodine seaweeds, ashwagandha & lemon balm",
+    subFr: "Espacement d'absorption, iode, ashwagandha et mélisse",
+    keywords: "thyroid levothyroxine synthroid kelp ashwagandha lemon balm",
+  },
+  {
+    slug: "herbs-and-statins-cholesterol-medications",
+    titleEn: "Herbs and statins: red yeast rice & CYP3A4",
+    titleFr: "Plantes et statines : levure de riz rouge & CYP3A4",
+    subEn: "Lovastatin duplication, atorvastatin shifts & liver checks",
+    subFr: "Doublon monacoline K, atorvastatine et bilan hépatique",
+    keywords:
+      "statin cholesterol atorvastatin rosuvastatin simvastatin red yeast rice",
+  },
+  {
+    slug: "herbs-and-birth-control-contraceptives",
+    titleEn: "Herbs and hormonal birth control",
+    titleFr: "Plantes et contraception hormonale",
+    subEn: "CYP3A4 failure, fiber absorption spacing & vitex cautions",
+    subFr: "Échec contraceptif CYP3A4, fibres et précautions gattilier",
+    keywords:
+      "birth control contraceptive pill hormone estrogen vitex psyllium",
+  },
+  {
+    slug: "herbs-and-immunosuppressants-transplant",
+    titleEn: "Herbs and immunosuppressants (transplant safety)",
+    titleFr: "Plantes et immunosuppresseurs (greffe)",
+    subEn: "Tacrolimus, cyclosporine graft rejection & echinacea cautions",
+    subFr: "Tacrolimus, cyclosporine, rejet de greffe et échinacée",
+    keywords:
+      "immunosuppressant transplant cyclosporine tacrolimus graft echinacea",
+  },
+  {
+    slug: "herbs-and-kidney-safety",
+    titleEn: "Herbs and kidney safety: CKD, oxalates & toxins",
+    titleFr: "Plantes et santé rénale : IRC, oxalates et toxines",
+    subEn: "Aristolochia bans, licorice potassium loss & cranberry oxalates",
+    subFr: "Aristolochia interdits, réglisse, potassium et oxalates",
+    keywords: "kidney renal ckd aristolochia licorice potassium oxalate",
+  },
+  {
+    slug: "herbs-and-chemotherapy-cancer-treatments",
+    titleEn: "Herbs during chemotherapy & targeted therapy",
+    titleFr: "Plantes pendant la chimiothérapie et thérapies ciblées",
+    subEn: "Irinotecan, imatinib, bortezomib EGCG & platelet bleeding",
+    subFr: "Irinotécan, imatinib, bortézomib EGCG et thrombopénie",
+    keywords:
+      "chemotherapy cancer oncology tamoxifen irinotecan bortezomib mskcc",
+  },
+  {
+    slug: "turmeric-curcumin-drug-interactions-safety",
+    titleEn: "Turmeric & curcumin safety: piperine & liver alerts",
+    titleFr: "Sécurité curcuma & curcumine : pipérine et foie",
+    subEn: "Culinary spice vs high-bioavailability capsules & bleeding risk",
+    subFr: "Épice culinaire vs gélules pipérine, anticoagulants et bile",
+    keywords:
+      "turmeric curcumin piperine bioperine bleeding gallbladder livertox",
+  },
+  {
+    slug: "ashwagandha-safety-thyroid-liver-interactions",
+    titleEn: "Ashwagandha safety: thyroid, liver & sedatives",
+    titleFr: "Sécurité de l'ashwagandha : thyroïde et foie",
+    subEn: "T3/T4 elevation, rare LiverTox DILI & pregnancy avoidance",
+    subFr: "Hausse T3/T4, cas hépatiques LiverTox et grossesse",
+    keywords: "ashwagandha withania thyroid livertox sedative pregnancy",
+  },
+  {
+    slug: "berberine-drug-interactions-safety",
+    titleEn: "Berberine interactions: CYP450, metformin & pregnancy",
+    titleFr: "Interactions berbérine : CYP, diabète et grossesse",
+    subEn: "CYP2D6/2C9/3A4 inhibition, cyclosporine spikes & newborn risk",
+    subFr: "Inhibition CYP, cyclosporine et risque néonatal bilirubine",
+    keywords:
+      "berberine cyp2d6 cyp3a4 metformin cyclosporine pregnancy kernicterus",
+  },
+  {
+    slug: "breastfeeding-and-herbal-supplements",
+    titleEn: "Breastfeeding & herbal supplements (LactMed)",
+    titleFr: "Allaitement et plantes médicinales (LactMed)",
+    subEn: "Fenugreek evidence, sage supply effects & herbs to avoid",
+    subFr: "Preuves fenugrec, sauge, estragole fenouil et plantes proscrites",
+    keywords: "breastfeeding lactation nursing lactmed fenugreek sage fennel",
+  },
+  {
+    slug: "herbal-teas-vs-standardized-extracts",
+    titleEn: "Herbal teas vs standardized extracts (DER)",
+    titleFr: "Tisanes vs extraits standardisés (ratio DER)",
+    subEn: "Why aqueous infusions differ from 10:1 ethanol capsules",
+    subFr: "Pourquoi infusion aqueuse et gélule QCE 10:1 diffèrent",
+    keywords: "tea infusion extract standardized der qce egcg green tea",
+  },
+];

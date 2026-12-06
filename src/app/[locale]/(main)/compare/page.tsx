@@ -185,7 +185,7 @@ export default async function CompareHubPage() {
         <p className="eyebrow text-primary">
           {fr ? "Analyse comparative" : "Side-by-side monographs"}
         </p>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
           {heading}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
