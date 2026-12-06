@@ -162,6 +162,7 @@ export function sortSymptomResultsByRelevance<T extends DedupeableHerbResult>(
 /** Minimal shape of an herb row rendered on a symptom hub. */
 export interface SymptomHerbRow {
   name: string;
+  description?: string | null;
   traditional_uses?: string[] | null;
   modern_uses?: string[] | null;
   translations?: unknown;
@@ -195,9 +196,14 @@ export function localizeSymptomHerb<T extends SymptomHerbRow>(
   if (!fr || typeof fr !== "object") return row;
   const t = fr as Record<string, unknown>;
   const name = typeof t.name === "string" && t.name.trim() ? t.name : row.name;
+  const description =
+    typeof t.description === "string" && t.description.trim()
+      ? t.description
+      : row.description;
   return {
     ...row,
     name,
+    description,
     traditional_uses:
       translatedStringArray(t.traditional_uses) ?? row.traditional_uses,
     modern_uses: translatedStringArray(t.modern_uses) ?? row.modern_uses,

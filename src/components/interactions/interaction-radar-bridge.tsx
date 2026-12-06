@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import {
   AlertOctagon,
@@ -106,6 +107,22 @@ function evidenceBadgeText(level: string, fr: boolean): string {
     if (norm === "c") return "Preuves : C (Limité)";
     if (norm === "d") return "Preuves : D (Théorique)";
     if (norm === "trad") return "Usage traditionnel";
+    if (norm === "well-documented" || norm === "established")
+      return "Bien documentée";
+    if (
+      norm === "moderate" ||
+      norm === "moderate-evidence" ||
+      norm === "probable"
+    )
+      return "Preuve modérée";
+    if (
+      norm === "limited" ||
+      norm === "limited-evidence" ||
+      norm === "theoretical"
+    )
+      return "Preuve limitée";
+    if (norm === "case-report" || norm === "case_report")
+      return "Rapport de cas";
     return `Preuves : ${level}`;
   }
   if (norm === "a") return "Evidence: A (High)";
@@ -113,6 +130,21 @@ function evidenceBadgeText(level: string, fr: boolean): string {
   if (norm === "c") return "Evidence: C (Limited)";
   if (norm === "d") return "Evidence: D (Preclinical)";
   if (norm === "trad") return "Traditional use";
+  if (norm === "well-documented" || norm === "established")
+    return "Well-documented";
+  if (
+    norm === "moderate" ||
+    norm === "moderate-evidence" ||
+    norm === "probable"
+  )
+    return "Moderate evidence";
+  if (
+    norm === "limited" ||
+    norm === "limited-evidence" ||
+    norm === "theoretical"
+  )
+    return "Limited evidence";
+  if (norm === "case-report" || norm === "case_report") return "Case report";
   return `Evidence: ${level}`;
 }
 
@@ -553,10 +585,30 @@ export function HerbInteractionsRadarHub({
               })}
             </ul>
           ) : (
-            <div className="glass-card rounded-2xl p-6 text-center text-sm text-muted-foreground">
-              {fr
-                ? "Aucune interaction ne correspond à ce filtre."
-                : "No documented interactions match this filter."}
+            <div
+              role="status"
+              aria-live="polite"
+              className="herbarium-card p-6 text-center text-sm text-muted-foreground"
+            >
+              <ApothecaryEmptyIllustration
+                variant="search"
+                className="mx-auto mb-2 size-24"
+              />
+              <p>
+                {fr
+                  ? "Aucune interaction ne correspond à ce filtre."
+                  : "No documented interactions match this filter."}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSeverity("all");
+                  setSearchQuery("");
+                }}
+                className="glass-pill mt-3 inline-flex min-h-11 items-center rounded-full px-4 py-2 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {fr ? "Réinitialiser les filtres" : "Reset filters"}
+              </button>
             </div>
           )}
         </>

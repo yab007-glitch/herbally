@@ -1,5 +1,7 @@
 "use client";
 
+import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
+
 import { useState, useCallback, useRef, useEffect } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import {
@@ -390,7 +392,7 @@ export function SymptomSearchClient() {
               <div className="mt-6 text-center">
                 <Link
                   href={`/herbalist?q=${encodeURIComponent(query)}`}
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                  className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium text-primary hover:text-primary"
                 >
                   <Sparkles className="size-3.5" aria-hidden="true" />
                   {t("symptomsPage.askAI")}
@@ -399,20 +401,43 @@ export function SymptomSearchClient() {
               </div>
             </div>
           ) : (
-            <div role="status" aria-live="polite" className="py-16 text-center">
-              <p className="text-sm text-muted-foreground">
+            <div
+              role="status"
+              aria-live="polite"
+              className="herbarium-card p-8 text-center"
+            >
+              <ApothecaryEmptyIllustration
+                variant="search"
+                className="mx-auto mb-3 size-28"
+              />
+              <p className="text-sm font-medium text-foreground">
                 {t("symptomsPage.noResults")}
               </p>
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-1.5 text-xs text-muted-foreground">
                 {t("symptomsPage.tryDifferent")}
               </p>
-              <Link
-                href={`/herbalist?q=${encodeURIComponent(query)}`}
-                className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-              >
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                {t("symptomsPage.askAIFallback")}
-              </Link>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    abortRef.current?.abort();
+                    setQuery("");
+                    setHasSearched(false);
+                    setResults([]);
+                    setRedFlag(null);
+                  }}
+                  className="glass-pill inline-flex min-h-11 items-center rounded-full px-4 py-2 text-xs font-medium text-foreground hover:text-primary"
+                >
+                  {locale === "fr" ? "Effacer la recherche" : "Clear search"}
+                </button>
+                <Link
+                  href={`/herbalist?q=${encodeURIComponent(query)}`}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  <Sparkles className="size-3.5" aria-hidden="true" />
+                  {t("symptomsPage.askAIFallback")}
+                </Link>
+              </div>
             </div>
           )}
         </div>

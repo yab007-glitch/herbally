@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
+import { PrintPageButton } from "@/components/shared/print-page-button";
 import {
   addToGarden,
   isInGarden,
@@ -91,7 +92,23 @@ export function ComparePairActions({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard unavailable in restricted browser context
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = window.location.href;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        if (ok) {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1800);
+        }
+      } catch {
+        // Clipboard unavailable in restricted browser context
+      }
     }
   };
 
@@ -221,6 +238,7 @@ export function ComparePairActions({
               : "Copy link"}
         </span>
       </button>
+      <PrintPageButton locale={fr ? "fr" : "en"} />
     </div>
   );
 }

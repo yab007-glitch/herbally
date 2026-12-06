@@ -293,13 +293,12 @@ export default async function HomePage() {
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
-            <HeroClinicalVignette locale={locale} />
           </div>
         </div>
       </div>
 
       {/* Clear Safety & Evidence Orientation upfront — archival numbered ledger */}
-      <ScrollReveal as="section" className="w-full">
+      <ScrollReveal className="w-full">
         <section
           aria-labelledby="how-to-read-heading"
           className="mx-auto w-full max-w-5xl px-4 pt-8 pb-2 sm:px-6 sm:pt-10"

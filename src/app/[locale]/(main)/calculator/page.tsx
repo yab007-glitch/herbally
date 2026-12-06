@@ -209,7 +209,10 @@ export default async function CalculatorPage({
             prefill={prefill}
           />
         )}
-        <section aria-labelledby="calculator-faq-heading" className="pt-4">
+        <section
+          aria-labelledby="calculator-faq-heading"
+          className="pt-4 no-print"
+        >
           <div className="mb-4 flex items-center gap-3">
             <h2
               id="calculator-faq-heading"
@@ -236,7 +239,9 @@ export default async function CalculatorPage({
             ))}
           </div>
         </section>
-        <ContinueExploring />
+        <div className="no-print">
+          <ContinueExploring />
+        </div>
       </div>
     </ToolsMessagesProvider>
   );

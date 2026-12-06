@@ -56,7 +56,23 @@ export function GuideActionBar({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API unavailable in restricted contexts — fail quietly.
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = url;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        if (ok) {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 2000);
+        }
+      } catch {
+        // Clipboard API unavailable in restricted contexts — fail quietly.
+      }
     }
   };
 
@@ -159,7 +175,7 @@ export function GuideTocSidebar({
     return (
       <nav
         aria-label={c.inThisGuide}
-        className="glass-nav sticky top-[3.75rem] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[var(--glass-border-outer)] px-3 py-2 shadow-[var(--glass-shadow)] lg:hidden no-print"
+        className="glass-nav sticky top-16 z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[var(--glass-border-outer)] px-3 py-2 shadow-[var(--glass-shadow)] lg:hidden no-print"
       >
         <span className="shrink-0 pr-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           {c.jumpTo}:

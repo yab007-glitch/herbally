@@ -13,6 +13,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { getMedicationSummaries } from "@/lib/interactions/medications";
 import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
@@ -131,15 +132,37 @@ export default async function MedicationsIndexPage() {
       />
       <BreadcrumbListSchema
         items={[
-          { name: "Home", url: "/" },
+          {
+            name: tCommon("breadcrumbHome"),
+            url: `${baseUrl}${addLocalePrefix("/", locale)}`,
+          },
           {
             name: fr
               ? "Interactions plante-médicament"
               : "Herb–Drug Interactions",
-            url: "/herb-drug-interactions",
+            url: `${baseUrl}${addLocalePrefix("/herb-drug-interactions", locale)}`,
           },
-          { name: fr ? "Médicaments" : "Medications", url: "/medications" },
+          {
+            name: fr ? "Médicaments" : "Medications",
+            url: pageUrl,
+          },
         ]}
+      />
+      <JsonLd
+        id="medications-itemlist-schema"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: title,
+          description,
+          numberOfItems: medications.length,
+          itemListElement: medications.map((m, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: m.drugName,
+            url: `${baseUrl}${addLocalePrefix(`/medications/${m.drugSlug}`, locale)}`,
+          })),
+        }}
       />
 
       <Breadcrumbs
@@ -171,7 +194,7 @@ export default async function MedicationsIndexPage() {
           {description}
         </p>
         <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1 font-medium text-foreground">
+          <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-foreground">
             <StaticShieldCheckIcon className="size-3.5 text-primary" />
             <span>
               {fr
@@ -259,6 +282,48 @@ export default async function MedicationsIndexPage() {
         locale={locale}
       />
 
+      {/* Server-rendered crawlable A–Z index so all 145+ /medications/[drug] pages remain 1 click from /medications in SSR HTML */}
+      <section
+        aria-labelledby="medications-az-index-heading"
+        className="herbarium-card space-y-4 p-5 sm:p-6"
+      >
+        <div className="space-y-1">
+          <h2
+            id="medications-az-index-heading"
+            className="font-serif text-lg font-medium text-foreground sm:text-xl"
+          >
+            {fr
+              ? `Index alphabétique complet (${medications.length} médicaments & classes)`
+              : `Complete A–Z Medication Index (${medications.length} drugs & classes)`}
+          </h2>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {fr
+              ? "Accès direct à chaque fiche médicament–plante répertoriée dans notre base."
+              : "Direct links to every medication and drug-class monograph documented in HerbAlly."}
+          </p>
+        </div>
+        <ul className="flex flex-wrap gap-2">
+          {[...medications]
+            .sort((a, b) =>
+              a.drugName.localeCompare(b.drugName, fr ? "fr" : "en")
+            )
+            .map((med) => (
+              <li key={med.drugSlug}>
+                <Link
+                  href={addLocalePrefix(`/medications/${med.drugSlug}`, locale)}
+                  prefetch={false}
+                  className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+                >
+                  <span>{med.drugName}</span>
+                  <span className="tabular-nums text-[11px] text-muted-foreground">
+                    ({med.totalInteractions})
+                  </span>
+                </Link>
+              </li>
+            ))}
+        </ul>
+      </section>
+
       <section className="herbarium-card flex flex-col justify-between gap-4 border-l-4 border-l-primary p-5 sm:flex-row sm:items-center sm:p-6">
         <div>
           <h2 className="font-serif text-lg font-medium text-foreground">
@@ -291,7 +356,7 @@ export default async function MedicationsIndexPage() {
           : "Educational information only — not medical advice. Never stop a prescribed medication without consulting your physician or pharmacist."}
       </p>
 
-      <details className="no-print mt-8 rounded-2xl border border-border/70 bg-muted/20 px-4 py-3">
+      <details className="no-print herbarium-card group mt-8 px-4 py-3">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
           {fr
             ? "Pour cliniciens et partenaires : Valider une fiche ou soutenir HerbAlly"

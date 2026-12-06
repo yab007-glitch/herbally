@@ -26,6 +26,7 @@ export { BUCKET_CATEGORY, isBucketCategory };
 export interface LinkHerb {
   slug: string;
   name: string;
+  name_fr?: string | null;
   scientific_name?: string | null;
 }
 
@@ -37,15 +38,15 @@ async function fetchNeighbours(name: string) {
 
   const [prev, next] = await Promise.all([
     supabase
-      .from("herbs")
-      .select("slug, name, scientific_name")
+      .from("herbs_public" as never)
+      .select("slug, name, name_fr, scientific_name")
       .eq("is_published", true)
       .lt("name", name)
       .order("name", { ascending: false })
       .limit(1),
     supabase
-      .from("herbs")
-      .select("slug, name, scientific_name")
+      .from("herbs_public" as never)
+      .select("slug, name, name_fr, scientific_name")
       .eq("is_published", true)
       .gt("name", name)
       .order("name", { ascending: true })
@@ -53,8 +54,8 @@ async function fetchNeighbours(name: string) {
   ]);
 
   return {
-    prev: (prev.data?.[0] as LinkHerb) ?? null,
-    next: (next.data?.[0] as LinkHerb) ?? null,
+    prev: (prev.data?.[0] as LinkHerb | undefined) ?? null,
+    next: (next.data?.[0] as LinkHerb | undefined) ?? null,
   };
 }
 
@@ -76,8 +77,8 @@ async function fetchSymptomPeers(slug: string, keywords: string[] | null) {
   const supabase = getAnonClient();
   if (!supabase || !keywords?.length) return [];
   const { data } = await supabase
-    .from("herbs")
-    .select("slug, name, scientific_name")
+    .from("herbs_public" as never)
+    .select("slug, name, name_fr, scientific_name")
     .eq("is_published", true)
     .contains("symptom_keywords", keywords.slice(0, 2))
     .neq("slug", slug)

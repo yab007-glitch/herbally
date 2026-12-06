@@ -88,16 +88,20 @@ export function InternalLinkRail({
             {c.peers}
           </h2>
           <ul className="flex flex-wrap gap-2">
-            {peers.map((peer) => (
-              <li key={peer.slug}>
-                <Link
-                  href={`/herbs/${peer.slug}`}
-                  className="glass-pill inline-flex min-h-10 max-w-full items-center rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-normal leading-snug text-foreground hover:text-primary"
-                >
-                  {peer.name}
-                </Link>
-              </li>
-            ))}
+            {peers.map((peer) => {
+              const peerName =
+                locale === "fr" && peer.name_fr ? peer.name_fr : peer.name;
+              return (
+                <li key={peer.slug}>
+                  <Link
+                    href={`/herbs/${peer.slug}`}
+                    className="glass-pill inline-flex min-h-10 max-w-full items-center rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-normal leading-snug text-foreground hover:text-primary"
+                  >
+                    {peerName}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
@@ -119,7 +123,7 @@ export function InternalLinkRail({
                   {c.previous}
                 </span>
                 <span className="block truncate font-medium text-foreground">
-                  {prev.name}
+                  {locale === "fr" && prev.name_fr ? prev.name_fr : prev.name}
                 </span>
               </span>
             </Link>
@@ -137,7 +141,7 @@ export function InternalLinkRail({
                   {c.next}
                 </span>
                 <span className="block truncate font-medium text-foreground">
-                  {next.name}
+                  {locale === "fr" && next.name_fr ? next.name_fr : next.name}
                 </span>
               </span>
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

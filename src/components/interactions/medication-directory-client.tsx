@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, ArrowRight, ShieldAlert } from "lucide-react";
+import { Search, ArrowRight, RotateCcw, ShieldAlert, X } from "lucide-react";
+import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
+import { Button } from "@/components/ui/button";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import type { InteractionSeverity } from "@/lib/interactions/pairs";
 import type { MedicationSummary } from "@/lib/interactions/medications";
@@ -169,11 +171,32 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
                   : "Filter by medication or herb (e.g. warfarin, metformin)..."
               }
               aria-label={fr ? "Filtrer les médicaments" : "Filter medications"}
-              className="h-11 w-full rounded-lg border border-input bg-background pr-3 pl-10 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className={cn(
+                "h-11 w-full rounded-lg border border-input bg-background pr-3 pl-10 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                query && "pr-11"
+              )}
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label={fr ? "Effacer la recherche" : "Clear filter"}
+                className="absolute right-1 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              aria-live="polite"
+              className="text-xs font-medium text-muted-foreground tabular-nums"
+            >
+              {fr
+                ? `${filtered.length} sur ${medications.length} médicaments`
+                : `Showing ${filtered.length} of ${medications.length} medications`}
+            </span>
             <button
               type="button"
               onClick={() => setSortBy(sortBy === "count" ? "az" : "count")}
@@ -197,6 +220,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
         >
           <button
             type="button"
+            aria-pressed={severityFilter === "all"}
             onClick={() => setSeverityFilter("all")}
             className={cn(
               "inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
@@ -218,6 +242,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
               <button
                 key={sev}
                 type="button"
+                aria-pressed={severityFilter === sev}
                 onClick={() => setSeverityFilter(sev)}
                 className={cn(
                   "inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
@@ -240,6 +265,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
             <button
               key={sc}
               type="button"
+              aria-pressed={scopeFilter === sc}
               onClick={() => setScopeFilter(sc)}
               className={cn(
                 "inline-flex min-h-10 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
@@ -265,10 +291,54 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          {fr
-            ? "Aucun médicament ne correspond à ce filtre."
-            : "No medications match this filter."}
+        <div
+          role="status"
+          aria-live="polite"
+          className="herbarium-card flex flex-col items-center gap-4 p-8 text-center text-sm text-muted-foreground"
+        >
+          <ApothecaryEmptyIllustration variant="medications" />
+          <div className="space-y-1.5">
+            <p className="font-serif text-lg font-medium text-foreground">
+              {fr
+                ? "Aucun médicament ne correspond à ce filtre."
+                : "No medications match this filter."}
+            </p>
+            <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground">
+              {fr
+                ? "L'absence d'un médicament dans ce répertoire ne prouve jamais son innocuité avec des plantes. Essayez le vérificateur principal ou l'Herboriste Virtuel."
+                : "Absence of a drug here never proves it is safe to combine with herbal supplements. Try the interaction checker or Virtual Herbalist."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setQuery("");
+                setSeverityFilter("all");
+                setScopeFilter("all");
+              }}
+              className="min-h-11 gap-2 rounded-full px-5"
+            >
+              <RotateCcw className="size-4" aria-hidden="true" />
+              {fr ? "Réinitialiser les filtres" : "Reset filters"}
+            </Button>
+            <Link
+              href={addLocalePrefix(
+                "/herb-drug-interactions",
+                fr ? "fr" : "en"
+              )}
+              className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-xs font-medium text-foreground hover:text-primary"
+            >
+              {fr ? "Vérificateur principal" : "Interaction Checker"}
+            </Link>
+            <Link
+              href={addLocalePrefix("/herbalist", fr ? "fr" : "en")}
+              className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-xs font-medium text-foreground hover:text-primary"
+            >
+              {fr ? "Herboriste Virtuel" : "Virtual Herbalist"}
+            </Link>
+          </div>
         </div>
       ) : (
         <>

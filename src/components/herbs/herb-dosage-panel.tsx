@@ -11,9 +11,46 @@ import {
 } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { normalizeDosage } from "@/lib/herbs/normalize-dosage";
 import { canShowDoseCalculator } from "@/lib/data/dangerous-herb-slugs";
+
+const DOSAGE_FORM_FR: Record<string, string> = {
+  capsule: "gélule",
+  capsules: "gélules",
+  tablet: "comprimé",
+  tablets: "comprimés",
+  tincture: "teinture",
+  tea: "tisane",
+  extract: "extrait",
+  standardized_extract: "extrait standardisé",
+  liquid_extract: "extrait liquide",
+  powder: "poudre",
+  oil: "huile",
+  essential_oil: "huile essentielle",
+  topical: "usage topique",
+  cream: "crème",
+  ointment: "pommade",
+  syrup: "sirop",
+  lozenge: "pastille",
+  decoction: "décoction",
+  infusion: "infusion",
+  poultice: "cataplasme",
+  dried_herb: "plante séchée",
+  dried_root: "racine séchée",
+  root: "racine",
+  leaf: "feuille",
+  seed: "graine",
+  drops: "gouttes",
+};
+
+function formatDosageFormLabel(raw: string, fr: boolean): string {
+  const key = raw.trim().toLowerCase().replace(/\s+/g, "_");
+  if (fr && DOSAGE_FORM_FR[key]) {
+    return DOSAGE_FORM_FR[key];
+  }
+  return raw.replace(/_/g, " ").trim();
+}
 
 interface HerbDosagePanelProps {
   /** Name of the regulator behind this entry, when one exists. */
@@ -28,14 +65,15 @@ interface HerbDosagePanelProps {
 
 export function HerbDosagePanel({ herb, regulatorName }: HerbDosagePanelProps) {
   const t = useTranslations();
+  const fr = useLocale() === "fr";
 
   return (
     <div className="space-y-6">
-      <Card className="overflow-hidden rounded-2xl border">
+      <Card className="herbarium-card overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
             <div className="flex size-9 items-center justify-center rounded-xl bg-info/10 text-info">
-              <Pill className="size-5" />
+              <Pill className="size-5" aria-hidden="true" />
             </div>
             {t("herbDetail.dosageInfo")}
           </CardTitle>
@@ -49,7 +87,9 @@ export function HerbDosagePanel({ herb, regulatorName }: HerbDosagePanelProps) {
                   {t("herbDetail.forms")}
                 </dt>
                 <dd className="mt-1 text-sm capitalize text-muted-foreground">
-                  {herb.dosage_forms.join(", ")}
+                  {herb.dosage_forms
+                    .map((form) => formatDosageFormLabel(form, fr))
+                    .join(", ")}
                 </dd>
               </div>
             )}
@@ -93,12 +133,13 @@ export function HerbDosagePanel({ herb, regulatorName }: HerbDosagePanelProps) {
       </Card>
 
       {canShowDoseCalculator(herb.slug, herb.dosage_adult) && (
-        <div className="flex justify-center">
+        <div className="no-print flex justify-center">
           <Link
             href={`/calculator?herb=${herb.slug}`}
+            rel="nofollow"
             className={cn(buttonVariants({ size: "lg" }), "rounded-full")}
           >
-            <Calculator className="mr-2 size-4" />
+            <Calculator className="mr-2 size-4" aria-hidden="true" />
             {t("herbDetail.calculateDose")}
           </Link>
         </div>

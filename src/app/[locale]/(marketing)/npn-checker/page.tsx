@@ -113,7 +113,7 @@ export default async function NpnCheckerPage() {
           <NpnCheckerClient />
         </div>
 
-        <section className="herbarium-card mt-10 space-y-3 p-5 sm:p-6">
+        <section className="herbarium-card no-print mt-10 space-y-3 p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-foreground">
             {t("explainerTitle")}
           </h2>

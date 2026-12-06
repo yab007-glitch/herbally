@@ -32,6 +32,8 @@ import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { siteUrl } from "@/lib/seo/site-url";
 import { JsonLd } from "@/components/seo/json-ld";
+import { PrintPageButton } from "@/components/shared/print-page-button";
+import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 
 // ISR. The locale is a root param, so static generation no longer throws; the
 // slug set is finite (SYMPTOM_SLUGS), and unknown slugs still render notFound.
@@ -50,6 +52,7 @@ type SymptomHerb = {
   nursing_safe: boolean | null;
   traditional_uses: string[] | null;
   modern_uses: string[] | null;
+  description?: string | null;
   aliases?: string[];
   translations?: unknown;
 };
@@ -89,12 +92,12 @@ const loadSymptomHerbs = cache(
           ? supabase
               .from("herbs_public" as never)
               .select(
-                "slug, name, scientific_name, evidence_level, pregnancy_safe, nursing_safe, traditional_uses, modern_uses, translations"
+                "slug, name, scientific_name, evidence_level, pregnancy_safe, nursing_safe, traditional_uses, modern_uses, description, translations"
               )
           : supabase
               .from("herbs_public" as never)
               .select(
-                "slug, name, scientific_name, evidence_level, pregnancy_safe, nursing_safe, traditional_uses, modern_uses"
+                "slug, name, scientific_name, evidence_level, pregnancy_safe, nursing_safe, traditional_uses, modern_uses, description"
               );
       const { data } = await withTimeout(
         baseQuery
@@ -243,10 +246,16 @@ export default async function SymptomDetailPage({ params }: Props) {
       rawLevel === "trad"
         ? rawLevel
         : "C";
-    const rawUses = (herb.traditional_uses || herb.modern_uses || []).slice(
-      0,
-      3
-    );
+    const primaryUses = herb.traditional_uses?.length
+      ? herb.traditional_uses
+      : herb.modern_uses?.length
+        ? herb.modern_uses
+        : [];
+    const rawUses = primaryUses.slice(0, 3);
+    const fallbackSummary =
+      rawUses.length === 0 && herb.description?.trim()
+        ? [herb.description.trim().split(/(?<=[.!?])\s+/)[0]]
+        : [];
     return {
       slug: herb.slug,
       name: herb.name,
@@ -263,7 +272,7 @@ export default async function SymptomDetailPage({ params }: Props) {
       showPregnancyRisk:
         herb.pregnancy_safe === false || herb.nursing_safe === false,
       shortUses: rawUses.filter((u) => u.length <= 42),
-      longUses: rawUses.filter((u) => u.length > 42),
+      longUses: [...rawUses.filter((u) => u.length > 42), ...fallbackSummary],
       href: addLocalePrefix(`/herbs/${herb.slug}`, locale),
       compareHref: addLocalePrefix(
         `/compare?herb=${herb.slug}&name=${encodeURIComponent(herb.name)}`,
@@ -388,7 +397,8 @@ export default async function SymptomDetailPage({ params }: Props) {
       )}
 
       {/* Bottom CTA */}
-      <div className="mt-8 text-center">
+      <div className="no-print mt-8 flex flex-wrap items-center justify-center gap-3 text-center">
+        <PrintPageButton locale={locale === "fr" ? "fr" : "en"} />
         <Link
           href={addLocalePrefix(
             `/herbalist?q=${encodeURIComponent(pageTitle)}`,
@@ -400,6 +410,9 @@ export default async function SymptomDetailPage({ params }: Props) {
           <StaticStethoscopeIcon className="size-4" />
           {t("symptomsDetail.askHerbalist")}
         </Link>
+      </div>
+      <div className="print-only mt-8">
+        <PrintSafetyFooter locale={locale === "fr" ? "fr" : "en"} />
       </div>
     </div>
   );

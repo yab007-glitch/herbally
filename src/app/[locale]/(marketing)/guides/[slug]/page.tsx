@@ -15,6 +15,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 import { GuideArticleSchema } from "@/components/seo/guide-article-schema";
 import {
   GuideActionBar,
@@ -199,8 +200,8 @@ export default async function GuidePage({ params }: Props) {
     <article className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <BreadcrumbListSchema
         items={[
-          { name: "Home", url: "/" },
-          { name: "Guides", url: "/guides" },
+          { name: ui.home, url: "/" },
+          { name: ui.guidesCrumb, url: "/guides" },
           { name: c.title, url },
         ]}
       />
@@ -387,10 +388,12 @@ export default async function GuidePage({ params }: Props) {
             </ul>
           </section>
 
+          <PrintSafetyFooter locale={locale} />
+
           {/* Where to go next */}
           <section
             aria-labelledby="guide-related-heading"
-            className="herbarium-card p-6"
+            className="herbarium-card p-6 no-print"
           >
             <h2
               id="guide-related-heading"
@@ -418,7 +421,10 @@ export default async function GuidePage({ params }: Props) {
 
           {/* Sibling Safety Guides */}
           {siblingGuides.length > 0 && (
-            <section aria-labelledby="more-guides-heading" className="pt-2">
+            <section
+              aria-labelledby="more-guides-heading"
+              className="pt-2 no-print"
+            >
               <div className="mb-4 flex items-center justify-between gap-3">
                 <h2
                   id="more-guides-heading"

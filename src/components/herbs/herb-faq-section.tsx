@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buildHerbFallbackFaqs } from "@/lib/seo/herb-faq-fallback";
 
@@ -81,13 +82,17 @@ export function HerbFaqSection({
       >
         {t("heading")}
       </h2>
-      <div className="divide-y rounded-2xl border">
+      <div className="herbarium-card divide-y divide-border/60">
         {faqs.map((faq) => (
           <details key={faq.question} className="group px-4 py-2">
-            <summary className="flex min-h-11 cursor-pointer items-center py-1 font-medium text-foreground">
-              {faq.question}
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-1 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              <span>{faq.question}</span>
+              <ChevronDown
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 group-open:text-primary"
+                aria-hidden="true"
+              />
             </summary>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-2 pb-1 text-sm leading-relaxed text-muted-foreground">
               {faq.answer}
             </p>
           </details>
