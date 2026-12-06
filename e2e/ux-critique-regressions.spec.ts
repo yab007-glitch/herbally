@@ -67,14 +67,19 @@ async function assertResultActionsClearOfFixedBottomNav(page: Page) {
   for (let i = 0; i < count; i++) {
     const el = actions.nth(i);
     await el.scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, 120));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 120, behavior: "instant" })
+    );
     const navRect = await bottomNav.boundingBox();
     const elRect = await el.boundingBox();
     expect(navRect).not.toBeNull();
     expect(elRect).not.toBeNull();
     if (elRect!.y + elRect!.height > navRect!.y) {
       await page.evaluate(() =>
-        window.scrollTo(0, document.documentElement.scrollHeight)
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "instant",
+        })
       );
       const navAfterBottom = await bottomNav.boundingBox();
       const elAfterBottom = await el.boundingBox();
