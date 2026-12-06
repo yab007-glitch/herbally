@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { boundedFetch } from "@/lib/supabase/fetch-with-timeout";
 import { siteUrl } from "@/lib/seo/site-url";
 import { safeNextPath } from "@/lib/utils/safe-redirect";
 
@@ -402,12 +401,13 @@ export async function exchangeLinkedInCodeForUser({
     client_secret: config.clientSecret,
   });
 
-  const tokenRes = await boundedFetch(
+  const tokenRes = await fetch(
     "https://www.linkedin.com/oauth/v2/accessToken",
     {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: tokenBody.toString(),
+      signal: AbortSignal.timeout(10_000),
     }
   );
   if (!tokenRes.ok) {
@@ -415,12 +415,13 @@ export async function exchangeLinkedInCodeForUser({
   }
   const tokenJson = tokenResponseSchema.parse(await tokenRes.json());
 
-  const userRes = await boundedFetch("https://api.linkedin.com/v2/userinfo", {
+  const userRes = await fetch("https://api.linkedin.com/v2/userinfo", {
     method: "GET",
     headers: {
       Authorization: `Bearer ${tokenJson.access_token}`,
       Accept: "application/json",
     },
+    signal: AbortSignal.timeout(10_000),
   });
   if (!userRes.ok) {
     throw new Error(`linkedin_userinfo_http_${userRes.status}`);

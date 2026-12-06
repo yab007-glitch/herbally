@@ -196,11 +196,12 @@ export default async function proxy(request: NextRequest) {
   // request is not double-counted against the same quota bucket.
   if (pathname.startsWith("/api/chat")) {
     const ip = getClientIP(request);
-    const hasAuthCookie = request.cookies
-      .getAll()
-      .some((c) => /^sb-.*-auth-token/.test(c.name) && Boolean(c.value));
-    const minuteCap = hasAuthCookie ? 20 : 10;
-    const dayCap = hasAuthCookie ? 150 : 40;
+    // Do NOT raise proxy rate caps based on unverified `sb-*` cookie presence:
+    // an unauthenticated caller could spoof `Cookie: sb-x-auth-token=1` to
+    // bypass the proxy pre-filter. Verified authenticated tiers are enforced
+    // inside `/api/chat` after `supabase.auth.getUser()`.
+    const minuteCap = 12;
+    const dayCap = 80;
     const perMinute = await rateLimit(
       `${ip}:proxy-chat:minute`,
       minuteCap,
@@ -249,14 +250,19 @@ export default async function proxy(request: NextRequest) {
   // links arrive at the wrong URL with ?code=... This catches the code on ANY
   // page and redirects to /auth/callback which exchanges it for a session.
   const authCode = request.nextUrl.searchParams.get("code");
-  if (
-    authCode &&
-    !pathname.startsWith("/auth/callback") &&
-    !pathname.startsWith("/api/auth/linkedin/callback")
-  ) {
+  const isAuthFallbackRoot =
+    pathname === "/" || pathname === "/en" || pathname === "/fr";
+  const isAuthCallbackPath =
+    pathname.startsWith("/auth/callback") ||
+    pathname.startsWith("/en/auth/callback") ||
+    pathname.startsWith("/fr/auth/callback") ||
+    pathname.startsWith("/api/auth/linkedin/callback");
+  if (authCode && isAuthFallbackRoot && !isAuthCallbackPath) {
     const callbackUrl = request.nextUrl.clone();
     callbackUrl.pathname = "/auth/callback";
-    callbackUrl.searchParams.set("next", "/reset-password");
+    if (!callbackUrl.searchParams.get("next")) {
+      callbackUrl.searchParams.set("next", "/reset-password");
+    }
     const redirect = NextResponse.redirect(callbackUrl);
     redirect.headers.set("Cache-Control", "private, no-store");
     return applySecurityHeaders(redirect);

@@ -250,7 +250,7 @@ describe("auth actions", () => {
 
       const result = await forgotPassword(formData);
       expect(result.success).toBe(false);
-      expect(!result.success && result.error).toBe("User not found");
+      expect(!result.success && result.error).not.toContain("User not found");
     });
   });
 

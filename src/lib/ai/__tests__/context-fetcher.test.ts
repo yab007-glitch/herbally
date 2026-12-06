@@ -231,7 +231,7 @@ describe("context-fetcher", () => {
       // monograph, which was false.
       const orCalls: string[] = [];
       mockSelect.mockImplementation((columns: string) => {
-        if (columns === "name, scientific_name, slug, translations") {
+        if (columns === "name, scientific_name, slug, name_fr") {
           return {
             eq: () => ({
               or: (conditions: string) => {
@@ -270,31 +270,31 @@ describe("context-fetcher", () => {
           name: "European Goldenrod",
           scientific_name: "Solidago virgaurea",
           slug: "european-goldenrod",
-          translations: null,
+          name_fr: null,
         },
         {
           name: "Mugwort European",
           scientific_name: "Artemisia vulgaris",
           slug: "mugwort-european",
-          translations: null,
+          name_fr: null,
         },
         {
           name: "Wild Ginger European",
           scientific_name: "Asarum europaeum",
           slug: "wild-ginger-european",
-          translations: null,
+          name_fr: null,
         },
         {
           name: "Sideritis",
           scientific_name: "Sideritis scardica",
           slug: "sideritis",
-          translations: { fr: { name: "Sidérite" } },
+          name_fr: "Sidérite",
         },
       ];
 
       let lookupConditions = "";
       mockSelect.mockImplementation((columns: string) => {
-        if (columns === "name, scientific_name, slug, translations") {
+        if (columns === "name, scientific_name, slug, name_fr") {
           return {
             eq: () => ({
               or: () => ({
@@ -303,10 +303,7 @@ describe("context-fetcher", () => {
             }),
           };
         }
-        if (
-          columns.includes("herb_categories(*)") &&
-          columns.includes("drug_interactions(*)")
-        ) {
+        if (columns.includes("drug_interactions(")) {
           expect(columns).not.toContain("*,");
           expect(columns).not.toContain("dosage_child");
           return {
@@ -339,7 +336,7 @@ describe("context-fetcher", () => {
 
     it("attaches the regulator record and imported monograph", async () => {
       mockSelect.mockImplementation((columns: string) => {
-        if (columns === "name, scientific_name, slug, translations") {
+        if (columns === "name, scientific_name, slug, name_fr") {
           return {
             eq: () => ({
               or: () => ({
@@ -350,7 +347,7 @@ describe("context-fetcher", () => {
                         name: "Sideritis",
                         scientific_name: "Sideritis scardica",
                         slug: "sideritis",
-                        translations: { fr: { name: "Sidérite" } },
+                        name_fr: "Sidérite",
                       },
                     ],
                   }),
@@ -359,10 +356,7 @@ describe("context-fetcher", () => {
             }),
           };
         }
-        if (
-          columns.includes("herb_categories(*)") &&
-          columns.includes("drug_interactions(*)")
-        ) {
+        if (columns.includes("drug_interactions(")) {
           expect(columns).not.toContain("*,");
           expect(columns).not.toContain("dosage_child");
           return {
@@ -453,7 +447,7 @@ describe("context-fetcher", () => {
       // search set — but "how long…" must not drag those herbs in.
       let lookupConditions = "";
       mockSelect.mockImplementation((columns: string) => {
-        if (columns === "name, scientific_name, slug, translations") {
+        if (columns === "name, scientific_name, slug, name_fr") {
           return {
             eq: () => ({
               or: () => ({
@@ -464,7 +458,7 @@ describe("context-fetcher", () => {
                         name: "Long Gu",
                         scientific_name: "Os Draconis",
                         slug: "long-gu",
-                        translations: null,
+                        name_fr: null,
                       },
                     ],
                   }),
@@ -473,10 +467,7 @@ describe("context-fetcher", () => {
             }),
           };
         }
-        if (
-          columns.includes("herb_categories(*)") &&
-          columns.includes("drug_interactions(*)")
-        ) {
+        if (columns.includes("drug_interactions(")) {
           expect(columns).not.toContain("*,");
           expect(columns).not.toContain("dosage_child");
           return {
@@ -512,7 +503,7 @@ describe("context-fetcher", () => {
 
     it("carries interaction publication_status into VerifiedContext + system prompt and filters retracted_hold", async () => {
       mockSelect.mockImplementation((columns: string) => {
-        if (columns.includes("drug_interactions(*)")) {
+        if (columns.includes("drug_interactions(")) {
           return {
             or: () => ({
               eq: () => ({
@@ -527,41 +518,39 @@ describe("context-fetcher", () => {
             }),
           };
         }
-        if (columns.includes("herbs!inner(name)")) {
+        if (columns.includes("herbs!inner(name,slug)")) {
           return {
-            or: () => ({
-              limit: () => ({
-                data: [
-                  {
-                    drug_name: "Warfarin",
-                    severity: "severe",
-                    mechanism: "CYP2C9 inhibition",
-                    source: "LiverTox",
-                    description: "Monitor INR closely.",
-                    publication_status: "published",
-                    herbs: { name: "Ginger" },
-                  },
-                  {
-                    drug_name: "Warfarin",
-                    severity: "moderate",
-                    mechanism: "Legacy note",
-                    source: null,
-                    description: "Legacy unreviewed bleeding note.",
-                    publication_status: "legacy_unreviewed",
-                    herbs: { name: "Turmeric" },
-                  },
-                  {
-                    drug_name: "Warfarin",
-                    severity: "mild",
-                    mechanism: "Retracted paper",
-                    source: null,
-                    description: "Withheld retracted interaction.",
-                    publication_status: "retracted_hold",
-                    herbs: { name: "Ginger" },
-                  },
-                ],
-                error: null,
-              }),
+            in: () => ({
+              data: [
+                {
+                  drug_name: "Warfarin",
+                  severity: "severe",
+                  mechanism: "CYP2C9 inhibition",
+                  source: "LiverTox",
+                  description: "Monitor INR closely.",
+                  publication_status: "published",
+                  herbs: { name: "Ginger", slug: "ginger" },
+                },
+                {
+                  drug_name: "Warfarin",
+                  severity: "moderate",
+                  mechanism: "Legacy note",
+                  source: null,
+                  description: "Legacy unreviewed bleeding note.",
+                  publication_status: "legacy_unreviewed",
+                  herbs: { name: "Turmeric", slug: "turmeric" },
+                },
+                {
+                  drug_name: "Warfarin",
+                  severity: "mild",
+                  mechanism: "Retracted paper",
+                  source: null,
+                  description: "Withheld retracted interaction.",
+                  publication_status: "retracted_hold",
+                  herbs: { name: "Ginger", slug: "ginger" },
+                },
+              ],
+              error: null,
             }),
           };
         }

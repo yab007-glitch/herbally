@@ -45,22 +45,24 @@ export default async function AdminEditRequestsPage({
 
   try {
     const admin = createAdminClient();
-    const { data: allStatusRows } = await admin
+    let listQuery = admin
       .from("clinical_edit_requests")
-      .select("status");
-    for (const r of allStatusRows ?? []) {
-      countsByStatus[r.status] = (countsByStatus[r.status] ?? 0) + 1;
-    }
-
-    let query = admin
-      .from("clinical_edit_requests")
-      .select("*")
+      .select(
+        "id,status,summary,target_type,herb_slug,drug_name,field_scope,created_at,linkedin_name,linkedin_email,linkedin_email_verified,linkedin_profile_url,professional_role,credentials,affiliation,licence_number,licence_jurisdiction,conflict_of_interest,attribution_consent,current_text,proposed_change,clinical_rationale,citations,admin_notes"
+      )
       .order("created_at", { ascending: false })
       .limit(100);
     if (activeFilter !== "all") {
-      query = query.eq("status", activeFilter);
+      listQuery = listQuery.eq("status", activeFilter);
     }
-    const { data } = await query;
+
+    const [{ data: allStatusRows }, { data }] = await Promise.all([
+      admin.from("clinical_edit_requests").select("status"),
+      listQuery,
+    ]);
+    for (const r of allStatusRows ?? []) {
+      countsByStatus[r.status] = (countsByStatus[r.status] ?? 0) + 1;
+    }
     rows = (data ?? []) as ClinicalEditRequestRow[];
   } catch {
     countsByStatus = {};

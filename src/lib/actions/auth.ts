@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { z } from "zod";
 import { clientIPFromHeaders } from "@/lib/utils/client-ip";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { migrateGuestData } from "@/lib/actions/guest-migration";
@@ -55,12 +56,40 @@ async function rateLimitedError(): Promise<ActionResponse> {
   return { success: false, error: t("rateLimited") };
 }
 
+const emailSchema = z.string().trim().email().max(254);
+const passwordInputSchema = z.string().min(1).max(256);
+const fullNameSchema = z.string().trim().max(100);
+
+function sanitizeAuthError(message: string): string {
+  const trimmed = message.trim();
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.includes("invalid login credentials") ||
+    lower.includes("email not confirmed") ||
+    lower.includes("password should be at least") ||
+    lower.includes("password too weak") ||
+    lower.includes("new password should be different") ||
+    lower.includes("auth session missing") ||
+    lower.includes("rate limit")
+  ) {
+    return trimmed;
+  }
+  return "Authentication request failed. Please check your details and try again.";
+}
+
 export async function login(formData: FormData): Promise<ActionResponse> {
   if (await isRateLimited("auth-login", 10)) return rateLimitedError();
   const supabase = await createClient();
 
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
+  const parsedEmail = emailSchema.safeParse(formData.get("email"));
+  const parsedPassword = passwordInputSchema.safeParse(
+    formData.get("password")
+  );
+  if (!parsedEmail.success || !parsedPassword.success) {
+    return { success: false, error: "Invalid login credentials" };
+  }
+  const email = parsedEmail.data;
+  const password = parsedPassword.data;
 
   const { error } = await supabase.auth.signInWithPassword({
     email,
@@ -68,7 +97,7 @@ export async function login(formData: FormData): Promise<ActionResponse> {
   });
 
   if (error) {
-    return { success: false, error: error.message };
+    return { success: false, error: sanitizeAuthError(error.message) };
   }
 
   // FUNC-8: claim the guest's anonymous garden + chat history into the
@@ -85,9 +114,21 @@ export async function register(formData: FormData): Promise<ActionResponse> {
   if (await isRateLimited("auth-register", 5)) return rateLimitedError();
   const supabase = await createClient();
 
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-  const fullName = formData.get("full_name") as string;
+  const parsedEmail = emailSchema.safeParse(formData.get("email"));
+  const parsedPassword = passwordInputSchema.safeParse(
+    formData.get("password")
+  );
+  const parsedName = fullNameSchema.safeParse(formData.get("full_name") ?? "");
+  if (!parsedEmail.success || !parsedPassword.success || !parsedName.success) {
+    return {
+      success: false,
+      error:
+        "Please enter a valid email, password, and name (max 100 characters).",
+    };
+  }
+  const email = parsedEmail.data;
+  const password = parsedPassword.data;
+  const fullName = parsedName.data;
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -110,7 +151,7 @@ export async function register(formData: FormData): Promise<ActionResponse> {
       });
       return { success: true };
     }
-    return { success: false, error: error.message };
+    return { success: false, error: sanitizeAuthError(error.message) };
   }
 
   // Scenario 1: New user with email confirmation DISABLED.
@@ -174,14 +215,20 @@ export async function forgotPassword(
   if (await isRateLimited("auth-forgot", 5)) return rateLimitedError();
   const supabase = await createClient();
 
-  const email = formData.get("email") as string;
+  const parsedEmail = emailSchema.safeParse(formData.get("email"));
+  if (!parsedEmail.success) {
+    return { success: false, error: "Please enter a valid email address." };
+  }
 
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
-  });
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsedEmail.data,
+    {
+      redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
+    }
+  );
 
   if (error) {
-    return { success: false, error: error.message };
+    return { success: false, error: sanitizeAuthError(error.message) };
   }
 
   return { success: true };
@@ -193,12 +240,22 @@ export async function resetPassword(
   if (await isRateLimited("auth-reset", 5)) return rateLimitedError();
   const supabase = await createClient();
 
-  const password = formData.get("password") as string;
+  const parsedPassword = passwordInputSchema.safeParse(
+    formData.get("password")
+  );
+  if (!parsedPassword.success) {
+    return {
+      success: false,
+      error: "Password should be at least 12 characters",
+    };
+  }
 
-  const { error } = await supabase.auth.updateUser({ password });
+  const { error } = await supabase.auth.updateUser({
+    password: parsedPassword.data,
+  });
 
   if (error) {
-    return { success: false, error: error.message };
+    return { success: false, error: sanitizeAuthError(error.message) };
   }
 
   return { success: true };

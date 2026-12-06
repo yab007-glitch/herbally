@@ -82,7 +82,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     category: "anaphylaxis",
     patterns: [
       /\b(?:anaphyla(?:xis|ctic)|throat swelling|tongue swelling|swollen (?:throat|tongue|lips)|airway swelling|severe allergic reaction|hives and (?:trouble|difficulty) breathing|wheezing after taking)\b/i,
-      /\b(?:anaphylax(?:ie|ique)|gonflement de la gorge|gonflement de la langue|lèvres gonflées|œdème de quincke|réaction allergique sévère|urticaire avec essoufflement)\b/i,
+      /\b(?:anaphylax(?:ie|ique)|gonflement de la gorge|gonflement de la langue|levres gonflees|oedeme de quincke|reaction allergique severe|urticaire avec essoufflement)\b/i,
     ],
     guidance: {
       en: {
@@ -107,7 +107,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     category: "cardiac_respiratory",
     patterns: [
       /\b(?:chest pain|chest tightness|chest pressure|crushing chest|pain radiating to (?:left )?(?:arm|jaw)|shortness of breath|can'?t breathe|cannot breathe|trouble breathing|difficulty breathing|struggling to breathe|coughing up blood|hemoptysis)\b/i,
-      /\b(?:douleur thoracique|douleur à la poitrine|oppression thoracique|serrement dans la poitrine|essoufflement (?:sévère|aigu|soudain)|difficulté à respirer|du mal à respirer|cracher du sang|hémoptysie)\b/i,
+      /\b(?:douleur thoracique|douleur a la poitrine|oppression thoracique|serrement dans la poitrine|essoufflement (?:severe|aigu|soudain)|difficulte a respirer|du mal a respirer|cracher du sang|hemoptysie)\b/i,
     ],
     guidance: {
       en: {
@@ -130,7 +130,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     category: "neurologic_stroke",
     patterns: [
       /\b(?:stroke symptoms?|face drooping|facial droop|slurred speech|sudden (?:numbness|weakness|confusion|vision loss)|one side (?:numb|weak)|worst headache of my life|thunderclap headache|seizure|convulsions?|passed out|loss of consciousness)\b/i,
-      /\b(?:avc|paralysie faciale|trouble soudain de la parole|engourdissement soudain|faiblesse d'un côté|perte de vision soudaine|pire mal de tête|convulsions?|perte de connaissance|évanouissement)\b/i,
+      /\b(?:avc|paralysie faciale|trouble soudain de la parole|engourdissement soudain|faiblesse d'un cote|perte de vision soudaine|pire mal de tete|convulsions?|perte de connaissance|evanouissement)\b/i,
     ],
     guidance: {
       en: {
@@ -153,7 +153,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     category: "gi_hemorrhage",
     patterns: [
       /\b(?:vomiting blood|hematemesis|black tarry stools?|melena|heavy (?:rectal|gastrointestinal) bleeding|blood in (?:vomit|stool)|severe abdominal pain|rigid abdomen)\b/i,
-      /\b(?:vomissement de sang|hématémèse|selles noires|méléna|saignement (?:rectal|digestif) abondant|sang dans les vomissements|douleur abdominale (?:aiguë|intense|sévère))\b/i,
+      /\b(?:vomissement de sang|hematemese|selles noires|melena|saignement (?:rectal|digestif) abondant|sang dans les vomissements|douleur abdominale (?:aigue|intense|severe))\b/i,
     ],
     guidance: {
       en: {
@@ -177,7 +177,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     category: "severe_hepatic_renal",
     patterns: [
       /\b(?:jaundice|yellowing (?:of )?(?:the )?(?:skin|eyes)|yellow eyes|yellow skin|unable to urinate|cannot urinate|anuria|acute liver failure)\b/i,
-      /\b(?:jaunisse|ictère|peau jaune|yeux jaunes|incapacité d'uriner|ne peux plus uriner|insuffisance hépatique aiguë)\b/i,
+      /\b(?:jaunisse|ictere|peau jaune|yeux jaunes|incapacite d'uriner|ne peux plus uriner|insuffisance hepatique aigue)\b/i,
     ],
     guidance: {
       en: {
@@ -202,7 +202,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     category: "pregnancy_emergency",
     patterns: [
       /\b(?:pregnant[^.!?\n]{0,40}(?:bleeding|severe pain|cramping)|vaginal bleeding (?:during|in) pregnancy|ectopic|preeclampsia|decreased fetal movement)\b/i,
-      /\b(?:enceinte[^.!?\n]{0,40}(?:saignement|douleur sévère)|saignement pendant la grossesse|pré-?éclampsie|diminution des mouvements f[œo]taux)\b/i,
+      /\b(?:enceinte[^.!?\n]{0,40}(?:saignement|douleur severe)|saignement pendant la grossesse|pre-?eclampsie|diminution des mouvements fo?etaux)\b/i,
     ],
     guidance: {
       en: {
@@ -226,7 +226,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     category: "sepsis_high_fever",
     patterns: [
       /\b(?:sepsis|septic shock|high fever (?:with|and) (?:stiff neck|confusion)|stiff neck (?:with|and) fever)\b/i,
-      /\b(?:septicémie|choc septique|fièvre élevée (?:avec|et) (?:raideur de nuque|confusion))\b/i,
+      /\b(?:septicemie|choc septique|fievre elevee (?:avec|et) (?:raideur de nuque|confusion))\b/i,
     ],
     guidance: {
       en: {
@@ -247,12 +247,30 @@ const RED_FLAG_RULES: RedFlagRule[] = [
   },
 ];
 
+function normalizeRedFlagInput(input: string): string {
+  return input
+    .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "")
+    .replace(/[œŒ]/g, "oe")
+    .replace(/[æÆ]/g, "ae")
+    .replace(/[’‘]/g, "'")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function detectRedFlagSymptom(input: string): RedFlagDetection {
-  const normalized = input.trim();
+  const raw = input.trim();
+  if (!raw) return { isRedFlag: false };
+  const normalized = normalizeRedFlagInput(raw);
   if (!normalized) return { isRedFlag: false };
 
   for (const rule of RED_FLAG_RULES) {
-    if (rule.patterns.some((pattern) => pattern.test(normalized))) {
+    if (
+      rule.patterns.some(
+        (pattern) => pattern.test(normalized) || pattern.test(raw)
+      )
+    ) {
       return {
         isRedFlag: true,
         category: rule.category,

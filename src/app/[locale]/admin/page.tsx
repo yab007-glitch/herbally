@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Leaf,
@@ -8,6 +9,7 @@ import {
   MessageSquare,
   FileEdit,
 } from "lucide-react";
+import { getAdminAccess } from "@/lib/auth/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/utils/logger";
 
@@ -16,6 +18,11 @@ export const metadata = {
 };
 
 export default async function AdminOverviewPage() {
+  const access = await getAdminAccess();
+  if (access.status !== "authorized") {
+    notFound();
+  }
+
   let stats: {
     label: string;
     value: number;
@@ -45,19 +52,6 @@ export default async function AdminOverviewPage() {
           .select("id", { count: "exact", head: true })
           .eq("status", "pending"),
       ]);
-
-    // Get herb with evidence breakdown
-    const { data: evidenceStats } = await supabase
-      .from("herbs")
-      .select("evidence_level");
-
-    const evidenceCounts: Record<string, number> = {};
-    if (evidenceStats) {
-      for (const h of evidenceStats) {
-        const level = h.evidence_level || "none";
-        evidenceCounts[level] = (evidenceCounts[level] || 0) + 1;
-      }
-    }
 
     stats = [
       {

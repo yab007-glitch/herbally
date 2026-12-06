@@ -128,7 +128,11 @@ function normalizeOptionalSurfaceUrl(raw: unknown): string | null {
   }
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+    const host = parsed.hostname.toLowerCase();
+    if (
+      parsed.protocol === "https:" &&
+      (host === "herbally.app" || host === "www.herbally.app")
+    ) {
       return parsed.toString().slice(0, 300);
     }
   } catch {

@@ -26,6 +26,7 @@ import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
+import { assertSameOrigin } from "@/lib/http/same-origin";
 
 const MAX_STACK_ITEMS = 10;
 
@@ -60,6 +61,11 @@ const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
  * Body: { herbs: string[], drugs: string[], locale?: "en" | "fr" }
  */
 export async function POST(request: NextRequest) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
+
+  const headerFr = request.headers.get("x-locale") === "fr";
+
   const { success } = await rateLimit(
     rateLimitKey("interactions-stack", getClientIP(request)),
     30,
@@ -68,7 +74,9 @@ export async function POST(request: NextRequest) {
   if (!success) {
     return NextResponse.json(
       {
-        error: "Too many requests. Try again in a minute.",
+        error: headerFr
+          ? "Trop de requêtes. Réessayez dans une minute."
+          : "Too many requests. Try again in a minute.",
         rateLimited: true,
       },
       { status: 429, headers: { "Retry-After": "60", ...NO_STORE_HEADERS } }
@@ -81,8 +89,12 @@ export async function POST(request: NextRequest) {
       {
         error:
           bodyResult.reason === "too_large"
-            ? "Request body too large."
-            : "Invalid JSON body.",
+            ? headerFr
+              ? "Corps de requête trop volumineux."
+              : "Request body too large."
+            : headerFr
+              ? "Corps JSON invalide."
+              : "Invalid JSON body.",
       },
       {
         status: bodyResult.reason === "too_large" ? 413 : 400,
@@ -96,11 +108,20 @@ export async function POST(request: NextRequest) {
   if (!parsedBody.success) {
     return NextResponse.json(
       {
-        error: `Provide between 1 and ${MAX_STACK_ITEMS} herbs and between 1 and ${MAX_STACK_ITEMS} medications.`,
+        error: headerFr
+          ? `Fournissez entre 1 et ${MAX_STACK_ITEMS} plantes et entre 1 et ${MAX_STACK_ITEMS} médicaments.`
+          : `Provide between 1 and ${MAX_STACK_ITEMS} herbs and between 1 and ${MAX_STACK_ITEMS} medications.`,
       },
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
+
+  const locale: "en" | "fr" =
+    parsedBody.data.locale === "en" || parsedBody.data.locale === "fr"
+      ? parsedBody.data.locale
+      : headerFr
+        ? "fr"
+        : "en";
 
   const herbs = normalizeTerms(parsedBody.data.herbs);
   const drugs = normalizeTerms(parsedBody.data.drugs);
@@ -115,21 +136,25 @@ export async function POST(request: NextRequest) {
   ) {
     return NextResponse.json(
       {
-        error: `Provide between 1 and ${MAX_STACK_ITEMS} herbs and between 1 and ${MAX_STACK_ITEMS} medications.`,
+        error:
+          locale === "fr"
+            ? `Fournissez entre 1 et ${MAX_STACK_ITEMS} plantes et entre 1 et ${MAX_STACK_ITEMS} médicaments.`
+            : `Provide between 1 and ${MAX_STACK_ITEMS} herbs and between 1 and ${MAX_STACK_ITEMS} medications.`,
       },
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
-  const locale: "en" | "fr" =
-    parsedBody.data.locale === "fr" || request.headers.get("x-locale") === "fr"
-      ? "fr"
-      : "en";
-
   const supabase = getAnonClient();
   if (!supabase) {
     return NextResponse.json(
-      { error: "Database unavailable.", unavailable: true },
+      {
+        error:
+          locale === "fr"
+            ? "Base de données indisponible."
+            : "Database unavailable.",
+        unavailable: true,
+      },
       { status: 503, headers: NO_STORE_HEADERS }
     );
   }
@@ -402,7 +427,13 @@ export async function POST(request: NextRequest) {
   } catch {
     logger.error("interactions_check_stack_error");
     return NextResponse.json(
-      { error: "Unable to check stack right now.", unavailable: true },
+      {
+        error:
+          locale === "fr"
+            ? "Impossible de vérifier les interactions pour le moment."
+            : "Unable to check stack right now.",
+        unavailable: true,
+      },
       { status: 503, headers: NO_STORE_HEADERS }
     );
   }

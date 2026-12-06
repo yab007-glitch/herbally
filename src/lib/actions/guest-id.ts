@@ -1,5 +1,3 @@
-"use server";
-
 import { cookies } from "next/headers";
 import { isValidGuestId } from "@/lib/utils/guest-id";
 

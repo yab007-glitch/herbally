@@ -16,6 +16,7 @@ import {
   detectRedFlagSymptom,
   formatRedFlagChatRefusal,
 } from "@/lib/safety/red-flag-symptoms";
+import { matchDangerousHerbInput } from "@/lib/data/dangerous-herbs";
 import { rateLimit } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { withTimeout } from "@/lib/utils/with-timeout";
@@ -65,8 +66,11 @@ function applyGuard(
       };
     }
     if (verdict.verdict === "warn") {
+      const suffix = verdict.appended ?? "";
+      const alreadyHasNotice =
+        suffix.trim().length > 0 && response.includes(suffix.trim());
       return {
-        text: response + (verdict.appended ?? ""),
+        text: alreadyHasNotice ? response : response + suffix,
         verdict: "warn",
         failed: false,
       };
@@ -512,6 +516,7 @@ export async function POST(request: NextRequest) {
   const primaryModel = getOllamaCloudModel();
 
   let verifiedContext = null;
+  let dbContextFailed = false;
   try {
     // Bounded: a HUNG database would otherwise leave this await unsettled
     // forever — the catch below never fires for a hang, so the route blocked
@@ -521,17 +526,34 @@ export async function POST(request: NextRequest) {
       "chat_context_fetch"
     );
   } catch (err) {
+    dbContextFailed = true;
     logger.error("api_chat_context_fetch_failed", {
       error: err instanceof Error ? err.message : String(err),
     });
   }
+
+  // Always check the static in-memory toxic quarantine registry even when DB
+  // grounding fails or returns no herb row (e.g. "tell me about oleander").
+  const localQuarantineHit =
+    matchDangerousHerbInput(lastUserMessage) ??
+    (herbContext ? matchDangerousHerbInput(herbContext) : null);
+  const localQuarantine = localQuarantineHit
+    ? {
+        slug: localQuarantineHit.slug,
+        reason:
+          answerLocale === "fr"
+            ? localQuarantineHit.entry.reasonFr
+            : localQuarantineHit.entry.reason,
+      }
+    : null;
 
   // ── Build system prompt with verified data ────────────────────────
   const systemPrompt = getSystemPrompt(
     herbContext,
     medications,
     locale,
-    verifiedContext
+    verifiedContext,
+    { dbUnavailable: dbContextFailed, localQuarantine }
   );
 
   const chatMessages = [
@@ -560,6 +582,7 @@ export async function POST(request: NextRequest) {
   // personalized or multi-turn).
   const CACHE_KEY_VERSION = "herbally-chat-cache-v7-grounded-citations";
   const shouldBypassCache =
+    dbContextFailed ||
     msgArray.length > 1 ||
     Boolean(medications && medications.length > 0) ||
     Boolean(herbContext && herbContext.trim().length > 0);

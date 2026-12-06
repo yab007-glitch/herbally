@@ -1,10 +1,48 @@
 "use server";
 
+import { headers } from "next/headers";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/utils/logger";
 import { getGuestId, readGuestId } from "@/lib/actions/guest-id";
 import { migrateGuestData } from "@/lib/actions/guest-migration";
+import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { clientIPFromHeaders } from "@/lib/utils/client-ip";
+
+const chatSessionIdSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(128)
+  .regex(/^[a-zA-Z0-9_-]+$/);
+const chatRoleSchema = z.enum(["user", "assistant"]);
+const chatContentSchema = z.string().trim().min(1).max(16_000);
+const chatHerbContextSchema = z.string().max(2_000).nullish();
+
+async function isChatPersistRateLimited(
+  scope: string,
+  viewer: Viewer,
+  limit: number
+): Promise<boolean> {
+  let ip = "";
+  try {
+    ip = clientIPFromHeaders(await headers());
+  } catch {
+    // Non-request context (e.g. unit tests) — skip IP throttle
+    return false;
+  }
+  const actor =
+    viewer.kind === "account"
+      ? `u:${viewer.userId}`
+      : `g:${viewer.guestId ?? ip}`;
+  const { success } = await rateLimit(
+    rateLimitKey(scope, `${ip}:${actor}`),
+    limit,
+    60_000
+  );
+  return !success;
+}
 
 // Chat persistence for BOTH identities.
 //
@@ -155,7 +193,8 @@ async function resolveViewer(): Promise<
 // ── Account (RLS-scoped) helpers ──────────────────────────────────────
 
 async function readAccountSession(
-  sessionId: string
+  sessionId: string,
+  userId: string
 ): Promise<ChatPersistResult<PersistedChatSession>> {
   const supabase = await createClient();
 
@@ -163,6 +202,7 @@ async function readAccountSession(
     .from("chat_sessions")
     .select("id,title,herb_context,created_at,updated_at")
     .eq("id", sessionId)
+    .eq("user_id", userId)
     .maybeSingle();
 
   if (error) {
@@ -341,9 +381,19 @@ async function deleteGuestSession(
 export async function createChatSession(
   herbContext?: string | null
 ): Promise<ChatPersistResult<PersistedChatSession>> {
+  const parsedContext = chatHerbContextSchema.safeParse(herbContext);
+  if (!parsedContext.success) {
+    return { ok: false, code: "unavailable" };
+  }
+  const safeHerbContext = parsedContext.data ?? null;
+
   const resolved = await resolveViewer();
   if (!resolved.ok) return resolved;
   const { viewer } = resolved;
+
+  if (await isChatPersistRateLimited("chat-persist-create", viewer, 30)) {
+    return { ok: false, code: "unavailable" };
+  }
 
   try {
     if (viewer.kind === "account") {
@@ -361,7 +411,7 @@ export async function createChatSession(
         .insert({
           user_id: viewer.userId,
           title: "New Chat",
-          herb_context: herbContext ?? null,
+          herb_context: safeHerbContext,
         })
         .select("id,title,herb_context,created_at,updated_at")
         .single();
@@ -378,7 +428,7 @@ export async function createChatSession(
     const supabase = createAdminClient();
     const { data, error } = await supabase.rpc("create_guest_chat_session", {
       p_guest_id: guestId,
-      p_herb_context: herbContext || undefined,
+      p_herb_context: safeHerbContext || undefined,
     });
 
     if (error || !data) {
@@ -409,25 +459,52 @@ export async function addChatMessage(
   role: PersistedChatMessage["role"],
   content: string
 ): Promise<ChatPersistResult<PersistedChatMessage>> {
+  const parsedId = chatSessionIdSchema.safeParse(sessionId);
+  const parsedRole = chatRoleSchema.safeParse(role);
+  const parsedContent = chatContentSchema.safeParse(content);
+  if (!parsedId.success || !parsedRole.success || !parsedContent.success) {
+    return { ok: false, code: "unavailable" };
+  }
+
   const resolved = await resolveViewer();
   if (!resolved.ok) return resolved;
   const { viewer } = resolved;
 
+  if (await isChatPersistRateLimited("chat-persist-msg", viewer, 90)) {
+    return { ok: false, code: "unavailable" };
+  }
+
   try {
     if (viewer.kind === "account") {
-      const result = await insertAccountMessage(sessionId, role, content);
+      const result = await insertAccountMessage(
+        parsedId.data,
+        parsedRole.data,
+        parsedContent.data
+      );
       if (result.ok || result.code !== "not_found") return result;
 
       // The session may still be guest-owned (migration failed or has not run
       // yet). Continue writing it through the guest path so an in-progress
       // conversation is never split across identities.
       const guestId = await readGuestId();
-      if (guestId) return insertGuestMessage(guestId, sessionId, role, content);
+      if (guestId) {
+        return insertGuestMessage(
+          guestId,
+          parsedId.data,
+          parsedRole.data,
+          parsedContent.data
+        );
+      }
       return result;
     }
 
     if (!viewer.guestId) return { ok: false, code: "not_found" };
-    return insertGuestMessage(viewer.guestId, sessionId, role, content);
+    return insertGuestMessage(
+      viewer.guestId,
+      parsedId.data,
+      parsedRole.data,
+      parsedContent.data
+    );
   } catch (error) {
     logFailure("chat_persist_add_message", error);
     return { ok: false, code: "unavailable" };
@@ -437,13 +514,16 @@ export async function addChatMessage(
 export async function getChatSession(
   sessionId: string
 ): Promise<ChatPersistResult<PersistedChatSession>> {
+  const parsedId = chatSessionIdSchema.safeParse(sessionId);
+  if (!parsedId.success) return { ok: false, code: "not_found" };
+
   const resolved = await resolveViewer();
   if (!resolved.ok) return resolved;
   const { viewer } = resolved;
 
   try {
     if (viewer.kind === "account") {
-      const result = await readAccountSession(sessionId);
+      const result = await readAccountSession(parsedId.data, viewer.userId);
       if (result.ok || result.code !== "not_found") return result;
 
       // Not visible under the account, but the guest cookie may still own it
@@ -452,7 +532,7 @@ export async function getChatSession(
       const guestId = await readGuestId();
       if (!guestId) return result;
 
-      const guestResult = await readGuestSession(guestId, sessionId);
+      const guestResult = await readGuestSession(guestId, parsedId.data);
       if (guestResult.ok) {
         await migrateGuestData();
         return guestResult;
@@ -461,7 +541,7 @@ export async function getChatSession(
     }
 
     if (!viewer.guestId) return { ok: false, code: "not_found" };
-    return readGuestSession(viewer.guestId, sessionId);
+    return readGuestSession(viewer.guestId, parsedId.data);
   } catch (error) {
     logFailure("chat_persist_get_session", error);
     return { ok: false, code: "unavailable" };
@@ -487,6 +567,7 @@ export async function getChatSessions(): Promise<
       const { data, error } = await supabase
         .from("chat_sessions")
         .select("id,title,herb_context,created_at,updated_at")
+        .eq("user_id", viewer.userId)
         .order("updated_at", { ascending: false })
         .limit(20);
       if (error) {
@@ -523,9 +604,16 @@ export async function getChatSessions(): Promise<
 export async function deleteChatSession(
   sessionId: string
 ): Promise<ChatPersistResult<DeletedSession>> {
+  const parsedId = chatSessionIdSchema.safeParse(sessionId);
+  if (!parsedId.success) return { ok: true, data: { deleted: false } };
+
   const resolved = await resolveViewer();
   if (!resolved.ok) return resolved;
   const { viewer } = resolved;
+
+  if (await isChatPersistRateLimited("chat-persist-delete", viewer, 30)) {
+    return { ok: false, code: "unavailable" };
+  }
 
   try {
     if (viewer.kind === "account") {
@@ -538,7 +626,8 @@ export async function deleteChatSession(
       const { data, error } = await supabase
         .from("chat_sessions")
         .delete()
-        .eq("id", sessionId)
+        .eq("id", parsedId.data)
+        .eq("user_id", viewer.userId)
         .select("id");
 
       if (error) {
@@ -553,12 +642,12 @@ export async function deleteChatSession(
       // conversation may be guest-owned; deleting only the account copy would
       // let the UI claim a deletion while the guest rows remain.
       const guestId = await readGuestId();
-      if (guestId) return deleteGuestSession(guestId, sessionId);
+      if (guestId) return deleteGuestSession(guestId, parsedId.data);
       return { ok: true, data: { deleted: false } };
     }
 
     if (!viewer.guestId) return { ok: true, data: { deleted: false } };
-    return deleteGuestSession(viewer.guestId, sessionId);
+    return deleteGuestSession(viewer.guestId, parsedId.data);
   } catch (error) {
     logFailure("chat_persist_delete_session", error);
     return { ok: false, code: "unavailable" };

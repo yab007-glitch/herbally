@@ -308,7 +308,12 @@ export async function POST(request: NextRequest) {
 </ul>
 <p><a href="https://herbally.app/admin/edit-requests">Open Admin Triage Queue</a></p>`,
         timeoutMs: 8000,
-      }).catch(() => {});
+      }).catch((err) => {
+        logger.error("clinical_edit_notification_email_failed", {
+          requestId: data.id,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      });
     }
 
     return NextResponse.json(

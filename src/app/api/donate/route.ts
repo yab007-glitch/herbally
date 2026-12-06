@@ -18,6 +18,8 @@ if (stripeKey) {
     // LatestApiVersion constant, so the pin always tracks the installed SDK.
     stripeInstance = new Stripe(stripeKey, {
       apiVersion: Stripe.API_VERSION,
+      timeout: 15_000,
+      maxNetworkRetries: 1,
     });
   } catch (e) {
     logger.error("stripe_donate_init_failed", {

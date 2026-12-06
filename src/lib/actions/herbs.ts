@@ -13,6 +13,7 @@ import {
   redactPublicHerbFields,
 } from "@/lib/utils/localize-herb";
 import { expandQueryToKeywords } from "@/lib/data/synonym-map";
+import { DANGEROUS_HERB_SLUGS } from "@/lib/data/dangerous-herb-slugs";
 import { PUBLIC_HERB_COLUMNS } from "@/lib/herbs/public-columns";
 import { sanitizeFilterValue } from "@/lib/utils/ilike";
 import { buildHerbTextOrFilter } from "@/lib/search/normalize-query";
@@ -140,9 +141,9 @@ export async function getHerbs(
       const nameConditions = buildHerbTextOrFilter(trimmedQuery, {
         includeDescription: false,
       });
-      const nameQuery = buildMatchQuery("id, name, name_fr")
-        .or(nameConditions)
-        .limit(500);
+      const nameQuery = nameConditions
+        ? buildMatchQuery("id, name, name_fr").or(nameConditions).limit(500)
+        : Promise.resolve({ data: [], error: null });
       const [keywordRes, nameRes] = await Promise.all([
         keywordQuery,
         nameQuery,
@@ -468,14 +469,28 @@ async function fetchDailyHerbForDate(
   resolvedLocale: string
 ): Promise<ActionResponse<{ slug: string; name: string; benefit: string }>> {
   const supabase = getAnonClient() ?? (await createClient());
+  const blockedSlugsList = `(${Array.from(DANGEROUS_HERB_SLUGS)
+    .map((s) => `"${s}"`)
+    .join(",")})`;
 
-  const { count } = await supabase
+  const { count, error: countError } = await supabase
     .from("herbs_public" as never)
     .select("id", { count: "exact", head: true })
-    .eq("is_published", true);
+    .eq("is_published", true)
+    .not("slug", "in", blockedSlugsList);
+
+  if (countError) {
+    logger.error("herbs_get_daily_herb_count_failed", {
+      error:
+        countError instanceof Error
+          ? countError.message
+          : JSON.stringify(countError),
+    });
+    throw new Error("Failed to count daily herbs");
+  }
 
   if (!count || count === 0) {
-    return { success: false, error: "No herbs available" };
+    throw new Error("No herbs available");
   }
 
   const parsedDate = new Date(`${utcDateKey}T00:00:00Z`);
@@ -495,6 +510,7 @@ async function fetchDailyHerbForDate(
     .from("herbs_public" as never)
     .select("slug, name, description, traditional_uses, translations")
     .eq("is_published", true)
+    .not("slug", "in", blockedSlugsList)
     .order("name", { ascending: true })
     .range(index, index)
     .limit(1)
@@ -504,7 +520,7 @@ async function fetchDailyHerbForDate(
     logger.error("herbs_get_daily_herb_failed", {
       error: error instanceof Error ? error.message : JSON.stringify(error),
     });
-    return { success: false, error: "Failed to fetch daily herb" };
+    throw new Error("Failed to fetch daily herb");
   }
 
   const localized = localizeHerb(data as Herb, resolvedLocale);
@@ -530,7 +546,7 @@ async function fetchDailyHerbForDate(
 const getCachedDailyHerb = unstable_cache(
   async (utcDateKey: string, resolvedLocale: string) =>
     fetchDailyHerbForDate(utcDateKey, resolvedLocale),
-  ["daily-herb-v1"],
+  ["daily-herb-v2"],
   { revalidate: 3600, tags: ["daily-herb", "herbs-directory"] }
 );
 
@@ -577,13 +593,16 @@ export async function getSymptomCounts(
       return { success: true, data: {} };
     }
 
-    // Build a single OR condition for all symptoms
-    const conditions = bounded
-      .map((s) => {
-        const safe = sanitizeFilterValue(s);
-        return `name.ilike.%${safe}%,description.ilike.%${safe}%`;
-      })
-      .join(",");
+    // Build a single OR condition for all symptoms, skipping terms that sanitize empty
+    const conditionParts = bounded
+      .map((s) => sanitizeFilterValue(s))
+      .filter((safe) => safe.length > 0)
+      .map((safe) => `name.ilike.%${safe}%,description.ilike.%${safe}%`);
+
+    if (conditionParts.length === 0) {
+      return { success: true, data: {} };
+    }
+    const conditions = conditionParts.join(",");
 
     const { data, error } = await supabase
       .from("herbs_public" as never)
@@ -663,11 +682,16 @@ export async function searchHerbs(
       };
     }
 
+    const textOrFilter = buildHerbTextOrFilter(safeTerm);
+    if (!textOrFilter) {
+      return { success: true, data: [] };
+    }
+
     const { data, error } = await supabase
       .from("herbs_public" as never)
       .select("id, name, slug, scientific_name, translations")
       .eq("is_published", true)
-      .or(buildHerbTextOrFilter(safeTerm))
+      .or(textOrFilter)
       .limit(10);
 
     if (error) {
