@@ -186,4 +186,28 @@ describe("Wave D — Clinical safety visuals, shared autocomplete, funnels & WAI
       fetchMock.mockRestore();
     }
   });
+
+  it("routes per-herb OG metadata to the deterministic /og-image handler with cross-origin CORP", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const pageSrc = fs.readFileSync(
+      path.join(
+        process.cwd(),
+        "src/app/[locale]/(herb-detail)/herbs/[slug]/page.tsx"
+      ),
+      "utf8"
+    );
+    expect(pageSrc).toContain("/herbs/${slug}/og-image");
+    expect(pageSrc).not.toContain("/herbs/${slug}/opengraph-image");
+    const routePath = path.join(
+      process.cwd(),
+      "src/app/[locale]/(herb-detail)/herbs/[slug]/og-image/route.ts"
+    );
+    expect(fs.existsSync(routePath)).toBe(true);
+    const proxySrc = fs.readFileSync(
+      path.join(process.cwd(), "src/proxy.ts"),
+      "utf8"
+    );
+    expect(proxySrc).toContain("isOgImagePath");
+  });
 });

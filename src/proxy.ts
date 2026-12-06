@@ -151,7 +151,12 @@ export default async function proxy(request: NextRequest) {
         ? pathname.slice(3)
         : stripLocalePrefix(pathname);
   const frameable = publicPath === "/embed" || publicPath.startsWith("/embed/");
-  const crossOriginResource = pathname.startsWith("/open-data/");
+  const isOgImagePath =
+    publicPath === "/opengraph-image" ||
+    publicPath === "/twitter-image" ||
+    /^\/herbs\/[^/]+\/og-image$/.test(publicPath);
+  const crossOriginResource =
+    pathname.startsWith("/open-data/") || isOgImagePath;
   const noindex =
     publicPath === "/admin" ||
     publicPath.startsWith("/admin/") ||
@@ -319,7 +324,7 @@ export default async function proxy(request: NextRequest) {
     // Unprefixed path — redirect to /fr/* only if the user prefers French
     // (first visit via cookie or Accept-Language).
     const preferredLocale = cookieLocale ?? acceptLangLocale;
-    if (preferredLocale === "fr") {
+    if (preferredLocale === "fr" && !isOgImagePath) {
       const redirectPath = addLocalePrefix(
         pathname === "/" ? "/" : pathname,
         "fr"

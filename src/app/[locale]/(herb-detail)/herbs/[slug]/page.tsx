@@ -275,7 +275,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : titleMeta && typeof titleMeta === "object" && "absolute" in titleMeta
         ? String(titleMeta.absolute)
         : title;
-  const ogImageUrl = `${baseUrl}${metaLocale === "fr" && hasFr ? "/fr" : ""}/herbs/${slug}/opengraph-image`;
+  const ogImageUrl = `${baseUrl}${metaLocale === "fr" && hasFr ? "/fr" : ""}/herbs/${slug}/og-image`;
 
   return {
     title: titleMeta,
