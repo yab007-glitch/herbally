@@ -220,7 +220,7 @@ export function SaveCalcButton({
     return (
       <div className="glass-callout rounded-xl p-3 text-xs text-muted-foreground">
         <Link
-          href="/login"
+          href="/login?redirect=/calculator"
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border/70 bg-background/70 px-3 py-2 font-medium text-foreground transition-colors hover:bg-muted/60"
         >
           <LogIn className="size-4 text-primary" aria-hidden="true" />

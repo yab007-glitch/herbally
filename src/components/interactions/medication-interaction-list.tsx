@@ -10,7 +10,6 @@ import {
   StaticExternalLinkIcon,
   StaticInfoIcon,
   StaticLeafIcon,
-  StaticShieldCheckIcon,
 } from "@/components/shared/static-icons";
 import { SeverityDistributionChart } from "@/components/graphics/severity-distribution-chart";
 import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
@@ -50,7 +49,7 @@ const SEVERITY_CARD_STYLE: Record<InteractionSeverity, string> = {
     "border-red-200/80 bg-red-50/35 dark:border-red-900/60 dark:bg-red-950/20",
   moderate:
     "border-orange-200/80 bg-orange-50/35 dark:border-orange-900/60 dark:bg-orange-950/18",
-  mild: "border-emerald-200/80 bg-emerald-50/30 dark:border-emerald-900/60 dark:bg-emerald-950/16",
+  mild: "border-yellow-300/80 bg-yellow-50/40 dark:border-yellow-800/70 dark:bg-yellow-950/20",
 };
 
 const SEVERITY_BADGE_STYLE: Record<InteractionSeverity, string> = {
@@ -60,7 +59,7 @@ const SEVERITY_BADGE_STYLE: Record<InteractionSeverity, string> = {
     "border-red-200 bg-red-100 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300",
   moderate:
     "border-orange-200 bg-orange-100 text-orange-800 dark:border-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-  mild: "border-emerald-200 bg-emerald-100 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
+  mild: "border-yellow-300 bg-yellow-100 text-yellow-900 dark:border-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-200",
 };
 
 function severityLabel(severity: InteractionSeverity, fr: boolean): string {
@@ -137,8 +136,7 @@ function SeverityIcon({ severity }: { severity: InteractionSeverity }) {
     return <StaticAlertOctagonIcon className={cls} />;
   }
   if (severity === "severe") return <StaticAlertTriangleIcon className={cls} />;
-  if (severity === "moderate") return <StaticInfoIcon className={cls} />;
-  return <StaticShieldCheckIcon className={cls} />;
+  return <StaticInfoIcon className={cls} />;
 }
 
 export function MedicationInteractionList({

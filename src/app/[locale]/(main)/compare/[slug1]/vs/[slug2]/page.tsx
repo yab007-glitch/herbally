@@ -747,7 +747,7 @@ export default async function ComparePage({ params }: Props) {
                 <div className="space-y-1 text-muted-foreground">
                   <Link
                     href={`/herbs/${slug1}#interactions`}
-                    className="inline-flex min-h-10 items-center font-medium text-primary underline underline-offset-2 hover:opacity-80 sm:min-h-8"
+                    className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2 hover:opacity-80 sm:min-h-8"
                   >
                     {t("compare.knownInteractions", {
                       count: (herbA.drug_interactions || []).length,
@@ -757,7 +757,7 @@ export default async function ComparePage({ params }: Props) {
                 <div className="space-y-1 text-muted-foreground">
                   <Link
                     href={`/herbs/${slug2}#interactions`}
-                    className="inline-flex min-h-10 items-center font-medium text-primary underline underline-offset-2 hover:opacity-80 sm:min-h-8"
+                    className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2 hover:opacity-80 sm:min-h-8"
                   >
                     {t("compare.knownInteractions", {
                       count: (herbB.drug_interactions || []).length,
@@ -765,6 +765,57 @@ export default async function ComparePage({ params }: Props) {
                   </Link>
                 </div>
               </div>
+              {(() => {
+                if (herbADangerous || herbBDangerous) return null;
+                const aDrugs = new Map<string, string>();
+                for (const ix of herbA.drug_interactions || []) {
+                  const raw = (
+                    (ix as { display_drug_name?: string }).display_drug_name ||
+                    ix.drug_name ||
+                    ""
+                  ).trim();
+                  if (raw) aDrugs.set(raw.toLowerCase(), raw);
+                }
+                const shared: string[] = [];
+                const seen = new Set<string>();
+                for (const ix of herbB.drug_interactions || []) {
+                  const raw = (
+                    (ix as { display_drug_name?: string }).display_drug_name ||
+                    ix.drug_name ||
+                    ""
+                  ).trim();
+                  const key = raw.toLowerCase();
+                  if (raw && aDrugs.has(key) && !seen.has(key)) {
+                    seen.add(key);
+                    shared.push(raw);
+                  }
+                }
+                if (shared.length === 0) return null;
+                return (
+                  <div className="mt-3 rounded-xl border border-amber-300/70 bg-amber-50/50 p-3.5 text-xs dark:border-amber-800/70 dark:bg-amber-950/25">
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                      <p className="text-amber-950 dark:text-amber-100">
+                        <span className="font-semibold">
+                          {locale === "fr"
+                            ? `Interactions médicamenteuses communes (${shared.length}) : `
+                            : `Shared medication interactions (${shared.length}): `}
+                        </span>
+                        {shared.slice(0, 6).join(", ")}
+                        {shared.length > 6 ? ` +${shared.length - 6}` : ""}
+                      </p>
+                      <Link
+                        href={`/herb-drug-interactions?herb=${encodeURIComponent(`${herbA.name},${herbB.name}`)}#stack-checker`}
+                        rel="nofollow"
+                        className="no-print inline-flex min-h-11 shrink-0 items-center font-semibold text-primary underline underline-offset-4 hover:opacity-80 sm:min-h-8"
+                      >
+                        {locale === "fr"
+                          ? "Vérifier les 2 ensemble →"
+                          : "Screen both together →"}
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </CardContent>
         </Card>

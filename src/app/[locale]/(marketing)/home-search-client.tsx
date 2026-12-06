@@ -6,6 +6,7 @@ import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
+import { matchMedicationSuggestions } from "@/lib/interactions/medication-suggestions";
 import {
   getInteractionStatusBadge,
   summarizeInteractionPublicationStatus,
@@ -200,6 +201,8 @@ export function HomeSearchClient({
   const [herbResults, setHerbResults] = useState<HerbResult[]>([]);
   const [showHerbResults, setShowHerbResults] = useState(false);
   const [activeHerbIndex, setActiveHerbIndex] = useState(-1);
+  const [showMedSuggestions, setShowMedSuggestions] = useState(false);
+  const [activeMedIndex, setActiveMedIndex] = useState(-1);
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<CheckResult | null>(null);
   const [checkedPair, setCheckedPair] = useState<{
@@ -574,6 +577,17 @@ export function HomeSearchClient({
       ? `home-herb-option-${activeHerbIndex}`
       : undefined;
 
+  const medSuggestions = matchMedicationSuggestions(medInput, fr, { limit: 6 });
+  const isExactSingleMedMatch =
+    medSuggestions.length === 1 &&
+    medSuggestions[0].label.toLowerCase() === medInput.trim().toLowerCase();
+  const isMedListboxOpen =
+    showMedSuggestions && medSuggestions.length > 0 && !isExactSingleMedMatch;
+  const activeMedOptionId =
+    isMedListboxOpen && activeMedIndex >= 0
+      ? `home-med-option-${activeMedIndex}`
+      : undefined;
+
   const displayHerb =
     checkedPair?.herb || (checkResult?.herb?.name ?? herbInput.trim());
   const displayMed = checkedPair?.med || medInput.trim();
@@ -612,6 +626,8 @@ export function HomeSearchClient({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            setShowMedSuggestions(false);
+            setActiveMedIndex(-1);
             void handleCheck();
           }}
           className="space-y-3"
@@ -635,11 +651,15 @@ export function HomeSearchClient({
                   justSelected.current = null;
                   herbSuggestionsDismissedRef.current = false;
                   latestHerbInputRef.current = e.target.value;
+                  setShowMedSuggestions(false);
+                  setActiveMedIndex(-1);
                   setHerbInput(e.target.value);
                   invalidateCheck();
                 }}
                 onKeyDown={handleKeyDown}
                 onFocus={() => {
+                  setShowMedSuggestions(false);
+                  setActiveMedIndex(-1);
                   herbSuggestionsDismissedRef.current = false;
                   const clean = herbInput.trim();
                   if (clean.length < 2 || justSelected.current === clean)
@@ -741,18 +761,104 @@ export function HomeSearchClient({
                 id="home-med"
                 ref={medRef}
                 type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={isMedListboxOpen}
+                aria-controls="home-med-listbox"
+                aria-activedescendant={activeMedOptionId}
                 value={medInput}
                 onChange={(e) => {
                   setMedInput(e.target.value);
+                  setShowMedSuggestions(true);
+                  setActiveMedIndex(-1);
                   invalidateCheck();
                 }}
-                onFocus={() => closeHerbSuggestions()}
+                onFocus={() => {
+                  closeHerbSuggestions();
+                }}
+                onBlur={() =>
+                  window.setTimeout(() => {
+                    setShowMedSuggestions(false);
+                    setActiveMedIndex(-1);
+                  }, 150)
+                }
+                onKeyDown={(e) => {
+                  if (!isMedListboxOpen) return;
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActiveMedIndex((prev) =>
+                      prev + 1 < medSuggestions.length ? prev + 1 : 0
+                    );
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActiveMedIndex((prev) =>
+                      prev > 0 ? prev - 1 : medSuggestions.length - 1
+                    );
+                  } else if (e.key === "Escape") {
+                    setShowMedSuggestions(false);
+                    setActiveMedIndex(-1);
+                  } else if (
+                    e.key === "Enter" &&
+                    activeMedIndex >= 0 &&
+                    medSuggestions[activeMedIndex]
+                  ) {
+                    e.preventDefault();
+                    setMedInput(medSuggestions[activeMedIndex].label);
+                    setShowMedSuggestions(false);
+                    setActiveMedIndex(-1);
+                    invalidateCheck();
+                  }
+                }}
                 placeholder={labels.medPlaceholder}
                 className={cn(
                   "h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   medInput && "pr-11"
                 )}
               />
+              {isMedListboxOpen && (
+                <ul
+                  id="home-med-listbox"
+                  role="listbox"
+                  aria-label={
+                    fr ? "Suggestions de médicaments" : "Medication suggestions"
+                  }
+                  className="glass-popover absolute left-0 right-0 top-full z-40 mt-1.5 max-h-60 overflow-y-auto rounded-2xl p-1.5 shadow-xl"
+                >
+                  {medSuggestions.map((med, i) => {
+                    const isActive = i === activeMedIndex;
+                    return (
+                      <li
+                        key={med.canonicalEn}
+                        id={`home-med-option-${i}`}
+                        role="option"
+                        aria-selected={isActive}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setMedInput(med.label);
+                          setShowMedSuggestions(false);
+                          setActiveMedIndex(-1);
+                          invalidateCheck();
+                        }}
+                        className={cn(
+                          "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
+                          isActive
+                            ? "bg-accent text-accent-foreground"
+                            : "hover:bg-accent/65"
+                        )}
+                      >
+                        <span className="font-medium text-foreground">
+                          {med.label}
+                        </span>
+                        {med.matchedAlias && (
+                          <span className="text-xs text-muted-foreground">
+                            {med.matchedAlias}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
               {medInput && (
                 <button
                   type="button"
@@ -888,66 +994,88 @@ export function HomeSearchClient({
                   <p className="rounded-md border border-amber-200/80 bg-background/80 px-3 py-2 text-xs text-muted-foreground">
                     {pubSummary.banner}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("all")}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
-                        statusFilter === "all"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
-                      )}
+                  {[
+                    publishedCount > 0,
+                    quarantinedCount > 0,
+                    unreviewedCount > 0,
+                  ].filter(Boolean).length >= 2 && (
+                    <div
+                      role="group"
+                      aria-label={
+                        fr
+                          ? "Filtrer par statut de révision"
+                          : "Filter by review status"
+                      }
+                      className="flex flex-wrap gap-1.5 text-xs"
                     >
-                      {fr
-                        ? `Toutes (${activeConflicts.length})`
-                        : `All (${activeConflicts.length})`}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("published")}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
-                        statusFilter === "published"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {fr
-                        ? `Révisées par clinicien (${publishedCount})`
-                        : `Clinician-reviewed (${publishedCount})`}
-                    </button>
-                    {quarantinedCount > 0 && (
                       <button
                         type="button"
-                        onClick={() => setStatusFilter("quarantined")}
+                        aria-pressed={statusFilter === "all"}
+                        onClick={() => setStatusFilter("all")}
                         className={cn(
                           "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
-                          statusFilter === "quarantined"
+                          statusFilter === "all"
                             ? "border-primary bg-primary text-primary-foreground"
                             : "border-border bg-background text-muted-foreground hover:text-foreground"
                         )}
                       >
                         {fr
-                          ? `Conflits en quarantaine (${quarantinedCount})`
-                          : `Quarantined collision (${quarantinedCount})`}
+                          ? `Toutes (${activeConflicts.length})`
+                          : `All (${activeConflicts.length})`}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("unreviewed")}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
-                        statusFilter === "unreviewed"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
+                      {publishedCount > 0 && (
+                        <button
+                          type="button"
+                          aria-pressed={statusFilter === "published"}
+                          onClick={() => setStatusFilter("published")}
+                          className={cn(
+                            "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                            statusFilter === "published"
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {fr
+                            ? `Révisées par clinicien (${publishedCount})`
+                            : `Clinician-reviewed (${publishedCount})`}
+                        </button>
                       )}
-                    >
-                      {fr
-                        ? `Héritées non révisées (${unreviewedCount})`
-                        : `Unreviewed legacy (${unreviewedCount})`}
-                    </button>
-                  </div>
+                      {quarantinedCount > 0 && (
+                        <button
+                          type="button"
+                          aria-pressed={statusFilter === "quarantined"}
+                          onClick={() => setStatusFilter("quarantined")}
+                          className={cn(
+                            "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                            statusFilter === "quarantined"
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {fr
+                            ? `Conflits en quarantaine (${quarantinedCount})`
+                            : `Quarantined collision (${quarantinedCount})`}
+                        </button>
+                      )}
+                      {unreviewedCount > 0 && (
+                        <button
+                          type="button"
+                          aria-pressed={statusFilter === "unreviewed"}
+                          onClick={() => setStatusFilter("unreviewed")}
+                          className={cn(
+                            "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
+                            statusFilter === "unreviewed"
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {fr
+                            ? `Héritées non révisées (${unreviewedCount})`
+                            : `Unreviewed legacy (${unreviewedCount})`}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {visibleConflicts.length === 0 ? (
                     <p className="rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground">
                       {fr

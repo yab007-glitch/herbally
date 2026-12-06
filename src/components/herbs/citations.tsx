@@ -2,7 +2,8 @@ import { ExternalLink, BookOpen, FileText, Globe } from "lucide-react";
 import { GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getReviewer } from "@/lib/data/reviewers";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { CopyPmidButton } from "@/components/herbs/copy-pmid-button";
 
 interface Citation {
   source: string;
@@ -26,8 +27,24 @@ const sourceIcons: Record<string, React.ReactNode> = {
   default: <BookOpen className="size-3" />,
 };
 
+function extractPmid(citation: Citation): string | null {
+  if (citation.pmid && /^\d{4,10}$/.test(citation.pmid.trim())) {
+    return citation.pmid.trim();
+  }
+  if (citation.url) {
+    const match = citation.url.match(
+      /pubmed\.ncbi\.nlm\.nih\.gov\/(\d{4,10})/i
+    );
+    if (match) return match[1];
+  }
+  return null;
+}
+
+const CITATIONS_COLLAPSE_THRESHOLD = 6;
+
 export function CitationsList({ citations, className }: CitationsListProps) {
   const t = useTranslations();
+  const locale = useLocale() === "fr" ? "fr" : "en";
 
   if (!citations || citations.length === 0) {
     return (
@@ -37,54 +54,68 @@ export function CitationsList({ citations, className }: CitationsListProps) {
     );
   }
 
-  return (
-    <ul className={cn("space-y-2", className)}>
-      {citations.map((citation, index) => {
-        const icon = sourceIcons[citation.source] || sourceIcons.default;
-        const hasUrl = citation.url || citation.pmid;
-        const linkUrl =
-          citation.url ||
-          (citation.pmid
-            ? `https://pubmed.ncbi.nlm.nih.gov/${citation.pmid}/`
-            : null);
+  const renderItem = (citation: Citation, index: number) => {
+    const icon = sourceIcons[citation.source] || sourceIcons.default;
+    const pmid = extractPmid(citation);
+    const hasUrl = citation.url || pmid;
+    const linkUrl =
+      citation.url ||
+      (pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : null);
 
-        return (
-          <li key={index} className="flex items-start gap-2 text-sm">
-            <span className="mt-0.5 shrink-0 text-muted-foreground">
-              {icon}
-            </span>
-            <div className="flex-1">
-              <span className="font-medium">{citation.source}</span>
-              {citation.title && <> · {citation.title}</>}
-              {citation.year && (
-                <span className="text-muted-foreground">
-                  {" "}
-                  ({citation.year})
-                </span>
-              )}
-              {hasUrl && linkUrl && (
-                <a
-                  href={linkUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={t("citations.viewSourceLabel", {
-                    source: citation.source,
-                  })}
-                  className="ml-1 inline-flex items-center gap-0.5 text-primary underline-offset-4 hover:underline"
-                >
-                  {/* Visible text, not an icon alone: three icon-only links in
-                      this list were the page's only axe `link-name` failures,
-                      and "Source" also tells a sighted reader what the arrow
-                      opens. */}
-                  <span className="text-xs">{t("citations.viewSource")}</span>
-                  <ExternalLink className="size-3" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    return (
+      <li key={index} className="flex items-start gap-2 text-sm">
+        <span className="mt-0.5 shrink-0 text-muted-foreground">{icon}</span>
+        <div className="flex-1">
+          <span className="font-medium">{citation.source}</span>
+          {citation.title && <> · {citation.title}</>}
+          {citation.year && (
+            <span className="text-muted-foreground"> ({citation.year})</span>
+          )}
+          {hasUrl && linkUrl && (
+            <a
+              href={linkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("citations.viewSourceLabel", {
+                source: citation.source,
+              })}
+              className="ml-1 inline-flex items-center gap-0.5 text-primary underline-offset-4 hover:underline"
+            >
+              {/* Visible text, not an icon alone: three icon-only links in
+                  this list were the page's only axe `link-name` failures,
+                  and "Source" also tells a sighted reader what the arrow
+                  opens. */}
+              <span className="text-xs">{t("citations.viewSource")}</span>
+              <ExternalLink className="size-3" aria-hidden="true" />
+            </a>
+          )}
+          {pmid && <CopyPmidButton pmid={pmid} locale={locale} />}
+        </div>
+      </li>
+    );
+  };
+
+  const initialItems = citations.slice(0, CITATIONS_COLLAPSE_THRESHOLD);
+  const overflowItems = citations.slice(CITATIONS_COLLAPSE_THRESHOLD);
+
+  return (
+    <div className={cn("space-y-2.5", className)}>
+      <ul className="space-y-2">{initialItems.map(renderItem)}</ul>
+      {overflowItems.length > 0 && (
+        <details className="group rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2">
+          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-primary hover:underline sm:min-h-9">
+            {locale === "fr"
+              ? `Afficher les ${overflowItems.length} références supplémentaires`
+              : `Show ${overflowItems.length} more references`}
+          </summary>
+          <ul className="mt-2 space-y-2">
+            {overflowItems.map((c, idx) =>
+              renderItem(c, idx + CITATIONS_COLLAPSE_THRESHOLD)
+            )}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
 

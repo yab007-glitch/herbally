@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Sparkles,
   AlertTriangle,
+  X,
 } from "lucide-react";
 import {
   EvidenceGradeBadge,
@@ -55,7 +56,7 @@ export function SymptomSearchClient() {
   }, []);
 
   const search = useCallback(async (q: string) => {
-    if (q.trim().length < 5) return;
+    if (q.trim().length < 3) return;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -153,7 +154,7 @@ export function SymptomSearchClient() {
   }
 
   const trimmedLength = query.trim().length;
-  const needsMoreChars = trimmedLength > 0 && trimmedLength < 5;
+  const needsMoreChars = trimmedLength > 0 && trimmedLength < 3;
 
   function normalizeLevel(raw: string | null): EvidenceLevel | null {
     if (!raw) return null;
@@ -185,12 +186,30 @@ export function SymptomSearchClient() {
               aria-describedby={
                 needsMoreChars ? "symptom-min-length-hint" : undefined
               }
-              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] pl-10 pr-4 text-base text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] outline-none transition-colors focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20"
+              className="h-11 w-full rounded-xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg)] pl-10 pr-11 text-base text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] outline-none transition-colors focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  abortRef.current?.abort();
+                  setQuery("");
+                  setResults([]);
+                  setRedFlag(null);
+                  setHasSearched(false);
+                }}
+                aria-label={
+                  locale === "fr" ? "Effacer la recherche" : "Clear search"
+                }
+                className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-r-xl text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
           <Button
             type="submit"
-            disabled={isLoading || trimmedLength < 5}
+            disabled={isLoading || trimmedLength < 3}
             aria-label={t("symptomsPage.search")}
             className="min-h-11 shrink-0 rounded-xl px-5"
           >
@@ -208,8 +227,8 @@ export function SymptomSearchClient() {
             className="mt-2 text-xs text-amber-800 dark:text-amber-300"
           >
             {locale === "fr"
-              ? "Saisissez au moins 5 caractères pour lancer la recherche."
-              : "Enter at least 5 characters to search."}
+              ? "Saisissez au moins 3 caractères pour lancer la recherche."
+              : "Enter at least 3 characters to search."}
           </p>
         )}
         <p className="mt-2 text-[11px] text-muted-foreground">

@@ -218,9 +218,14 @@ function HerbSlotPicker({
           ref={inputRef}
           id={id}
           role="combobox"
-          aria-expanded={open}
+          aria-expanded={open && query.trim().length >= 2}
           aria-controls={`${id}-listbox`}
           aria-autocomplete="list"
+          aria-activedescendant={
+            open && options.length > 0 && activeIdx >= 0
+              ? `${id}-option-${activeIdx}`
+              : undefined
+          }
           value={query}
           placeholder={placeholder}
           onFocus={() => setOpen(true)}
@@ -292,6 +297,7 @@ function HerbSlotPicker({
               return (
                 <button
                   key={opt.slug}
+                  id={`${id}-option-${idx}`}
                   type="button"
                   role="option"
                   disabled={blocked}
@@ -302,7 +308,7 @@ function HerbSlotPicker({
                     pickOption(opt);
                   }}
                   className={cn(
-                    "flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-65",
+                    "flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-65",
                     idx === activeIdx
                       ? "bg-primary/12 text-foreground"
                       : "hover:bg-accent/60"

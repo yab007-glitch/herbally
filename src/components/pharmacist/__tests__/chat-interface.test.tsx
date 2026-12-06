@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
 import { ChatInterface } from "../chat-interface";
+import { preloadChatMarkdown } from "../chat-message-list";
 import { enDict as en, frDict as fr } from "@/lib/i18n/dictionaries";
 
 // Passthrough translator: assertions target keys, not copy that may change.
@@ -44,6 +45,10 @@ vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 
 // jsdom does not implement Element.scrollTo; the interface calls it while
 // following the conversation.
+beforeAll(async () => {
+  await preloadChatMarkdown();
+});
+
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();

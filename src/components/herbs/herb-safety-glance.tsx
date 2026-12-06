@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowRight, CircleHelp, ShieldCheck, ShieldX } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarClock,
+  CircleHelp,
+  ShieldCheck,
+  ShieldX,
+} from "lucide-react";
+import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { cleanQuotedText } from "@/lib/herbs/clean-quote";
@@ -48,6 +55,8 @@ interface SafetyGlanceProps {
   href?: string;
   /** True when the herb is in the lethal/poisonous registry. */
   isDangerous?: boolean;
+  herbSlug?: string;
+  herbName?: string;
   className?: string;
 }
 
@@ -122,6 +131,8 @@ export function SafetyGlance({
   interactions,
   href = "#safety",
   isDangerous = false,
+  herbSlug,
+  herbName,
   className,
 }: SafetyGlanceProps) {
   const t = useTranslations("safetyGlance");
@@ -146,6 +157,17 @@ export function SafetyGlance({
     : undefined;
 
   const items = contraindications?.filter(Boolean) ?? [];
+  const hasPerioperativeCaution =
+    !isDangerous &&
+    items.some((item) =>
+      /\b(surger|peri-?operat|bleed|hemorrhag|coagul|anticoagul|sedat|anesthes|chirurg|opérat|saign|hémorrag|anesthés|sédat)/i.test(
+        item
+      )
+    );
+  const surgeryHref =
+    herbName || herbSlug
+      ? `/surgery-planner?herb=${encodeURIComponent(herbName ?? herbSlug ?? "")}`
+      : "/surgery-planner";
 
   return (
     <section
@@ -312,6 +334,27 @@ export function SafetyGlance({
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {hasPerioperativeCaution && (
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 border-t border-border/70 bg-amber-500/8 px-4 py-2.5 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-medium text-amber-950 dark:text-amber-200">
+            <CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
+            {fr
+              ? "Attention périopératoire : signalez cette plante à votre chirurgien ou anesthésiste."
+              : "Peri-operative note: disclose this botanical to your surgeon or anesthesiologist."}
+          </span>
+          <Link
+            href={surgeryHref}
+            rel="nofollow"
+            className="inline-flex min-h-9 items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            <span>
+              {fr ? "Préparer la liste préopératoire" : "Open surgery planner"}
+            </span>
+            <ArrowRight className="size-3" aria-hidden="true" />
+          </Link>
         </div>
       )}
 

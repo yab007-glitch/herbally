@@ -247,12 +247,29 @@ export function NpnCheckerClient() {
   const npnAbortRef = useRef<AbortController | null>(null);
   const medGenRef = useRef(0);
   const medAbortRef = useRef<AbortController | null>(null);
+  const initialNpnCheckedRef = useRef(false);
 
   useEffect(() => {
     return () => {
       npnAbortRef.current?.abort();
       medAbortRef.current?.abort();
     };
+  }, []);
+
+  useEffect(() => {
+    if (initialNpnCheckedRef.current || typeof window === "undefined") return;
+    initialNpnCheckedRef.current = true;
+    const rawParam = new URLSearchParams(window.location.search).get("npn");
+    const digits = rawParam?.replace(/\D/g, "") ?? "";
+    if (digits.length === 8) {
+      const timer = window.setTimeout(() => {
+        setNpnInput(digits);
+        void lookupNpn(digits);
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function invalidateMedCheck() {
@@ -284,7 +301,6 @@ export function NpnCheckerClient() {
 
     setLoading(true);
     setError(null);
-    setData(null);
     invalidateMedCheck();
 
     try {
@@ -303,6 +319,12 @@ export function NpnCheckerClient() {
         return;
       }
       setData(payload);
+      const cleanDigits = (payload.npn || trimmed).replace(/\D/g, "");
+      if (typeof window !== "undefined" && cleanDigits.length === 8) {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set("npn", cleanDigits);
+        window.history.replaceState(null, "", nextUrl.toString());
+      }
     } catch {
       if (gen !== npnGenRef.current) return;
       setData(null);
@@ -507,8 +529,29 @@ export function NpnCheckerClient() {
         )}
       </form>
 
+      {loading && !data && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="herbarium-card space-y-4 p-5 sm:p-6"
+        >
+          <div className="h-5 w-40 animate-pulse rounded bg-muted" />
+          <div className="h-7 w-2/3 animate-pulse rounded bg-muted" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="h-20 animate-pulse rounded-xl bg-muted/70" />
+            <div className="h-20 animate-pulse rounded-xl bg-muted/70" />
+          </div>
+        </div>
+      )}
+
       {data && (
-        <div className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div
+          aria-busy={loading}
+          className={cn(
+            "space-y-6 rounded-2xl border border-border bg-card p-5 transition-opacity sm:p-6",
+            loading && "pointer-events-none opacity-60"
+          )}
+        >
           {/* Header */}
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
             <div>

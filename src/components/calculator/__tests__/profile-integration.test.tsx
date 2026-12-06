@@ -85,7 +85,7 @@ describe("guest cookie gating", () => {
       screen.getByRole("link", {
         name: /sign in to save this reference calculation/i,
       })
-    ).toHaveAttribute("href", "/login");
+    ).toHaveAttribute("href", "/login?redirect=/calculator");
     expect(
       screen.queryByTestId("save-history-consent")
     ).not.toBeInTheDocument();

@@ -42,6 +42,10 @@ export interface MonographTabData {
     preparation_notes: string | null;
     pregnancy_safe: boolean | null;
     nursing_safe: boolean | null;
+    pregnancy_safe_oral?: boolean | null;
+    pregnancy_safe_topical?: boolean | null;
+    nursing_safe_oral?: boolean | null;
+    nursing_safe_topical?: boolean | null;
     contraindications: string[] | null;
     side_effects: string[] | null;
   };
