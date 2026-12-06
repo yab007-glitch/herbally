@@ -61,7 +61,7 @@
       "age": "Âge",
       "weight": "Poids",
       "weightUnit": "kg / lbs",
-      "conditions": "Conditions de Santé",
+      "conditions": "Affections de santé",
       "medications": "Médicaments Actuels",
       "pregnancy": "Enceinte ou Allaitante"
     },
@@ -384,7 +384,7 @@
     "alsoListedAs": "Aussi répertorié sous : {names}",
     "orderingNote": "Les résultats sont classés selon le nombre de vos symptômes correspondants, puis selon le niveau de preuve.",
     "allSymptomsHeading": "Tous les symptômes de la base de données",
-    "allSymptomsIntro": "Chaque page répertorie les plantes enregistrées pour ce symptôme, leur niveau de preuve, les mentions grossesse et allaitement, et un lien vers la fiche complète. Commencez par la condition qui correspond à votre situation."
+    "allSymptomsIntro": "Chaque page répertorie les plantes enregistrées pour ce symptôme, leur niveau de preuve, les mentions grossesse et allaitement, et un lien vers la fiche complète. Commencez par le symptôme qui correspond à votre situation."
   },
   "herbalistPage": {
     "subtitle": "Posez des questions sur les plantes et la sécurité.",
@@ -393,7 +393,7 @@
     "safetyDisclaimer": "Les réponses sont générées à partir de bases de données sur les plantes et peuvent ne pas refléter les recherches les plus récentes ou votre situation de santé spécifique.",
     "safetyConsult": "Consultez toujours un professionnel de santé avant d'utiliser des plantes, surtout si vous êtes enceinte, allaitez ou prenez des médicaments",
     "safetyInteractions": "Les interactions médicamenteuses listées peuvent ne pas être complètes — vérifiez avec un pharmacien",
-    "safetyDiagnose": "L'IA ne peut pas diagnostiquer de conditions ni prescrire de traitements",
+    "safetyDiagnose": "L'IA ne peut pas diagnostiquer d'affections ni prescrire de traitements",
     "safetyEvidence": "Les niveaux de preuve varient — certaines plantes ont des recherches cliniques limitées",
     "safetyEmergency": "En cas d'urgence ou de réaction indésirable, contactez le centre antipoison (1-800-222-1222) ou appelez le 911.",
     "askingAbout": "Question sur {name}",
@@ -447,10 +447,10 @@
     "cancel": "Annuler",
     "noProfiles": "Aucun profil de patient. Ajoutez-en un pour pré-remplir la Référence posologique adulte.",
     "healthProfile": "Profil de Santé",
-    "healthProfileDesc": "Vos conditions et allergies aident à personnaliser les avertissements de sécurité",
-    "conditions": "Conditions",
+    "healthProfileDesc": "Vos affections et allergies aident à personnaliser les avertissements de sécurité",
+    "conditions": "Affections",
     "allergies": "Allergies",
-    "addCondition": "Ajouter une condition",
+    "addCondition": "Ajouter une affection",
     "addAllergy": "Ajouter une allergie",
     "medications": "Mes Médicaments",
     "medicationsDesc": "Suivez vos médicaments pour des avertissements d'interactions en temps réel sur les pages des plantes",

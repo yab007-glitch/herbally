@@ -14,6 +14,7 @@ import { ContinueExploring } from "@/components/shared/continue-exploring";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
+import { loadPublishedHerbCount } from "@/lib/data/herb-count";
 
 export const dynamic = "force-dynamic";
 
@@ -92,8 +93,14 @@ export default async function PharmacistPage({
     }
   }
 
-  const tMeta = await getTranslations({ locale, namespace: "meta" });
+  const [tMeta, publishedHerbCount] = await Promise.all([
+    getTranslations({ locale, namespace: "meta" }),
+    loadPublishedHerbCount(),
+  ]);
   const fr = locale === "fr";
+  const formattedHerbCount = (publishedHerbCount ?? 3122).toLocaleString(
+    fr ? "fr-CA" : "en-US"
+  );
   const pageUrl = `${siteUrl()}${addLocalePrefix("/herbalist", locale)}`;
 
   return (
@@ -111,12 +118,12 @@ export default async function PharmacistPage({
         featureList={
           fr
             ? [
-                "Interrogation préalable de la base HerbAlly sur 3 122 plantes",
+                `Interrogation préalable de la base HerbAlly sur ${formattedHerbCount} plantes`,
                 "Blocage strict des urgences médicales et posologies pédiatriques",
                 "Réponses sourcées avec liens vers les monographies complètes",
               ]
             : [
-                "Grounded first in HerbAlly's 3,122-monograph reference database",
+                `Grounded first in HerbAlly's ${formattedHerbCount}-monograph reference database`,
                 "Strict guardrails against emergency triage and pediatric dosing",
                 "Source-linked replies pointing back to primary herb sheets",
               ]

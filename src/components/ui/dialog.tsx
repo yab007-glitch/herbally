@@ -39,14 +39,27 @@ function DialogOverlay({
   );
 }
 
+function defaultCloseLabel(): string {
+  if (
+    typeof document !== "undefined" &&
+    document.documentElement.lang?.toLowerCase().startsWith("fr")
+  ) {
+    return "Fermer";
+  }
+  return "Close";
+}
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  closeLabel?: string;
 }) {
+  const resolvedCloseLabel = closeLabel ?? defaultCloseLabel();
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -71,7 +84,7 @@ function DialogContent({
             }
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{resolvedCloseLabel}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -92,11 +105,14 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DialogFooter({
   className,
   showCloseButton = false,
+  closeLabel,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
+  closeLabel?: string;
 }) {
+  const resolvedCloseLabel = closeLabel ?? defaultCloseLabel();
   return (
     <div
       data-slot="dialog-footer"
@@ -109,7 +125,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+          {resolvedCloseLabel}
         </DialogPrimitive.Close>
       )}
     </div>

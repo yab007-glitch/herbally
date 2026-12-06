@@ -1,11 +1,51 @@
 "use client";
 
+import { useEffect, useState, type ComponentType } from "react";
 import { Check, Copy, Leaf, RotateCcw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ChatMarkdown } from "./markdown-renderer";
 import type { Message } from "./chat-helpers";
+
+type MarkdownComponent = ComponentType<{ children: string }>;
+let loadedMarkdown: MarkdownComponent | null = null;
+let markdownPromise: Promise<MarkdownComponent> | null = null;
+
+export function preloadChatMarkdown(): Promise<MarkdownComponent> {
+  if (!markdownPromise) {
+    markdownPromise = import("./markdown-renderer").then((m) => {
+      loadedMarkdown = m.ChatMarkdown;
+      return m.ChatMarkdown;
+    });
+  }
+  return markdownPromise;
+}
+
+function ChatMarkdown({ children }: { children: string }) {
+  const [Renderer, setRenderer] = useState<MarkdownComponent | null>(
+    () => loadedMarkdown
+  );
+
+  useEffect(() => {
+    if (Renderer) return;
+    let active = true;
+    void preloadChatMarkdown().then((Comp) => {
+      if (active) setRenderer(() => Comp);
+    });
+    return () => {
+      active = false;
+    };
+  }, [Renderer]);
+
+  if (Renderer) {
+    return <Renderer>{children}</Renderer>;
+  }
+  return (
+    <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+      {children}
+    </p>
+  );
+}
 
 interface ChatMessageListProps {
   messages: Message[];

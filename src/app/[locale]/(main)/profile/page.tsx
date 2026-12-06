@@ -3,6 +3,13 @@ import { getLocale } from "@/lib/i18n/page-locale";
 import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
+import {
+  getDosageHistory,
+  getHealthProfile,
+  getPatientProfiles,
+  getPrivacyConsents,
+  getUserMedications,
+} from "@/lib/actions/profile";
 import { ProfileClient } from "./profile-client";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 
@@ -20,6 +27,7 @@ export const generateMetadata = async () => {
 
 export default async function ProfilePage() {
   const locale = await getLocale();
+  const copyLocale = locale === "fr" ? "fr" : "en";
   const t = await getTranslations({ locale });
 
   const supabase = await createClient();
@@ -40,14 +48,14 @@ export default async function ProfilePage() {
             then offered no link. */}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            href="/login"
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            href="/login?redirect=/profile"
+            className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             {t("auth.login.submit")}
           </Link>
           <Link
             href="/register"
-            className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted"
+            className="inline-flex min-h-11 items-center rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted"
           >
             {t("auth.register.submit")}
           </Link>
@@ -56,12 +64,47 @@ export default async function ProfilePage() {
     );
   }
 
-  // Get user's email for display
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, email")
-    .eq("id", user.id)
-    .single();
+  // Parallel server fetch eliminates the 5-action client mount waterfall.
+  const [
+    { data: profile },
+    patientsRes,
+    healthRes,
+    medsRes,
+    dosageRes,
+    consentsRes,
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", user.id)
+      .single(),
+    getPatientProfiles(),
+    getHealthProfile(),
+    getUserMedications(),
+    getDosageHistory(copyLocale),
+    getPrivacyConsents(),
+  ]);
+
+  const initialData = {
+    patients: patientsRes.success && patientsRes.data ? patientsRes.data : [],
+    conditions:
+      healthRes.success && healthRes.data
+        ? (healthRes.data.conditions ?? [])
+        : [],
+    allergies:
+      healthRes.success && healthRes.data
+        ? (healthRes.data.allergies ?? [])
+        : [],
+    medications: medsRes.success && medsRes.data ? medsRes.data : [],
+    calculations: dosageRes.success && dosageRes.data ? dosageRes.data : [],
+    healthDataConsent: Boolean(
+      consentsRes.success &&
+      consentsRes.data &&
+      consentsRes.data.health_profile &&
+      consentsRes.data.patient_profile &&
+      consentsRes.data.medications_list
+    ),
+  };
 
   return (
     <ToolsMessagesProvider locale={locale}>
@@ -73,11 +116,13 @@ export default async function ProfilePage() {
           <p className="mt-2 text-muted-foreground">{t("profile.subtitle")}</p>
           {profile?.email && (
             <p className="mt-1 text-sm text-muted-foreground">
-              {profile.full_name} · {profile.email}
+              {profile.full_name?.trim()
+                ? `${profile.full_name.trim()} · ${profile.email}`
+                : profile.email}
             </p>
           )}
         </div>
-        <ProfileClient />
+        <ProfileClient initialData={initialData} />
       </div>
     </ToolsMessagesProvider>
   );

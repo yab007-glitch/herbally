@@ -854,7 +854,11 @@ export function ClinicalEditRequestClient({
                       type="url"
                       value={linkedinProfileUrl}
                       onChange={(e) => setLinkedinProfileUrl(e.target.value)}
-                      placeholder="https://www.linkedin.com/in/your-handle"
+                      placeholder={
+                        fr
+                          ? "https://www.linkedin.com/in/votre-profil"
+                          : "https://www.linkedin.com/in/your-handle"
+                      }
                     />
                   </div>
 
@@ -942,7 +946,11 @@ export function ClinicalEditRequestClient({
                       id="licence-jurisdiction"
                       value={licenceJurisdiction}
                       onChange={(e) => setLicenceJurisdiction(e.target.value)}
-                      placeholder="e.g. OCP Ontario / OPQ Quebec"
+                      placeholder={
+                        fr
+                          ? "ex. OPQ Québec / OCP Ontario"
+                          : "e.g. OCP Ontario / OPQ Quebec"
+                      }
                     />
                   </div>
                 </div>
@@ -1081,7 +1089,7 @@ export function ClinicalEditRequestClient({
                       required
                       value={herbSlug}
                       onChange={(e) => setHerbSlug(e.target.value)}
-                      placeholder="e.g. ginger"
+                      placeholder={fr ? "ex. ginger" : "e.g. ginger"}
                     />
                   </div>
                 </div>
@@ -1101,7 +1109,7 @@ export function ClinicalEditRequestClient({
                     value={drugName}
                     onChange={(e) => setDrugName(e.target.value)}
                     placeholder={
-                      fr ? "ex. Warfarin" : "e.g. Warfarin (Coumadin)"
+                      fr ? "ex. Warfarine" : "e.g. Warfarin (Coumadin)"
                     }
                   />
                 </div>
@@ -1132,7 +1140,7 @@ export function ClinicalEditRequestClient({
                   onChange={(e) => setSummary(e.target.value)}
                   placeholder={
                     fr
-                      ? "ex. Corriger le libellé contradictoire sur Ginger + Warfarine"
+                      ? "ex. Corriger le libellé contradictoire sur Gingembre + Warfarine"
                       : "e.g. Reconcile Ginger + Warfarin severity & Br J Clin Pharmacol 2005 note"
                   }
                 />

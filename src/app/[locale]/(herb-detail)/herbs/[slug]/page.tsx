@@ -142,20 +142,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     );
   } else {
     const getHerbMetaCached = unstable_cache(
-      async (herbSlug: string, locale: string) => {
-        return loadHerb(herbSlug, locale as Locale);
+      async (herbSlug: string, locale: Locale) => {
+        return loadHerb(herbSlug, locale);
       },
-      ["herb-meta-v4-" + slug],
-      { revalidate: HERB_PAGE_TTL, tags: ["herb-meta-" + slug] }
+      ["herb-v10-" + slug],
+      { revalidate: HERB_PAGE_TTL, tags: ["herb-" + slug] }
     );
 
-    const result = await getHerbMetaCached(slug, metaLocale);
+    const result = await getHerbMetaCached(slug, metaLocale as Locale);
     if (!result.success || !result.data) {
       if (!result.success && result.reason === "unavailable") {
         herbUnavailable(result.error);
       }
       return {
-        title: { absolute: "Herb Not Found | HerbAlly" },
+        title: {
+          absolute:
+            metaLocale === "fr"
+              ? "Plante introuvable | HerbAlly"
+              : "Herb Not Found | HerbAlly",
+        },
         robots: { index: false },
       };
     }
@@ -174,9 +179,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         herb.name,
         herb.scientific_name,
         ...(herb.common_names || []),
-        "poisonous plant",
-        "botanical toxicology",
-        "toxicology quarantine",
+        ...(metaLocale === "fr"
+          ? [
+              "plante toxique",
+              "toxicologie botanique",
+              "quarantaine toxicologique",
+            ]
+          : [
+              "poisonous plant",
+              "botanical toxicology",
+              "toxicology quarantine",
+            ]),
       ].filter(Boolean)
     : [
         herb.name,
@@ -184,9 +197,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ...(herb.common_names || []),
         ...(herb.traditional_uses || []).slice(0, 5),
         ...(herb.active_compounds || []).slice(0, 5),
-        "medicinal herb",
-        "herbal remedy",
-        "natural medicine",
+        ...(metaLocale === "fr"
+          ? ["plante médicinale", "remède naturel", "phytothérapie"]
+          : ["medicinal herb", "herbal remedy", "natural medicine"]),
       ].filter(Boolean);
 
   const herbT = await getTranslations({
@@ -568,10 +581,13 @@ export default async function HerbDetailPage({ params }: Props) {
   }
 
   if (!monograph) {
-    monograph = generateMonograph({
-      ...herb,
-      citations: herb.citations as unknown[] | null | undefined,
-    });
+    monograph = generateMonograph(
+      {
+        ...herb,
+        citations: herb.citations as unknown[] | null | undefined,
+      },
+      copyLocale
+    );
   }
 
   const interactions = (
@@ -635,15 +651,25 @@ export default async function HerbDetailPage({ params }: Props) {
       isManualMonograph ||
       (pubmedSheet?.status === "reviewed" && isUsablePubmedSheet(pubmedSheet)));
 
+  const localizedSafetyNotes =
+    copyLocale === "fr"
+      ? herb.side_effects && herb.side_effects.length > 0
+        ? herb.side_effects.join(". ")
+        : !dbMonograph && !hasManualMonograph(slug)
+          ? (monograph?.safetyNotes?.join(". ") ?? "")
+          : herb.contraindications && herb.contraindications.length > 0
+            ? herb.contraindications.slice(0, 3).join(". ")
+            : ""
+      : monograph?.safetyNotes?.join(". ") ||
+        herb.side_effects?.join(". ") ||
+        "";
+
   const fallbackFaqs = buildHerbFallbackFaqs(
     {
       herbName: herb.name,
       scientificName: herb.scientific_name,
       uses: [...(herb.traditional_uses || []), ...(herb.modern_uses || [])],
-      safetyNotes:
-        monograph?.safetyNotes?.join(". ") ||
-        herb.side_effects?.join(". ") ||
-        "",
+      safetyNotes: localizedSafetyNotes,
       pregnancyCategory: monograph?.pregnancyCategory || "insufficient",
       drugInteractions: interactions.length,
       commonNames: herb.common_names || [],
@@ -883,11 +909,7 @@ export default async function HerbDetailPage({ params }: Props) {
                 ...(herb.traditional_uses || []),
                 ...(herb.modern_uses || []),
               ]}
-              safetyNotes={
-                monograph?.safetyNotes?.join(". ") ||
-                herb.side_effects?.join(". ") ||
-                ""
-              }
+              safetyNotes={localizedSafetyNotes}
               pregnancyCategory={monograph?.pregnancyCategory || "insufficient"}
               drugInteractions={interactions.length}
               isDangerous={isDangerous}

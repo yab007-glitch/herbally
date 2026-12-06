@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { getAnonClient } from "@/lib/supabase/anonymous";
-import { getHerbPairs } from "@/lib/interactions/pairs";
+import * as interactionPairs from "@/lib/interactions/pairs";
+import type { InteractionPair } from "@/lib/interactions/pairs";
 import { resolveHerb } from "@/lib/interactions/resolve-herb";
 import { matchInteractionPairDetailed } from "@/lib/interactions/check";
 import { pairPath } from "@/lib/interactions/pair-url";
@@ -160,7 +161,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const resolvedList = await Promise.all(
+    const resolvedHerbs = await Promise.all(
       herbs.map(async (input) => {
         const directDanger = matchDangerousHerbInput(input);
         if (directDanger) {
@@ -187,8 +188,6 @@ export async function POST(request: NextRequest) {
               entry: directDanger.entry,
             },
             candidate: null,
-            pairs: [],
-            retractedPairs: [],
           };
         }
 
@@ -203,8 +202,6 @@ export async function POST(request: NextRequest) {
               entry: DangerousHerb;
             } | null,
             candidate: null,
-            pairs: [],
-            retractedPairs: [],
           };
         }
 
@@ -223,27 +220,67 @@ export async function POST(request: NextRequest) {
               entry: resolvedDanger,
             },
             candidate: null,
-            pairs: [],
-            retractedPairs: [],
           };
         }
 
-        const allPairs = await getHerbPairs(candidate.slug, locale);
-        const pairs = allPairs.filter(
-          (p) => p.publicationStatus !== "retracted_hold"
-        );
-        const retractedPairs = allPairs.filter(
-          (p) => p.publicationStatus === "retracted_hold"
-        );
         return {
           input,
           quarantined: null,
           candidate,
-          pairs,
-          retractedPairs,
         };
       })
     );
+
+    const safeSlugs = Array.from(
+      new Set(
+        resolvedHerbs
+          .map((item) => item.candidate?.slug)
+          .filter((s): s is string => Boolean(s))
+      )
+    );
+
+    let pairsBySlug: Map<string, InteractionPair[]>;
+    if (safeSlugs.length === 0) {
+      pairsBySlug = new Map();
+    } else if (
+      "getHerbsPairsBatch" in interactionPairs &&
+      typeof interactionPairs.getHerbsPairsBatch === "function"
+    ) {
+      pairsBySlug = await interactionPairs.getHerbsPairsBatch(
+        safeSlugs,
+        locale
+      );
+    } else {
+      const entries = await Promise.all(
+        safeSlugs.map(
+          async (slug) =>
+            [slug, await interactionPairs.getHerbPairs(slug, locale)] as const
+        )
+      );
+      pairsBySlug = new Map(entries);
+    }
+
+    const resolvedList = resolvedHerbs.map((item) => {
+      if (!item.candidate) {
+        return {
+          ...item,
+          pairs: [] as InteractionPair[],
+          retractedPairs: [] as InteractionPair[],
+        };
+      }
+      const allPairs = pairsBySlug.get(item.candidate.slug) ?? [];
+      const pairs = allPairs.filter(
+        (p) => p.publicationStatus !== "retracted_hold"
+      );
+      const retractedPairs = allPairs.filter(
+        (p) => p.publicationStatus === "retracted_hold"
+      );
+      return {
+        ...item,
+        pairs,
+        retractedPairs,
+      };
+    });
 
     const herbSummaries: StackHerbSummary[] = [];
     const unresolvedHerbs: string[] = [];

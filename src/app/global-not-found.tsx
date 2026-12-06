@@ -59,7 +59,7 @@ export default function GlobalNotFound() {
                 style={{ fontFamily: "Georgia, serif" }}
                 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
               >
-                Page not found
+                Page not found · Page introuvable
               </h1>
               <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
                 The page you requested does not exist. · La page demandée
@@ -78,6 +78,12 @@ export default function GlobalNotFound() {
                 className="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-medium text-foreground hover:text-primary"
               >
                 Browse herbs
+              </Link>
+              <Link
+                href="/fr/herbs"
+                className="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-medium text-foreground hover:text-primary"
+              >
+                Plantes (FR)
               </Link>
               <Link
                 href="/fr"

@@ -1,4 +1,8 @@
 @import "tailwindcss" source("../");
+@source not "../**/__tests__";
+@source not "../**/*.test.*";
+@source not "../lib/i18n/dictionaries";
+@source not "../lib/guides";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -197,7 +201,6 @@ body {
 }
 
 /* ─── Futuristic Glass Surfaces ───────────────────────────────────── */
-.paper-surface,
 .glass-nav {
   background-color: var(--glass-nav-bg);
   box-shadow:
@@ -221,7 +224,6 @@ body {
 }
 
 @media (min-width: 768px) {
-  .paper-surface,
   .glass-nav {
     backdrop-filter: blur(14px) saturate(155%);
     -webkit-backdrop-filter: blur(14px) saturate(155%);
@@ -307,12 +309,17 @@ body {
 
 .glass-popover {
   background-color: var(--glass-popover-bg);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid var(--glass-border-outer);
   box-shadow:
     inset 0 1px 0 0 var(--glass-highlight),
     var(--glass-shadow-lg);
+}
+
+@media (min-width: 768px) {
+  .glass-popover {
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+  }
 }
 
 .glass-callout {
@@ -628,33 +635,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-kenburns,
-  .ambient-glass-orb-1,
-  .ambient-glass-orb-2,
-  .botanical-float,
-  .svg-draw,
-  .pathway-flow,
-  .aura-breathe,
-  .bar-grow {
-    animation: none !important;
-    transform: none !important;
-    stroke-dashoffset: 0 !important;
-  }
-
-  .glass-card-interactive:hover,
-  .glass-card-interactive:active,
-  .glass-pill:hover,
-  .glass-pill:active {
-    transform: none;
-  }
-
-  .reveal-item[data-reveal="hidden"] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
 /* ─── GPU Motion Primitives & Scroll Reveal ───────────────────────── */
 @keyframes botanical-float {
   0%,
@@ -878,7 +858,6 @@ body {
   .glass-popover,
   .glass-callout,
   .glass-pill,
-  .paper-surface,
   .glass-nav,
   .glass-footer,
   .botanical-hero-wash {
@@ -998,7 +977,29 @@ body {
     scroll-behavior: auto !important;
   }
 
+  .hero-kenburns,
+  .ambient-glass-orb-1,
+  .ambient-glass-orb-2,
+  .botanical-float,
+  .svg-draw,
+  .pathway-flow,
+  .aura-breathe,
+  .bar-grow,
   .animate-message-in {
     animation: none !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .glass-card-interactive:hover,
+  .glass-card-interactive:active,
+  .glass-pill:hover,
+  .glass-pill:active {
+    transform: none;
+  }
+
+  .reveal-item[data-reveal="hidden"] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

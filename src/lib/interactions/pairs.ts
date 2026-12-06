@@ -427,6 +427,70 @@ export async function getHerbPairs(
 }
 
 /**
+ * Batch-load curated interaction pairs for multiple herb slugs in a single DB
+ * query (eliminates N+1 round trips in `POST /api/interactions/check-stack`).
+ */
+export async function getHerbsPairsBatch(
+  herbSlugs: ReadonlyArray<string>,
+  locale: string = "en"
+): Promise<Map<string, InteractionPair[]>> {
+  const uniqueSlugs = Array.from(
+    new Set(herbSlugs.map((s) => s.trim()).filter(Boolean))
+  );
+  const bySlug = new Map<string, InteractionPair[]>();
+  for (const s of uniqueSlugs) bySlug.set(s, []);
+  if (uniqueSlugs.length === 0) return bySlug;
+
+  const supabase = getAnonClient();
+  if (!supabase) {
+    throw new InteractionDataUnavailableError("Supabase client unavailable");
+  }
+  try {
+    const { data, error } = await runWithGovernanceFallback((selectClause) =>
+      Promise.resolve(
+        supabase
+          .from("drug_interactions")
+          .select(selectClause)
+          .in("herbs.slug", uniqueSlugs)
+          .eq("herbs.is_published", true)
+          .order("drug_name", { ascending: true })
+          .order("id", { ascending: true })
+          .limit(Math.min(1000, uniqueSlugs.length * 100))
+          .abortSignal(querySignal())
+      )
+    );
+    if (error || !data) {
+      logger.error("interactions.getHerbsPairsBatch_query_error", {
+        count: uniqueSlugs.length,
+        error: error?.message ?? "No data returned",
+      });
+      throw new InteractionDataUnavailableError(
+        error?.message ?? "Failed to load batch herb interaction pairs"
+      );
+    }
+    for (const row of data as unknown as PairRow[]) {
+      const pair = toPair(row, locale);
+      if (!pair) continue;
+      const list = bySlug.get(pair.herbSlug);
+      if (list) list.push(pair);
+      else bySlug.set(pair.herbSlug, [pair]);
+    }
+    return bySlug;
+  } catch (error) {
+    if (error instanceof InteractionDataUnavailableError) throw error;
+    logger.error("interactions.getHerbsPairsBatch_failed", {
+      count: uniqueSlugs.length,
+      error: String(error),
+    });
+    throw new InteractionDataUnavailableError(
+      error instanceof Error
+        ? error.message
+        : "Failed to load batch herb interaction pairs"
+    );
+  }
+}
+
+/**
  * Related pairs for cross-linking: other drugs for the same herb, and other
  * herbs for the same drug (matched on slugified generic name).
  */

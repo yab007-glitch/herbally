@@ -17,6 +17,8 @@
  * attribution destroys the very trust this system is meant to build.
  */
 
+import { cache } from "react";
+import * as nextCache from "next/cache";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 
 function sanitizeFilterValue(value: string): string {
@@ -259,17 +261,10 @@ async function queryReviewerRegistryRow(
   }
 }
 
-/**
- * Resolve a publicly attributable reviewer from `reviewer_registry` in DB,
- * falling back to consented static editorial metadata only when DB lookup is
- * unavailable/unseeded for a pre-consented entry (never bypassing consent or
- * clinical licence expiry on DB rows).
- */
-export async function resolvePublicReviewerFromDb(
-  ref?: string | null,
+async function resolvePublicReviewerUncached(
+  ref: string,
   client?: unknown
 ): Promise<Reviewer | null> {
-  if (!ref || !ref.trim()) return null;
   const db = client ?? getAnonClient();
   if (db) {
     const { row, queried } = await queryReviewerRegistryRow(ref, db);
@@ -281,6 +276,55 @@ export async function resolvePublicReviewerFromDb(
     }
   }
   return getPublicReviewer(ref);
+}
+
+let cachedPublicReviewer:
+  ((normalizedRef: string) => Promise<Reviewer | null>) | null = null;
+
+function getCachedPublicReviewer() {
+  if (cachedPublicReviewer) return cachedPublicReviewer;
+  if (
+    "unstable_cache" in nextCache &&
+    typeof nextCache.unstable_cache === "function"
+  ) {
+    cachedPublicReviewer = nextCache.unstable_cache(
+      async (normalizedRef: string) =>
+        resolvePublicReviewerUncached(normalizedRef),
+      ["public-reviewer-v1"],
+      { revalidate: 3600, tags: ["reviewers"] }
+    );
+    return cachedPublicReviewer;
+  }
+  return null;
+}
+
+const loadPublicReviewerMemo = cache(async (normalizedRef: string) => {
+  const cached = getCachedPublicReviewer();
+  if (!cached) {
+    return await resolvePublicReviewerUncached(normalizedRef);
+  }
+  try {
+    return await cached(normalizedRef);
+  } catch {
+    return await resolvePublicReviewerUncached(normalizedRef);
+  }
+});
+
+/**
+ * Resolve a publicly attributable reviewer from `reviewer_registry` in DB,
+ * falling back to consented static editorial metadata only when DB lookup is
+ * unavailable/unseeded for a pre-consented entry (never bypassing consent or
+ * clinical licence expiry on DB rows).
+ */
+export async function resolvePublicReviewerFromDb(
+  ref?: string | null,
+  client?: unknown
+): Promise<Reviewer | null> {
+  if (!ref || !ref.trim()) return null;
+  if (client) {
+    return resolvePublicReviewerUncached(ref, client);
+  }
+  return loadPublicReviewerMemo(ref.trim().toLowerCase());
 }
 
 /**

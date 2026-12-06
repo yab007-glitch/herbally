@@ -101,7 +101,9 @@ export function HerbSciencePanel({
                     <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-foreground">
                       {copy.verbatimExpandLabel}
                     </summary>
-                    <div className="px-3 pb-3">{claims}</div>
+                    <div lang="en" className="px-3 pb-3">
+                      {claims}
+                    </div>
                   </details>
                 </>
               ) : (

@@ -139,7 +139,7 @@ export function AccountMenu({
         <Link
           href="/admin"
           prefetch={false}
-          aria-label="Admin"
+          aria-label={fr ? "Administration" : "Admin"}
           className={cn(
             buttonVariants({ variant: "ghost", size: "sm" }),
             showLabels && "min-h-11 gap-2"
@@ -148,7 +148,7 @@ export function AccountMenu({
           <Shield className="size-4" />
           {(!compact || showLabels) && (
             <span className={showLabels ? "inline" : "hidden sm:inline"}>
-              Admin
+              {fr ? "Administration" : "Admin"}
             </span>
           )}
         </Link>

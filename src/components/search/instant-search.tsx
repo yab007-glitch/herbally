@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { useLocalizedRouter as useRouter } from "@/components/i18n/use-localized-router";
 import { Search, X, Loader2 } from "lucide-react";
@@ -43,6 +43,7 @@ export function InstantSearch({ placeholder, className }: InstantSearchProps) {
   const [settledQuery, setSettledQuery] = useState("");
   const isLoading =
     debouncedQuery.length >= 2 && debouncedQuery !== settledQuery;
+  const visibleResults = debouncedQuery.length >= 2 ? results : [];
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   // Abort the in-flight search request when a newer query supersedes it,
@@ -50,62 +51,48 @@ export function InstantSearch({ placeholder, className }: InstantSearchProps) {
   // we don't burn server work on stale queries.
   const abortRef = useRef<AbortController | null>(null);
 
-  const search = useCallback(
-    async (searchQuery: string) => {
-      if (searchQuery.length < 2) {
-        setResults([]);
-        return;
-      }
-
-      // Cancel any previous in-flight request before issuing a new one.
+  // Fetch debounced search results, aborting any superseded or unmounted request.
+  useEffect(() => {
+    if (debouncedQuery.length < 2) {
       abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
+      return;
+    }
 
-      try {
-        const response = await fetch(
-          `/api/herbs/search?q=${encodeURIComponent(searchQuery)}&limit=8&locale=${locale}`,
-          { signal: controller.signal }
-        );
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    fetch(
+      `/api/herbs/search?q=${encodeURIComponent(debouncedQuery)}&limit=8&locale=${locale}`,
+      { signal: controller.signal }
+    )
+      .then(async (response) => {
         if (response.ok) {
           const data = await response.json();
-          setResults(Array.isArray(data) ? data : data.herbs || []);
-          setSettledQuery(searchQuery);
+          if (abortRef.current === controller) {
+            setResults(Array.isArray(data) ? data : data.herbs || []);
+          }
         } else if (abortRef.current === controller) {
           setResults([]);
         }
-      } catch (error) {
-        // Aborted requests are expected when a newer query supersedes this one.
+      })
+      .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError")
           return;
         logger.error("instant_search_failed", {
           error: error instanceof Error ? error.message : String(error),
         });
-      } finally {
-        // Only clear the spinner if this is still the active request; a
-        // superseded request leaves loading state to its successor.
+      })
+      .finally(() => {
         if (abortRef.current === controller) {
-          setSettledQuery(searchQuery);
+          setSettledQuery(debouncedQuery);
         }
-      }
-    },
-    [locale]
-  );
+      });
 
-  // Abort any in-flight search on unmount.
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  useEffect(() => {
-    // Fetch-on-query-change: the traced call performs a synchronous
-    // setResults([]) for the <2-char guard. Derived isLoading covers the
-    // spinner; the effect body itself is safe. Rule can't see that.
-
-    // The <2-char guard sets results synchronously inside this call. It is a
-    // deliberate fetch-on-query-change (the spinner is derived, not stored),
-    // and the newer react-hooks rule cannot see through the callback.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    search(debouncedQuery);
-  }, [debouncedQuery, search]);
+    return () => {
+      controller.abort();
+    };
+  }, [debouncedQuery, locale]);
 
   // Close on click outside
   useEffect(() => {
@@ -119,19 +106,21 @@ export function InstantSearch({ placeholder, className }: InstantSearchProps) {
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [locale]);
+  }, []);
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev < results.length - 1 ? prev + 1 : prev));
+      setSelectedIndex((prev) =>
+        prev < visibleResults.length - 1 ? prev + 1 : prev
+      );
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelectedIndex((prev) => (prev > -1 ? prev - 1 : prev));
     } else if (e.key === "Enter" && selectedIndex >= 0) {
       e.preventDefault();
-      const selected = results[selectedIndex];
+      const selected = visibleResults[selectedIndex];
       if (selected) {
         // Client-side nav instead of a full page reload (audit frontend Low,
         // conf 0.85): keeps SPA state and avoids refetching shared layout.
@@ -170,7 +159,7 @@ export function InstantSearch({ placeholder, className }: InstantSearchProps) {
           aria-label={t("search.search")}
           aria-autocomplete="list"
           aria-controls="search-results"
-          aria-expanded={isOpen && results.length > 0}
+          aria-expanded={isOpen && visibleResults.length > 0}
           aria-activedescendant={
             selectedIndex >= 0 ? `search-option-${selectedIndex}` : undefined
           }
@@ -189,14 +178,14 @@ export function InstantSearch({ placeholder, className }: InstantSearchProps) {
         ) : null}
       </div>
 
-      {isOpen && results.length > 0 && (
+      {isOpen && visibleResults.length > 0 && (
         <div
           id="search-results"
           className="absolute z-50 mt-1 w-full rounded-md border bg-popover shadow-lg"
           role="listbox"
         >
           <ul className="max-h-[400px] overflow-auto py-1">
-            {results.map((herb, index) => (
+            {visibleResults.map((herb, index) => (
               <li
                 key={herb.id}
                 id={`search-option-${index}`}
