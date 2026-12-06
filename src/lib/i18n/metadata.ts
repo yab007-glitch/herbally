@@ -79,7 +79,10 @@ export async function buildPageMetadata({
         url: `${BASE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: "HerbAlly - Your Trusted Guide to Medicinal Herbs",
+        alt:
+          locale === "fr"
+            ? "HerbAlly — Référence sur les plantes médicinales et interactions"
+            : "HerbAlly - Evidence-Graded Medicinal Herbs & Drug Interactions",
       },
     ],
   };

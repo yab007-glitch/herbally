@@ -83,7 +83,7 @@ test("serves atomic CORS-enabled /open-data/* endpoints, SHA-256 manifest, OpenA
   ]) {
     expect(res.status()).toBe(200);
     expect(res.headers()["access-control-allow-origin"]).toBe("*");
-    expect(res.headers()["cache-control"]).toContain("s-maxage=60");
+    expect(res.headers()["cache-control"]).toContain("s-maxage=3600");
   }
 
   const [

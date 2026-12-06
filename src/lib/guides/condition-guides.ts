@@ -23,10 +23,9 @@ export const CONDITION_GUIDES: Guide[] = [
     en: {
       title:
         "St. John's wort and prescription medications: why it interacts with so many drugs",
-      metaTitle:
-        "St. John's Wort Drug Interactions: CYP3A4, SSRIs & Medications",
+      metaTitle: "St. John's Wort Interactions: CYP3A4 & SSRIs",
       metaDescription:
-        "Why St. John's wort (Hypericum perforatum) triggers more critical drug interactions than almost any other herb: CYP450/P-gp enzyme induction plus serotonin syndrome risk.",
+        "Why St. John's wort (Hypericum perforatum) causes critical drug interactions via CYP450/P-gp induction and serotonin syndrome risk.",
       intro:
         "No single medicinal plant causes as many clinically significant prescription failures and toxicities as St. John's wort (Hypericum perforatum). Unlike herbs that carry one mild effect, St. John's wort acts through two entirely different mechanisms at once — lowering blood levels of vital medications while over-activating serotonin pathways with antidepressants.",
       sections: [
@@ -57,10 +56,9 @@ export const CONDITION_GUIDES: Guide[] = [
     fr: {
       title:
         "Millepertuis et médicaments : pourquoi cette plante interagit avec tant d’ordonnances",
-      metaTitle:
-        "Interactions du millepertuis : CYP3A4, antidépresseurs et contraceptifs",
+      metaTitle: "Millepertuis : CYP3A4, antidépresseurs et pilule",
       metaDescription:
-        "Pourquoi le millepertuis (Hypericum perforatum) provoque plus d’interactions graves que presque toute autre plante : induction CYP450 / P-gp et risque de syndrome sérotoninergique.",
+        "Pourquoi le millepertuis (Hypericum perforatum) provoque des interactions graves par induction CYP450/P-gp et risque sérotoninergique.",
       intro:
         "Aucune plante médicinale courante n’entraîne autant d’échecs thérapeutiques et de réactions sévères que le millepertuis (Hypericum perforatum). Son danger vient de deux mécanismes opposés : il accélère l’élimination de dizaines de médicaments essentiels et additionne ses effets sérotoninergiques à ceux des antidépresseurs.",
       sections: [
@@ -116,9 +114,9 @@ export const CONDITION_GUIDES: Guide[] = [
     en: {
       title:
         "Herbal supplements and liver safety: reading LiverTox ratings honestly",
-      metaTitle: "Herbs and Liver Safety: Understanding HILI & LiverTox Grades",
+      metaTitle: "Herbs & Liver Safety: HILI & LiverTox Grades",
       metaDescription:
-        "How NIH LiverTox classifies herbal liver injury risk from Category A to E, which herbs carry documented risks (comfrey, germander, concentrated green tea extract, kava, Garcinia), and early warning signs.",
+        "How NIH LiverTox grades herbal liver injury (A–E), high-risk extracts like comfrey, green tea extract, kava, and early warning signs.",
       intro:
         "Herb-induced liver injury (HILI) now accounts for a measurable share of drug-induced liver injury cases tracked in hospital registries. Most culinary herbs are safe on the liver; trouble clusters around specific compounds, high-concentration weight-loss or bodybuilding extracts, pyrrolizidine alkaloids, and contaminated multi-ingredient blends.",
       sections: [
@@ -155,9 +153,9 @@ export const CONDITION_GUIDES: Guide[] = [
     fr: {
       title:
         "Plantes médicinales et sécurité du foie : comprendre les cotes LiverTox",
-      metaTitle: "Plantes et toxicité hépatique : lire les cotes NIH LiverTox",
+      metaTitle: "Plantes et foie : lire les cotes NIH LiverTox",
       metaDescription:
-        "Comment la base NIH LiverTox classe le risque hépatique des plantes (catégories A à E), les extraits les plus concernés (consoude, germandrée, thé vert concentré, kava, garcinia) et les signes d’alerte.",
+        "Comment NIH LiverTox classe le risque hépatique des plantes (A à E), les extraits concernés (consoude, thé vert concentré, kava) et les signes d’alerte.",
       intro:
         "Les atteintes hépatiques induites par les plantes et suppléments (HILI) représentent une part réelle des hépatites toxiques recensées dans les registres hospitaliers. Si les plantes alimentaires habituelles sont généralement bien tolérées par le foie, les problèmes se concentrent autour de quelques alcaloïdes toxiques et d’extraits amincissants ou sportifs concentrés.",
       sections: [
@@ -394,8 +392,7 @@ export const CONDITION_GUIDES: Guide[] = [
     en: {
       title:
         "Herbs and Diabetes Medications: Avoiding Hypoglycemia with Metformin & Insulin",
-      metaTitle:
-        "Herbs & Diabetes Drugs: Berberine, Fenugreek & Insulin Overlap",
+      metaTitle: "Herbs & Diabetes Drugs: Berberine & Insulin Risks",
       metaDescription:
         "How glucose-lowering herbs (berberine, fenugreek, gymnema, cinnamon, bitter melon, ginseng) interact with metformin, sulfonylureas, and insulin.",
       intro:
@@ -428,8 +425,7 @@ export const CONDITION_GUIDES: Guide[] = [
     fr: {
       title:
         "Plantes et médicaments contre le diabète : éviter l'hypoglycémie avec metformine et insuline",
-      metaTitle:
-        "Plantes et diabète : berbérine, fenugrec, metformine et insuline",
+      metaTitle: "Plantes et diabète : berbérine, metformine, insuline",
       metaDescription:
         "Comment berbérine, fenugrec, gymnema, cannelle et ginseng interagissent avec metformine, sulfonylurées et insuline (risque d'hypoglycémie et d'absorption).",
       intro:
@@ -486,10 +482,9 @@ export const CONDITION_GUIDES: Guide[] = [
     en: {
       title:
         "Herbs and Blood Pressure Medications: Hidden Hypertensive & Hypotensive Risks",
-      metaTitle:
-        "Herbs & Blood Pressure Drugs: Licorice, Hawthorn, Garlic & Electrolytes",
+      metaTitle: "Herbs & Blood Pressure Drugs: Licorice & Garlic",
       metaDescription:
-        "How licorice root raises blood pressure and lowers potassium, why hawthorn, garlic, and hibiscus can add to hypotension, and CYP interactions with calcium channel blockers.",
+        "How licorice raises blood pressure and lowers potassium, additive hypotension with hawthorn or garlic, and CYP interactions with CCBs.",
       intro:
         "Herbs affect cardiovascular prescriptions in opposite directions: some (notably whole licorice root) directly counteract blood-pressure drugs and deplete potassium, while others (hawthorn, hibiscus, concentrated garlic) can push blood pressure too low or alter calcium-channel blocker metabolism.",
       sections: [
@@ -513,8 +508,7 @@ export const CONDITION_GUIDES: Guide[] = [
     fr: {
       title:
         "Plantes et médicaments pour la tension : effets opposés, potassium et hypotension",
-      metaTitle:
-        "Plantes et antihypertenseurs : réglisse, aubépine, ail et diurétiques",
+      metaTitle: "Plantes et tension : réglisse, aubépine et ail",
       metaDescription:
         "Pourquoi la réglisse entière bloque les antihypertenseurs et baisse le potassium, et comment aubépine, hibiscus ou ail s'ajoutent aux traitements.",
       intro:
@@ -565,8 +559,7 @@ export const CONDITION_GUIDES: Guide[] = [
     en: {
       title:
         "Herbs and Thyroid Medications: Timing Levothyroxine Around Iodine & Botanicals",
-      metaTitle:
-        "Herbs & Levothyroxine (Synthroid): Absorption, Kelp & Ashwagandha Risks",
+      metaTitle: "Herbs & Levothyroxine: Kelp & Ashwagandha Risks",
       metaDescription:
         "How kelp iodine, soy/fiber supplements, bugleweed, lemon balm, and ashwagandha interact with levothyroxine—and exact spacing habits pharmacists check.",
       intro:
@@ -593,8 +586,7 @@ export const CONDITION_GUIDES: Guide[] = [
     fr: {
       title:
         "Plantes et médicaments thyroïdiens : espacer la lévothyroxine et éviter les variations d'iode",
-      metaTitle:
-        "Plantes et lévothyroxine (Synthroid) : algues, fibres et ashwagandha",
+      metaTitle: "Plantes et lévothyroxine : algues et ashwagandha",
       metaDescription:
         "Comment le varech (iode), les fibres, le psyllium, l'ashwagandha et la mélisse influencent l'absorption et la TSH sous lévothyroxine.",
       intro:

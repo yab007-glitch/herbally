@@ -70,8 +70,8 @@ describe("HerbSchema", () => {
       contraindications: "Grossesse en fortes doses - pulegone",
     };
     const json = extractJson(renderSchema(malformed));
-    const safety = json.safetyConsideration as Record<string, unknown>;
-    expect(safety.contraindication).toBe(
+    const mainEntity = json.mainEntity as Record<string, unknown>;
+    expect(String(mainEntity.safetyConsideration)).toContain(
       "Grossesse en fortes doses - pulegone"
     );
   });
@@ -82,13 +82,14 @@ describe("HerbSchema", () => {
       contraindications: "",
       side_effects: null,
       traditional_uses: 42,
+      pregnancy_safe: null,
+      nursing_safe: null,
     };
     const json = extractJson(renderSchema(empty));
-    const safety = json.safetyConsideration as Record<string, unknown>;
     const mainEntity = json.mainEntity as Record<string, unknown>;
-    expect(safety.contraindication).toBeUndefined();
-    expect(safety.adverseEffect).toBeUndefined();
+    expect(mainEntity.safetyConsideration).toBeUndefined();
     expect(mainEntity.medicalUse).toBeUndefined();
+    expect(mainEntity.description).toBeUndefined();
   });
 
   it("filters non-string entries out of arrays", () => {
@@ -97,8 +98,10 @@ describe("HerbSchema", () => {
       contraindications: ["pregnancy", 123, null, "liver disease"],
     };
     const json = extractJson(renderSchema(mixed));
-    const safety = json.safetyConsideration as Record<string, unknown>;
-    expect(safety.contraindication).toBe("pregnancy; liver disease");
+    const mainEntity = json.mainEntity as Record<string, unknown>;
+    expect(String(mainEntity.safetyConsideration)).toContain(
+      "pregnancy; liver disease"
+    );
   });
 
   it("uses the caller's localized url instead of the English path", () => {
@@ -181,11 +184,15 @@ describe("HerbSchema reviewer attribution", () => {
     expect(json.dosage).toBeUndefined();
     expect(json.pediatricDose).toBeUndefined();
     expect(json.medicalUse).toBeUndefined();
-    expect((json.mainEntity as { "@type"?: string })?.["@type"]).toBe("Thing");
-    const safetyJson = JSON.stringify(json.safetyConsideration);
-    expect(safetyJson).not.toContain("pregnancySafety");
-    expect(safetyJson).not.toContain("breastfeedingSafety");
-    expect(safetyJson).toContain("GI upset");
+    expect(json.safetyConsideration).toBeUndefined();
+    const mainEntity = json.mainEntity as Record<string, unknown>;
+    expect(mainEntity["@type"]).toBe("Thing");
+    expect(mainEntity.recommendedIntake).toBeUndefined();
+    expect(mainEntity.safetyConsideration).toBeUndefined();
+    const serialized = JSON.stringify(json);
+    expect(serialized).not.toContain("pregnancySafety");
+    expect(serialized).not.toContain("breastfeedingSafety");
+    expect(String(json.description)).toContain("GI upset");
   });
 
   it("omits pediatricDose even when dosage_child is present on a non-dangerous herb", () => {
@@ -202,9 +209,13 @@ describe("HerbSchema reviewer attribution", () => {
       )
     );
 
-    expect(
-      (json.doseSchedule as { doseValue?: string } | undefined)?.doseValue
-    ).toBe("500 mg daily");
+    const mainEntity = json.mainEntity as {
+      recommendedIntake?: { "@type"?: string; doseValue?: string };
+    };
+    expect(mainEntity.recommendedIntake?.["@type"]).toBe(
+      "RecommendedDoseSchedule"
+    );
+    expect(mainEntity.recommendedIntake?.doseValue).toBe("500 mg daily");
     expect(json.pediatricDose).toBeUndefined();
   });
 
@@ -286,8 +297,10 @@ describe("HerbSchema reviewer attribution", () => {
         />
       )
     );
-    const doseValue = (json.doseSchedule as { doseValue?: string } | undefined)
-      ?.doseValue;
+    const mainEntity = json.mainEntity as {
+      recommendedIntake?: { doseValue?: string };
+    };
+    const doseValue = mainEntity.recommendedIntake?.doseValue;
     expect(doseValue).toContain("15-30 mg daily");
     expect(doseValue).not.toContain("7.5 mg");
   });

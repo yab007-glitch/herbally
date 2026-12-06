@@ -298,6 +298,8 @@ export default async function SymptomDetailPage({ params }: Props) {
         data={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
+          inLanguage: locale === "fr" ? "fr" : "en",
+          isPartOf: { "@id": `${siteUrl()}/#website` },
           name: pageTitle,
           description: pageDescription,
           url: `${siteUrl()}${symptomPath}`,

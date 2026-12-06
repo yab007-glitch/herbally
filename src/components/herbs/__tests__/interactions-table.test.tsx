@@ -176,7 +176,10 @@ describe("InteractionsTable", () => {
     expect(rows[0].textContent).toContain("Cyclosporine");
     expect(rows[1].textContent).toContain("Irinotecan");
     expect(rows[2].textContent).toContain("Digoxin");
-    expect(screen.queryByText("Amlodipine")).toBeNull();
+    // Remaining lower-severity rows stay in SSR DOM for crawlers while visually/a11y collapsed.
+    expect(screen.getByText("Amlodipine").closest("tr")).toHaveAttribute(
+      "hidden"
+    );
     expect(screen.getByRole("button")).toBeDefined();
   });
 

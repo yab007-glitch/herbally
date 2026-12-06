@@ -12,16 +12,64 @@ export const DEFAULT_DISCOVERY_PATHS = [
  * Extract unique URLs from XML sitemap `<loc>` elements.
  */
 export function parseSitemapUrls(xml) {
+  return parseSitemapEntries(xml).map((entry) => entry.url);
+}
+
+/**
+ * Extract unique `{ url, lastmod }` entries from XML sitemap `<url>` blocks.
+ */
+export function parseSitemapEntries(xml) {
   const seen = new Set();
-  const urls = [];
-  for (const match of xml.matchAll(/<loc>([^<\s]+)<\/loc>/g)) {
-    const raw = match[1].replace(/&amp;/g, "&").trim();
-    if (raw && !seen.has(raw)) {
-      seen.add(raw);
-      urls.push(raw);
+  const entries = [];
+  const urlBlockRe = /<url>([\s\S]*?)<\/url>/g;
+  let matchedBlocks = false;
+  for (const match of xml.matchAll(urlBlockRe)) {
+    matchedBlocks = true;
+    const block = match[1];
+    const locMatch = block.match(/<loc>([^<\s]+)<\/loc>/);
+    if (!locMatch) continue;
+    const url = locMatch[1].replace(/&amp;/g, "&").trim();
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    const lastmodMatch = block.match(/<lastmod>([^<]+)<\/lastmod>/);
+    entries.push({
+      url,
+      lastmod: lastmodMatch ? lastmodMatch[1].trim() : null,
+    });
+  }
+  if (!matchedBlocks) {
+    for (const match of xml.matchAll(/<loc>([^<\s]+)<\/loc>/g)) {
+      const url = match[1].replace(/&amp;/g, "&").trim();
+      if (url && !seen.has(url)) {
+        seen.add(url);
+        entries.push({ url, lastmod: null });
+      }
     }
   }
-  return urls;
+  return entries;
+}
+
+/**
+ * Filter sitemap entries to core hubs/tools (tier <= 1) plus URLs modified
+ * within `sinceHours`, preventing routine deploys from resending thousands of
+ * unchanged long-tail URLs to IndexNow.
+ */
+export function filterRecentSitemapEntries(
+  entries,
+  { sinceHours = 0, now = Date.now() } = {}
+) {
+  if (!Number.isFinite(sinceHours) || sinceHours <= 0) {
+    return entries.map((e) => e.url);
+  }
+  const cutoffMs = now - sinceHours * 3600 * 1000;
+  return entries
+    .filter((entry) => {
+      if (urlPriorityTier(entry.url) <= 1) return true;
+      if (!entry.lastmod) return false;
+      const ts = Date.parse(entry.lastmod);
+      return Number.isFinite(ts) && ts >= cutoffMs;
+    })
+    .map((entry) => entry.url);
 }
 
 function stripLocalePath(pathname) {

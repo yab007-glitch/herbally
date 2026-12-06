@@ -2,6 +2,7 @@ import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { FAQSchema } from "@/components/seo/faq-schema";
 import { WebApplicationSchema } from "@/components/seo/web-app-schema";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { siteUrl } from "@/lib/seo/site-url";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { DoseCalculatorForm } from "@/components/calculator/dose-calculator-form";
@@ -139,6 +140,12 @@ export default async function CalculatorPage({
               url: `${siteUrl()}${addLocalePrefix("/calculator", locale)}`,
             },
           ]}
+        />
+        <WebPageSchema
+          title={t("calculator.title")}
+          description={t("calculator.subtitle")}
+          url={`${siteUrl()}${locale === "fr" ? "/fr" : ""}/calculator`}
+          inLanguage={locale === "fr" ? "fr" : "en"}
         />
         <WebApplicationSchema
           name={t("calculator.title")}

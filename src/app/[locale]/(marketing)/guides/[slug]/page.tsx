@@ -13,6 +13,7 @@ import { getLocale } from "@/lib/i18n/page-locale";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
 import { fitTitle } from "@/lib/seo/fit-title";
+import { truncateDescription } from "@/lib/seo/truncate-description";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
@@ -117,10 +118,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = guide[locale];
   const base = siteUrl();
   const path = addLocalePrefix(`/guides/${guide.slug}`, locale);
+  const fittedDesc = truncateDescription(c.metaDescription, 155);
 
   return {
     title: fitTitle([c.metaTitle]),
-    description: c.metaDescription,
+    description: fittedDesc,
     alternates: {
       canonical: `${base}${path}`,
       languages: {
@@ -135,7 +137,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Otherwise the share card inherited the homepage og:url.
     openGraph: {
       title: c.metaTitle,
-      description: c.metaDescription,
+      description: fittedDesc,
       url: `${base}${path}`,
       type: "article",
       siteName: "HerbAlly",
@@ -153,7 +155,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: c.metaTitle,
-      description: c.metaDescription,
+      description: fittedDesc,
       images: ["/twitter-image"],
     },
     // A draft must never be indexed: nothing here has been reviewed.

@@ -573,11 +573,11 @@
     },
     "sleep": {
       "title": "Plantes pour le Sommeil et l'Insomnie",
-      "desc": "Plantes fondées sur les preuves pour un meilleur sommeil."
+      "desc": "Plantes fondées sur les preuves pour le sommeil et l'insomnie. Comparez efficacité, sécurité et interactions pour la valériane, la camomille et la passiflore."
     },
     "inflammation": {
       "title": "Plantes pour l'Inflammation",
-      "desc": "Plantes anti-inflammatoires fondées sur les preuves."
+      "desc": "Plantes anti-inflammatoires fondées sur les preuves. Comparez efficacité, sécurité et interactions pour le curcuma, le gingembre et le boswellia."
     },
     "digestion": {
       "title": "Plantes pour la Santé Digestive",
@@ -593,7 +593,7 @@
     },
     "liver": {
       "title": "Plantes pour la Santé du Foie",
-      "desc": "Plantes fondées sur les preuves pour le soutien hépatique."
+      "desc": "Plantes fondées sur les preuves pour le soutien hépatique et la sécurité du foie. Comparez preuves, cotes LiverTox et interactions pour le chardon-Marie et le pissenlit."
     },
     "bloodPressure": {
       "title": "Plantes pour la Tension Artérielle",
@@ -625,7 +625,7 @@
     },
     "hormonal": {
       "title": "Plantes pour l'Équilibre Hormonal",
-      "desc": "Plantes fondées sur les preuves pour l'équilibre hormonal."
+      "desc": "Plantes fondées sur les preuves pour l'équilibre hormonal et endocrinien. Comparez efficacité, précautions et interactions pour le gattilier, la maca et l'ashwagandha."
     },
     "skin": {
       "title": "Plantes pour la Santé de la Peau",
@@ -641,7 +641,7 @@
     },
     "nerve": {
       "title": "Plantes pour la Santé Nerveuse",
-      "desc": "Plantes fondées sur les preuves pour la santé nerveuse."
+      "desc": "Plantes fondées sur les preuves pour la santé nerveuse et la neuropathie. Comparez données cliniques, sécurité et interactions pour l'hydne hérisson et le millepertuis."
     },
     "prostate": {
       "title": "Plantes pour la Santé Prostatique",

@@ -45,9 +45,10 @@ async function load(): Promise<Set<string> | null> {
 
   while (true) {
     const { data, error } = await supabase
-      .from("herbs")
+      .from("herbs_public" as never)
       .select("symptom_keywords")
       .eq("is_published", true)
+      .order("id", { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
 
     if (error) return null;

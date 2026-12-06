@@ -59,9 +59,10 @@ function staticPageModified(): Date {
 
 const STATIC_PAGE_MODIFIED = staticPageModified();
 
-// New static pages get their own timestamp so adding them does not bump the
-// lastModified of every unrelated marketing page.
+// New static & legal/policy pages keep curated timestamps so unrelated code
+// deploys do not falsely claim legal terms or static policy pages changed.
 const SPONSORSHIP_PAGE_MODIFIED = new Date("2026-10-28T00:00:00Z");
+const POLICY_PAGE_MODIFIED = new Date("2026-11-26T00:00:00Z");
 
 /**
  * Rows per herb query. The sitemap only needs identifiers and the generated
@@ -482,37 +483,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/disclaimer`,
-      lastModified: STATIC_PAGE_MODIFIED,
+      lastModified: POLICY_PAGE_MODIFIED,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}${FR_BASE}/disclaimer`,
-      lastModified: STATIC_PAGE_MODIFIED,
+      lastModified: POLICY_PAGE_MODIFIED,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: STATIC_PAGE_MODIFIED,
+      lastModified: POLICY_PAGE_MODIFIED,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}${FR_BASE}/privacy`,
-      lastModified: STATIC_PAGE_MODIFIED,
+      lastModified: POLICY_PAGE_MODIFIED,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: STATIC_PAGE_MODIFIED,
+      lastModified: POLICY_PAGE_MODIFIED,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}${FR_BASE}/terms`,
-      lastModified: STATIC_PAGE_MODIFIED,
+      lastModified: POLICY_PAGE_MODIFIED,
       changeFrequency: "yearly",
       priority: 0.3,
     },
@@ -582,6 +583,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       hasFr: boolean;
     };
     const candidateHerbs: CandidateHerb[] = [];
+    // Overlap symptom coverage scan with herb pagination to shave latency.
+    const emptyHubsPromise = getEmptySymptomHubs().catch(() => [] as string[]);
 
     let from = 0;
     let batchSize = HERB_BATCH_SIZE;
@@ -634,7 +637,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // One shared column read (memoised in hub-coverage), not a per-row scan of
     // the herb batches: selecting `symptom_keywords` alongside 2,700 rows made
     // this query time out at 40s during the build.
-    const emptyHubs = await getEmptySymptomHubs();
+    const emptyHubs = await emptyHubsPromise;
     if (emptyHubs.length > 0) {
       // warn, not error: an empty hub is a content gap, not a runtime failure,
       // and this runs on every hourly revalidation.

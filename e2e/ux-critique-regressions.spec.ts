@@ -2,6 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
+// This suite mocks /api/herbs/search via page.route(); block Service Worker
+// interception so fast SW activation never bypasses Playwright route mocks.
+test.use({ serviceWorkers: "block" });
+
 const SCREENSHOT_DIR = process.env.UX_SCREENSHOT_DIR || "";
 
 function saveShot(page: Page, name: string) {

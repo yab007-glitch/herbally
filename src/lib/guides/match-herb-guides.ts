@@ -126,3 +126,55 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
 
   return picked.slice(0, 3);
 }
+
+/**
+ * Select up to 3 published editorial guides relevant to a prescription
+ * medication or drug class for cross-linking on `/medications/[drug]`.
+ */
+export function matchGuidesForMedication(drugName: string): Guide[] {
+  const all = publishedGuides();
+  const bySlug = new Map(all.map((g) => [g.slug, g]));
+  const picked: Guide[] = [];
+  const push = (slug: string) => {
+    if (picked.length >= 3) return;
+    const g = bySlug.get(slug);
+    if (g && !picked.some((p) => p.slug === slug)) picked.push(g);
+  };
+
+  if (BLOOD_THINNER_RE.test(drugName)) {
+    push("herbs-and-blood-thinners");
+    push("herbs-to-stop-before-surgery");
+  }
+  if (IMMUNOSUPPRESSANT_RE.test(drugName)) {
+    push("herbs-and-immunosuppressants-transplant");
+  }
+  if (STATIN_RE.test(drugName)) {
+    push("herbs-and-statins-cholesterol-medications");
+  }
+  if (CONTRACEPTIVE_RE.test(drugName)) {
+    push("herbs-and-birth-control-contraceptives");
+  }
+  if (CHEMO_RE.test(drugName)) {
+    push("herbs-and-chemotherapy-cancer-treatments");
+  }
+  if (ANTIDEPRESSANT_RE.test(drugName)) push("herbs-and-antidepressants");
+  if (DIABETES_RE.test(drugName)) push("herbs-and-diabetes-medications");
+  if (BP_RE.test(drugName)) push("herbs-and-blood-pressure-medications");
+  if (THYROID_RE.test(drugName)) push("herbs-and-thyroid-medications");
+  if (KIDNEY_RE.test(drugName)) push("herbs-and-kidney-safety");
+  if (/\b(hepatotoxic|liver|acetaminophen|paracetamol)\b/i.test(drugName)) {
+    push("liver-safety-and-herbal-supplements");
+  }
+  if (
+    /\b(sedative|benzodiazepine|barbiturate|cns|anesthetic|opioid)\b/i.test(
+      drugName
+    )
+  ) {
+    push("herbs-to-stop-before-surgery");
+    push("herbs-for-sleep-and-anxiety");
+  }
+  push("how-to-check-an-interaction");
+  push("how-to-read-health-canada-npn");
+
+  return picked.slice(0, 3);
+}

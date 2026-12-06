@@ -68,7 +68,7 @@ export async function getHerbs(
   locale?: string
 ): Promise<ActionResponse<{ herbs: HerbWithCategory[]; total: number }>> {
   try {
-    const supabase = await createClient();
+    const supabase = getAnonClient() ?? (await createClient());
     // Clamp defensively: a negative/NaN page produces a negative PostgREST
     // range (from=-40), which errors and surfaces as "no results, no pages".
     const rawPage = params.page ?? 1;

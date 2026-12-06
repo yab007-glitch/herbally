@@ -1,6 +1,9 @@
 import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { SymptomSearchClient } from "./symptom-search-client";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
+import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteUrl } from "@/lib/seo/site-url";
 import { LocalizedLink } from "@/components/i18n/localized-link";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -30,10 +33,38 @@ export default async function SymptomsPage() {
   // anyway, which is how Googlebot kept finding them. They reappear here on
   // their own once herbs match their keywords, since this is a live check.
   const emptyHubs = new Set(await getEmptySymptomHubs());
+  const activeSymptomSlugs = SYMPTOM_SLUGS.filter(
+    (slug) => !emptyHubs.has(slug)
+  );
+  const baseUrl = siteUrl();
+  const pageUrl = `${baseUrl}${prefix}/symptoms`;
 
   return (
     <ToolsMessagesProvider locale={locale}>
       <div>
+        <WebPageSchema
+          type="CollectionPage"
+          title={t("symptomsPage.title")}
+          description={t("symptomsPage.subtitle")}
+          url={pageUrl}
+          inLanguage={locale === "fr" ? "fr" : "en"}
+        />
+        <JsonLd
+          id="symptoms-itemlist-schema"
+          data={{
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: t("symptomsPage.title"),
+            url: pageUrl,
+            numberOfItems: activeSymptomSlugs.length,
+            itemListElement: activeSymptomSlugs.map((slug, idx) => ({
+              "@type": "ListItem",
+              position: idx + 1,
+              name: t(`symptomMeta.${slug}.title`),
+              url: `${baseUrl}${prefix}/symptoms/${slug}`,
+            })),
+          }}
+        />
         <BreadcrumbListSchema
           items={[
             { name: t("common.home"), url: prefix || "/" },
@@ -68,24 +99,22 @@ export default async function SymptomsPage() {
             {t("symptomsPage.allSymptomsIntro")}
           </p>
           <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {SYMPTOM_SLUGS.filter((slug) => !emptyHubs.has(slug)).map(
-              (slug) => (
-                <li key={slug} className="min-w-0">
-                  <LocalizedLink
-                    href={`/symptoms/${slug}`}
-                    className="herbarium-card glass-card-interactive group flex min-h-11 items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-foreground hover:text-primary"
-                  >
-                    <span className="truncate">
-                      {t(`symptomMeta.${slug}.title`)}
-                    </span>
-                    <ArrowRight
-                      className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                      aria-hidden="true"
-                    />
-                  </LocalizedLink>
-                </li>
-              )
-            )}
+            {activeSymptomSlugs.map((slug) => (
+              <li key={slug} className="min-w-0">
+                <LocalizedLink
+                  href={`/symptoms/${slug}`}
+                  className="herbarium-card glass-card-interactive group flex min-h-11 items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-foreground hover:text-primary"
+                >
+                  <span className="truncate">
+                    {t(`symptomMeta.${slug}.title`)}
+                  </span>
+                  <ArrowRight
+                    className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </LocalizedLink>
+              </li>
+            ))}
           </ul>
         </section>
       </div>

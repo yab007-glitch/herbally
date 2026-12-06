@@ -17,11 +17,13 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { FAQSchema } from "@/components/seo/faq-schema";
 import {
+  getHerbPairs,
   getInteractionPair,
   getInteractionPairs,
   getRelatedPairs,
   type InteractionPair,
 } from "@/lib/interactions/pairs";
+import { resolveCanonicalDrugSlugFromPairs } from "@/lib/interactions/medications";
 import {
   InteractionDataUnavailableError,
   InteractionUrlCollisionError,
@@ -34,7 +36,7 @@ import { truncateDescription } from "@/lib/seo/truncate-description";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { cn } from "@/lib/utils";
 import { isCalculatorBlockedSlug } from "@/lib/data/dangerous-herbs";
@@ -300,6 +302,25 @@ function severityLabel(
     : severity.charAt(0).toUpperCase() + severity.slice(1);
 }
 
+async function resolvePairRedirect(
+  herbSlug: string,
+  rawDrug: string,
+  locale: string
+): Promise<string | null> {
+  try {
+    const herbPairs = await getHerbPairs(herbSlug, locale);
+    const resolved = resolveCanonicalDrugSlugFromPairs(rawDrug, herbPairs);
+    if (resolved) return resolved;
+    if (locale !== "fr") {
+      const frPairs = await getHerbPairs(herbSlug, "fr");
+      return resolveCanonicalDrugSlugFromPairs(rawDrug, frPairs);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { herb, drug } = await params;
   const baseUrl = siteUrl();
@@ -320,6 +341,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   if (outcome.kind === "not_found") {
+    const canonicalDrugSlug = await resolvePairRedirect(herb, drug, locale);
+    if (canonicalDrugSlug && canonicalDrugSlug !== drug) {
+      permanentRedirect(
+        addLocalePrefix(`/interactions/${herb}/${canonicalDrugSlug}`, locale)
+      );
+    }
     return {
       title: {
         absolute: fr
@@ -429,7 +456,15 @@ export default async function InteractionPairPage({ params }: Props) {
   const t = await getTranslations({ locale });
   const outcome = await loadPair(herb, drug, locale);
 
-  if (outcome.kind === "not_found") notFound();
+  if (outcome.kind === "not_found") {
+    const canonicalDrugSlug = await resolvePairRedirect(herb, drug, locale);
+    if (canonicalDrugSlug && canonicalDrugSlug !== drug) {
+      permanentRedirect(
+        addLocalePrefix(`/interactions/${herb}/${canonicalDrugSlug}`, locale)
+      );
+    }
+    notFound();
+  }
 
   if (outcome.kind === "collision") {
     const lead = outcome.pairs[0];
@@ -1089,6 +1124,7 @@ export default async function InteractionPairPage({ params }: Props) {
         <PrintPageButton locale={fr ? "fr" : "en"} />
         <Link
           href={`/herbalist?q=${encodeURIComponent(checkerQuery)}`}
+          rel="nofollow"
           className={buttonVariants({
             className:
               "h-auto min-h-11 max-w-full whitespace-normal py-2 text-left leading-snug",
@@ -1100,6 +1136,7 @@ export default async function InteractionPairPage({ params }: Props) {
         {!isCalculatorBlockedSlug(pair.herbSlug) && (
           <Link
             href={`/calculator?herb=${pair.herbSlug}`}
+            rel="nofollow"
             className={buttonVariants({
               variant: "outline",
               className:
@@ -1161,11 +1198,21 @@ export default async function InteractionPairPage({ params }: Props) {
       {/* Related pairs */}
       {sameHerb.length > 0 && (
         <section className="no-print">
-          <h2 className="mb-3 text-xl font-semibold text-foreground">
-            {fr
-              ? `Autres interactions de ${pair.herbName}`
-              : `More ${pair.herbName} interactions`}
-          </h2>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-semibold text-foreground">
+              {fr
+                ? `Autres interactions de ${pair.herbName}`
+                : `More ${pair.herbName} interactions`}
+            </h2>
+            <Link
+              href={`/interactions/${pair.herbSlug}`}
+              className="inline-flex min-h-11 items-center text-xs font-medium text-primary hover:underline sm:min-h-0"
+            >
+              {fr
+                ? `Voir toutes les interactions de ${pair.herbName} →`
+                : `View all ${pair.herbName} interactions →`}
+            </Link>
+          </div>
           <div className="flex flex-wrap gap-2">
             {sameHerb
               .sort(
