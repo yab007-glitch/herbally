@@ -58,24 +58,51 @@ type DosageCalc = {
   patient_weight_kg: number | null;
   patient_age: number | null;
   herb_id: string | null;
+  notes?: string | null;
   created_at: string;
+  quarantined?: boolean;
 };
 
-export function ProfileClient() {
+export interface ProfileInitialData {
+  patients: PatientProfile[];
+  conditions: string[];
+  allergies: string[];
+  medications: Medication[];
+  calculations: DosageCalc[];
+  healthDataConsent: boolean;
+}
+
+export function ProfileClient({
+  initialData,
+}: {
+  initialData?: ProfileInitialData;
+} = {}) {
   const t = useTranslations();
   const locale = useLocale();
-  const [patients, setPatients] = useState<PatientProfile[]>([]);
-  const [medications, setMedications] = useState<Medication[]>([]);
-  const [calculations, setCalculations] = useState<DosageCalc[]>([]);
-  const [conditions, setConditions] = useState<string[]>([]);
-  const [allergies, setAllergies] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [patients, setPatients] = useState<PatientProfile[]>(
+    initialData?.patients ?? []
+  );
+  const [medications, setMedications] = useState<Medication[]>(
+    initialData?.medications ?? []
+  );
+  const [calculations, setCalculations] = useState<DosageCalc[]>(
+    initialData?.calculations ?? []
+  );
+  const [conditions, setConditions] = useState<string[]>(
+    initialData?.conditions ?? []
+  );
+  const [allergies, setAllergies] = useState<string[]>(
+    initialData?.allergies ?? []
+  );
+  const [loading, setLoading] = useState(!initialData);
   const [saving, setSaving] = useState(false);
   const [showAddPatient, setShowAddPatient] = useState(false);
   const [showAddMed, setShowAddMed] = useState(false);
   const [newCondition, setNewCondition] = useState("");
   const [newAllergy, setNewAllergy] = useState("");
-  const [healthDataConsent, setHealthDataConsent] = useState(false);
+  const [healthDataConsent, setHealthDataConsent] = useState(
+    initialData?.healthDataConsent ?? false
+  );
 
   // New patient form state
   const [pName, setPName] = useState("");
@@ -95,7 +122,7 @@ export function ProfileClient() {
       getPatientProfiles(),
       getHealthProfile(),
       getUserMedications(),
-      getDosageHistory(),
+      getDosageHistory(locale === "fr" ? "fr" : "en"),
       typeof getPrivacyConsents === "function"
         ? getPrivacyConsents()
         : Promise.resolve({ success: false, data: undefined }),
@@ -117,16 +144,17 @@ export function ProfileClient() {
       );
     }
     setLoading(false);
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
+    if (initialData) return;
     let active = true;
     async function init() {
       const [p, h, m, d, c] = await Promise.all([
         getPatientProfiles(),
         getHealthProfile(),
         getUserMedications(),
-        getDosageHistory(),
+        getDosageHistory(locale === "fr" ? "fr" : "en"),
         typeof getPrivacyConsents === "function"
           ? getPrivacyConsents()
           : Promise.resolve({ success: false, data: undefined }),
@@ -154,7 +182,7 @@ export function ProfileClient() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialData, locale]);
 
   function parseOptionalNumber(raw: string): number | null {
     if (!raw.trim()) return null;

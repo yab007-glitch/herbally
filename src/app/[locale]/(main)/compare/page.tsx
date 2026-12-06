@@ -29,18 +29,15 @@ export const revalidate = 86400;
 type NameRow = {
   slug: string;
   name: string;
-  translations: Record<string, unknown> | null;
+  name_fr?: string | null;
 };
 
 function localizedName(row: NameRow | undefined, fr: boolean): string {
   if (!row) return "";
   if (!fr) return row.name;
-  const t = row.translations;
-  if (!t || typeof t !== "object") return row.name;
-  const frDict = (t as Record<string, unknown>).fr;
-  if (!frDict || typeof frDict !== "object") return row.name;
-  const name = (frDict as Record<string, unknown>).name;
-  return typeof name === "string" && name.trim() ? name : row.name;
+  return typeof row.name_fr === "string" && row.name_fr.trim()
+    ? row.name_fr.trim()
+    : row.name;
 }
 
 async function loadNames(fr: boolean): Promise<Map<string, string>> {
@@ -53,7 +50,7 @@ async function loadNames(fr: boolean): Promise<Map<string, string>> {
   try {
     const { data } = await supabase
       .from("herbs_public" as never)
-      .select("slug,name,translations")
+      .select("slug,name,name_fr")
       .in("slug", slugs)
       .eq("is_published", true)
       .abortSignal(AbortSignal.timeout(15_000));

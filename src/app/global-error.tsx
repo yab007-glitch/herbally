@@ -59,12 +59,12 @@ export default function GlobalError({
                 style={{ fontFamily: "Georgia, serif" }}
                 className="font-serif text-3xl font-medium tracking-tight text-foreground"
               >
-                Something went wrong
+                Something went wrong · Une erreur s&apos;est produite
               </h1>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 We encountered an unexpected error. Please reload the page or
-                return to a safety tool. · Une erreur inattendue s&apos;est
-                produite.
+                return to a safety tool. · Rechargez la page ou revenez à
+                l&apos;accueil.
               </p>
             </div>
             <div className="mt-1 flex flex-wrap justify-center gap-3">
@@ -73,13 +73,13 @@ export default function GlobalError({
                 onClick={() => window.location.reload()}
                 className="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-[0_8px_22px_-8px_var(--glass-glow)] transition-all hover:brightness-105"
               >
-                Reload page
+                Reload · Recharger
               </button>
               <Link
                 href="/"
                 className="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-medium text-foreground hover:text-primary"
               >
-                Home
+                Home · Accueil
               </Link>
               <Link
                 href="/herb-drug-interactions"

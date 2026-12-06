@@ -128,7 +128,7 @@ export function HerbBodyContent({
                 <summary className="flex min-h-11 cursor-pointer items-center px-4 py-3 text-sm font-medium text-foreground">
                   {copy.verbatimExpandLabel}
                 </summary>
-                <div className="px-4 pb-4">
+                <div lang="en" className="px-4 pb-4">
                   <PubmedMonographSheet
                     content={sheet.content as SheetContent}
                     citations={

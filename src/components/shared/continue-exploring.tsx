@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ArrowRight, Leaf, ShieldAlert, Stethoscope } from "lucide-react";
 import { getAnonClient } from "@/lib/supabase/anonymous";
@@ -24,17 +25,14 @@ import { getLocale } from "@/lib/i18n/page-locale";
 type PopularHerb = {
   slug: string;
   name: string;
-  translations: Record<string, unknown> | null;
+  name_fr?: string | null;
 };
 
 function localizedName(row: PopularHerb, fr: boolean): string {
   if (!fr) return row.name;
-  const t = row.translations;
-  if (!t || typeof t !== "object") return row.name;
-  const frDict = (t as Record<string, unknown>).fr;
-  if (!frDict || typeof frDict !== "object") return row.name;
-  const name = (frDict as Record<string, unknown>).name;
-  return typeof name === "string" && name.trim() ? name : row.name;
+  return typeof row.name_fr === "string" && row.name_fr.trim()
+    ? row.name_fr.trim()
+    : row.name;
 }
 
 /**
@@ -58,7 +56,7 @@ const POPULAR_SLUGS = [
   "cinnamon",
 ];
 
-async function loadPopular(
+async function fetchPopularUncached(
   fr: boolean
 ): Promise<{ slug: string; name: string }[]> {
   const supabase = getAnonClient();
@@ -66,7 +64,7 @@ async function loadPopular(
   try {
     const { data } = await supabase
       .from("herbs_public" as never)
-      .select("slug,name,translations")
+      .select("slug,name,name_fr")
       .in("slug", POPULAR_SLUGS)
       .eq("is_published", true)
       .abortSignal(AbortSignal.timeout(15_000));
@@ -80,6 +78,22 @@ async function loadPopular(
     }));
   } catch {
     return [];
+  }
+}
+
+const getCachedPopular = unstable_cache(
+  async (fr: boolean) => fetchPopularUncached(fr),
+  ["continue-exploring-popular-v1"],
+  { revalidate: 3600, tags: ["herbs-popular"] }
+);
+
+async function loadPopular(
+  fr: boolean
+): Promise<{ slug: string; name: string }[]> {
+  try {
+    return await getCachedPopular(fr);
+  } catch {
+    return fetchPopularUncached(fr);
   }
 }
 

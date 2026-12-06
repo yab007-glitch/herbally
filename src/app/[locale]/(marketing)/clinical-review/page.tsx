@@ -34,9 +34,21 @@ import {
 } from "@/lib/governance/clinical-edits";
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
 import { buildReviewQueuePayload } from "@/lib/open-data/builders";
+import nextDynamic from "next/dynamic";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
-import { PriorityReviewQueueClient } from "@/components/review/priority-review-queue-client";
 import { classifyMedicationScope } from "@/lib/interactions/medication-scope";
+
+const PriorityReviewQueueClient = nextDynamic(
+  () =>
+    import("@/components/review/priority-review-queue-client").then(
+      (m) => m.PriorityReviewQueueClient
+    ),
+  {
+    loading: () => (
+      <div className="herbarium-card h-64 animate-pulse" aria-hidden="true" />
+    ),
+  }
+);
 
 export const dynamic = "force-dynamic";
 

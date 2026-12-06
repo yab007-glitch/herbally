@@ -364,7 +364,9 @@ export default async function TrustCenterPage() {
                   ? fr
                     ? `${stats.sourceCheckedHerbs.toLocaleString("fr-CA")} vérifiées sur sources`
                     : `${stats.sourceCheckedHerbs.toLocaleString("en-US")} primary-source checked`
-                  : "DB metrics unavailable"}
+                  : fr
+                    ? "Métriques BD indisponibles"
+                    : "DB metrics unavailable"}
               </p>
             </div>
             <div className="herbarium-card p-4">
@@ -381,7 +383,9 @@ export default async function TrustCenterPage() {
                   ? fr
                     ? `${displayedMedications} médicaments et classes`
                     : `${displayedMedications} medications & drug classes`
-                  : "DB metrics unavailable"}
+                  : fr
+                    ? "Métriques BD indisponibles"
+                    : "DB metrics unavailable"}
               </p>
             </div>
             <div className="herbarium-card p-4">

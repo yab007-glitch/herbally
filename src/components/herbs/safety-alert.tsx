@@ -216,9 +216,11 @@ export function PregnancyAlert({
 
   if (pregnancySafe === true && nursingSafe === true) {
     const localizedLevel = fr
-      ? evidenceLevel === "limited"
-        ? "limitées"
-        : evidenceLevel
+      ? evidenceLevel === "strong"
+        ? "solides"
+        : evidenceLevel === "insufficient"
+          ? "insuffisantes"
+          : "limitées"
       : evidenceLevel;
     return (
       <SafetyAlert

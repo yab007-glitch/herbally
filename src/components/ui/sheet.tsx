@@ -36,16 +36,29 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   );
 }
 
+function defaultCloseLabel(): string {
+  if (
+    typeof document !== "undefined" &&
+    document.documentElement.lang?.toLowerCase().startsWith("fr")
+  ) {
+    return "Fermer";
+  }
+  return "Close";
+}
+
 function SheetContent({
   className,
   children,
   side = "right",
   showCloseButton = true,
+  closeLabel,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
+  closeLabel?: string;
 }) {
+  const resolvedCloseLabel = closeLabel ?? defaultCloseLabel();
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -71,7 +84,7 @@ function SheetContent({
             }
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{resolvedCloseLabel}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

@@ -11,7 +11,7 @@ import {
 } from "react";
 import { RotateCcw, ArrowDown, Pill, Sprout } from "lucide-react";
 import { ChatEmptyStateV2 } from "./chat-empty-state-v2";
-import { ChatMessageList } from "./chat-message-list";
+import { ChatMessageList, preloadChatMarkdown } from "./chat-message-list";
 import { ChatComposer } from "./chat-composer";
 import { Button } from "@/components/ui/button";
 import {
@@ -355,6 +355,7 @@ export function ChatInterface({
     const generation = generationRef.current;
 
     try {
+      void preloadChatMarkdown();
       const result = await getChatSession(id);
       if (!mountedRef.current || generationRef.current !== generation) return;
 
@@ -480,6 +481,7 @@ export function ChatInterface({
         body.herbContext = requestContext;
       }
 
+      void preloadChatMarkdown();
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

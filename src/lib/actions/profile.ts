@@ -150,7 +150,9 @@ export async function getPatientProfiles(): Promise<
 
     const { data, error } = await supabase
       .from("patient_profiles")
-      .select("*")
+      .select(
+        "id, user_id, name, relationship, weight_kg, age_years, age_months, height_cm, is_default, notes, created_at, updated_at"
+      )
       .eq("user_id", user.id)
       .order("is_default", { ascending: false })
       .order("created_at", { ascending: true });
@@ -759,9 +761,9 @@ export async function saveDosageCalculation(
   }
 }
 
-export async function getDosageHistory(): Promise<
-  ActionResponse<DosageHistoryEntry[]>
-> {
+export async function getDosageHistory(
+  locale: "en" | "fr" = "en"
+): Promise<ActionResponse<DosageHistoryEntry[]>> {
   try {
     const supabase = await createClient();
     const {
@@ -771,7 +773,9 @@ export async function getDosageHistory(): Promise<
 
     const { data, error } = await supabase
       .from("dosage_calculations")
-      .select("*")
+      .select(
+        "id, user_id, herb_id, adult_dose, calculated_dose, formula_used, patient_weight_kg, patient_age, patient_height_cm, patient_bsa, notes, created_at"
+      )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(20);
@@ -781,6 +785,7 @@ export async function getDosageHistory(): Promise<
       return { success: false, error: "Failed to fetch history" };
     }
 
+    const fr = locale === "fr";
     const rows: DosageHistoryEntry[] = (data ?? []).map((row) => {
       const quarantined = isLegacyQuarantinedCalculation(row);
       if (!quarantined) {
@@ -788,8 +793,12 @@ export async function getDosageHistory(): Promise<
       }
       return {
         ...row,
-        adult_dose: "[Quarantined legacy record]",
-        calculated_dose: "[Quarantined pediatric/unverified dose removed]",
+        adult_dose: fr
+          ? "[Dossier hérité en quarantaine]"
+          : "[Quarantined legacy record]",
+        calculated_dose: fr
+          ? "[Dose pédiatrique/non vérifiée retirée]"
+          : "[Quarantined pediatric/unverified dose removed]",
         patient_age: null,
         patient_weight_kg: null,
         patient_height_cm: null,
@@ -871,12 +880,21 @@ export async function checkUserMedicationInteractions(
     if (!user)
       return { success: true, data: { interactions: [], userMedications: [] } };
 
-    // Get user's active medications
-    const { data: meds, error: medsError } = await supabase
-      .from("user_medications")
-      .select("drug_name")
-      .eq("user_id", user.id)
-      .eq("is_active", true);
+    // Fetch user's active medications and the target herb in parallel.
+    const [{ data: meds, error: medsError }, { data: herb, error: herbError }] =
+      await Promise.all([
+        supabase
+          .from("user_medications")
+          .select("drug_name")
+          .eq("user_id", user.id)
+          .eq("is_active", true),
+        supabase
+          .from("herbs_public" as never)
+          .select("id")
+          .eq("slug", cleanSlug)
+          .eq("is_published", true)
+          .single(),
+      ]);
 
     if (medsError) {
       logger.error("checkUserMedicationInteractions_meds_failed", {
@@ -887,14 +905,6 @@ export async function checkUserMedicationInteractions(
 
     if (!meds || meds.length === 0)
       return { success: true, data: { interactions: [], userMedications: [] } };
-
-    // Get the herb
-    const { data: herb, error: herbError } = await supabase
-      .from("herbs_public" as never)
-      .select("id")
-      .eq("slug", cleanSlug)
-      .eq("is_published", true)
-      .single();
 
     if (herbError) {
       if ((herbError as { code?: string }).code !== "PGRST116") {
