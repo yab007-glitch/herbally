@@ -23,6 +23,7 @@ describe("dangerous-herbs and dose calculator gate", () => {
       "lamiaceae-pennyroyal",
       "sassafras",
       "betel-nut",
+      "betel-leaf",
       "ignatia-amara",
       "abrus-precatorius",
       "bitter-almond",
