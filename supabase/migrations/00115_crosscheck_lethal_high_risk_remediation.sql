@@ -100,27 +100,46 @@ BEGIN
       answer = p_faq_safety_en,
       translations = CASE
         WHEN p_faq_safety_fr IS NOT NULL THEN
-          jsonb_set(COALESCE(translations, '{}'::jsonb), '{fr,answer}', to_jsonb(p_faq_safety_fr), true)
+          jsonb_set(
+            CASE
+              WHEN jsonb_typeof(COALESCE(translations, '{}'::jsonb)->'fr') = 'object'
+                THEN COALESCE(translations, '{}'::jsonb)
+              ELSE COALESCE(translations, '{}'::jsonb) || '{"fr":{}}'::jsonb
+            END,
+            '{fr,answer}',
+            to_jsonb(p_faq_safety_fr),
+            true
+          )
         ELSE translations
-      END,
-      updated_at = now()
+      END
     WHERE herb_id = v_id AND category = 'safety';
 
     IF NOT FOUND THEN
-      INSERT INTO public.herb_faqs (herb_id, question, answer, category, sort_order, translations)
-      VALUES (
-        v_id,
-        'Who should avoid ' || COALESCE(p_name_en, v_label) || '?',
-        p_faq_safety_en,
-        'safety',
-        2,
-        jsonb_build_object('fr', jsonb_build_object(
+      UPDATE public.herb_faqs
+      SET
+        answer = p_faq_safety_en,
+        category = 'safety',
+        translations = jsonb_build_object('fr', jsonb_build_object(
           'question', 'Qui devrait éviter ' || COALESCE(p_name_fr, v_fr->>'name', v_label) || ' ?',
           'answer', COALESCE(p_faq_safety_fr, p_faq_safety_en)
         ))
-      )
-      ON CONFLICT (herb_id, question) DO UPDATE
-      SET answer = EXCLUDED.answer, translations = EXCLUDED.translations, updated_at = now();
+      WHERE herb_id = v_id
+        AND question = 'Who should avoid ' || COALESCE(p_name_en, v_label) || '?';
+
+      IF NOT FOUND THEN
+        INSERT INTO public.herb_faqs (herb_id, question, answer, category, sort_order, translations)
+        VALUES (
+          v_id,
+          'Who should avoid ' || COALESCE(p_name_en, v_label) || '?',
+          p_faq_safety_en,
+          'safety',
+          2,
+          jsonb_build_object('fr', jsonb_build_object(
+            'question', 'Qui devrait éviter ' || COALESCE(p_name_fr, v_fr->>'name', v_label) || ' ?',
+            'answer', COALESCE(p_faq_safety_fr, p_faq_safety_en)
+          ))
+        );
+      END IF;
     END IF;
   END IF;
 
@@ -130,27 +149,46 @@ BEGIN
       answer = p_faq_dosage_en,
       translations = CASE
         WHEN p_faq_dosage_fr IS NOT NULL THEN
-          jsonb_set(COALESCE(translations, '{}'::jsonb), '{fr,answer}', to_jsonb(p_faq_dosage_fr), true)
+          jsonb_set(
+            CASE
+              WHEN jsonb_typeof(COALESCE(translations, '{}'::jsonb)->'fr') = 'object'
+                THEN COALESCE(translations, '{}'::jsonb)
+              ELSE COALESCE(translations, '{}'::jsonb) || '{"fr":{}}'::jsonb
+            END,
+            '{fr,answer}',
+            to_jsonb(p_faq_dosage_fr),
+            true
+          )
         ELSE translations
-      END,
-      updated_at = now()
+      END
     WHERE herb_id = v_id AND category = 'dosage';
 
     IF NOT FOUND THEN
-      INSERT INTO public.herb_faqs (herb_id, question, answer, category, sort_order, translations)
-      VALUES (
-        v_id,
-        'What is the dosage of ' || COALESCE(p_name_en, v_label) || '?',
-        p_faq_dosage_en,
-        'dosage',
-        1,
-        jsonb_build_object('fr', jsonb_build_object(
+      UPDATE public.herb_faqs
+      SET
+        answer = p_faq_dosage_en,
+        category = 'dosage',
+        translations = jsonb_build_object('fr', jsonb_build_object(
           'question', 'Quelle est la posologie de ' || COALESCE(p_name_fr, v_fr->>'name', v_label) || ' ?',
           'answer', COALESCE(p_faq_dosage_fr, p_faq_dosage_en)
         ))
-      )
-      ON CONFLICT (herb_id, question) DO UPDATE
-      SET answer = EXCLUDED.answer, translations = EXCLUDED.translations, updated_at = now();
+      WHERE herb_id = v_id
+        AND question = 'What is the dosage of ' || COALESCE(p_name_en, v_label) || '?';
+
+      IF NOT FOUND THEN
+        INSERT INTO public.herb_faqs (herb_id, question, answer, category, sort_order, translations)
+        VALUES (
+          v_id,
+          'What is the dosage of ' || COALESCE(p_name_en, v_label) || '?',
+          p_faq_dosage_en,
+          'dosage',
+          1,
+          jsonb_build_object('fr', jsonb_build_object(
+            'question', 'Quelle est la posologie de ' || COALESCE(p_name_fr, v_fr->>'name', v_label) || ' ?',
+            'answer', COALESCE(p_faq_dosage_fr, p_faq_dosage_en)
+          ))
+        );
+      END IF;
     END IF;
   END IF;
 END $$;
