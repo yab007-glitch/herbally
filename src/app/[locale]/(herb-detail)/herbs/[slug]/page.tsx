@@ -32,7 +32,11 @@ import { truncateDescription } from "@/lib/seo/truncate-description";
 import { fitTitle } from "@/lib/seo/fit-title";
 import { hasDistinctCommonName } from "@/lib/seo/herb-naming";
 import { addLocalePrefix } from "@/lib/i18n/routing";
-import { hasManualMonograph, type Monograph } from "@/lib/data/monographs";
+import {
+  getMonograph,
+  hasManualMonograph,
+  type Monograph,
+} from "@/lib/data/monographs";
 import { parseProvenance, getReviewState } from "@/lib/types/provenance";
 import { herbUnavailable, resolveHerbOr404 } from "@/lib/herbs/resolve-herb";
 import {
@@ -86,7 +90,7 @@ import { ViewTracker } from "@/components/herbs/view-tracker";
 import { GovSources } from "@/components/herbs/gov-sources";
 import { RegulatoryEvidenceSection } from "@/components/herbs/regulatory-evidence";
 import { compactRegulatoryEvidence } from "@/lib/herbs/regulatory-evidence";
-import { HerbSources } from "@/components/herbs/herb-sources";
+import { HerbSources, partitionSources } from "@/components/herbs/herb-sources";
 import { resolvePublicReviewerFromDb } from "@/lib/data/reviewers";
 import {
   canShowDoseCalculator,
@@ -538,6 +542,7 @@ export default async function HerbDetailPage({ params }: Props) {
     provenance.verification_method === "unverified" ||
     provenance.verification_method === "ai_summarized";
 
+  const codeMonograph = getMonograph(slug);
   const isManualMonograph =
     hasManualMonograph(slug) ||
     (dbMonograph?.status === "published" &&
@@ -545,13 +550,17 @@ export default async function HerbDetailPage({ params }: Props) {
         Boolean(dbMonograph.reviewed_by)));
 
   let monograph: Monograph | null = null;
-  if (dbMonograph) {
+  if (dbMonograph && (Boolean(dbMonograph.reviewed_by) || !codeMonograph)) {
+    const dbSafetyNotes = dbMonograph.safety_notes as Monograph["safetyNotes"];
     const builtMonograph: Monograph = {
       slug,
       summary: (dbMonograph.summary as string) ?? "",
       mechanism: (dbMonograph.mechanism as string) ?? "",
       claims: dbMonograph.claims as Monograph["claims"],
-      safetyNotes: dbMonograph.safety_notes as Monograph["safetyNotes"],
+      safetyNotes:
+        Array.isArray(dbSafetyNotes) && dbSafetyNotes.length > 0
+          ? dbSafetyNotes
+          : (codeMonograph?.safetyNotes ?? []),
       drugInteractions:
         dbMonograph.drug_interactions as Monograph["drugInteractions"],
       pregnancyCategory:
@@ -987,7 +996,9 @@ export default async function HerbDetailPage({ params }: Props) {
               lastUpdated={herb.updated_at ?? null}
               isReviewed={isClinicallyReviewed}
               isManualMonograph={isManualMonograph}
-              sourceCount={verifiedSources.length}
+              sourceCount={
+                partitionSources(verifiedSources).referenceSources.length
+              }
               reviewerName={reviewedBy}
               reviewerCredentials={reviewerCredentials}
               herbSlug={slug}
@@ -1087,6 +1098,7 @@ export default async function HerbDetailPage({ params }: Props) {
               checkedLabel={copy.sources.checkedLabel}
               countLabel={copy.sources.count}
               taxonomyLabel={copy.sources.taxonomyLabel}
+              historicalLabel={copy.sources.historicalLabel}
               note={copy.sources.note}
             />
           )}

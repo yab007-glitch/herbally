@@ -105,6 +105,7 @@ export function HerbBodyContent({
             summary: monograph.summary,
             mechanism: monograph.mechanism,
             claims: monograph.claims,
+            safetyNotes: monograph.safetyNotes ?? [],
           },
           isClinicallyReviewed,
           lastReviewed,

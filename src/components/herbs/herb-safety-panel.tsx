@@ -27,6 +27,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { cleanQuotedText } from "@/lib/herbs/clean-quote";
 import { stripFieldLabels } from "@/lib/herbs/clean-faq";
+import { stripPediatricDosageSentences } from "@/lib/herbs/regulatory-evidence";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import {
   resolvePregnancyNursingStatus,
@@ -47,6 +48,7 @@ interface HerbSafetyPanelProps {
     side_effects?: string[] | null;
   };
   provenance?: Record<string, unknown> | null;
+  safetyNotes?: string[] | null;
   interactions?: Interaction[];
   interactionCount?: number;
   severityCounts: {
@@ -66,6 +68,7 @@ interface HerbSafetyPanelProps {
 export function HerbSafetyPanel({
   herb,
   provenance,
+  safetyNotes,
   interactions = [],
   interactionCount,
   severityCounts,
@@ -226,6 +229,36 @@ export function HerbSafetyPanel({
               </ul>
             </div>
           )}
+          {(() => {
+            const sanitizedNotes = (safetyNotes ?? [])
+              .map((note) =>
+                stripPediatricDosageSentences(
+                  cleanQuotedText(stripFieldLabels(note))
+                )
+              )
+              .filter(Boolean);
+            if (sanitizedNotes.length === 0) return null;
+            return (
+              <div>
+                <h3 className="mb-2 text-sm font-medium text-foreground">
+                  {fr
+                    ? "Notes de sécurité de la monographie clinique"
+                    : "Clinical monograph safety notes"}
+                </h3>
+                <ul className="space-y-2">
+                  {sanitizedNotes.map((note) => (
+                    <li
+                      key={note}
+                      className="flex items-start gap-2 text-sm text-muted-foreground"
+                    >
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-600 dark:bg-amber-400" />
+                      {note}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
         </CardContent>
       </Card>
 

@@ -187,7 +187,7 @@
     "compiledTitle": "Synthèse de recherche PubMed générée par IA (indépendante du contrôle en en-tête)",
     "compiledBody": "Distincte des vérifications d'identité ou de source réglementaire affichées en haut de la page, cette section supplémentaire résume des articles PubMed (NIH) par IA et n'a PAS été relue par un humain. Vérifiez toujours les études originales et consultez un professionnel de santé.",
     "reviewedTitle": "Fiche d'information révisée",
-    "reviewedBody": "Cette fiche a été compilée à partir de résumés PubMed (NIH) et a été révisée par un humain. Chaque affirmation est citée par un article PubMed réel (voir la liste des sources).",
+    "reviewedBody": "Cette fiche a été compilée à partir de résumés PubMed (NIH) et a été révisée par un humain. Les affirmations renvoient aux résumés PubMed listés ci-dessous ; vérifiez les études originales avec un professionnel de santé.",
     "languageNote": "Cette fiche compilée est en anglais parce que les études PubMed qu'elle cite sont en anglais ; l'interface autour reste en français.",
     "compiledFrom": "Compilé à partir de {count} articles PubMed",
     "summary": "Résumé",

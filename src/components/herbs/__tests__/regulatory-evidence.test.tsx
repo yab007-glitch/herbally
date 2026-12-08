@@ -43,6 +43,27 @@ describe("regulatory-evidence hygiene helpers", () => {
     expect(
       isGarbageOrHomeopathicDose({ text: "300 mg twice daily" }, false)
     ).toBe(false);
+    expect(
+      isGarbageOrHomeopathicDose({ text: "10 drops 3x daily" }, true)
+    ).toBe(true);
+    expect(
+      isGarbageOrHomeopathicDose({ text: "10 drops 3x daily" }, false)
+    ).toBe(false);
+    expect(
+      isGarbageOrHomeopathicDose({ text: "100 tablets daily" }, false)
+    ).toBe(true);
+    expect(
+      isGarbageOrHomeopathicDose({ text: "50 capsules daily" }, false)
+    ).toBe(true);
+    expect(isGarbageOrHomeopathicDose({ text: "1 block daily" }, false)).toBe(
+      true
+    );
+    expect(
+      isCrossContaminatedRisk(
+        "dandelion",
+        "Do not use if you are allergic to bee products."
+      )
+    ).toBe(true);
   });
 
   it("formats zero-lower-bound ranges cleanly in EN and FR", () => {

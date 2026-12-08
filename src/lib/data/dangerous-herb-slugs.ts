@@ -188,7 +188,7 @@ export const TOPICAL_ONLY_OR_NO_ORAL_CALC_SLUGS: ReadonlySet<string> = new Set([
 ]);
 
 export const NON_DOSABLE_PATTERN =
-  /\bdrops?\(s\)|\b(no safe|do not use|absolutely no use|lethal|medical use only|medical supervision only|not recommended|contraindicated|homeopathic|poisonous|toxic|no modern standardized|no labelled dose|pellet|globule|granule|\bunit\b|spray|tube|under (?:strict |direct |medical |professional )?supervision|professional use only|controlled substance|pharmaceutical .* only|narrow therapeutic|carcinogen|cyanide|topical(?:ly)? only|external use only|for external use|for cutaneous use|not for (?:home|oral|internal) use|extremely limited|very (?:low|small) doses? only|low dose only|rinsing or gargling|no established|not established|reference only|short-term use only)\b/i;
+  /\bdrops?\(s\)|\b(no safe|no standardized safe|no established safe|unstandardized across monographs|do not use|absolutely no use|lethal|medical use only|medical supervision only|not recommended|contraindicated|homeopathic|poisonous|toxic|no modern standardized|no labelled dose|pellet|globule|granule|\bunit\b|spray|tube|under (?:strict |direct |medical |professional )?supervision|professional use only|controlled substance|pharmaceutical .* only|narrow therapeutic|carcinogen|cyanide|topical(?:ly)? only|external use only|for external use|for cutaneous use|not for (?:home|oral|internal) use|extremely limited|very (?:low|small) doses? only|low dose only|rinsing or gargling|no established|not established|reference only|short-term use only)\b/i;
 
 export function isDangerousHerb(slug: string): boolean {
   return DANGEROUS_HERB_SLUGS.has(slug);

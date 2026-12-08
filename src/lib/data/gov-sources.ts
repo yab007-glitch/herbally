@@ -164,6 +164,8 @@ const EMA_DIRECT: Record<string, string> = {
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-aloe-barbadensis-mill-and-aloe-various-species-mainly-aloe-ferox-mill-and-its-hybrids-folii-succus-siccatus_en.pdf",
   "aloe-vera-leaf":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-aloe-barbadensis-mill-and-aloe-various-species-mainly-aloe-ferox-mill-and-its-hybrids-folii-succus-siccatus_en.pdf",
+  "aloysia-citriodora":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-aloysia-citrodora-palau-syn-aloysia-triphylla-lher-kuntze-verbena-triphylla-lher-lippia-citriodora-kunth-folium_en.pdf",
   "anise-green":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-pimpinella-anisum-l-fructus_en.pdf",
   arnica:
@@ -172,24 +174,28 @@ const EMA_DIRECT: Record<string, string> = {
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-cynara-cardunculus-l-syn-cynara-scolymus-l-folium_en.pdf",
   "asteraceae-blessed-thistle":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-cnicus-benedictus-l-herba_en.pdf",
-  "betula-pendula-bark":
-    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-betula-pendula-roth-betula-pubescens-ehrh-folium_en.pdf",
   "betula-pubescens":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-betula-pendula-roth-betula-pubescens-ehrh-folium_en.pdf",
   bilberry:
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-vaccinium-myrtillus-l-fructus-recens_en.pdf",
   "bittersweet-nightshade":
-    "https://www.ema.europa.eu/en/documents/herbal-monograph/draft-community-herbal-monograph-solanum-dulcamara-l-stipites_en.pdf",
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-solanum-dulcamara-l-stipites_en.pdf",
   "boldo-leaf":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-peumus-boldus-molina-folium_en.pdf",
   "butchers-broom":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-ruscus-aculeatus-l-rhizoma-revision-1_en.pdf",
   calendula:
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-calendula-officinalis-l-flos-revision-1_en.pdf",
+  "capsicum-frutescens-herb":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-capsicum-annuum-l-var-minimum-miller-heiser-and-small-fruited-varieties-capsicum-frutescens-l-fructus_en.pdf",
   "carum-carvi-herb":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-carum-carvi-l-fructus_en.pdf",
   "cassia-acutifolia":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-senna-alexandrina-mill-cassia-senna-l-cassia-angustifolia-vahl-folium-revision-1_en.pdf",
+  cayenne:
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-capsicum-annuum-l-var-minimum-miller-heiser-and-small-fruited-varieties-capsicum-frutescens-l-fructus_en.pdf",
+  "centaurium-minus-herb":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/european-union-herbal-monograph-centaurium-erythraea-rafn-sl-herba_en.pdf",
   "chamomile-roman":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-chamaemelum-nobile-l-all-flos_en.pdf",
   chamomile:
@@ -204,12 +210,12 @@ const EMA_DIRECT: Record<string, string> = {
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-symphytum-officinale-l-radix_en.pdf",
   "commiphora-molmol":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-commiphora-molmol-engler-gummi-resina_en.pdf",
+  "couch-grass":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/european-union-herbal-monograph-agropyron-repens-l-p-beauv-rhizoma-revision-1_en.pdf",
   cowslip:
-    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-thymus-vulgaris-l-and-thymus-zygis-l-herba-and-primula-veris-l-and-primula-elatior-l-hill-radix_en.pdf",
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-primula-veris-l-and-or-primula-elatior-l-hill-flos_en.pdf",
   cranberry:
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-vaccinium-macrocarpon-aiton-fructus_en.pdf",
-  curcumin:
-    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-curcuma-longa-l-rhizoma-revision-1_en.pdf",
   dandelion:
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-taraxacum-officinale-weber-ex-wigg-folium_en.pdf",
   "devils-claw":
@@ -254,6 +260,8 @@ const EMA_DIRECT: Record<string, string> = {
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-solidago-virgaurea-l-herba_en.pdf",
   "gotu-kola":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/european-union-herbal-monograph-centella-asiatica-l-urb-herba-revision-1_en.pdf",
+  "green-tea":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-camellia-sinensis-l-kuntze-non-fermentatum-folium_en.pdf",
   "grindelia-herb":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-grindelia-robusta-nutt-grindelia-squarrosa-pursh-dunal-grindelia-humilis-hook-et-arn-grindelia-camporum-greene-herba_en.pdf",
   "guarana-seed":
@@ -265,12 +273,15 @@ const EMA_DIRECT: Record<string, string> = {
   "hieracium-pilosella":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-pilosella-officinarum-vall-syn-hieracium-pilosella-l-herba-cum-radice-revision-1_en.pdf",
   hops: "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-humulus-lupulus-l-flos-revision-1_en.pdf",
+  "horsetail-equisetum":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-equisetum-arvense-l-herba_en.pdf",
   "iceland-moss":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-cetraria-islandica-l-acharius-sl-thallus-first-version_en.pdf",
   "juglans-regia-herb":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-juglans-regia-l-folium_en.pdf",
   "juniper-communis":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-juniperus-communis-l-aetheroleum_en.pdf",
+  kelp: "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-fucus-vesiculosus-l-thallus_en.pdf",
   "kola-nut":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-cola-nitida-vent-schott-et-endl-and-its-varieties-and-cola-acuminata-p-beauv-schott-et-endl-semen_en.pdf",
   lavender:
@@ -285,6 +296,8 @@ const EMA_DIRECT: Record<string, string> = {
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-malva-sylvestris-l-flos-first-version_en.pdf",
   marjoram:
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-origanum-majorana-l-herba_en.pdf",
+  "marshmallow-root":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-althaea-officinalis-l-radix_en.pdf",
   "matricaria-recutita":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-matricaria-recutita-l-flos-first-version_en.pdf",
   melilot:
@@ -319,8 +332,6 @@ const EMA_DIRECT: Record<string, string> = {
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-phaseolus-vulgaris-l-fructus-sine-semine_en.pdf",
   "plantago-lanceolata":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-plantaginis-lanceolatae-folium-revision-1_en.pdf",
-  plantain:
-    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-plantaginis-lanceolatae-folium-revision-1_en.pdf",
   psyllium:
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-plantago-ovata-forssk-seminis-tegumentum_en.pdf",
   "pumpkin-seed":
@@ -352,6 +363,8 @@ const EMA_DIRECT: Record<string, string> = {
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-sideritis-scardica-griseb-sideritis-clandestina-bory-chaub-hayek-sideritis-raeseri-boiss-heldr-sideritis-syriaca-l-herba_en.pdf",
   "st-johns-wort":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-hypericum-perforatum-l-herba-revision-1_en.pdf",
+  "thea-sinensis":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-camellia-sinensis-l-kuntze-non-fermentatum-folium_en.pdf",
   thyme:
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-thymus-vulgaris-l-and-thymus-zygis-l-herba_en.pdf",
   "tilia-cordata-herb":
@@ -376,8 +389,21 @@ const EMA_DIRECT: Record<string, string> = {
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-hamamelis-virginiana-l-folium_en.pdf",
   wormwood:
     "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-artemisia-absinthium-l-herba_en.pdf",
+  yarrow: "https://www.ema.europa.eu/en/medicines/herbal/millefolii-herba",
   "yellow-gentian-root":
     "https://www.ema.europa.eu/en/documents/herbal-monograph/european-herbal-monograph-gentiana-lutea-l-radix-revision-1_en.pdf",
+  "yerba-mate":
+    "https://www.ema.europa.eu/en/documents/herbal-monograph/final-community-herbal-monograph-ilex-paraguariensis-st-hil-folium-first-version_en.pdf",
+};
+
+/**
+ * Direct WHO Monographs on Selected Medicinal Plants (IRIS collection, Vols. 1–4)
+ * for monographed botanicals without an EMA/NCCIH/HC direct entry.
+ */
+const WHO_DIRECT: Record<string, string> = {
+  andrographis: "https://iris.who.int/handle/10665/42052",
+  "carthamus-tinctorius": "https://iris.who.int/handle/10665/42052",
+  saffron: "https://iris.who.int/handle/10665/42052",
 };
 
 /**
@@ -392,11 +418,7 @@ const HC_DIRECT: Record<string, string> = {
     "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=glucomannan&lang=eng",
   "angelica-root":
     "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/dbImages/mono_angelica_english.pdf",
-  "blueberry-leaf":
-    "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=blueberry.bleuet2&lang=eng",
   burdock:
-    "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=burdock.bardane.oral2&lang=eng",
-  "burdock-seed":
     "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=burdock.bardane.oral2&lang=eng",
   chaga:
     "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/dbImages/mono_mushrooms_en.pdf",
@@ -423,8 +445,6 @@ const HC_DIRECT: Record<string, string> = {
   maca: "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=maca.lepidium.meyenii2&lang=eng",
   maitake:
     "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/dbImages/mono_mushrooms_en.pdf",
-  "marshmallow-root":
-    "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=marshmallow.leaf.guimauve.feuille2&lang=eng",
   "medicago-sativa":
     "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=alfalfa2&lang=eng",
   passionflower:
@@ -452,7 +472,12 @@ function isHttpUrl(url: string | null | undefined): url is string {
 function getDirectMonographMeta(
   source: string,
   fr: boolean
-): { id: string; label: string } | null {
+): {
+  id: string;
+  label: string;
+  kind: GovSourceKind;
+  authoritative: boolean;
+} | null {
   switch (source) {
     case "European Medicines Agency (HMPC)":
     case "EMA":
@@ -462,6 +487,8 @@ function getDirectMonographMeta(
         label: fr
           ? "EMA HMPC — Monographie européenne"
           : "EMA HMPC — EU Herbal Monograph",
+        kind: "monograph",
+        authoritative: true,
       };
     case "Health Canada":
     case "Health Canada NHP":
@@ -470,18 +497,32 @@ function getDirectMonographMeta(
         label: fr
           ? "Santé Canada — Monographie PSN"
           : "Health Canada — NHP Monograph",
+        kind: "monograph",
+        authoritative: true,
       };
     case "LiverTox":
-      return { id: "livertox", label: "LiverTox (NIH/NIDDK)" };
+      return {
+        id: "livertox",
+        label: "LiverTox (NIH/NIDDK)",
+        kind: "monograph",
+        authoritative: true,
+      };
     case "ClinicalTrials.gov":
       return {
         id: "clinicaltrials",
         label: fr
           ? "ClinicalTrials.gov (NIH) — Essais cliniques"
           : "ClinicalTrials.gov (NIH) — Clinical Trials",
+        kind: "search",
+        authoritative: false,
       };
     case "NCCIH":
-      return { id: "nccih", label: "NCCIH (NIH) — Herbs at a Glance" };
+      return {
+        id: "nccih",
+        label: "NCCIH (NIH) — Herbs at a Glance",
+        kind: "monograph",
+        authoritative: true,
+      };
     case "WHO":
     case "WHO Monographs":
       return {
@@ -489,6 +530,8 @@ function getDirectMonographMeta(
         label: fr
           ? "OMS — Monographie sur les plantes médicinales"
           : "WHO — Medicinal Plant Monograph",
+        kind: "monograph",
+        authoritative: true,
       };
     default:
       return null;
@@ -511,8 +554,8 @@ function extractDirectDbMonographs(
       id: meta.id,
       label: meta.label,
       url: row.url.trim(),
-      kind: "monograph",
-      authoritative: true,
+      kind: meta.kind,
+      authoritative: meta.authoritative,
     });
   }
   return direct;
@@ -584,6 +627,20 @@ export function getGovSources(
     seenIds.add("health-canada");
   }
 
+  const whoDirectUrl = WHO_DIRECT[slug];
+  if (whoDirectUrl && !seenIds.has("who")) {
+    out.push({
+      id: "who",
+      label: fr
+        ? "OMS — Monographie sur les plantes médicinales"
+        : "WHO — Medicinal Plant Monograph",
+      url: whoDirectUrl,
+      kind: "monograph",
+      authoritative: true,
+    });
+    seenIds.add("who");
+  }
+
   if (!seenIds.has("nccih")) {
     // No direct page verified — offer a search that always resolves.
     out.push({
@@ -644,6 +701,9 @@ export function hasGovMonograph(
     Boolean(NCCIH_DIRECT[slug]) ||
     Boolean(EMA_DIRECT[slug]) ||
     Boolean(HC_DIRECT[slug]) ||
-    extractDirectDbMonographs(monographSources, false).length > 0
+    Boolean(WHO_DIRECT[slug]) ||
+    extractDirectDbMonographs(monographSources, false).some(
+      (s) => s.authoritative
+    )
   );
 }

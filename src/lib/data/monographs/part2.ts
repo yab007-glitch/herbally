@@ -26,9 +26,8 @@ export const monographsPart2: Record<string, Monograph> = {
     ],
     safetyNotes: [
       "Does not replace medical evaluation of urinary symptoms or prostate enlargement",
-      "May increase bleeding risk; rare cases of acute pancreatitis and cholestatic liver injury reported",
+      "May increase bleeding risk (disclose use to your surgeon or anesthesiologist before scheduled surgery); rare cases of acute pancreatitis and cholestatic liver injury reported",
       "Typical trial dose: 160mg BID liposterolic extract",
-      "May increase bleeding risk; disclose use to your surgeon or anesthesiologist before scheduled surgery",
     ],
     drugInteractions: [
       {
@@ -315,7 +314,7 @@ export const monographsPart2: Record<string, Monograph> = {
     summary:
       "Peppermint (Mentha × piperita) is a hybrid of water mint and spearmint with well-established use for digestive complaints. Enteric-coated peppermint oil (ECPO) is the pharmaceutical-grade preparation with Level A evidence for irritable bowel syndrome (IBS). Menthol (40-50% of oil) is the primary active compound. It works via calcium channel blockade, relaxing gastrointestinal smooth muscle. Peppermint is also used for tension headaches, colds, and topical analgesia.",
     mechanism:
-      "Menthol (monoterpene) and menthone are the primary constituents (50-80% combined). Menthol is a calcium channel antagonist, relaxing smooth muscle in the GI tract by blocking Ca2+ influx. This reduces gut spasms, bloating, and pain in IBS. Menthol also stimulates cold receptors (TRPM8) in the skin and mucous membranes, producing a cooling sensation. This underlies its use for congestion and topical pain relief. Inhaled menthol may improve alertness and cognitive performance. Pepperment oil increases bile flow (choleretic) and reduces lower esophageal sphincter pressure.",
+      "Menthol (monoterpene) and menthone are the primary constituents (50-80% combined). Menthol is a calcium channel antagonist, relaxing smooth muscle in the GI tract by blocking Ca2+ influx. This reduces gut spasms, bloating, and pain in IBS. Menthol also stimulates cold receptors (TRPM8) in the skin and mucous membranes, producing a cooling sensation. This underlies its use for congestion and topical pain relief. Inhaled menthol may improve alertness and cognitive performance. Peppermint oil increases bile flow (choleretic) and reduces lower esophageal sphincter pressure.",
     claims: [
       {
         claim: "IBS symptoms",
@@ -400,7 +399,7 @@ export const monographsPart2: Record<string, Monograph> = {
   lavender: {
     slug: "lavender",
     summary:
-      "Lavender (Lavandula angustifolia) is widely used for anxiety and sleep disorders. Oral standardized lavender oil (Silexan, 80mg) has Level A evidence for generalized anxiety disorder (GAD), with efficacy comparable to lorazepam in some trials. Unlike many botanicals, oral lavender has robust clinical trial data. The anxiolytic effect is mediated by S-lesquel and other constituents interacting with GABA and NMDA receptors. Lavender also has antimicrobial, anti-inflammatory, and analgesic properties.",
+      "Lavender (Lavandula angustifolia) is widely used for anxiety and sleep disorders. Oral standardized lavender oil (Silexan, 80mg) has Level A evidence for generalized anxiety disorder (GAD), with efficacy comparable to lorazepam in some trials. Unlike many botanicals, oral lavender has robust clinical trial data. The anxiolytic effect is mediated by linalool, linalyl acetate, and other constituents interacting with GABA and NMDA receptors. Lavender also has antimicrobial, anti-inflammatory, and analgesic properties.",
     mechanism:
       "Essential oil contains linalool (25-38%) and linalyl acetate (25-45%) as primary actives. Silexan (oral preparation) is standardized to these constituents. Linalool is a competitive NMDA receptor antagonist and potentiates GABAergic transmission, explaining anxiolytic effects. It also inhibits voltage-gated calcium channels. Inhalation of lavender oil activates the limbic system via olfactory pathways, affecting autonomic nervous system tone. Topically, it has antimicrobial and anti-inflammatory effects. Linalool and linalyl acetate are rapidly absorbed through skin and mucous membranes.",
     claims: [
@@ -517,7 +516,7 @@ export const monographsPart2: Record<string, Monograph> = {
     safetyNotes: [
       "Only use commercial preparations—raw berries/seeds toxic",
       "Unripe fruit and seeds contain cyanogenic glycosides",
-      "Sambucol/Esberecz are evidence-based preparations",
+      "Standardized commercial preparations (such as Sambucol) are used in clinical trials",
       "Typical dose: 15ml syrup 4x daily (acute), 1-2x daily (prevention)",
       "Generally well-tolerated; rare GI upset",
     ],

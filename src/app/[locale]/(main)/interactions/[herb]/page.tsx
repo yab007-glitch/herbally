@@ -46,7 +46,11 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { canShowDoseCalculator } from "@/lib/data/dangerous-herbs";
+import {
+  canShowDoseCalculator,
+  isDangerousHerb,
+} from "@/lib/data/dangerous-herbs";
+import { DangerousHerbBanner } from "@/components/herbs/dangerous-herb-banner";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -375,6 +379,10 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
         </header>
 
         <UserInteractionAlert herbSlug={herb.slug} herbName={herb.name} />
+
+        {isDangerousHerb(herb.slug) && (
+          <DangerousHerbBanner slug={herb.slug} locale={fr ? "fr" : "en"} />
+        )}
 
         {(() => {
           const herbCollisions = findCollisionsForHerb(herb.slug);

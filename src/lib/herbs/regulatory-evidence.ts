@@ -63,7 +63,10 @@ const GARBAGE_DOSE_PATTERN =
   /\b(Quantity Unit TBA|Time Unit TBA|Sub Pop to be created|TBA)\b/i;
 
 const HOMEOPATHIC_UNIT_PATTERN =
-  /\b(globule|granule|pellet|tube|homeopath|hom[eé]opath|dilution)\b/i;
+  /\b(globule|granule|pellet|tube|homeopath|hom[eé]opath|dilution|drops?|gouttes?|sprays?|ampoules?)\b/i;
+
+const CORRUPTED_POOLED_DOSE_PATTERN =
+  /\b(?:(?:[5-9]\d|\d{3,})\s+tablets?|(?:1[6-9]|[2-9]\d|\d{3,})\s+capsules?|\d+\s+blocks?)\b/i;
 
 const ZERO_ONLY_DOSE_PATTERN = /^\s*0(?:\.0+)?\s+[a-zA-Z]/;
 
@@ -327,6 +330,9 @@ export function isGarbageOrHomeopathicDose(
   if (ZERO_ONLY_DOSE_PATTERN.test(txt)) {
     return true;
   }
+  if (CORRUPTED_POOLED_DOSE_PATTERN.test(txt)) {
+    return true;
+  }
   if (isHomeopathic && HOMEOPATHIC_UNIT_PATTERN.test(txt)) {
     return true;
   }
@@ -358,7 +364,9 @@ export function isCrossContaminatedRisk(slug: string, risk: string): boolean {
   }
   if (
     !/bee|propolis|royal-jelly|apitherapy/i.test(slug) &&
-    /\b(bee venom|propolis|royal jelly|allergic to bees|vaccine)\b/i.test(r)
+    /\b(bee venom|propolis|royal jelly|bee\s+pollen|allergic to bee(?:s|\s+products?)?|vaccine)\b/i.test(
+      r
+    )
   ) {
     return true;
   }

@@ -27,7 +27,7 @@ const COPY = {
   en: {
     heading: "What licensed products claim",
     intro:
-      "Quoted from product licences issued by Health Canada. These indications and adult doses apply only to the specific licensed extract/formulation on file — not universal recommendations for raw herbs or other brands.",
+      "Quoted from product licences issued by Health Canada. Sampled records may include multi-ingredient licensed products in addition to single-herb products; these indications and adult doses apply only to the specific licensed formulation on file — not universal recommendations for raw herbs or other brands.",
     dangerousNote:
       "Health Canada's LNHPD lists ultra-diluted homeopathic preparations under this botanical name. Extreme homeopathic dilutions are fundamentally distinct from the raw toxic plant, so licensed homeopathic doses and indications are intentionally withheld here.",
     homeopathicNote:
@@ -47,7 +47,7 @@ const COPY = {
   fr: {
     heading: "Ce que déclarent les produits homologués",
     intro:
-      "Citations tirées de licences de produits délivrées par Santé Canada. Ces indications et doses adultes s'appliquent uniquement au produit et à l'extrait homologués au dossier — jamais à la plante brute en général ni à toute autre marque.",
+      "Citations tirées de licences de produits délivrées par Santé Canada. Les fiches échantillonnées peuvent inclure des produits homologués à ingrédients multiples en plus des monopréparations ; ces indications et doses adultes s'appliquent uniquement à la formulation homologuée au dossier — jamais à la plante brute en général ni à toute autre marque.",
     dangerousNote:
       "La base de Santé Canada répertorie des préparations homéopathiques hautement diluées sous ce nom botanique. Ces dilutions ne correspondent pas à la plante brute toxique ; leurs posologies et allégations sont donc masquées par sécurité.",
     homeopathicNote:
