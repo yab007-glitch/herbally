@@ -6,6 +6,10 @@ import {
 import { herbPageCopy, type CopyLocale } from "@/lib/i18n/herb-page-copy";
 import { normalizeDosage } from "@/lib/herbs/normalize-dosage";
 import { isDangerousHerb } from "@/lib/data/dangerous-herbs";
+import {
+  resolvePregnancyNursingStatus,
+  verdictToBoolean,
+} from "@/lib/herbs/canonical-safety";
 import { HerbNarrativeView } from "@/components/herbs/herb-narrative-view";
 
 /**
@@ -33,6 +37,10 @@ export function HerbNarrative({
     side_effects?: string[] | null;
     pregnancy_safe?: boolean | null;
     nursing_safe?: boolean | null;
+    pregnancy_safe_oral?: boolean | null;
+    pregnancy_safe_topical?: boolean | null;
+    nursing_safe_oral?: boolean | null;
+    nursing_safe_topical?: boolean | null;
     provenance?: unknown;
   };
   interactionCount: number;
@@ -42,6 +50,18 @@ export function HerbNarrative({
   const copy: NarrativeCopy = herbPageCopy(locale).narrative;
   const dangerous =
     isDangerous ?? (herb.slug ? isDangerousHerb(herb.slug) : false);
+  const safetyStatus = resolvePregnancyNursingStatus(
+    {
+      slug: herb.slug ?? "",
+      pregnancy_safe: herb.pregnancy_safe ?? null,
+      nursing_safe: herb.nursing_safe ?? null,
+      pregnancy_safe_oral: herb.pregnancy_safe_oral ?? null,
+      pregnancy_safe_topical: herb.pregnancy_safe_topical ?? null,
+      nursing_safe_oral: herb.nursing_safe_oral ?? null,
+      nursing_safe_topical: herb.nursing_safe_topical ?? null,
+    },
+    (herb.provenance as Record<string, unknown> | null) ?? null
+  );
   const sections = narrativeSections(
     {
       name: herb.name,
@@ -52,8 +72,8 @@ export function HerbNarrative({
         : herb.dosage_adult,
       contraindications: herb.contraindications,
       sideEffects: herb.side_effects,
-      pregnancySafe: herb.pregnancy_safe,
-      nursingSafe: herb.nursing_safe,
+      pregnancySafe: verdictToBoolean(safetyStatus.pregnancy),
+      nursingSafe: verdictToBoolean(safetyStatus.nursing),
       interactionCount,
       regulator: regulatorName(herb.provenance, locale),
       isDangerous: dangerous,

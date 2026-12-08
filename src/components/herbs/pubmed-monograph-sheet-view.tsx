@@ -274,7 +274,7 @@ export function PubmedMonographSheetView({
             <FileText className="size-4 text-primary" />
             {t("citations")}
           </h3>
-          <ol className="space-y-1.5 text-sm">
+          <ol className="list-none space-y-1.5 text-sm">
             {citations.map((c, i) => (
               <li key={c.pmid ?? i} className="flex items-start gap-2">
                 <span className="shrink-0 text-muted-foreground">{i + 1}.</span>

@@ -39,7 +39,11 @@ import { getTranslations } from "next-intl/server";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { cn } from "@/lib/utils";
-import { isCalculatorBlockedSlug } from "@/lib/data/dangerous-herbs";
+import {
+  isCalculatorBlockedSlug,
+  isDangerousHerb,
+} from "@/lib/data/dangerous-herbs";
+import { DangerousHerbBanner } from "@/components/herbs/dangerous-herb-banner";
 import {
   classifyInteractionEvidence,
   getClinicalActionDisplay,
@@ -146,8 +150,21 @@ function verdictCopy(
   herb: string,
   drug: string,
   fr: boolean,
-  isClinicianApproved: boolean
+  isClinicianApproved: boolean,
+  isDangerous = false
 ): { headline: string; action: string } {
+  if (isDangerous) {
+    if (fr) {
+      return {
+        headline: `Ne pas utiliser ${herb} — plante toxique (ni seul, ni avec ${drug})`,
+        action: `${herb} est une plante toxique en quarantaine sans dose humaine sûre. Ne la consommez jamais et ne l'associez pas à ${drug}. En cas d'exposition, appelez le centre antipoison ou le 911.`,
+      };
+    }
+    return {
+      headline: `Do not use ${herb} — poisonous botanical (alone or with ${drug})`,
+      action: `${herb} is a quarantined toxic plant with no safe human dose. Never use it or combine it with ${drug}. If exposed, contact Poison Control or emergency services immediately.`,
+    };
+  }
   if (!isClinicianApproved) {
     if (fr) {
       switch (severity) {
@@ -269,15 +286,30 @@ function evidenceLabel(level: string, fr: boolean): string {
   return table[level] ?? level.replace(/-/g, " ");
 }
 
-function severityExplainer(fr: boolean, unreviewed: boolean): string {
+function severityExplainer(
+  fr: boolean,
+  unreviewed: boolean,
+  isDangerous = false
+): string {
+  const toxicNote = isDangerous
+    ? fr
+      ? " Important : cette plante est elle-même toxique et en quarantaine ; même une interaction classée légère ou modérée n'implique jamais que la plante est sûre à quelque dose que ce soit."
+      : " Important: this plant itself is a quarantined poisonous botanical; even a mild or moderate interaction tier never means the herb is safe at any dose."
+    : "";
   if (unreviewed) {
-    return fr
-      ? "Ces niveaux indiquent des signaux potentiels issus de fiches héritées non encore validées par un clinicien agréé : contre-indiqué ou grave signalent une prudence maximale et motivent une vérification prioritaire avec votre pharmacien ; modéré ou léger appellent un suivi adapté."
-      : "On unreviewed legacy records, these tiers represent potential pharmacological signals awaiting licensed clinical review: contraindicated or severe flags serve as conservative prompts to consult your pharmacist before combining, while moderate and mild flags note lower-acuity monitoring cues.";
+    return (
+      (fr
+        ? "Ces niveaux indiquent des signaux potentiels issus de fiches héritées non encore validées par un clinicien agréé : contre-indiqué ou grave signalent une prudence maximale et motivent une vérification prioritaire avec votre pharmacien ; modéré ou léger appellent un suivi adapté."
+        : "On unreviewed legacy records, these tiers represent potential pharmacological signals awaiting licensed clinical review: contraindicated or severe flags serve as conservative prompts to consult your pharmacist before combining, while moderate and mild flags note lower-acuity monitoring cues.") +
+      toxicNote
+    );
   }
-  return fr
-    ? "Contre-indiqué et grave signifient que l'association est à éviter ; modéré, qu'elle reste possible sous surveillance ; léger, que le risque est faible aux doses habituelles. Ce niveau décrit la gravité du risque si les deux sont pris ensemble, pas la probabilité de le ressentir."
-    : "Contraindicated and severe mean the pair should be avoided; moderate means it can be used with monitoring; mild means low risk at usual doses. The grade describes how bad the outcome could be, not how likely you are to experience it.";
+  return (
+    (fr
+      ? "Contre-indiqué et grave signifient que l'association est à éviter ; modéré, qu'elle reste possible sous surveillance ; léger, que le risque est faible aux doses habituelles. Ce niveau décrit la gravité du risque si les deux sont pris ensemble, pas la probabilité de le ressentir."
+      : "Contraindicated and severe mean the pair should be avoided; moderate means it can be used with monitoring; mild means low risk at usual doses. The grade describes how bad the outcome could be, not how likely you are to experience it.") +
+    toxicNote
+  );
 }
 
 function evidenceExplainer(fr: boolean): string {
@@ -482,6 +514,9 @@ export default async function InteractionPairPage({ params }: Props) {
             { name: `${lead.herbName} + ${drug}` },
           ]}
         />
+        {isDangerousHerb(lead.herbSlug) && (
+          <DangerousHerbBanner slug={lead.herbSlug} locale={fr ? "fr" : "en"} />
+        )}
         <div
           role="alert"
           className="rounded-2xl border border-amber-300 bg-amber-50/70 p-5 text-sm dark:border-amber-800 dark:bg-amber-950/30"
@@ -575,6 +610,7 @@ export default async function InteractionPairPage({ params }: Props) {
   const displayDrug = fr
     ? pair.localizedDrugName || pair.drugName
     : pair.drugName;
+  const isDangerous = isDangerousHerb(pair.herbSlug);
   const isClinicianApproved =
     pair.clinicalActionStatus === "clinician_approved";
   const verdict = verdictCopy(
@@ -582,7 +618,8 @@ export default async function InteractionPairPage({ params }: Props) {
     pair.herbName,
     displayDrug,
     fr,
-    isClinicianApproved
+    isClinicianApproved,
+    isDangerous
   );
   const evidenceClass = classifyInteractionEvidence({
     evidenceLevel: pair.evidenceLevel,
@@ -632,9 +669,13 @@ export default async function InteractionPairPage({ params }: Props) {
       question: fr
         ? `Que faire si je prends déjà les deux ?`
         : `What should I do if I'm already taking both?`,
-      answer: fr
-        ? `N'arrêtez rien brutalement de votre propre initiative. Parlez-en rapidement à votre médecin ou pharmacien et apportez cette page à votre rendez-vous.`
-        : `Do not stop either abruptly on your own. Talk to your prescriber or pharmacist promptly — bring this page to your appointment.`,
+      answer: isDangerous
+        ? fr
+          ? `Cessez immédiatement tout usage de cette plante toxique et consultez en urgence ou appelez le centre antipoison (Canada 1-844-764-7669 · É.-U. 1-800-222-1222 · 911). N'arrêtez pas votre médicament prescrit sans l'avis de votre médecin.`
+          : `Stop using this toxic plant immediately and seek urgent medical evaluation or contact Poison Control (US 1-800-222-1222 · Canada 1-844-764-7669 · Emergency 911). Do not stop your prescribed medication abruptly without your prescriber's guidance.`
+        : fr
+          ? `N'arrêtez rien brutalement de votre propre initiative. Parlez-en rapidement à votre médecin ou pharmacien et apportez cette page à votre rendez-vous.`
+          : `Do not stop either abruptly on your own. Talk to your prescriber or pharmacist promptly — bring this page to your appointment.`,
     },
   ];
 
@@ -708,6 +749,10 @@ export default async function InteractionPairPage({ params }: Props) {
           {pair.herbScientificName}
         </p>
       </header>
+
+      {isDangerous && (
+        <DangerousHerbBanner slug={pair.herbSlug} locale={fr ? "fr" : "en"} />
+      )}
 
       {/* Verdict hero — separate Potential Severity, Evidence Certainty, Evidence Type,
           and Clinician Review Status into 4 unambiguous badges so safety signals never
@@ -1073,7 +1118,7 @@ export default async function InteractionPairPage({ params }: Props) {
               {fr ? "Niveau de risque" : "Risk level"}
             </dt>
             <dd className="mt-1 text-sm text-muted-foreground">
-              {severityExplainer(fr, !isClinicianApproved)}
+              {severityExplainer(fr, !isClinicianApproved, isDangerous)}
             </dd>
           </div>
           <div className="glass-card rounded-xl p-4">

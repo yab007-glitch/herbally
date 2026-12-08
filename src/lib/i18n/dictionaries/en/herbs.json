@@ -187,7 +187,7 @@
     "compiledTitle": "Supplemental AI-compiled PubMed research summary (independent of top profile checks)",
     "compiledBody": "Separate from any top-of-page identity or regulatory source check, this supplemental section summarizes selected PubMed (NIH) abstracts using AI assistance and has NOT been human-reviewed. Verify claims directly in PubMed and consult a healthcare provider before use.",
     "reviewedTitle": "Reviewed information sheet",
-    "reviewedBody": "This sheet was compiled from PubMed (NIH) abstracts and has been human-reviewed. Every claim is cited to a real PubMed article (see the source list).",
+    "reviewedBody": "This sheet was compiled from PubMed (NIH) abstracts and has been human-reviewed. Claims are drawn from the linked PubMed abstracts listed below; verify individual studies with a healthcare professional.",
     "languageNote": "This compiled sheet is in English because the PubMed studies it cites are in English.",
     "compiledFrom": "Compiled from {count} PubMed articles",
     "summary": "Summary",

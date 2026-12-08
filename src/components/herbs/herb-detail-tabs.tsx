@@ -54,6 +54,7 @@ export interface MonographTabData {
     summary: string;
     mechanism: string;
     claims: Monograph["claims"];
+    safetyNotes?: string[];
   };
   isClinicallyReviewed: boolean;
   lastReviewed?: string;
@@ -121,7 +122,7 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
             herb={data.herb}
             monograph={{
               ...data.monograph,
-              safetyNotes: [],
+              safetyNotes: data.monograph.safetyNotes ?? [],
               drugInteractions: [],
               pregnancyCategory: "insufficient",
               keyCitations: [],
@@ -140,7 +141,7 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
             herb={data.herb}
             monograph={{
               ...data.monograph,
-              safetyNotes: [],
+              safetyNotes: data.monograph.safetyNotes ?? [],
               drugInteractions: [],
               pregnancyCategory: "insufficient",
               keyCitations: [],
@@ -159,6 +160,7 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
         return (
           <HerbSafetyPanel
             herb={data.herb}
+            safetyNotes={data.monograph.safetyNotes}
             interactionCount={data.interactionCount}
             severityCounts={data.severityCounts}
             showInteractions={false}

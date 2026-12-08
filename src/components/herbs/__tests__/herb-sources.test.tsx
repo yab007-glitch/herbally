@@ -91,4 +91,24 @@ describe("HerbSources", () => {
       screen.getByRole("link", { name: "PubChem" }).getAttribute("href")
     ).toBe("https://pubchem.ncbi.nlm.nih.gov/");
   });
+
+  it("links Health Canada NHP pills and respects localized historicalLabel", () => {
+    render(
+      <HerbSources
+        sources={["Health Canada", "US Dispensatory 1918"]}
+        historicalLabel="Textes d'archive historiques (prémodernes, non cliniques) :"
+      />
+    );
+
+    expect(
+      screen
+        .getByRole("link", { name: "Health Canada NHP" })
+        .getAttribute("href")
+    ).toContain("canada.ca");
+    expect(
+      screen.getByText(
+        "Textes d'archive historiques (prémodernes, non cliniques) :"
+      )
+    ).toBeDefined();
+  });
 });

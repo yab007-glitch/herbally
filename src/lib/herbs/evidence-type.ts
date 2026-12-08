@@ -45,7 +45,19 @@ export function classifyStudyEvidenceType(
   }
 
   if (
-    /\b(?:animal|mice|mouse|rats?|rodent|rabbit|guinea\s+pig|zebrafish|in\s+vivo\s+(?:rat|mouse|murine)|murine|preclinical)\b/.test(
+    /\b(?:0\s+(?:studies|trials|rcts)|zero\s+(?:studies|trials)|no\s+(?:eligible|included|randomized|randomised|clinical)\s+(?:studies|trials)|protocol\s+(?:only|for\s+a\s+cochrane)|cochrane\s+protocol)\b/.test(
+      combined
+    )
+  ) {
+    return {
+      type: "anecdotal",
+      labelEn: "Protocol / no eligible human studies",
+      labelFr: "Protocole / aucune étude humaine éligible",
+    };
+  }
+
+  if (
+    /\b(?:animal|mice|mouse|rats?|rodent|rabbit|guinea\s+pig|zebrafish|in\s+vivo\s+(?:rat|mouse|murine)|murine|preclinical|broiler|chickens?|poultry|calves|calf|cattle|bovine|piglets?|swine|porcine|sheep|ovine|goats?|caprine|roosters?|livestock|veterinary|equine|canine|feline|aquaculture|tilapia|trout|dogs?(?!\s+rose))\b/.test(
       combined
     )
   ) {
@@ -61,6 +73,17 @@ export function classifyStudyEvidenceType(
       combined
     )
   ) {
+    if (
+      /\b(?:multi-?herb|polyherbal|herbal\s+formula|combination\s+(?:formula|product|therapy|preparation)|combined\s+with\s+other\s+herbs|traditional\s+chinese\s+medicine\s+formula|kampo)\b/.test(
+        combined
+      )
+    ) {
+      return {
+        type: "human_clinical",
+        labelEn: "Human clinical (multi-herb formula)",
+        labelFr: "Étude clinique (formule multi-plantes)",
+      };
+    }
     return {
       type: "human_clinical",
       labelEn: "Human clinical / review",

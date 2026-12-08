@@ -89,4 +89,56 @@ describe("gov-sources", () => {
     expect(hasGovMonograph("conium-maculatum-herb", [])).toBe(false);
     expect(hasGovMonograph("oryza-sativa", [])).toBe(false);
   });
+
+  it("does not treat a ClinicalTrials.gov registry link alone as a government monograph", () => {
+    const ctOnly = [
+      {
+        source: "ClinicalTrials.gov",
+        url: "https://clinicaltrials.gov/search?term=Oryza+sativa",
+      },
+    ];
+    expect(hasGovMonograph("oryza-sativa", ctOnly)).toBe(false);
+    const list = getGovSources("oryza-sativa", "Rice", "en", ctOnly);
+    const ctEntry = list.find((s) => s.id === "clinicaltrials");
+    expect(ctEntry).toMatchObject({
+      id: "clinicaltrials",
+      kind: "search",
+      authoritative: false,
+    });
+  });
+
+  it("excludes wrong-part/species links and maps verified final EMA and WHO monographs", () => {
+    expect(hasGovMonograph("burdock-seed", [])).toBe(false);
+    expect(hasGovMonograph("betula-pendula-bark", [])).toBe(false);
+    expect(hasGovMonograph("blueberry-leaf", [])).toBe(false);
+    expect(hasGovMonograph("plantain", [])).toBe(false);
+
+    const cowslipEma = getGovSources("cowslip", "Cowslip", "en", []).find(
+      (s) => s.id === "ema"
+    );
+    expect(cowslipEma?.url).toContain("primula-veris-l-and-or-primula-elatior");
+    expect(cowslipEma?.url).not.toContain("thymus-vulgaris");
+
+    const nightshadeEma = getGovSources(
+      "bittersweet-nightshade",
+      "Bittersweet Nightshade",
+      "en",
+      []
+    ).find((s) => s.id === "ema");
+    expect(nightshadeEma?.url).toContain("final-community-herbal-monograph");
+    expect(nightshadeEma?.url).not.toContain("draft-");
+
+    const marshmallowEma = getGovSources(
+      "marshmallow-root",
+      "Marshmallow Root",
+      "en",
+      []
+    ).find((s) => s.id === "ema");
+    expect(marshmallowEma?.url).toContain("althaea-officinalis-l-radix");
+
+    expect(hasGovMonograph("andrographis", [])).toBe(true);
+    expect(hasGovMonograph("saffron", [])).toBe(true);
+    expect(hasGovMonograph("aloysia-citriodora", [])).toBe(true);
+    expect(hasGovMonograph("horsetail-equisetum", [])).toBe(true);
+  });
 });

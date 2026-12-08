@@ -2,6 +2,8 @@ import { CheckCircle2, ExternalLink } from "lucide-react";
 
 const SOURCE_URLS: Record<string, string> = {
   "Health Canada LNHPD": "https://health-products.canada.ca/lnhpd-bdpsnh/",
+  "Health Canada NHP":
+    "https://www.canada.ca/en/health-canada/services/drugs-health-products/natural-non-prescription.html",
   "European Medicines Agency (HMPC)":
     "https://www.ema.europa.eu/en/human-regulatory-overview/herbal-medicinal-products",
   PubMed: "https://pubmed.ncbi.nlm.nih.gov/",

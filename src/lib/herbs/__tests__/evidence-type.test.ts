@@ -37,4 +37,39 @@ describe("classifyStudyEvidenceType", () => {
       ).type
     ).toBe("human_clinical");
   });
+
+  it("classifies livestock/veterinary studies as preclinical, flags zero-study protocols, labels multi-herb trials, and does not misclassify cat's claw", () => {
+    expect(
+      classifyStudyEvidenceType(
+        "Growth performance",
+        "Dietary supplementation improved weight gain in broiler chickens and piglets.",
+        "B"
+      ).type
+    ).toBe("preclinical_animal");
+
+    const emptyReview = classifyStudyEvidenceType(
+      "Migraine",
+      "Cochrane systematic review found 0 studies meeting inclusion criteria.",
+      "D"
+    );
+    expect(emptyReview.type).toBe("anecdotal");
+    expect(emptyReview.labelEn).toContain(
+      "Protocol / no eligible human studies"
+    );
+
+    const multiHerb = classifyStudyEvidenceType(
+      "Osteoarthritis",
+      "Randomized placebo-controlled clinical trial of a multi-herb formula containing boswellia.",
+      "B"
+    );
+    expect(multiHerb.type).toBe("human_clinical");
+    expect(multiHerb.labelEn).toContain("multi-herb");
+
+    const catsClaw = classifyStudyEvidenceType(
+      "Osteoarthritis",
+      "Randomized clinical trial of cat's claw extract in human participants.",
+      "B"
+    );
+    expect(catsClaw.type).toBe("human_clinical");
+  });
 });

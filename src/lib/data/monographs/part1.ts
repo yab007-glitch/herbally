@@ -31,8 +31,8 @@ export const monographsPart1: Record<string, Monograph> = {
       },
       {
         claim: "Cancer prevention",
-        evidence: "C",
-        note: "Promising preclinical data but insufficient human RCTs",
+        evidence: "D",
+        note: "No conclusive human clinical evidence for cancer prevention or treatment (NCCIH); preclinical data only",
       },
       {
         claim: "Alzheimer's prevention",
@@ -220,7 +220,7 @@ export const monographsPart1: Record<string, Monograph> = {
         detail: "May enhance hypotensive effects",
       },
     ],
-    pregnancyCategory: "safe",
+    pregnancyCategory: "caution",
     keyCitations: [
       { source: "Obstet Gynecol", title: "Ginger in pregnancy", year: 2005 },
       {
@@ -672,6 +672,7 @@ export const monographsPart1: Record<string, Monograph> = {
     ],
     safetyNotes: [
       "Discuss garlic supplements with your surgeon or anesthesiologist before scheduled surgery due to bleeding risk (peri-operative guidance often reviews supplements 1–2 weeks prior); do not independently stop prescribed medications",
+      "Culinary amounts are generally safe; concentrated garlic supplements lack conclusive safety data in pregnancy and lactation",
       "Aged garlic extract (AGE) preferred for cardiovascular studies",
       "Raw garlic may cause GI upset, body odor",
       "Typical dose: 600-1200mg AGE daily (Kyolic)",
@@ -694,7 +695,7 @@ export const monographsPart1: Record<string, Monograph> = {
         detail: "Reduced drug levels",
       },
     ],
-    pregnancyCategory: "safe",
+    pregnancyCategory: "caution",
     keyCitations: [
       {
         source: "J Nutr",

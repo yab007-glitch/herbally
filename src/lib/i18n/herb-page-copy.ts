@@ -38,6 +38,7 @@ export interface HerbPageCopy {
     checkedLabel: string;
     count: (n: number) => string;
     taxonomyLabel: string;
+    historicalLabel: string;
     note: string;
   };
   /**
@@ -73,6 +74,8 @@ const EN: HerbPageCopy = {
     checkedLabel: "Last checked",
     count: (n) => `${n} independent source${n === 1 ? "" : "s"}`,
     taxonomyLabel: "Botanical identity confirmed via:",
+    historicalLabel:
+      "Historical archival texts (pre-modern, not clinical evidence):",
     note: "Cross-checked against these sources; where nothing was found, the page says so rather than filling the gap.",
   },
   verbatimQuoteNote: null,
@@ -197,6 +200,8 @@ const FR: HerbPageCopy = {
     count: (n) =>
       `${n} source${n === 1 ? "" : "s"} indépendante${n === 1 ? "" : "s"}`,
     taxonomyLabel: "Identité botanique confirmée via :",
+    historicalLabel:
+      "Textes d'archive historiques (prémodernes, non cliniques) :",
     note: "Ces sources ont été recoupées ; lorsque rien n'a été trouvé, la fiche le dit plutôt que de combler le vide.",
   },
   verbatimQuoteNote:
