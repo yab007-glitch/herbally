@@ -91,6 +91,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00115_crosscheck_lethal_high_risk_remediation.sql"
   "supabase/migrations/00116_crosscheck_identity_dose_pregnancy.sql"
   "supabase/migrations/00117_crosscheck_drug_interactions.sql"
+  "supabase/migrations/00118_crosscheck_citations_archives_lnhpd_copy.sql"
 )
 
 CONTRACT_MIGRATIONS=(
