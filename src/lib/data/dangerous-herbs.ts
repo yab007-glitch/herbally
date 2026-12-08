@@ -51,9 +51,9 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
   },
   "aconite-processed": {
     reason:
-      "Aconite contains aconitine, a deadly cardiotoxin. Even processed forms have caused fatal poisonings. Do not consume.",
+      "Aconite contains aconitine, a deadly cardiotoxin with no specific antidote. Even processed forms have caused refractory ventricular arrhythmias and fatal poisonings. Do not consume.",
     reasonFr:
-      "L'aconit contient de l'aconitine, un cardiotoxin mortel. Même les formes traitées ont causé des empoisonnements mortels. Ne pas consommer.",
+      "L'aconit contient de l'aconitine, une cardiotoxine mortelle sans antidote spécifique. Même les formes traitées ont causé des arythmies ventriculaires réfractaires et des empoisonnements mortels. Ne pas consommer.",
     parts: "root (all forms)",
   },
   acokanthera: {
@@ -156,9 +156,9 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
   },
   "digitalis-purpurea-herb": {
     reason:
-      "Contains potent cardiac glycosides (digitoxin, digoxin) with a dangerously narrow toxic-to-therapeutic ratio. Self-dosing any plant extract can trigger fatal ventricular arrhythmias and cardiac arrest.",
+      "Contains potent cardiac glycosides (principally digitoxin, with a 5–7 day half-life; prescription digoxin is extracted industrially from Digitalis lanata, not crude D. purpurea leaf). Self-dosing any plant extract can trigger fatal ventricular arrhythmias and cardiac arrest; patients prescribed pharmaceutical digoxin must follow their clinician's dosing and never combine with crude foxglove.",
     reasonFr:
-      "Contient des hétérosides cardiotoniques puissants (digitoxine, digoxine) à marge thérapeutique très étroite. Toute automédication peut provoquer des arythmies ventriculaires mortelles et un arrêt cardiaque.",
+      "Contient de puissants hétérosides cardiotoniques (principalement la digitoxine, demi-vie de 5 à 7 jours ; la digoxine sur ordonnance est extraite industriellement de Digitalis lanata et non de la feuille brute). Toute automédication peut provoquer des arythmies mortelles ; les patients sous digoxine prescrite doivent suivre l'avis de leur médecin et ne jamais l'associer à la plante.",
     parts: "leaves, seeds, and flowers",
   },
   "digitalis-lanata-herb": {
@@ -184,9 +184,9 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
   },
   "nerium-oleander": {
     reason:
-      "All parts of oleander contain oleandrin and other lethal cardiac glycosides capable of causing fatal heart block and ventricular fibrillation. Smoke from burning prunings is also hazardous.",
+      "All parts of oleander contain oleandrin and other lethal cardiac glycosides capable of causing delayed-onset heart block, hyperkalemia, and fatal ventricular fibrillation; oleandrin may cross-react unpredictably on serum digoxin assays. Contact Poison Control immediately after any exposure.",
     reasonFr:
-      "Toutes les parties du laurier-rose contiennent de l'oléandrine et d'autres hétérosides cardiotoniques mortels pouvant provoquer un bloc cardiaque et une fibrillation ventriculaire fatale.",
+      "Toutes les parties du laurier-rose contiennent de l'oléandrine et d'autres hétérosides cardiotoniques mortels pouvant provoquer bloc cardiaque retardé, hyperkaliémie et fibrillation ventriculaire fatale. Contactez immédiatement un centre antipoison en cas d'exposition.",
     parts: "all parts (leaves, sap, flowers, seeds, and wood)",
   },
   "mandragora-officinarum-herb": {
@@ -361,10 +361,10 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
   },
   pokeroot: {
     reason:
-      "Phytolacca americana contains phytolaccine saponins and mitogenic lectins causing severe hemorrhagic gastroenteritis, hypotension, convulsions, and pediatric fatality; avoid self-administration.",
+      "Phytolacca americana contains phytolaccatoxin saponins and mitogenic lectins causing severe hemorrhagic gastroenteritis, hypotension, convulsions, and pediatric fatality; roots are the most toxic part and raw or unripe berries and mature shoots are also hazardous. Never self-administer.",
     reasonFr:
-      "Le raisin d'Amérique (Phytolacca americana) contient des saponines et lectines toxiques provoquant gastro-entérite hémorragique sévère, convulsions et décès pédiatrique.",
-    parts: "root, mature berries, stems, leaves",
+      "Le raisin d'Amérique (Phytolacca americana) contient des saponines et lectines toxiques provoquant gastro-entérite hémorragique sévère, convulsions et décès pédiatrique ; les racines sont les plus toxiques et les baies crues ou non mûres ainsi que les tiges matures sont dangereuses.",
+    parts: "root, unripe and raw berries, stems, and mature leaves",
   },
   sassafras: {
     reason:
@@ -527,6 +527,13 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
       "La noix d'arec (Areca catechu) est classée cancérogène avéré pour l'humain (groupe 1 CIRC) et provoque fibrose sous-muqueuse buccale, cancers et toxicité cardiaque.",
     parts: "seed (nut)",
   },
+  "betel-leaf": {
+    reason:
+      "Piper betle leaf is traditionally chewed in betel quid (classified by IARC as a Group 1 human carcinogen for oral, pharyngeal, and esophageal cancers, with or without tobacco) and its essential oil contains safrole (IARC Group 2B hepatocarcinogen). Do not chew in betel quid or self-dose concentrated extracts.",
+    reasonFr:
+      "La feuille de bétel (Piper betle) est utilisée dans la chique de bétel, classée cancérogène avéré pour l'humain (groupe 1 CIRC, cancers buccaux, pharyngés et œsophagiens, avec ou sans tabac), et son huile essentielle contient du safrole (groupe 2B CIRC). Ne pas chiquer ni utiliser d'extraits concentrés.",
+    parts: "leaves and essential oil",
+  },
   "pareira-brava": {
     reason:
       "Chondrodendron tomentosum is a botanical source of tubocurarine (curare neuromuscular blocker); non-standardized internal ingestion risks muscle paralysis and respiratory arrest.",
@@ -592,9 +599,9 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
   },
   jaborandi: {
     reason:
-      "Jaborandi (Pilocarpus species) contains pilocarpine; non-standardized crude leaf ingestion risks fatal cholinergic crisis (bronchorrhea, pulmonary edema, bradycardia, seizures).",
+      "Jaborandi (Pilocarpus species) contains pilocarpine; non-standardized crude leaf ingestion risks fatal cholinergic crisis (severe bronchospasm in asthma/COPD, bronchorrhea, pulmonary edema, profound bradycardia, and seizures).",
     reasonFr:
-      "Le jaborandi contient de la pilocarpine ; l'ingestion de la plante brute expose à une crise cholinergique potentiellement mortelle.",
+      "Le jaborandi contient de la pilocarpine ; l'ingestion de la plante brute expose à une crise cholinergique potentiellement mortelle (bronchospasme grave en cas d'asthme/MPOC, œdème pulmonaire, bradycardie sévère et convulsions).",
     parts: "leaves",
   },
   spigelia: {
@@ -718,16 +725,16 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
   },
   "prunus-serotina": {
     reason:
-      "Wild cherry bark contains cyanogenic glycosides (prunasin) capable of releasing toxic hydrogen cyanide in high doses, raw bark, or crushed seeds; never use concentrated extracts without professional oversight.",
+      "Wild cherry bark, wilted leaves, and crushed pits contain cyanogenic glycosides (prunasin, amygdalin) that release lethal hydrogen cyanide upon ingestion; crude or concentrated preparations are unsafe for self-administration.",
     reasonFr:
-      "L'écorce de cerisier tardif contient de la prunasine cyanogène pouvant libérer du cyanure à forte dose ou dans les parties fraîches/graines.",
+      "L'écorce de cerisier tardif, les feuilles flétries et les noyaux écrasés contiennent de la prunasine et de l'amygdaline libérant du cyanure d'hydrogène mortel ; impropre à l'automédication.",
     parts: "inner bark, wilted leaves, and seeds",
   },
   soapwort: {
     reason:
-      "Soapwort (Saponaria officinalis) contains up to 2–5% toxic saponins (githagenin) causing red blood cell hemolysis, severe mucosal irritation, and gastroenteritis if improperly dosed.",
+      "Soapwort (Saponaria officinalis) contains hemolytic saponins (up to 2–5%) and ribosome-inactivating saporin causing severe mucosal irritation, gastroenteritis, and hemolysis; root extracts were refused approval as an EU basic substance (Regulation EU 2020/643). Do not ingest.",
     reasonFr:
-      "La saponaire officinale contient des saponines irritantes et hémolytiques pouvant provoquer une toxicité digestive et générale par voie orale.",
+      "La saponaire officinale contient des saponines hémolytiques (2–5 %) et de la saporine inactivant les ribosomes, provoquant toxicité digestive sévère et hémolyse (non approuvée comme substance de base dans l'UE, règlement 2020/643). Ne pas ingérer.",
     parts: "root and seeds",
   },
   "annona-muricata": {
@@ -816,9 +823,9 @@ const DANGEROUS_HERBS: Record<string, DangerousHerb> = {
   },
   "trailing-arbutus": {
     reason:
-      "Trailing arbutus (Epigaea repens) contains arbutin/hydroquinone-releasing glycosides with cumulative nephrotoxicity, hepatotoxicity, and oxytocic/abortifacient hazards; lack modern clinical safety data.",
+      "Trailing arbutus (Epigaea repens) contains arbutin/hydroquinone-releasing glycosides with cumulative nephrotoxicity, hepatotoxicity, tinnitus, convulsions, and oxytocic hazards; it lacks clinical safety trials and is legally protected from wild harvest in several U.S. states.",
     reasonFr:
-      "L'épigée rampante (Epigaea repens) contient de l'arbutine/hydroquinone exposant à une toxicité rénale et hépatique sans données cliniques modernes.",
+      "L'épigée rampante (Epigaea repens) contient de l'arbutine/hydroquinone exposant à une toxicité rénale, hépatique et neurologique sans données cliniques modernes ; espèce légalement protégée contre la cueillette dans plusieurs États américains.",
     parts: "leaves",
   },
   "polygonum-punctatum": {
@@ -922,6 +929,7 @@ const DANGEROUS_HERB_PARTS_FR: Readonly<Record<string, string>> = {
   leaves: "feuilles",
   "leaves (all parts)": "feuilles (toute la plante)",
   "leaves and concentrated extracts": "feuilles et extraits concentrés",
+  "leaves and essential oil": "feuilles et huile essentielle",
   "leaves and seeds": "feuilles et graines",
   "leaves and twigs": "feuilles et rameaux",
   "leaves, seeds, and flowers": "feuilles, graines et fleurs",
@@ -953,8 +961,8 @@ const DANGEROUS_HERB_PARTS_FR: Readonly<Record<string, string>> = {
   "root, fruit, and aerial parts": "racine, fruit et parties aériennes",
   "root, latex, stems, and mature pods":
     "racine, latex, tiges et gousses mûres",
-  "root, mature berries, stems, leaves":
-    "racine, baies mûres, tiges et feuilles",
+  "root, unripe and raw berries, stems, and mature leaves":
+    "racine, baies non mûres ou crues, tiges et feuilles matures",
   "root/rhizome, stems, and nectar": "racine/rhizome, tiges et nectar",
   "roots and foliage": "racines et feuillage",
   "roots, rhizomes, and unripe fruit (toxic internally)":
@@ -1093,6 +1101,9 @@ const DANGEROUS_ALIAS_TO_SLUG: ReadonlyArray<readonly [string, string]> = [
   ["khat", "khat"],
   ["betel nut", "betel-nut"],
   ["areca", "betel-nut"],
+  ["betel leaf", "betel-leaf"],
+  ["feuille de betel", "betel-leaf"],
+  ["piper betle", "betel-leaf"],
   ["opium poppy", "papaver-somniferum"],
 ];
 
