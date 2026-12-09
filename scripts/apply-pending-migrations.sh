@@ -92,6 +92,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00116_crosscheck_identity_dose_pregnancy.sql"
   "supabase/migrations/00117_crosscheck_drug_interactions.sql"
   "supabase/migrations/00118_crosscheck_citations_archives_lnhpd_copy.sql"
+  "supabase/migrations/00118b_sync_00116_pregnancy_nursing_flags.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -561,6 +562,24 @@ BEGIN
       AND url ~* 'arctii-radix'
   ) THEN
     RAISE EXCEPTION 'Wrong-part Arctii radix monograph still attached to burdock-seed post-00118';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug IN ('acai-berry-antioxidant', 'amaranth', 'garlic', 'ginger')
+      AND is_published = true
+      AND (pregnancy_safe = true OR nursing_safe = true)
+  ) THEN
+    RAISE EXCEPTION 'Unreconciled pregnancy_safe/nursing_safe true flags on acai/amaranth/garlic/ginger post-00118b';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'cranberry'
+      AND is_published = true
+      AND pregnancy_safe = true
+  ) THEN
+    RAISE EXCEPTION 'Unreconciled pregnancy_safe true flag on cranberry post-00118b';
   END IF;
 END
 $$;
