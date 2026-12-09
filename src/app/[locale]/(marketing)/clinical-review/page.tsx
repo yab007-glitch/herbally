@@ -89,6 +89,7 @@ export async function generateMetadata({
       type: "website",
       siteName: "HerbAlly",
       locale: fr ? "fr_FR" : "en_US",
+      alternateLocale: fr ? ["en_US"] : ["fr_FR"],
       images: [
         {
           url: "/opengraph-image",

@@ -82,22 +82,30 @@ export default async function MethodologyPage() {
               publishingPrinciples: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
               ...(reviewer && {
                 author: {
-                  "@type": "Person",
-                  name: reviewer.name,
-                  jobTitle: reviewer.credentials,
-                  url: reviewer.profileUrl,
-                },
-                editor: {
+                  "@id": `${siteUrl()}/#editor-yasser-bheekun`,
                   "@type": "Person",
                   name: reviewer.name,
                   jobTitle:
                     locale === "fr"
-                      ? `${reviewer.credentials} (Responsable éditorial — ne remplace pas un avis médical clinique d'un médecin)`
+                      ? "Technologiste médical (TM, OPTMQ · SCSLM)"
+                      : reviewer.credentials,
+                  url: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
+                },
+                editor: {
+                  "@id": `${siteUrl()}/#editor-yasser-bheekun`,
+                  "@type": "Person",
+                  name: reviewer.name,
+                  jobTitle:
+                    locale === "fr"
+                      ? "TM, OPTMQ · SCSLM (Responsable éditorial — ne remplace pas un avis médical clinique d'un médecin)"
                       : `${reviewer.credentials} (Editorial maintainer — not a licensed physician clinical reviewer)`,
-                  url: reviewer.profileUrl,
+                  url: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
                   affiliation: {
                     "@type": "Organization",
-                    name: reviewer.affiliation,
+                    name:
+                      locale === "fr"
+                        ? "Laboratoire hospitalier, Centre universitaire de santé McGill, Montréal"
+                        : reviewer.affiliation,
                   },
                 },
               }),

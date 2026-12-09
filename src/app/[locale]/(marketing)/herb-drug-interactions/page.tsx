@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import {
@@ -19,12 +20,36 @@ import { WebApplicationSchema } from "@/components/seo/web-app-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { InteractionExplainer } from "@/components/herbs/interaction-explainer";
 import { EmbedSnippet } from "@/components/embed/embed-snippet";
-import { StackChecker } from "@/components/interactions/stack-checker";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { InteractionChecker } from "../interaction-checker";
+
+const StackChecker = dynamic(
+  () =>
+    import("@/components/interactions/stack-checker").then(
+      (m) => m.StackChecker
+    ),
+  {
+    loading: () => (
+      <section
+        id="stack-checker"
+        aria-busy="true"
+        className="herbarium-card min-h-[460px] scroll-mt-24 animate-pulse p-5 sm:p-6"
+      >
+        <div className="h-4 w-28 rounded bg-muted/60" />
+        <div className="mt-3 h-7 w-2/3 rounded bg-muted/60" />
+        <div className="mt-2 h-4 w-4/5 rounded bg-muted/40" />
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="h-48 rounded-xl border border-border/60 bg-secondary/25" />
+          <div className="h-48 rounded-xl border border-border/60 bg-secondary/25" />
+        </div>
+        <div className="mt-4 h-11 w-48 rounded-xl bg-muted/50" />
+      </section>
+    ),
+  }
+);
 
 export const revalidate = 3600;
 
@@ -70,6 +95,7 @@ export default async function HerbDrugInteractionsPage() {
           name={t("heading")}
           description={t("intro")}
           url={url}
+          locale={fr ? "fr" : "en"}
           featureList={
             fr
               ? [
@@ -156,12 +182,19 @@ export default async function HerbDrugInteractionsPage() {
                 name: "HerbAlly",
                 url: baseUrl,
               },
-              variableMeasured: [
-                "Herb Name",
-                "Medication or Drug Class",
-                "Potential Interaction Severity",
-                "Evidence Level & Clinician Review Status",
-              ],
+              variableMeasured: fr
+                ? [
+                    "Nom de la plante",
+                    "Médicament ou classe thérapeutique",
+                    "Gravité potentielle de l'interaction",
+                    "Niveau de preuve et statut de révision clinique",
+                  ]
+                : [
+                    "Herb Name",
+                    "Medication or Drug Class",
+                    "Potential Interaction Severity",
+                    "Evidence Level & Clinician Review Status",
+                  ],
             }).replace(/</g, "\\u003c"),
           }}
         />

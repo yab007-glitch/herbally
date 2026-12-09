@@ -151,6 +151,7 @@ export default async function CalculatorPage({
           name={t("calculator.title")}
           description={t("calculator.subtitle")}
           url={`${siteUrl()}${locale === "fr" ? "/fr" : ""}/calculator`}
+          locale={locale === "fr" ? "fr" : "en"}
           featureList={[
             locale === "fr"
               ? "Référence posologique adulte uniquement (18 ans et plus)"

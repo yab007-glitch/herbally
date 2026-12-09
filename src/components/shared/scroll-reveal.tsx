@@ -40,18 +40,28 @@ export function ScrollReveal({
       return;
     }
 
-    const rect = el.getBoundingClientRect();
-    if (rect.top <= window.innerHeight * 0.96) {
-      return;
-    }
-
-    const rafId = window.requestAnimationFrame(() => {
-      setRevealState("hidden");
-    });
+    let initialized = false;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+
+        if (!initialized) {
+          initialized = true;
+          const viewportHeight = entry.rootBounds?.height ?? window.innerHeight;
+          if (
+            entry.isIntersecting ||
+            entry.boundingClientRect.top <= viewportHeight * 0.96
+          ) {
+            observer.disconnect();
+            return;
+          }
+          setRevealState("hidden");
+          return;
+        }
+
+        if (entry.isIntersecting) {
           setRevealState("visible");
           observer.disconnect();
         }
@@ -61,7 +71,6 @@ export function ScrollReveal({
 
     observer.observe(el);
     return () => {
-      window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
   }, []);

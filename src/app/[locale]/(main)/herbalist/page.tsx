@@ -115,6 +115,7 @@ export default async function PharmacistPage({
         name={t("herbalistPage.title")}
         description={tMeta("virtualHerbalistDesc")}
         url={pageUrl}
+        locale={fr ? "fr" : "en"}
         featureList={
           fr
             ? [

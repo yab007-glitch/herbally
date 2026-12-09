@@ -327,7 +327,9 @@ export default async function HerbsPage({
                 "@type": "WebPage",
                 name: herb.name,
                 alternateName: herb.scientific_name,
-                description: herb.description,
+                ...(herb.description?.trim()
+                  ? { description: herb.description }
+                  : {}),
                 url: `${siteUrl()}${prefix}/herbs/${herb.slug || ""}`,
               },
             })),

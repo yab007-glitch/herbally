@@ -235,4 +235,50 @@ describe("FloatingChatButton — teaser", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByText("herbalistPage.title")).toBeNull();
   });
+
+  it("enforces WCAG target size on teaser dismiss, focus trap inside chat dialog, readable input styles, and focus restore on Escape", () => {
+    render(<FloatingChatButton />);
+    scrollPastHero();
+
+    // Teaser dismiss icon button meets >=24x24px target size
+    const dismissButtons = screen.getAllByRole("button", {
+      name: "herbalistPage.greeting.bubbleDismiss",
+    });
+    const iconDismiss = dismissButtons[0];
+    expect(iconDismiss.className).toContain("min-w-6");
+    expect(iconDismiss.className).toContain("min-h-6");
+
+    // Dismiss teaser and open chat via launcher
+    fireEvent.click(iconDismiss);
+    const launcher = screen.getByRole("button", {
+      name: "herbalistPage.widgetOpen",
+    });
+    launcher.focus();
+    fireEvent.click(launcher);
+
+    const dialog = screen.getByRole("dialog", { name: "herbalistPage.title" });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+
+    const chatInput = screen.getByLabelText("herbalistPage.widgetPlaceholder");
+    expect(chatInput.className).toContain("focus-visible:ring-2");
+    expect(chatInput.className).toContain("placeholder:text-muted-foreground");
+    expect(chatInput.className).not.toContain(
+      "placeholder:text-muted-foreground/60"
+    );
+
+    // Shift+Tab from first focusable inside dialog wraps to last focusable
+    const focusables = dialog.querySelectorAll<HTMLElement>(
+      "button:not([disabled]), input:not([disabled])"
+    );
+    focusables[0].focus();
+    fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(focusables[focusables.length - 1]);
+
+    // Escape closes dialog and restores focus to launcher button
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "herbalistPage.widgetOpen" })
+    );
+  });
 });

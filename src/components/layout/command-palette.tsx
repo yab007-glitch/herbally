@@ -424,6 +424,7 @@ export function CommandPalette({
   const [searching, setSearching] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -440,11 +441,50 @@ export function CommandPalette({
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus();
     }, 10);
+
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]):not([aria-disabled="true"]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"]):not([disabled]):not([aria-disabled="true"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const current = document.activeElement as HTMLElement | null;
+        if (e.shiftKey) {
+          if (
+            !current ||
+            current === first ||
+            !dialogRef.current.contains(current)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          !current ||
+          current === last ||
+          !dialogRef.current.contains(current)
+        ) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleGlobalKeyDown);
     return () => {
       window.clearTimeout(focusTimer);
+      document.removeEventListener("keydown", handleGlobalKeyDown);
       prevFocus?.focus?.();
     };
-  }, [open]);
+  }, [open, closePalette]);
 
   useEffect(() => {
     if (!open) return;
@@ -642,6 +682,23 @@ export function CommandPalette({
     [closePalette, fr, router, setLocale, setTheme, theme]
   );
 
+  const groupedItems = useMemo(() => {
+    const groups: Array<{
+      group: PaletteItem["group"];
+      entries: Array<{ item: PaletteItem; idx: number }>;
+    }> = [];
+    for (let idx = 0; idx < items.length; idx++) {
+      const item = items[idx];
+      const last = groups[groups.length - 1];
+      if (last && last.group === item.group) {
+        last.entries.push({ item, idx });
+      } else {
+        groups.push({ group: item.group, entries: [{ item, idx }] });
+      }
+    }
+    return groups;
+  }, [items]);
+
   if (!open) return null;
 
   const groupLabels: Record<PaletteItem["group"], string> = {
@@ -652,8 +709,6 @@ export function CommandPalette({
     action: fr ? "Actions rapides" : "Quick actions",
   };
 
-  let renderedGroup: PaletteItem["group"] | null = null;
-
   return (
     <div
       className="fixed inset-0 z-[70] flex items-start justify-center bg-black/45 px-4 pt-16 backdrop-blur-xs sm:pt-24"
@@ -661,6 +716,7 @@ export function CommandPalette({
       role="presentation"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={
@@ -672,12 +728,17 @@ export function CommandPalette({
         className="glass-popover w-full max-w-2xl overflow-hidden rounded-3xl text-popover-foreground shadow-2xl"
       >
         {/* Search header */}
-        <div className="flex items-center gap-3 border-b border-border/70 px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-border/70 px-4 py-3 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring">
           <Search className="size-4 shrink-0 text-primary" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
             role="combobox"
+            aria-label={
+              fr
+                ? "Rechercher une plante, un médicament ou un outil"
+                : "Search herbs, medications, or clinical tools"
+            }
             aria-expanded="true"
             aria-controls="cmdk-listbox"
             aria-activedescendant={
@@ -730,7 +791,7 @@ export function CommandPalette({
             type="button"
             onClick={closePalette}
             aria-label={fr ? "Fermer la palette" : "Close command palette"}
-            className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -740,6 +801,7 @@ export function CommandPalette({
         <div
           id="cmdk-listbox"
           role="listbox"
+          aria-label={fr ? "Résultats de recherche" : "Search results"}
           className="max-h-[62vh] overflow-y-auto p-2"
         >
           {items.length === 0 ? (
@@ -749,79 +811,86 @@ export function CommandPalette({
                 : "No direct matches. Try another term or ask the Virtual Herbalist."}
             </div>
           ) : (
-            items.map((item, idx) => {
-              const showGroupHeader = renderedGroup !== item.group;
-              renderedGroup = item.group;
-              const Icon = item.icon;
-              const isActive = idx === safeActiveIndex;
-
+            groupedItems.map(({ group, entries }) => {
+              const headingId = `cmdk-group-${group}`;
               return (
-                <div key={item.id}>
-                  {showGroupHeader && (
-                    <div className="px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                      {groupLabels[item.group]}
-                    </div>
-                  )}
-                  <button
-                    id={`cmdk-opt-${item.id}`}
-                    type="button"
-                    role="option"
-                    aria-selected={isActive}
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    onClick={() => activateItem(item)}
-                    className={cn(
-                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors",
-                      isActive
-                        ? "bg-primary/12 text-foreground ring-1 ring-primary/25"
-                        : "text-foreground/90 hover:bg-accent/60"
-                    )}
+                <div key={group} role="group" aria-labelledby={headingId}>
+                  <div
+                    id={headingId}
+                    role="presentation"
+                    className="px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
                   >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
+                    {groupLabels[group]}
+                  </div>
+                  {entries.map(({ item, idx }) => {
+                    const Icon = item.icon;
+                    const isActive = idx === safeActiveIndex;
+
+                    return (
+                      <button
+                        key={item.id}
+                        id={`cmdk-opt-${item.id}`}
+                        type="button"
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={isActive}
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => activateItem(item)}
                         className={cn(
-                          "flex size-8 shrink-0 items-center justify-center rounded-lg ring-1",
-                          item.isDangerous
-                            ? "bg-destructive/12 text-destructive ring-destructive/25"
-                            : "bg-primary/10 text-primary ring-primary/20"
+                          "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors",
+                          isActive
+                            ? "bg-primary/12 text-foreground ring-1 ring-primary/25"
+                            : "text-foreground/90 hover:bg-accent/60"
                         )}
                       >
-                        <Icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">
-                          {item.title}
-                        </p>
-                        {item.subtitle && (
-                          <p className="truncate text-xs text-muted-foreground">
-                            {item.subtitle}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            className={cn(
+                              "flex size-8 shrink-0 items-center justify-center rounded-lg ring-1",
+                              item.isDangerous
+                                ? "bg-destructive/12 text-destructive ring-destructive/25"
+                                : "bg-primary/10 text-primary ring-primary/20"
+                            )}
+                          >
+                            <Icon className="size-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">
+                              {item.title}
+                            </p>
+                            {item.subtitle && (
+                              <p className="truncate text-xs text-muted-foreground">
+                                {item.subtitle}
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                      {item.isDangerous ? (
-                        <span className="rounded-full border border-destructive/35 bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
-                          {fr ? "Quarantaine" : "Toxic quarantine"}
-                        </span>
-                      ) : item.badge ? (
-                        <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                          {item.badge.toLowerCase().startsWith("trad")
-                            ? "Trad."
-                            : fr
-                              ? `Niv. ${item.badge.toUpperCase()}`
-                              : `Grade ${item.badge.toUpperCase()}`}
-                        </span>
-                      ) : null}
-                      <ArrowRight
-                        className={cn(
-                          "size-3.5 text-muted-foreground transition-transform",
-                          isActive && "translate-x-0.5 text-primary"
-                        )}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </button>
+                        <div className="flex shrink-0 items-center gap-2">
+                          {item.isDangerous ? (
+                            <span className="rounded-full border border-destructive/35 bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
+                              {fr ? "Quarantaine" : "Toxic quarantine"}
+                            </span>
+                          ) : item.badge ? (
+                            <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                              {item.badge.toLowerCase().startsWith("trad")
+                                ? "Trad."
+                                : fr
+                                  ? `Niv. ${item.badge.toUpperCase()}`
+                                  : `Grade ${item.badge.toUpperCase()}`}
+                            </span>
+                          ) : null}
+                          <ArrowRight
+                            className={cn(
+                              "size-3.5 text-muted-foreground transition-transform",
+                              isActive && "translate-x-0.5 text-primary"
+                            )}
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               );
             })

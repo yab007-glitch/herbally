@@ -81,4 +81,21 @@ describe("GET /auth/callback", () => {
     expect(warnMock).toHaveBeenCalled();
     expect(migrateGuestDataMock).not.toHaveBeenCalled();
   });
+
+  it("preserves /fr locale on callback exchange errors when next is French", async () => {
+    exchangeCodeForSessionMock.mockResolvedValueOnce({
+      error: { message: "expired" },
+    });
+
+    const res = await GET(
+      new Request(
+        "http://0.0.0.0:3000/auth/callback?code=bad-code&next=%2Ffr%2Freset-password"
+      )
+    );
+
+    expect(res.status).toBe(307);
+    const location = res.headers.get("location") ?? "";
+    expect(location).toMatch(/^https:\/\/herbally\.app\/fr\/login\?error=/);
+    expect(decodeURIComponent(location)).toContain("invalide ou expiré");
+  });
 });

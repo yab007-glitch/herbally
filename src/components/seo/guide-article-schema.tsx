@@ -52,7 +52,10 @@ export function GuideArticleSchema({
       "@id": `${base}/#editor-yasser-bheekun`,
       "@type": "Person",
       name: "Yasser Bheekun",
-      jobTitle: "Medical Laboratory Technologist",
+      jobTitle:
+        locale === "fr"
+          ? "Technologiste médical"
+          : "Medical Laboratory Technologist",
       url: `${base}${prefix}/editorial-policy`,
       hasCredential: [
         {

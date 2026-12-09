@@ -92,13 +92,14 @@ export function FirstVisitBanner() {
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2 text-xs sm:text-sm">
           <Globe className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          <span className="truncate text-foreground">
+          <span className="truncate text-foreground" lang={detected}>
             {detected === "fr" ? "Français disponible" : "English available"}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
+            lang={detected}
             onClick={handleSwitch}
             className={cn(
               buttonVariants({ size: "sm", variant: "default" }),

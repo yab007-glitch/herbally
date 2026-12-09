@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ShieldCheck } from "lucide-react";
 import { getAdminAccess } from "@/lib/auth/admin-guard";
+import { getLocale } from "@/lib/i18n/page-locale";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 import { redirect } from "next/navigation";
 
 export const metadata = {
@@ -8,9 +10,9 @@ export const metadata = {
 };
 
 export default async function AdminSecurityPage() {
-  const access = await getAdminAccess();
+  const [access, locale] = await Promise.all([getAdminAccess(), getLocale()]);
   if (access.status !== "authorized") {
-    redirect("/");
+    redirect(addLocalePrefix("/", locale));
   }
 
   return (

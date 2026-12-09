@@ -15,6 +15,10 @@ vi.mock("@/lib/i18n/metadata", () => ({
   buildPageMetadata: buildPageMetadataMock,
 }));
 
+vi.mock("@/components/seo/breadcrumb-list-schema", () => ({
+  BreadcrumbListSchema: () => null,
+}));
+
 vi.mock("next-intl", () => ({
   useLocale: () => "en",
   useTranslations: () => (key: string) => key,

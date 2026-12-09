@@ -79,6 +79,9 @@ export function HerbImage({
   const safeName = typeof name === "string" && name ? name : "herb";
   const motif = BOTANICAL_MOTIFS[motifIndex(safeName)];
 
+  const resolvedFetchPriority =
+    fetchPriority ?? (priority ? "high" : undefined);
+
   if (imageUrl && failedUrl !== imageUrl) {
     return (
       <div className={cn("relative overflow-hidden", className)}>
@@ -89,7 +92,8 @@ export function HerbImage({
             width={sizePx}
             height={sizePx}
             loading={loading}
-            fetchPriority={fetchPriority}
+            fetchPriority={resolvedFetchPriority}
+            preload={priority}
             className="size-full object-cover"
             onError={() => setFailedUrl(imageUrl)}
           />
@@ -100,7 +104,7 @@ export function HerbImage({
             fill
             sizes={sizes ?? "(max-width: 768px) 100vw, 448px"}
             loading={loading}
-            fetchPriority={fetchPriority}
+            fetchPriority={resolvedFetchPriority}
             className="object-cover"
             preload={priority}
             onError={() => setFailedUrl(imageUrl)}

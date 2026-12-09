@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { Leaf } from "lucide-react";
 import { HERB_PHOTOS, type HerbPhotoCredit } from "@/lib/herbs/photo-credits";
 
 /**
  * Botanical photograph for a herb page, with the attribution its licence
  * requires.
  *
- * Only twelve herbs have a photo so far, so the component returns null for the
- * other 2,687 rather than reserving space — an empty frame on every herb page
- * is worse than no frame at all.
+ * Herbs with no photo URL or static entry return null rather than reserving
+ * space. When a configured remote image fails to load and no fallback remains,
+ * we preserve the fixed 4:3 card geometry with a subtle botanical placeholder
+ * instead of collapsing 336 px of vertical height (preventing CLS).
  *
  * The licence line is not optional. Every image here is CC BY or CC BY-SA,
  * which permits commercial use *on condition* of naming the author and the
@@ -27,6 +29,7 @@ export function HerbPhoto({
   licence,
   licenceUrl,
   publisher,
+  priority = false,
 }: {
   slug: string;
   name: string;
@@ -40,6 +43,8 @@ export function HerbPhoto({
   licenceUrl?: string | null;
   /** Where the photo came from: Wikimedia Commons, iNaturalist, GBIF. */
   publisher?: string | null;
+  /** Hint browser to preload and prioritize above-the-fold herb photography. */
+  priority?: boolean;
 }) {
   const [failedSrcs, setFailedSrcs] = useState<string[]>([]);
 
@@ -64,12 +69,39 @@ export function HerbPhoto({
         }
       : null;
   const fallbackPhoto = HERB_PHOTOS[slug] ?? null;
+  const hadCandidatePhoto = Boolean(imageUrl || fallbackPhoto);
+  if (!hadCandidatePhoto) return null;
+
   const photo =
     remotePhoto ??
     (fallbackPhoto && !failedSrcs.includes(fallbackPhoto.src)
       ? fallbackPhoto
       : null);
-  if (!photo) return null;
+
+  if (!photo) {
+    return (
+      <figure className={className}>
+        <div className="herbarium-card mx-auto w-full max-w-md overflow-hidden p-2 sm:p-2.5">
+          <div
+            role="img"
+            aria-label={
+              locale === "fr"
+                ? `${name} — photographie botanique indisponible`
+                : `${name} — botanical photograph unavailable`
+            }
+            className="relative flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-accent/80 text-muted-foreground ring-1 ring-inset ring-black/6 dark:ring-white/10"
+          >
+            <Leaf className="size-8 text-primary/50" aria-hidden="true" />
+            <span className="px-4 text-center text-xs">
+              {locale === "fr"
+                ? "Photographie botanique temporairement indisponible"
+                : "Botanical photograph temporarily unavailable"}
+            </span>
+          </div>
+        </div>
+      </figure>
+    );
+  }
 
   return (
     <figure className={className}>
@@ -84,6 +116,8 @@ export function HerbPhoto({
             }
             fill
             sizes="(max-width: 480px) calc(100vw - 32px), 448px"
+            preload={priority}
+            fetchPriority={priority ? "high" : undefined}
             className="object-cover dark:brightness-[0.9] dark:contrast-[1.05]"
             onError={() =>
               setFailedSrcs((prev) =>

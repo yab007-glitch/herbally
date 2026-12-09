@@ -131,4 +131,23 @@ describe("AdConsent — launch gate on", () => {
 
     await waitFor(() => expect(container).toBeEmptyDOMElement());
   });
+
+  it("dismisses on Escape without granting ads and restores focus to the settings trigger", async () => {
+    document.cookie = "herbally-ads-consent=v1:denied; Path=/";
+    stubRegion("row");
+    render(<AdConsent />);
+
+    const settingsBtn = await screen.findByRole("button", { name: "settings" });
+    settingsBtn.focus();
+    fireEvent.click(settingsBtn);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(readConsentCookie()).toBe("v1:denied");
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "settings" })
+    );
+  });
 });

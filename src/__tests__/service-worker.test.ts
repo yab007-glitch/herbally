@@ -260,4 +260,36 @@ describe("public/sw.js security and offline honesty", () => {
     });
     expect(await second.response?.text()).toBe("<html>ginger-v2</html>");
   });
+
+  it("caches static /herbs/*.jpg and /media/* assets cache-first without affecting /herbs/<slug> HTML pages", async () => {
+    let fetches = 0;
+    const fetchMock = vi.fn(async () => {
+      fetches += 1;
+      return new Response(`asset-bytes-${fetches}`, {
+        status: 200,
+        headers: { "Content-Type": "image/jpeg" },
+      });
+    });
+    const sw = loadServiceWorker(fetchMock);
+
+    const firstHerbImg = await sw.dispatchFetch(
+      "https://herbally.app/herbs/turmeric.jpg"
+    );
+    expect(firstHerbImg.intercepted).toBe(true);
+    expect(await firstHerbImg.response?.text()).toBe("asset-bytes-1");
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Repeat fetch should hit cache without calling network again
+    const secondHerbImg = await sw.dispatchFetch(
+      "https://herbally.app/herbs/turmeric.jpg"
+    );
+    expect(await secondHerbImg.response?.text()).toBe("asset-bytes-1");
+    expect(fetches).toBe(1);
+
+    const mediaAsset = await sw.dispatchFetch(
+      "https://herbally.app/media/herbally-hero-still.webp"
+    );
+    expect(mediaAsset.intercepted).toBe(true);
+    expect(fetches).toBe(2);
+  });
 });

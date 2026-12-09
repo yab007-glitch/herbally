@@ -154,6 +154,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description: c.description,
       url: `${siteUrl()}${path}`,
       type: "website",
+      siteName: "HerbAlly",
+      locale: locale === "fr" ? "fr_FR" : "en_US",
+      alternateLocale: locale === "fr" ? ["en_US"] : ["fr_FR"],
       images: [
         {
           url: "/opengraph-image",
@@ -162,6 +165,12 @@ export async function generateMetadata(): Promise<Metadata> {
           alt: c.title,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: c.title,
+      description: c.description,
+      images: ["/twitter-image"],
     },
   };
 }
@@ -180,17 +189,41 @@ export default async function EditorialPolicyPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Person",
+            "@id": `${siteUrl()}/#editor-yasser-bheekun`,
             name: "Yasser Bheekun",
             jobTitle:
-              "Medical Laboratory Technologist (MLT) — Editor & Reviewer of Record",
+              locale === "fr"
+                ? "Technologiste médical (TM) — Éditeur et réviseur de référence"
+                : "Medical Laboratory Technologist (MLT) — Editor & Reviewer of Record",
             hasCredential: [
-              "OPTMQ Certified Medical Laboratory Technologist",
-              "CSMLS Certified Medical Laboratory Technologist",
-              "DEC in Biomedical Laboratory Technology, Dawson College",
+              {
+                "@type": "EducationalOccupationalCredential",
+                credentialCategory: "certification",
+                name: "OPTMQ — Ordre professionnel des technologistes médicaux du Québec",
+              },
+              {
+                "@type": "EducationalOccupationalCredential",
+                credentialCategory: "certification",
+                name:
+                  locale === "fr"
+                    ? "SCSLM — Société canadienne de science de laboratoire médical"
+                    : "CSMLS — Canadian Society for Medical Laboratory Science",
+              },
+              {
+                "@type": "EducationalOccupationalCredential",
+                credentialCategory: "degree",
+                name:
+                  locale === "fr"
+                    ? "DEC en technologie d'analyses biomédicales, Collège Dawson"
+                    : "DEC in Biomedical Laboratory Technology, Dawson College",
+              },
             ],
             affiliation: {
               "@type": "Organization",
-              name: "McGill University Health Centre (hospital laboratory)",
+              name:
+                locale === "fr"
+                  ? "Centre universitaire de santé McGill (laboratoire hospitalier)"
+                  : "McGill University Health Centre (hospital laboratory)",
             },
             url,
           }).replace(/</g, "\\u003c"),

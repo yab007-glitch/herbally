@@ -270,6 +270,21 @@ describe("chat-persist", () => {
       expect(rpcMock).not.toHaveBeenCalled();
     });
 
+    it("localizes default account chat session title to French when locale is fr", async () => {
+      signedIn();
+      const insertBuilder = builder(ok(sessionRow));
+      getUserFromMock.mockImplementationOnce(() => insertBuilder);
+
+      const result = await actions.createChatSession("camomille", "fr");
+
+      expect(result.ok).toBe(true);
+      expect(insertBuilder.insert).toHaveBeenCalledWith({
+        user_id: "user-1",
+        title: "Nouvelle conversation",
+        herb_context: "camomille",
+      });
+    });
+
     it("claims a leftover guest cookie before starting a new conversation", async () => {
       signedIn();
       getUserFromMock.mockImplementation(() => builder(ok(sessionRow)));

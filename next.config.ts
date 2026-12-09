@@ -230,6 +230,52 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Service worker script must always revalidate so deployments activate promptly.
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+          ...securityHeaders,
+        ],
+      },
+      {
+        // Static botanical images under /public/herbs/ (image extensions only so
+        // /herbs/[slug] ISR HTML pages are never cached for 30 days).
+        source: "/herbs/:file([^/]+\\.(?:jpg|jpeg|png|webp|avif|svg))",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+          ...securityHeaders,
+        ],
+      },
+      {
+        // Static media assets under /public/media/.
+        source: "/media/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+          ...securityHeaders,
+        ],
+      },
+      {
+        // Static app icons and favicon.
+        source:
+          "/:file(icon-[^/]+\\.png|apple-icon\\.png|apple-touch-icon\\.png|favicon\\.ico)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+          ...securityHeaders,
+        ],
+      },
+      {
         // Apply to ALL routes (including static assets). The proxy matcher
         // excludes statics, so next.config headers is the uniform layer.
         source: "/:path*",
@@ -252,6 +298,39 @@ const nextConfig: NextConfig = {
         source: "/",
         has: [{ type: "query", key: "medications" }],
         destination: "/herbalist",
+        statusCode: 301,
+      },
+      {
+        source: "/fr",
+        has: [{ type: "query", key: "herb" }],
+        destination: "/fr/herbalist",
+        statusCode: 301,
+      },
+      {
+        source: "/fr",
+        has: [{ type: "query", key: "medications" }],
+        destination: "/fr/herbalist",
+        statusCode: 301,
+      },
+      // Legacy hyphenated symptom hub slugs -> canonical symptom hub routes.
+      {
+        source: "/symptoms/blood-pressure",
+        destination: "/symptoms/bloodPressure",
+        statusCode: 301,
+      },
+      {
+        source: "/:locale(en|fr)/symptoms/blood-pressure",
+        destination: "/:locale/symptoms/bloodPressure",
+        statusCode: 301,
+      },
+      {
+        source: "/symptoms/blood-sugar",
+        destination: "/symptoms/diabetes",
+        statusCode: 301,
+      },
+      {
+        source: "/:locale(en|fr)/symptoms/blood-sugar",
+        destination: "/:locale/symptoms/diabetes",
         statusCode: 301,
       },
       {

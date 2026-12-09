@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import {
@@ -46,6 +46,10 @@ export function AdConsent({ reload }: AdConsentProps = {}) {
   const t = useTranslations("ads");
   const [region, setRegion] = useState<AdRegion | null>(null);
   const [open, setOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const restoreFocusOnCloseRef = useRef(false);
 
   // Server snapshot is `null` (unknown) so hydration matches and the first
   // client paint is the dialog, never a wrong "granted" state.
@@ -66,9 +70,44 @@ export function AdConsent({ reload }: AdConsentProps = {}) {
     };
   }, []);
 
-  if (!ADS_LAUNCH_GATE) return null;
-  if (region === null) return null;
-  if (isConsentRestrictedRegion(region)) return null;
+  const canRender =
+    ADS_LAUNCH_GATE && region !== null && !isConsentRestrictedRegion(region);
+  const dialogVisible = canRender && (open || (consent === null && !dismissed));
+
+  useEffect(() => {
+    if (!dialogVisible) {
+      if (restoreFocusOnCloseRef.current) {
+        restoreFocusOnCloseRef.current = false;
+        const target = prevFocusRef.current;
+        if (target && target.isConnected) {
+          target.focus();
+        } else {
+          settingsButtonRef.current?.focus();
+        }
+        prevFocusRef.current = null;
+      }
+      return;
+    }
+
+    if (!prevFocusRef.current && typeof document !== "undefined") {
+      prevFocusRef.current = document.activeElement as HTMLElement | null;
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        restoreFocusOnCloseRef.current = true;
+        setOpen(false);
+        setDismissed(true);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [dialogVisible]);
+
+  if (!canRender) return null;
 
   const decide = (choice: "granted" | "denied") => {
     const hadGranted = consent === "granted";
@@ -77,18 +116,25 @@ export function AdConsent({ reload }: AdConsentProps = {}) {
     // Mirror the choice into Consent Mode v2 so every Google tag sees the
     // same decision the ad gate honours.
     updateConsentMode(choice);
+    restoreFocusOnCloseRef.current = true;
     setOpen(false);
+    setDismissed(false);
     if (choice === "denied" && hadGranted) {
       if (reload) reload();
       else window.location.reload();
     }
   };
 
-  if (!open && consent !== null) {
+  if (!dialogVisible) {
     return (
       <button
+        ref={settingsButtonRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          prevFocusRef.current = settingsButtonRef.current;
+          setDismissed(false);
+          setOpen(true);
+        }}
         className="no-print text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
       >
         {t("settings")}

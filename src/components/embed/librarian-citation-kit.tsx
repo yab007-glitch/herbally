@@ -80,6 +80,7 @@ export function LibrarianCitationKit() {
               key={loc}
               type="button"
               size="sm"
+              lang={loc}
               variant={kitLocale === loc ? "default" : "outline"}
               onClick={() => setKitLocale(loc)}
             >
@@ -102,14 +103,20 @@ export function LibrarianCitationKit() {
               onClick={() => copyText("blurb", plainBlurb)}
             >
               {copiedKey === "blurb" ? (
-                <Check className="mr-1.5 size-4 text-emerald-600" />
+                <Check
+                  className="mr-1.5 size-4 text-emerald-600"
+                  aria-hidden="true"
+                />
               ) : (
-                <Copy className="mr-1.5 size-4" />
+                <Copy className="mr-1.5 size-4" aria-hidden="true" />
               )}
               {copiedKey === "blurb" ? t("copied") : t("copyBlurb")}
             </Button>
           </div>
-          <p className="mt-2.5 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
+          <p
+            lang={kitLocale}
+            className="mt-2.5 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground"
+          >
             {plainBlurb}
           </p>
         </div>
@@ -126,15 +133,19 @@ export function LibrarianCitationKit() {
               onClick={() => copyText("html", htmlSnippet)}
             >
               {copiedKey === "html" ? (
-                <Check className="mr-1.5 size-4 text-emerald-600" />
+                <Check
+                  className="mr-1.5 size-4 text-emerald-600"
+                  aria-hidden="true"
+                />
               ) : (
-                <Copy className="mr-1.5 size-4" />
+                <Copy className="mr-1.5 size-4" aria-hidden="true" />
               )}
               {copiedKey === "html" ? t("copied") : t("copyHtml")}
             </Button>
           </div>
           <pre
             tabIndex={0}
+            lang={kitLocale}
             className="mt-2.5 overflow-x-auto rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground"
           >
             <code>{htmlSnippet}</code>
@@ -163,7 +174,10 @@ export function LibrarianCitationKit() {
                 </p>
               </div>
               <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-primary">
-                <span>herbally.app{item.href}</span>
+                <span>
+                  herbally.app{prefix}
+                  {item.href}
+                </span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </span>
             </Link>

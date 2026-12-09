@@ -6,7 +6,6 @@ import { getLocale } from "@/lib/i18n/page-locale";
 import { MarketingMessagesProvider } from "@/components/i18n/marketing-messages-provider";
 import { FaqSearch } from "./faq-search";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { siteUrl } from "@/lib/seo/site-url";
 import { addLocalePrefix } from "@/lib/i18n/routing";
@@ -86,11 +85,6 @@ export default async function FAQPage() {
   return (
     <MarketingMessagesProvider locale={locale}>
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <WebPageSchema
-          title={t("faqContent.title")}
-          description={t("faqContent.subtitle")}
-          url={faqUrl}
-        />
         <BreadcrumbListSchema
           items={[
             { name: "Home", url: "/" },

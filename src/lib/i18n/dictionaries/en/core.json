@@ -273,7 +273,15 @@
     "errors": {
       "invalidEmail": "Please enter a valid email.",
       "shortPassword": "Password must be at least 12 characters.",
-      "nameRequired": "Please enter your name."
+      "nameRequired": "Please enter your name.",
+      "invalidCredentials": "Invalid login credentials",
+      "emailNotConfirmed": "Email not confirmed",
+      "passwordMinLength": "Password should be at least 12 characters",
+      "passwordTooWeak": "Password too weak",
+      "passwordSameAsOld": "New password should be different from the old password",
+      "sessionMissing": "Auth session missing",
+      "invalidRegistration": "Please enter a valid email, password, and name (max 100 characters).",
+      "genericFailure": "Authentication request failed. Please check your details and try again."
     }
   },
   "herbalistPage": {

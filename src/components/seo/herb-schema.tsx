@@ -1,4 +1,5 @@
 import { siteUrl } from "@/lib/seo/site-url";
+import { inferLanguageFromUrl } from "@/components/seo/webpage-schema";
 import { getReviewer, type Reviewer } from "@/lib/data/reviewers";
 import { normalizeDosage } from "@/lib/herbs/normalize-dosage";
 import { stripPediatricDosageSentences } from "@/lib/herbs/regulatory-evidence";
@@ -111,7 +112,7 @@ export function HerbSchema({
     isDangerous || safetyStatus.nursing === "not_recommended"
       ? "not_recommended"
       : safetyStatus.nursing;
-  const fr = url?.includes("/fr/") ?? false;
+  const fr = url ? inferLanguageFromUrl(url) === "fr" : false;
   const pregnancySafety = !isDangerous
     ? pregnancyVerdict === "safe"
       ? fr
@@ -138,7 +139,7 @@ export function HerbSchema({
     .map(stripFieldLabels)
     .filter(Boolean);
   const cleanedSideEffects = sideEffects.map(stripFieldLabels).filter(Boolean);
-  const safetyConsiderationParts = !isDangerous
+  const safetySummaryParts = !isDangerous
     ? [
         pregnancySafety,
         breastfeedingSafety,
@@ -150,21 +151,35 @@ export function HerbSchema({
           : undefined,
       ].filter((part): part is string => Boolean(part))
     : [];
-  const safetyConsiderationText =
-    safetyConsiderationParts.length > 0
-      ? safetyConsiderationParts.join(". ")
-      : undefined;
 
-  const recommendedIntake = (() => {
+  const adultReferenceDose = (() => {
     if (isDangerous || !herb.dosage_adult) return undefined;
     const cleanedDose = stripPediatricDosageSentences(herb.dosage_adult);
     if (!cleanedDose) return undefined;
-    return {
-      "@type": "RecommendedDoseSchedule",
-      doseValue: normalizeDosage(cleanedDose),
-      targetPopulation: fr ? "Adultes" : "Adults",
-    };
+    return normalizeDosage(cleanedDose);
   })();
+
+  const substanceDescriptionParts = !isDangerous
+    ? [
+        traditionalUses.length > 0
+          ? `${fr ? "Usages documentés" : "Documented uses"}: ${traditionalUses.join("; ")}`
+          : undefined,
+        adultReferenceDose
+          ? `${fr ? "Dose adulte de référence" : "Adult reference dose"}: ${adultReferenceDose}`
+          : undefined,
+        ...safetySummaryParts,
+      ].filter((part): part is string => Boolean(part))
+    : [];
+  const substanceDescription =
+    substanceDescriptionParts.length > 0
+      ? substanceDescriptionParts.join(". ")
+      : undefined;
+  const validCategory =
+    !isDangerous &&
+    herb.herb_categories?.name &&
+    !isBucketCategory(herb.herb_categories.name)
+      ? herb.herb_categories.name
+      : undefined;
 
   const resolvedDateModified = (() => {
     const candidates = [
@@ -199,6 +214,7 @@ export function HerbSchema({
       : (herb.description ?? undefined),
     url: url ?? `${siteUrl()}/herbs/${herb.slug}`,
     isPartOf: { "@id": `${siteUrl()}/#website` },
+    ...(validCategory && { keywords: validCategory }),
     ...(resolvedDateModified && { dateModified: resolvedDateModified }),
     ...(citationUrls && citationUrls.length > 0 && { citation: citationUrls }),
     mainEntity: isDangerous
@@ -211,30 +227,19 @@ export function HerbSchema({
           }),
         }
       : {
-          "@type": "DietarySupplement",
+          "@type": "Substance",
           name: herb.name,
           alternateName: herb.scientific_name,
           ...(activeCompounds.length > 0 && {
             activeIngredient: activeCompounds.join(", "),
           }),
-          ...(safetyConsiderationText && {
-            safetyConsideration: safetyConsiderationText,
-          }),
-          ...(recommendedIntake && {
-            recommendedIntake,
-          }),
-          ...(traditionalUses.length > 0 && {
-            description: `${fr ? "Usages documentés" : "Documented uses"}: ${traditionalUses.join("; ")}`,
+          ...(substanceDescription && {
+            description: substanceDescription,
           }),
         },
     about: {
       "@type": "HealthTopicContent",
       name: herb.name,
-      ...(!isDangerous &&
-        herb.herb_categories?.name &&
-        !isBucketCategory(herb.herb_categories.name) && {
-          category: herb.herb_categories.name,
-        }),
     },
     publisher: {
       "@id": `${siteUrl()}/#organization`,

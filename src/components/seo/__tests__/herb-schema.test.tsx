@@ -46,10 +46,16 @@ function extractJson(markup: string): Record<string, unknown> {
 }
 
 describe("HerbSchema", () => {
-  it("renders a MedicalWebPage schema for a well-formed herb", () => {
+  it("renders a MedicalWebPage with Substance mainEntity (never Product/DietarySupplement) for a well-formed herb", () => {
     const json = extractJson(renderSchema(baseHerb));
     expect(json["@type"]).toBe("MedicalWebPage");
     expect(json.name).toBe("Mentha longifolia");
+    expect(json.keywords).toBe("Mints");
+    const mainEntity = json.mainEntity as Record<string, unknown>;
+    expect(mainEntity["@type"]).toBe("Substance");
+    expect(mainEntity.safetyConsideration).toBeUndefined();
+    expect(mainEntity.recommendedIntake).toBeUndefined();
+    expect((json.about as Record<string, unknown>).category).toBeUndefined();
   });
 
   it("does not throw when array fields arrive as bare strings", () => {
@@ -71,7 +77,9 @@ describe("HerbSchema", () => {
     };
     const json = extractJson(renderSchema(malformed));
     const mainEntity = json.mainEntity as Record<string, unknown>;
-    expect(String(mainEntity.safetyConsideration)).toContain(
+    expect(mainEntity["@type"]).toBe("Substance");
+    expect(mainEntity.safetyConsideration).toBeUndefined();
+    expect(String(mainEntity.description)).toContain(
       "Grossesse en fortes doses - pulegone"
     );
   });
@@ -82,12 +90,14 @@ describe("HerbSchema", () => {
       contraindications: "",
       side_effects: null,
       traditional_uses: 42,
+      dosage_adult: null,
       pregnancy_safe: null,
       nursing_safe: null,
     };
     const json = extractJson(renderSchema(empty));
     const mainEntity = json.mainEntity as Record<string, unknown>;
     expect(mainEntity.safetyConsideration).toBeUndefined();
+    expect(mainEntity.recommendedIntake).toBeUndefined();
     expect(mainEntity.medicalUse).toBeUndefined();
     expect(mainEntity.description).toBeUndefined();
   });
@@ -99,7 +109,7 @@ describe("HerbSchema", () => {
     };
     const json = extractJson(renderSchema(mixed));
     const mainEntity = json.mainEntity as Record<string, unknown>;
-    expect(String(mainEntity.safetyConsideration)).toContain(
+    expect(String(mainEntity.description)).toContain(
       "pregnancy; liver disease"
     );
   });
@@ -122,6 +132,7 @@ describe("HerbSchema", () => {
       const json = extractJson(
         renderSchema({ ...baseHerb, herb_categories: { name: bucket } })
       );
+      expect(json.keywords).toBeUndefined();
       expect((json.about as Record<string, unknown>).category).toBeUndefined();
     }
   });
@@ -210,12 +221,14 @@ describe("HerbSchema reviewer attribution", () => {
     );
 
     const mainEntity = json.mainEntity as {
-      recommendedIntake?: { "@type"?: string; doseValue?: string };
+      "@type"?: string;
+      description?: string;
+      recommendedIntake?: unknown;
     };
-    expect(mainEntity.recommendedIntake?.["@type"]).toBe(
-      "RecommendedDoseSchedule"
-    );
-    expect(mainEntity.recommendedIntake?.doseValue).toBe("500 mg daily");
+    expect(mainEntity["@type"]).toBe("Substance");
+    expect(mainEntity.recommendedIntake).toBeUndefined();
+    expect(mainEntity.description).toContain("500 mg daily");
+    expect(mainEntity.description).not.toContain("100 mg daily");
     expect(json.pediatricDose).toBeUndefined();
   });
 
@@ -283,7 +296,7 @@ describe("HerbSchema reviewer attribution", () => {
     expect(reviewedBy?.jobTitle).toContain("CPSO Ontario");
   });
 
-  it("strips pediatric dosing sentences from schema dosage.doseValue while keeping adult doses", () => {
+  it("strips pediatric dosing sentences from schema description while keeping adult doses", () => {
     const json = extractJson(
       renderToStaticMarkup(
         <HerbSchema
@@ -298,11 +311,10 @@ describe("HerbSchema reviewer attribution", () => {
       )
     );
     const mainEntity = json.mainEntity as {
-      recommendedIntake?: { doseValue?: string };
+      description?: string;
     };
-    const doseValue = mainEntity.recommendedIntake?.doseValue;
-    expect(doseValue).toContain("15-30 mg daily");
-    expect(doseValue).not.toContain("7.5 mg");
+    expect(mainEntity.description).toContain("15-30 mg daily");
+    expect(mainEntity.description).not.toContain("7.5 mg");
   });
 
   it("downgrades JSON-LD @type to WebPage and omits clinical review metadata when unreviewed", () => {

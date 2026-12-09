@@ -33,8 +33,13 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
+import enCore from "@/lib/i18n/dictionaries/en/core.json";
+import frCore from "@/lib/i18n/dictionaries/fr/core.json";
+
+let mockedLocale: "en" | "fr" = "en";
+
 vi.mock("@/lib/i18n/server-locale", () => ({
-  getLocaleFromRequest: async () => "en",
+  getLocaleFromRequest: async () => mockedLocale,
 }));
 
 // The in-memory limiter is per-process and shared by every register() call in
@@ -46,12 +51,33 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 
 vi.mock("next-intl/server", () => ({
-  getTranslations: async () => (key: string) => key,
+  getTranslations: async ({
+    locale = "en",
+    namespace,
+  }: { locale?: string; namespace?: string } = {}) => {
+    const dict = (locale === "fr" ? frCore : enCore) as Record<string, unknown>;
+    const root = namespace
+      ? ((dict[namespace] as Record<string, unknown>) ?? {})
+      : dict;
+    return (key: string) => {
+      const val = key
+        .split(".")
+        .reduce<unknown>(
+          (acc, part) =>
+            acc && typeof acc === "object"
+              ? (acc as Record<string, unknown>)[part]
+              : undefined,
+          root
+        );
+      return typeof val === "string" ? val : key;
+    };
+  },
 }));
 
 describe("auth actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockedLocale = "en";
     process.env.NEXT_PUBLIC_APP_URL = "https://herbally.app";
   });
 
@@ -286,6 +312,74 @@ describe("auth actions", () => {
       await expect(logout()).rejects.toThrow("NEXT_REDIRECT");
       expect(signOutMock).toHaveBeenCalled();
       expect(redirectMock).toHaveBeenCalledWith("/");
+    });
+
+    it("preserves /fr locale on logout redirect", async () => {
+      mockedLocale = "fr";
+      signOutMock.mockResolvedValueOnce({ error: null });
+      await expect(logout()).rejects.toThrow("NEXT_REDIRECT");
+      expect(redirectMock).toHaveBeenCalledWith("/fr");
+    });
+  });
+
+  describe("French locale preservation & localized errors", () => {
+    it("preserves /fr prefix on login, register, and forgotPassword redirects", async () => {
+      mockedLocale = "fr";
+      signInMock.mockResolvedValueOnce({ error: null });
+      const loginFd = new FormData();
+      loginFd.set("email", "user@example.com");
+      loginFd.set("password", "secret123456");
+      await expect(login(loginFd)).rejects.toThrow("NEXT_REDIRECT");
+      expect(redirectMock).toHaveBeenLastCalledWith("/fr?welcome=login");
+
+      signUpMock.mockResolvedValueOnce({
+        data: { session: { access_token: "x" }, user: { id: "u1" } },
+        error: null,
+      });
+      const regFd = new FormData();
+      regFd.set("email", "new@example.com");
+      regFd.set("password", "secret123456");
+      regFd.set("full_name", "Marie Curie");
+      await expect(register(regFd)).rejects.toThrow("NEXT_REDIRECT");
+      expect(signUpMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          options: expect.objectContaining({
+            emailRedirectTo: "https://herbally.app/auth/callback?next=/fr",
+          }),
+        })
+      );
+      expect(redirectMock).toHaveBeenLastCalledWith("/fr?welcome=register");
+
+      resetPasswordMock.mockResolvedValueOnce({ error: null });
+      const forgotFd = new FormData();
+      forgotFd.set("email", "user@example.com");
+      const forgotRes = await forgotPassword(forgotFd);
+      expect(forgotRes.success).toBe(true);
+      expect(resetPasswordMock).toHaveBeenCalledWith("user@example.com", {
+        redirectTo:
+          "https://herbally.app/auth/callback?next=/fr/reset-password",
+      });
+    });
+
+    it("localizes validation and sanitized auth errors for French requests", async () => {
+      mockedLocale = "fr";
+      signInMock.mockResolvedValueOnce({
+        error: { message: "Invalid login credentials" },
+      });
+      const badLogin = new FormData();
+      badLogin.set("email", "bad@example.com");
+      badLogin.set("password", "wrong");
+      const loginRes = await login(badLogin);
+      expect(loginRes.success).toBe(false);
+      expect(!loginRes.success && loginRes.error).toBe(
+        "Identifiants de connexion invalides"
+      );
+
+      const badForgot = new FormData();
+      badForgot.set("email", "not-an-email");
+      const forgotRes = await forgotPassword(badForgot);
+      expect(forgotRes.success).toBe(false);
+      expect(!forgotRes.success && forgotRes.error).toContain("courriel");
     });
   });
 });

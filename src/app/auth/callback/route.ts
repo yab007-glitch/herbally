@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { migrateGuestData } from "@/lib/actions/guest-migration";
 import { safeNextPath } from "@/lib/utils/safe-redirect";
+import { addLocalePrefix, getLocaleFromPathname } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
 import { logger } from "@/lib/utils/logger";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
@@ -38,14 +39,28 @@ export async function GET(request: Request) {
   // browsers normalize to /), percent-encoded backslashes, and explicit
   // scheme prefixes — see src/lib/utils/safe-redirect.ts for the full rules.
   const safeNext = safeNextPath(url.searchParams.get("next"));
+  const cookieLocale = request.headers
+    .get("cookie")
+    ?.match(/(?:^|;\s*)herbally-locale=(fr|en)(?:;|$)/)?.[1];
+  const callbackLocale =
+    getLocaleFromPathname(safeNext) === "fr" ||
+    request.headers.get("x-locale") === "fr" ||
+    cookieLocale === "fr"
+      ? "fr"
+      : "en";
 
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       logger.warn("auth_callback_exchange_failed", { error: error.message });
+      const loginPath = addLocalePrefix("/login", callbackLocale);
+      const errMessage =
+        callbackLocale === "fr"
+          ? "Le lien d'authentification est invalide ou expiré. Veuillez réessayer."
+          : "Authentication link is invalid or expired. Please try again.";
       const errRes = NextResponse.redirect(
-        `${redirectOrigin}/login?error=${encodeURIComponent("Authentication link is invalid or expired. Please try again.")}`
+        `${redirectOrigin}${loginPath}?error=${encodeURIComponent(errMessage)}`
       );
       errRes.headers.set("Cache-Control", "private, no-store");
       return errRes;

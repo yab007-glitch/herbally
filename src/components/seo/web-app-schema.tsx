@@ -6,6 +6,7 @@ interface WebApplicationSchemaProps {
   url: string;
   featureList: readonly string[];
   applicationCategory?: string;
+  locale?: "en" | "fr";
 }
 
 /**
@@ -18,6 +19,7 @@ export function WebApplicationSchema({
   url,
   featureList,
   applicationCategory = "HealthApplication",
+  locale,
 }: WebApplicationSchemaProps) {
   const baseUrl = siteUrl();
   const payload = {
@@ -30,7 +32,7 @@ export function WebApplicationSchema({
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",
     isAccessibleForFree: true,
-    inLanguage: ["en", "fr"],
+    inLanguage: locale ?? ["en", "fr"],
     isPartOf: { "@id": `${baseUrl}/#website` },
     featureList: [...featureList],
     offers: {

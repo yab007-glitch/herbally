@@ -41,6 +41,7 @@ export default async function WidgetsPage() {
           name={t("heading")}
           description={t("intro")}
           url={url}
+          locale={fr ? "fr" : "en"}
           featureList={[
             fr
               ? "Widget iframe bilingue sans publicité (/embed/checker)"

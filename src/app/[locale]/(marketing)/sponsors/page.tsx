@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { CopyTextButton } from "@/components/shared/copy-text-button";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
-import { JsonLd } from "@/components/seo/json-ld";
+import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { siteUrl } from "@/lib/seo/site-url";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -101,8 +101,6 @@ export default async function SponsorsPage() {
 
   const base = siteUrl();
   const sponsorsUrl = `${base}${addLocalePrefix("/sponsors", locale)}`;
-  const homeUrl = `${base}${addLocalePrefix("/", locale)}`;
-  const homeLabel = locale === "fr" ? "Accueil" : "Home";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
@@ -111,26 +109,11 @@ export default async function SponsorsPage() {
         description={t("sponsorship.subtitle")}
         url={sponsorsUrl}
       />
-      <JsonLd
-        id="sponsors-breadcrumb-schema"
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: homeLabel,
-              item: homeUrl,
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: t("sponsorship.eyebrow"),
-              item: sponsorsUrl,
-            },
-          ],
-        }}
+      <BreadcrumbListSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: t("sponsorship.eyebrow"), url: "/sponsors" },
+        ]}
       />
       <Breadcrumbs
         items={[
