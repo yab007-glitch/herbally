@@ -15,15 +15,21 @@ interface HerbSciencePanelProps {
   };
   monograph: Monograph | null;
   locale?: CopyLocale;
+  isEnglishFallback?: boolean;
 }
 
 export function HerbSciencePanel({
   herb,
   monograph,
   locale = "en",
+  isEnglishFallback,
 }: HerbSciencePanelProps) {
   const t = useTranslations();
   const copy = herbPageCopy(locale);
+  const showEnglishFallback =
+    locale === "fr" &&
+    (isEnglishFallback ?? true) &&
+    Boolean(copy.monographEnglishNotice);
 
   return (
     <div className="space-y-8">
@@ -62,8 +68,8 @@ export function HerbSciencePanel({
       {monograph &&
         monograph.claims.length > 0 &&
         (() => {
-          // Claim wording is authored in English. On /fr it opens collapsed
-          // behind a notice so the page reads in French first.
+          // Untranslated claims on /fr open collapsed behind a notice so native
+          // French prose leads; translated flagship monographs render open.
           const claims = (
             <div className="space-y-3">
               {monograph.claims.map((claim) => (
@@ -92,7 +98,7 @@ export function HerbSciencePanel({
               <h2 className="mb-4 text-xl font-semibold text-foreground">
                 {t("herbDetail.evidenceByClaim")}
               </h2>
-              {copy.monographEnglishNotice ? (
+              {showEnglishFallback ? (
                 <>
                   <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
                     {copy.monographEnglishNotice}

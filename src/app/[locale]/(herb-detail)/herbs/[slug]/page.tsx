@@ -35,8 +35,10 @@ import { addLocalePrefix } from "@/lib/i18n/routing";
 import {
   getMonograph,
   hasManualMonograph,
+  localizeStaticMonograph,
   type Monograph,
 } from "@/lib/data/monographs";
+import { getHerbSeoOverride } from "@/lib/herbs/herb-seo-overrides";
 import { parseProvenance, getReviewState } from "@/lib/types/provenance";
 import { herbUnavailable, resolveHerbOr404 } from "@/lib/herbs/resolve-herb";
 import {
@@ -214,60 +216,68 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const commonNames = (herb.common_names || []).slice(0, 3).join(", ");
   const scientific = herb.scientific_name;
   const distinctCommon = hasDistinctCommonName(herb);
-  const title = isDangerous
-    ? metaLocale === "fr"
-      ? distinctCommon
-        ? `${herb.name} (${scientific}) — Plante toxique en quarantaine`
-        : `${scientific} : plante toxique en quarantaine`
-      : distinctCommon
-        ? `${herb.name} (${scientific}) — Toxic Plant Quarantine`
-        : `${scientific}: Poisonous Plant Quarantine & Toxicity`
-    : distinctCommon
-      ? herbT("title", { name: herb.name, scientific })
-      : herbT("titleBinomial", { scientific });
-  const titleMeta = fitTitle(
-    isDangerous
+  const seoLocale = metaLocale === "fr" ? "fr" : "en";
+  const seoOverride = getHerbSeoOverride(herb.slug, seoLocale);
+  const title = seoOverride
+    ? seoOverride.metaTitle
+    : isDangerous
       ? metaLocale === "fr"
         ? distinctCommon
-          ? [title, `${herb.name} — Plante toxique`, herb.name]
-          : [title, `${scientific} — Plante toxique`, scientific]
+          ? `${herb.name} (${scientific}) — Plante toxique en quarantaine`
+          : `${scientific} : plante toxique en quarantaine`
         : distinctCommon
-          ? [title, `${herb.name} — Poisonous Botanical`, herb.name]
-          : [title, `${scientific} — Poisonous Botanical`, scientific]
+          ? `${herb.name} (${scientific}) — Toxic Plant Quarantine`
+          : `${scientific}: Poisonous Plant Quarantine & Toxicity`
       : distinctCommon
-        ? [
-            title,
-            herbT("titleShort", { name: herb.name, scientific }),
-            `${herb.name} (${scientific})`,
-            herb.name,
-          ]
-        : [title, herbT("titleBinomialShort", { scientific }), scientific]
-  );
+        ? herbT("title", { name: herb.name, scientific })
+        : herbT("titleBinomial", { scientific });
+  const titleMeta = seoOverride
+    ? fitTitle([seoOverride.metaTitle])
+    : fitTitle(
+        isDangerous
+          ? metaLocale === "fr"
+            ? distinctCommon
+              ? [title, `${herb.name} — Plante toxique`, herb.name]
+              : [title, `${scientific} — Plante toxique`, scientific]
+            : distinctCommon
+              ? [title, `${herb.name} — Poisonous Botanical`, herb.name]
+              : [title, `${scientific} — Poisonous Botanical`, scientific]
+          : distinctCommon
+            ? [
+                title,
+                herbT("titleShort", { name: herb.name, scientific }),
+                `${herb.name} (${scientific})`,
+                herb.name,
+              ]
+            : [title, herbT("titleBinomialShort", { scientific }), scientific]
+      );
 
-  const description = isDangerous
-    ? truncateDescription(
-        metaLocale === "fr"
-          ? `${herb.name}${distinctCommon ? ` (${scientific})` : ""} est une plante toxique en quarantaine permanente — usage humain interdit. En cas d'exposition : Centre antipoison (Canada) 1-844-764-7669, (É.-U.) 1-800-222-1222, Urgence 911.`
-          : `${herb.name}${distinctCommon ? ` (${scientific})` : ""} is a permanently quarantined poisonous botanical — not for human use. If exposed: Poison Control (US) 1-800-222-1222, (Canada) 1-844-764-7669, Emergency 911.`,
-        148
-      )
-    : commonNames
+  const description = seoOverride
+    ? truncateDescription(seoOverride.metaDescription, 158)
+    : isDangerous
       ? truncateDescription(
-          herbT("descWithNames", {
-            name: herb.name,
-            common: commonNames,
-          }),
+          metaLocale === "fr"
+            ? `${herb.name}${distinctCommon ? ` (${scientific})` : ""} est une plante toxique en quarantaine permanente — usage humain interdit. En cas d'exposition : Centre antipoison (Canada) 1-844-764-7669, (É.-U.) 1-800-222-1222, Urgence 911.`
+            : `${herb.name}${distinctCommon ? ` (${scientific})` : ""} is a permanently quarantined poisonous botanical — not for human use. If exposed: Poison Control (US) 1-800-222-1222, (Canada) 1-844-764-7669, Emergency 911.`,
           148
         )
-      : herb.description
-        ? truncateDescription(herb.description, 148)
-        : truncateDescription(
-            herbT("descFallback", {
+      : commonNames
+        ? truncateDescription(
+            herbT("descWithNames", {
               name: herb.name,
-              scientific: herb.scientific_name,
+              common: commonNames,
             }),
             148
-          );
+          )
+        : herb.description
+          ? truncateDescription(herb.description, 148)
+          : truncateDescription(
+              herbT("descFallback", {
+                name: herb.name,
+                scientific: herb.scientific_name,
+              }),
+              148
+            );
 
   const canonicalUrl =
     hasFr && metaLocale === "fr"
@@ -551,6 +561,7 @@ export default async function HerbDetailPage({ params }: Props) {
         Boolean(dbMonograph.reviewed_by)));
 
   let monograph: Monograph | null = null;
+  let monographIsEnglishFallback = false;
   if (dbMonograph && (Boolean(dbMonograph.reviewed_by) || !codeMonograph)) {
     const dbSafetyNotes = dbMonograph.safety_notes as Monograph["safetyNotes"];
     const builtMonograph: Monograph = {
@@ -568,7 +579,6 @@ export default async function HerbDetailPage({ params }: Props) {
         dbMonograph.pregnancy_category as Monograph["pregnancyCategory"],
       keyCitations: dbMonograph.key_citations as Monograph["keyCitations"],
     };
-    monograph = builtMonograph;
 
     if (isNotManuallyVerified && builtMonograph.mechanism) {
       builtMonograph.mechanism =
@@ -588,16 +598,35 @@ export default async function HerbDetailPage({ params }: Props) {
             : `${builtMonograph.summary} (This summary was AI-generated and has not been verified against primary sources.)`;
       }
     }
+
+    const localizedMonograph = localizeStaticMonograph(
+      slug,
+      builtMonograph,
+      copyLocale
+    );
+    monograph = localizedMonograph.monograph;
+    monographIsEnglishFallback = localizedMonograph.isEnglishFallback;
   }
 
   if (!monograph) {
-    monograph = generateMonograph(
-      {
-        ...herb,
-        citations: herb.citations as unknown[] | null | undefined,
-      },
-      copyLocale
-    );
+    if (codeMonograph) {
+      const localizedMonograph = localizeStaticMonograph(
+        slug,
+        codeMonograph,
+        copyLocale
+      );
+      monograph = localizedMonograph.monograph;
+      monographIsEnglishFallback = localizedMonograph.isEnglishFallback;
+    } else {
+      monograph = generateMonograph(
+        {
+          ...herb,
+          citations: herb.citations as unknown[] | null | undefined,
+        },
+        copyLocale
+      );
+      monographIsEnglishFallback = false;
+    }
   }
 
   const interactions = (
@@ -663,13 +692,17 @@ export default async function HerbDetailPage({ params }: Props) {
 
   const localizedSafetyNotes =
     copyLocale === "fr"
-      ? herb.side_effects && herb.side_effects.length > 0
-        ? herb.side_effects.join(". ")
-        : !dbMonograph && !hasManualMonograph(slug)
-          ? (monograph?.safetyNotes?.join(". ") ?? "")
-          : herb.contraindications && herb.contraindications.length > 0
-            ? herb.contraindications.slice(0, 3).join(". ")
-            : ""
+      ? !monographIsEnglishFallback &&
+        monograph?.safetyNotes &&
+        monograph.safetyNotes.length > 0
+        ? monograph.safetyNotes.join(". ")
+        : herb.side_effects && herb.side_effects.length > 0
+          ? herb.side_effects.join(". ")
+          : !dbMonograph && !hasManualMonograph(slug)
+            ? (monograph?.safetyNotes?.join(". ") ?? "")
+            : herb.contraindications && herb.contraindications.length > 0
+              ? herb.contraindications.slice(0, 3).join(". ")
+              : ""
       : monograph?.safetyNotes?.join(". ") ||
         herb.side_effects?.join(". ") ||
         "";
@@ -1133,6 +1166,7 @@ export default async function HerbDetailPage({ params }: Props) {
               herb={herb}
               compactProvenance={compactProvenance}
               monograph={monograph}
+              monographIsEnglishFallback={monographIsEnglishFallback}
               isManualMonograph={isManualMonograph}
               isClinicallyReviewed={isClinicallyReviewed}
               showCalculator={showCalculator}
