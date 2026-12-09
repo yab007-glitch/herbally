@@ -487,6 +487,81 @@ BEGIN
      ) THEN
     RAISE EXCEPTION 'Missing numeric pubchem_cid on turmeric post-00114';
   END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'neem' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herbs
+       WHERE slug = 'neem'
+         AND contraindications[1] LIKE 'NEVER administer neem (margosa) oil%'
+     ) THEN
+    RAISE EXCEPTION 'Missing pediatric Reye-like syndrome contraindication on neem post-00115';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'betel-leaf' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herbs
+       WHERE slug = 'betel-leaf'
+         AND contraindications[1] LIKE 'Chewing betel quid%IARC%Group 1%'
+     ) THEN
+    RAISE EXCEPTION 'Missing IARC Group 1 carcinogen contraindication on betel-leaf post-00115';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'milk-thistle' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herbs
+       WHERE slug = 'milk-thistle'
+         AND contraindications[1] LIKE 'NOT AN ORAL ANTIDOTE FOR MUSHROOM POISONING:%'
+     ) THEN
+    RAISE EXCEPTION 'Missing mushroom-antidote safety warning on milk-thistle post-00116';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'green-tea' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1
+       FROM public.drug_interactions di
+       JOIN public.herbs h ON h.id = di.herb_id
+       WHERE h.slug = 'green-tea'
+         AND lower(di.drug_name) = 'tamoxifen'
+     ) THEN
+    RAISE EXCEPTION 'Missing green-tea + Tamoxifen interaction row post-00117';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'ginkgo-biloba' AND is_published = true)
+     AND EXISTS (
+       SELECT 1
+       FROM public.drug_interactions di
+       JOIN public.herbs h ON h.id = di.herb_id
+       WHERE h.slug = 'ginkgo-biloba'
+         AND lower(di.drug_name) LIKE '%warfarin%'
+         AND di.severity = 'mild'
+     ) THEN
+    RAISE EXCEPTION 'Under-graded mild ginkgo-biloba + warfarin interaction still present post-00117';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'guaiacum-sanctum' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herbs
+       WHERE slug = 'guaiacum-sanctum'
+         AND contraindications[1] LIKE 'CONSERVATION / CITES APPENDIX II ENDANGERED TREE:%'
+     ) THEN
+    RAISE EXCEPTION 'Missing CITES Appendix II conservation warning on guaiacum-sanctum post-00118';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herb_regulatory_evidence
+    WHERE herb_slug = 'maca'
+      AND risks::text LIKE '%blood thinners or dioxin%'
+  ) THEN
+    RAISE EXCEPTION 'Clinical typo "blood thinners or dioxin" still present on maca post-00118';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herb_monograph_sources
+    WHERE herb_slug = 'burdock-seed'
+      AND url ~* 'arctii-radix'
+  ) THEN
+    RAISE EXCEPTION 'Wrong-part Arctii radix monograph still attached to burdock-seed post-00118';
+  END IF;
 END
 $$;
 SQL
