@@ -50,6 +50,7 @@ import {
   findPopularComparison,
   POPULAR_COMPARISONS,
 } from "@/lib/data/popular-comparisons";
+import { canonicalizeHerbSlug } from "@/lib/herbs/canonical-slug";
 
 export { POPULAR_COMPARISONS };
 
@@ -97,12 +98,14 @@ function hasFrTranslation(herb: {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug1, slug2 } = await params;
+  const { slug1: rawSlug1, slug2: rawSlug2 } = await params;
+  const metaLocale = await getLocale();
+  const slug1 = canonicalizeHerbSlug(rawSlug1);
+  const slug2 = canonicalizeHerbSlug(rawSlug2);
   // /compare/x/vs/x rendered "X vs X" as indexable content. It is not a
   // comparison, and the pair space is unbounded enough without it.
-  if (slug1 === slug2) notFound();
+  if (!slug1 || !slug2 || slug1 === slug2) notFound();
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app";
-  const metaLocale = await getLocale();
 
   const popularMatch = findPopularComparison(slug1, slug2);
   if (popularMatch.status === "reversed") {
@@ -111,6 +114,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         `/compare/${popularMatch.pair.slug1}/vs/${popularMatch.pair.slug2}`,
         metaLocale
       )
+    );
+  }
+  if (slug1 !== rawSlug1 || slug2 !== rawSlug2) {
+    permanentRedirect(
+      addLocalePrefix(`/compare/${slug1}/vs/${slug2}`, metaLocale)
     );
   }
 
@@ -246,9 +254,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ComparePage({ params }: Props) {
-  const { slug1, slug2 } = await params;
-  if (slug1 === slug2) notFound();
+  const { slug1: rawSlug1, slug2: rawSlug2 } = await params;
   const locale = await getLocale();
+  const slug1 = canonicalizeHerbSlug(rawSlug1);
+  const slug2 = canonicalizeHerbSlug(rawSlug2);
+  if (!slug1 || !slug2 || slug1 === slug2) notFound();
   const popularMatch = findPopularComparison(slug1, slug2);
   if (popularMatch.status === "reversed") {
     permanentRedirect(
@@ -257,6 +267,9 @@ export default async function ComparePage({ params }: Props) {
         locale
       )
     );
+  }
+  if (slug1 !== rawSlug1 || slug2 !== rawSlug2) {
+    permanentRedirect(addLocalePrefix(`/compare/${slug1}/vs/${slug2}`, locale));
   }
   const t = await getTranslations({ locale });
   const [resultA, resultB] = await Promise.all([

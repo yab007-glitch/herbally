@@ -367,6 +367,7 @@ const COMPARE_TOPICS: ReadonlyArray<{
       "passionflower",
       "lemon-balm",
       "hops",
+      "skullcap",
       "kava",
       "st-johns-wort",
       "saffron",

@@ -52,7 +52,7 @@ describe("ComparePairActions", () => {
     window.sessionStorage.clear();
   });
 
-  it("renders swap link, change link, and syncs non-dangerous herbs into sessionStorage for Stack Checker", () => {
+  it("hides swap link on canonical curated pairs and syncs non-dangerous herbs into sessionStorage for Stack Checker", () => {
     window.sessionStorage.setItem(
       STACK_SESSION_KEY,
       JSON.stringify({ herbs: [], drugs: ["Warfarin"] })
@@ -60,10 +60,11 @@ describe("ComparePairActions", () => {
 
     render(<ComparePairActions locale="en" herbA={TURMERIC} herbB={GINGER} />);
 
-    expect(screen.getByRole("link", { name: /Swap order/i })).toHaveAttribute(
-      "href",
-      "/compare/ginger/vs/turmeric"
-    );
+    // turmeric vs ginger is a canonical curated comparison: swapping would
+    // 308-redirect straight back to the same page, so the link is omitted.
+    expect(
+      screen.queryByRole("link", { name: /Swap order/i })
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Change herbs/i })).toHaveAttribute(
       "href",
       "/compare?herb=turmeric&name=Turmeric"
@@ -77,6 +78,22 @@ describe("ComparePairActions", () => {
     expect(stack.herbs).toEqual(["Turmeric", "Ginger"]);
     expect(stack.drugs).toEqual(["Warfarin"]);
     expect(window.localStorage.getItem(STACK_SESSION_KEY)).toBeNull();
+  });
+
+  it("renders a nofollow swap link for non-curated pairs", () => {
+    const FENNEL = {
+      id: "fennel-id",
+      slug: "fennel",
+      name: "Fennel",
+      scientificName: "Foeniculum vulgare",
+      imageUrl: null,
+      isDangerous: false,
+    };
+    render(<ComparePairActions locale="en" herbA={TURMERIC} herbB={FENNEL} />);
+
+    const swap = screen.getByRole("link", { name: /Swap order/i });
+    expect(swap).toHaveAttribute("href", "/compare/fennel/vs/turmeric");
+    expect(swap).toHaveAttribute("rel", "nofollow");
   });
 
   it("toggles My Garden saving and blocks toxic plants from Garden & Stack Checker", () => {

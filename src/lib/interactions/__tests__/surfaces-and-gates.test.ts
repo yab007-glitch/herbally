@@ -88,11 +88,22 @@ describe("interaction expansion freeze & publication validation gates", () => {
     ).toBe(true);
   });
 
-  it("excludes unpublished or unreviewed interaction pairs from sitemap entries", () => {
+  it("indexes sourced legacy_unreviewed pairs while withholding unsourced stubs and held/quarantined pairs", () => {
     const entries = selectSitemapPairEntries([
       {
         herbSlug: "ginger",
         drugName: "Warfarin",
+        updatedAt: "2026-11-20T00:00:00Z",
+        hasFr: true,
+        publicationStatus: "legacy_unreviewed",
+        // Missing description and source -> withheld.
+      },
+      {
+        herbSlug: "valerian",
+        drugName: "Alprazolam",
+        description: "Additive central nervous system sedation.",
+        source: "NCCIH",
+        sourceUrl: "https://www.nccih.nih.gov/health/valerian",
         updatedAt: "2026-11-20T00:00:00Z",
         hasFr: true,
         publicationStatus: "legacy_unreviewed",
@@ -105,14 +116,30 @@ describe("interaction expansion freeze & publication validation gates", () => {
         publicationStatus: "published",
       },
       {
-        herbSlug: "ginkgo",
+        herbSlug: "ginkgo-biloba",
         drugName: "Apixaban",
+        description: "Increased bleeding risk.",
+        source: "PubMed",
         updatedAt: "2026-11-20T00:00:00Z",
         hasFr: false,
         publicationStatus: "retracted_hold",
       },
+      {
+        herbSlug: "garlic",
+        drugName: "Clopidogrel",
+        description: "Quarantined collision row.",
+        source: "PubMed",
+        updatedAt: "2026-11-20T00:00:00Z",
+        hasFr: true,
+        publicationStatus: "quarantined_collision",
+      },
     ]);
     expect(entries).toEqual([
+      {
+        path: "/interactions/valerian/alprazolam",
+        hasFr: true,
+        updatedAt: "2026-11-20T00:00:00Z",
+      },
       {
         path: "/interactions/turmeric/aspirin",
         hasFr: false,

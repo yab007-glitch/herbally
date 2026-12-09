@@ -5,6 +5,7 @@ import {
   getAbsenceOfEvidenceNotice,
   getClinicalActionDisplay,
   getEvidenceTaxonomyExplainer,
+  isIndexableInteractionRecord,
 } from "../evidence";
 
 describe("interaction evidence classification, publication gate, and clinical actions", () => {
@@ -216,5 +217,100 @@ describe("interaction evidence classification, publication gate, and clinical ac
     expect(allHeld.hasLegacyOrUnreviewed).toBe(true);
     expect(allHeld.banner).toMatch(/quarantined or withheld/i);
     expect(allHeld.banner).not.toMatch(/^Unreviewed legacy/i);
+  });
+
+  it("decouples search indexability from clinician sign-off via isIndexableInteractionRecord while excluding holds, drafts, unsourced stubs, and collisions", () => {
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: "published",
+        description: null,
+        source: null,
+      })
+    ).toBe(true);
+
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: "legacy_unreviewed",
+        description: "May potentiate warfarin anticoagulation.",
+        source: "NCCIH",
+      })
+    ).toBe(true);
+
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: "legacy_unreviewed",
+        description: "May potentiate warfarin anticoagulation.",
+        source: null,
+        sourceUrl: "https://pubmed.ncbi.nlm.nih.gov/12345/",
+      })
+    ).toBe(true);
+
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: "legacy_unreviewed",
+        description: "Unsourced legacy stub.",
+        source: null,
+        sourceUrl: null,
+      })
+    ).toBe(false);
+
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: "legacy_unreviewed",
+        description: "   ",
+        source: "NCCIH",
+      })
+    ).toBe(false);
+
+    for (const status of [
+      "retracted_hold",
+      "quarantined_collision",
+      "draft",
+      "clinically_verified",
+    ]) {
+      expect(
+        isIndexableInteractionRecord({
+          publicationStatus: status,
+          description: "Valid description.",
+          source: "NCCIH",
+          sourceUrl: "https://www.nccih.nih.gov/health/ginger",
+        })
+      ).toBe(false);
+    }
+
+    // Null/omitted status defaults to legacy_unreviewed (sourced = indexable, unsourced = noindex)
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: null,
+        description: "Sourced legacy record.",
+        source: "NCCIH",
+      })
+    ).toBe(true);
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: undefined,
+        description: "Unsourced legacy record.",
+        source: null,
+        sourceUrl: null,
+      })
+    ).toBe(false);
+
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: "published",
+        description: "Published but unresolved collision.",
+        source: "NCCIH",
+        hasUnresolvedCollision: true,
+      })
+    ).toBe(false);
+
+    expect(
+      isIndexableInteractionRecord({
+        publicationStatus: "legacy_unreviewed",
+        description: "Sourced legacy but unresolved collision.",
+        source: "NCCIH",
+        hasUnresolvedCollision: true,
+      })
+    ).toBe(false);
   });
 });

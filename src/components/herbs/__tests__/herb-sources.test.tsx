@@ -111,4 +111,39 @@ describe("HerbSources", () => {
       )
     ).toBeDefined();
   });
+
+  it("localizes regulatory source labels and Health Canada links when locale is fr", () => {
+    render(
+      <HerbSources
+        locale="fr"
+        sources={[
+          "Health Canada LNHPD",
+          "Health Canada NHP",
+          "European Medicines Agency (HMPC)",
+          "WHO Monographs",
+        ]}
+      />
+    );
+
+    expect(
+      screen
+        .getByRole("link", { name: "Santé Canada (BDPSNH)" })
+        .getAttribute("href")
+    ).toBe("https://health-products.canada.ca/lnhpd-bdpsnh/");
+    expect(
+      screen
+        .getByRole("link", { name: "Santé Canada (Monographies PSN)" })
+        .getAttribute("href")
+    ).toBe(
+      "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/naturels-sans-ordonnance.html"
+    );
+    expect(
+      screen.getByRole("link", {
+        name: "Agence européenne des médicaments (EMA HMPC)",
+      })
+    ).toBeDefined();
+    expect(
+      screen.getByRole("link", { name: "Monographies de l'OMS" })
+    ).toBeDefined();
+  });
 });

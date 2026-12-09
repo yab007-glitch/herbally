@@ -140,11 +140,11 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
     });
     if (sortBy === "az") {
       return [...list].sort((a, b) =>
-        (a.drugName ?? "").localeCompare(b.drugName ?? "")
+        (a.drugName ?? "").localeCompare(b.drugName ?? "", fr ? "fr" : "en")
       );
     }
     return list;
-  }, [medications, query, severityFilter, scopeFilter, sortBy]);
+  }, [medications, query, severityFilter, scopeFilter, sortBy, fr]);
 
   const INITIAL_VISIBLE = 24;
   const visibleMedications =

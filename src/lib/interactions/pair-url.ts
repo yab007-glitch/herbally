@@ -1,3 +1,7 @@
+import { KNOWN_UNRESOLVED_PAIR_COLLISIONS } from "@/lib/db/verify-rules";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import { isIndexableInteractionRecord } from "@/lib/interactions/evidence";
+
 export interface PairSlugCandidate {
   id?: string;
   herbSlug: string;
@@ -87,6 +91,23 @@ export function findPairUrlCollisions(
 }
 
 /**
+ * Return `true` when `(herbSlug, dSlug)` is a known unresolved collision that
+ * has not been explicitly disambiguated via `overrides`.
+ */
+export function isKnownUnresolvedPairCollision(
+  herbSlug: string,
+  dSlug: string,
+  overrides: Readonly<Record<string, string>> = EDITORIAL_PAIR_CANONICAL_DRUG
+): boolean {
+  const key = `${herbSlug}/${dSlug}`;
+  if (overrides[key]) return false;
+  const targetPath = `/interactions/${key}`.toLowerCase();
+  return KNOWN_UNRESOLVED_PAIR_COLLISIONS.some(
+    (spec) => spec.path.toLowerCase() === targetPath
+  );
+}
+
+/**
  * Resolve sitemap entries for `/interactions/[herb]/[drug]`.
  *
  * Unresolved collisions are excluded completely from both EN and FR sitemaps
@@ -99,6 +120,9 @@ export function selectSitemapPairEntries<
     hasFr: boolean;
     updatedAt: string | null;
     publicationStatus?: string | null;
+    description?: string | null;
+    source?: string | null;
+    sourceUrl?: string | null;
   },
 >(
   pairs: T[],
@@ -120,9 +144,23 @@ export function selectSitemapPairEntries<
   }> = [];
 
   for (const [key, group] of groups) {
+    const [herbSlug, dSlug] = key.split("/");
     if (group.length === 1) {
       const only = group[0];
-      if (only.publicationStatus !== "published") {
+      if (
+        isDangerousHerb(only.herbSlug) ||
+        !isIndexableInteractionRecord({
+          publicationStatus: only.publicationStatus,
+          description: only.description,
+          source: only.source,
+          sourceUrl: only.sourceUrl,
+          hasUnresolvedCollision: isKnownUnresolvedPairCollision(
+            herbSlug,
+            dSlug,
+            overrides
+          ),
+        })
+      ) {
         continue;
       }
       entries.push({
@@ -142,7 +180,17 @@ export function selectSitemapPairEntries<
       continue;
     }
     const chosen = group.find((r) => r.drugName === editorialChoice);
-    if (!chosen || chosen.publicationStatus !== "published") {
+    if (
+      !chosen ||
+      isDangerousHerb(chosen.herbSlug) ||
+      !isIndexableInteractionRecord({
+        publicationStatus: chosen.publicationStatus,
+        description: chosen.description,
+        source: chosen.source,
+        sourceUrl: chosen.sourceUrl,
+        hasUnresolvedCollision: false,
+      })
+    ) {
       continue;
     }
     entries.push({

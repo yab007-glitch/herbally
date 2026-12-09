@@ -284,7 +284,7 @@ export function HerbHeroV2({
             </p>
             <p className="text-xs font-medium text-destructive">
               {fr
-                ? "En cas d'exposition : Centre antipoison (Canada) 1-844-764-7669 · Poison Control (É.-U.) 1-800-222-1222 · Urgence 911."
+                ? "En cas d'exposition : Centre antipoison (Canada) 1-844-764-7669 · Centre antipoison (É.-U.) 1-800-222-1222 · Urgence 911."
                 : "If exposed: Poison Control (US) 1-800-222-1222 · Poison Control (Canada) 1-844-764-7669 · Emergency 911."}
             </p>
           </section>

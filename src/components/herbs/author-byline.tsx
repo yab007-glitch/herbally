@@ -21,6 +21,7 @@ export function AuthorByline({
   sourceCount = 0,
   reviewerName,
   reviewerCredentials,
+  reviewerCredentialsFr,
   herbSlug,
   isDangerous = false,
 }: {
@@ -33,12 +34,20 @@ export function AuthorByline({
   sourceCount?: number;
   reviewerName?: string | null;
   reviewerCredentials?: string | null;
+  reviewerCredentialsFr?: string | null;
   herbSlug?: string | null;
   isDangerous?: boolean;
 }) {
+  const effectiveCredentials =
+    locale === "fr"
+      ? (reviewerCredentialsFr ??
+        (reviewerCredentials === "MLT, OPTMQ · CSMLS"
+          ? "T.M., OPTMQ · SCSLM"
+          : reviewerCredentials))
+      : reviewerCredentials;
   const reviewerSuffix =
     isReviewed && reviewerName
-      ? `${reviewerName}${reviewerCredentials ? ` (${reviewerCredentials})` : ""}`
+      ? `${reviewerName}${effectiveCredentials ? ` (${effectiveCredentials})` : ""}`
       : null;
 
   const formatSafeDate = (raw?: string | null) => {

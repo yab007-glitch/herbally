@@ -11,10 +11,10 @@ export const CURATED_COMPARISONS: Record<string, string[]> = {
   ashwagandha: ["rhodiola", "ginseng", "holy-basil"],
   rhodiola: ["ashwagandha", "ginseng", "maca"],
   ginseng: ["ashwagandha", "rhodiola", "eleuthero"],
-  holy_basil: ["ashwagandha", "rhodiola", "tulsi"],
+  holy_basil: ["ashwagandha", "rhodiola", "chamomile"],
 
   // Anti-inflammatories
-  turmeric: ["ginger", "boswellia", "devil-s-claw"],
+  turmeric: ["ginger", "boswellia", "devils-claw"],
   ginger: ["turmeric", "garlic", "cinnamon"],
   boswellia: ["turmeric", "devils-claw", "white-willow"],
 
@@ -34,16 +34,16 @@ export const CURATED_COMPARISONS: Record<string, string[]> = {
   astragalus: ["echinacea", "elderberry", "reishi"],
 
   // Cognitive
-  ginkgo: ["ginseng", "bacopa", "gotu-kola"],
-  bacopa: ["ginkgo", "gotu-kola", "lion-s-mane"],
+  ginkgo_biloba: ["ginseng", "bacopa", "gotu-kola"],
+  bacopa: ["ginkgo-biloba", "gotu-kola", "lions-mane"],
 
   // Heart/Circulatory
-  hawthorn: ["garlic", "ginkgo", "cayenne"],
+  hawthorn: ["garlic", "ginkgo-biloba", "cayenne"],
   garlic: ["hawthorn", "ginger", "turmeric"],
 
   // Liver
   milk_thistle: ["dandelion", "artichoke", "turmeric"],
-  dandelion: ["milk-thistle", "burdock", "artichoke"],
+  dandelion: ["milk-thistle", "burdock-seed", "artichoke"],
 
   // Pain
   white_willow: ["turmeric", "boswellia", "devils-claw"],

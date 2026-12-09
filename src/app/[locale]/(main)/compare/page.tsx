@@ -6,6 +6,7 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CompareBuilderClient } from "@/components/compare/compare-builder-client";
+import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
   formatBrowseAllHerbsLabel,
@@ -190,7 +191,9 @@ export default async function CompareHubPage() {
         </p>
       </header>
 
-      <CompareBuilderClient pairs={pairs} />
+      <HerbsMessagesProvider locale={locale}>
+        <CompareBuilderClient pairs={pairs} />
+      </HerbsMessagesProvider>
 
       <div className="flex flex-wrap gap-3">
         <Link

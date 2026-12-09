@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { EnCoreLocaleProvider } from "@/components/i18n/providers/en-core";
 import { EnHerbsMessagesProvider } from "@/components/i18n/providers/en-herbs";
+import { FrCoreLocaleProvider } from "@/components/i18n/providers/fr-core";
+import { FrHerbsMessagesProvider } from "@/components/i18n/providers/fr-herbs";
 import { HerbSafetyPanel } from "../herb-safety-panel";
 import { HerbNarrative } from "../herb-narrative";
 import { canShowDoseCalculator } from "@/lib/data/dangerous-herb-slugs";
@@ -53,6 +55,42 @@ describe("HerbSafetyPanel monograph safetyNotes rendering", () => {
     expect(screen.getByText(/800 mg EGCG\/day/)).toBeDefined();
     expect(screen.getByText(/empty stomach/)).toBeDefined();
     expect(screen.queryByText(/50 mg daily/)).toBeNull();
+  });
+
+  it("collapses English-only monograph safetyNotes inside a lang=en details disclosure on French pages", () => {
+    const { container } = render(
+      <FrCoreLocaleProvider>
+        <FrHerbsMessagesProvider>
+          <HerbSafetyPanel
+            herb={{
+              slug: "green-tea",
+              pregnancy_safe: false,
+              nursing_safe: false,
+              contraindications: ["Maladie du foie"],
+              side_effects: ["Insomnie"],
+            }}
+            safetyNotes={[
+              "Concentrated extracts supplying at or above 800 mg EGCG/day are linked to rare severe hepatotoxicity (EFSA)",
+            ]}
+            interactionCount={2}
+            severityCounts={{
+              contraindicated: 0,
+              severe: 1,
+              moderate: 1,
+              mild: 0,
+            }}
+            showInteractions={false}
+          />
+        </FrHerbsMessagesProvider>
+      </FrCoreLocaleProvider>
+    );
+
+    const details = container.querySelector("details");
+    expect(details).not.toBeNull();
+    expect(details?.hasAttribute("open")).toBe(false);
+    const englishList = details?.querySelector('ul[lang="en"]');
+    expect(englishList).not.toBeNull();
+    expect(englishList?.textContent).toContain("800 mg EGCG/day");
   });
 });
 

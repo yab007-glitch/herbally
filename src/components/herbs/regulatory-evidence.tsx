@@ -7,10 +7,12 @@ import {
   isGarbageOrHomeopathicDose,
   isHomeopathicEvidence,
   isPediatricOnlyOrTaggedDose,
+  localizeDosePopulation,
   sanitizeAdultInclusiveDose,
   stripPediatricDosageSentences,
   type RegulatoryEvidence,
 } from "@/lib/herbs/regulatory-evidence";
+import { localizeSourceUrl } from "@/lib/i18n/localize-source";
 
 export {
   filterAdultDoses,
@@ -18,6 +20,7 @@ export {
   isCrossContaminatedRisk,
   isGarbageOrHomeopathicDose,
   isPediatricOnlyOrTaggedDose,
+  localizeDosePopulation,
   sanitizeAdultInclusiveDose,
   stripPediatricDosageSentences,
   type RegulatoryEvidence,
@@ -91,8 +94,10 @@ export function RegulatoryEvidenceSection({
   if (!hasAny) return null;
 
   const c = COPY[locale];
-  const datasetUrl =
-    "https://open.canada.ca/data/en/dataset/ef546c83-43a8-4404-943e-ab324164eeb3";
+  const datasetUrl = localizeSourceUrl(
+    "https://open.canada.ca/data/en/dataset/ef546c83-43a8-4404-943e-ab324164eeb3",
+    locale
+  );
   const retrieved = new Date(evidence.retrieved_at).toLocaleDateString(
     locale === "fr" ? "fr-CA" : "en-CA",
     { year: "numeric", month: "long" }
@@ -197,18 +202,29 @@ export function RegulatoryEvidenceSection({
                   lang={locale === "fr" ? "en" : undefined}
                   className="mt-2 flex flex-wrap gap-2"
                 >
-                  {adultDoses.slice(0, 6).map((d) => (
-                    <li
-                      key={`${d.text}-${d.population ?? ""}`}
-                      className="rounded-full border border-border bg-background px-3 py-1 text-xs text-foreground"
-                    >
-                      {formatDoseText(d.text, locale)}
-                      {d.population ? ` · ${d.population}` : ""}
-                      {typeof d.age_minimum === "number" && d.age_minimum >= 18
-                        ? ` · ${d.age_minimum}+`
-                        : ""}
-                    </li>
-                  ))}
+                  {adultDoses.slice(0, 6).map((d) => {
+                    const localizedPop = localizeDosePopulation(
+                      d.population,
+                      locale
+                    );
+                    return (
+                      <li
+                        key={`${d.text}-${d.population ?? ""}`}
+                        className="rounded-full border border-border bg-background px-3 py-1 text-xs text-foreground"
+                      >
+                        {formatDoseText(d.text, "en")}
+                        {localizedPop ? (
+                          <span lang={locale === "fr" ? "fr" : undefined}>
+                            {` · ${localizedPop}`}
+                          </span>
+                        ) : null}
+                        {typeof d.age_minimum === "number" &&
+                        d.age_minimum >= 18
+                          ? ` · ${d.age_minimum}+`
+                          : ""}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}

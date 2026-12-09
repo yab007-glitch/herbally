@@ -1,4 +1,8 @@
 import { CheckCircle2, ExternalLink } from "lucide-react";
+import {
+  localizeSourceName,
+  localizeSourceUrl,
+} from "@/lib/i18n/localize-source";
 
 const SOURCE_URLS: Record<string, string> = {
   "Health Canada LNHPD": "https://health-products.canada.ca/lnhpd-bdpsnh/",
@@ -33,14 +37,18 @@ const SOURCE_URLS: Record<string, string> = {
 function SourcePillList({
   names,
   muted = false,
+  locale = "en",
 }: {
   names: string[];
   muted?: boolean;
+  locale?: "en" | "fr";
 }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {names.map((name) => {
-        const href = SOURCE_URLS[name];
+        const rawHref = SOURCE_URLS[name];
+        const href = rawHref ? localizeSourceUrl(rawHref, locale) : undefined;
+        const displayName = localizeSourceName(name, locale);
         const cls = muted
           ? "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border/80 bg-secondary/40 px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
           : "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary";
@@ -53,11 +61,11 @@ function SourcePillList({
                 rel="noopener noreferrer nofollow"
                 className={cls}
               >
-                {name}
+                {displayName}
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             ) : (
-              <span className={cls}>{name}</span>
+              <span className={cls}>{displayName}</span>
             )}
           </li>
         );
@@ -77,6 +85,7 @@ export function HerbSourcesView({
   taxonomyLabel,
   historicalLabel,
   note,
+  locale = "en",
 }: {
   referenceSources: string[];
   taxonomySources: string[];
@@ -88,6 +97,7 @@ export function HerbSourcesView({
   taxonomyLabel: string;
   historicalLabel: string;
   note: string;
+  locale?: "en" | "fr";
 }) {
   return (
     <section
@@ -107,7 +117,7 @@ export function HerbSourcesView({
 
         {referenceSources.length > 0 && (
           <div className="mb-4">
-            <SourcePillList names={referenceSources} />
+            <SourcePillList names={referenceSources} locale={locale} />
           </div>
         )}
 
@@ -121,7 +131,7 @@ export function HerbSourcesView({
             <p className="mb-2 text-xs font-medium text-muted-foreground">
               {taxonomyLabel}
             </p>
-            <SourcePillList names={taxonomySources} muted />
+            <SourcePillList names={taxonomySources} muted locale={locale} />
           </div>
         )}
 
@@ -130,7 +140,7 @@ export function HerbSourcesView({
             <p className="mb-2 text-xs font-medium text-muted-foreground">
               {historicalLabel}
             </p>
-            <SourcePillList names={historicalSources} muted />
+            <SourcePillList names={historicalSources} muted locale={locale} />
           </div>
         )}
 

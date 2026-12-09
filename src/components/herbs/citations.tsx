@@ -2,6 +2,10 @@ import { ExternalLink, BookOpen, FileText, Globe } from "lucide-react";
 import { GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getReviewer } from "@/lib/data/reviewers";
+import {
+  localizeSourceName,
+  localizeSourceUrl,
+} from "@/lib/i18n/localize-source";
 import { useLocale, useTranslations } from "next-intl";
 import { CopyPmidButton } from "@/components/herbs/copy-pmid-button";
 
@@ -56,17 +60,19 @@ export function CitationsList({ citations, className }: CitationsListProps) {
 
   const renderItem = (citation: Citation, index: number) => {
     const icon = sourceIcons[citation.source] || sourceIcons.default;
+    const displaySource = localizeSourceName(citation.source, locale);
     const pmid = extractPmid(citation);
     const hasUrl = citation.url || pmid;
-    const linkUrl =
+    const rawUrl =
       citation.url ||
       (pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : null);
+    const linkUrl = rawUrl ? localizeSourceUrl(rawUrl, locale) : null;
 
     return (
       <li key={index} className="flex items-start gap-2 text-sm">
         <span className="mt-0.5 shrink-0 text-muted-foreground">{icon}</span>
         <div className="flex-1">
-          <span className="font-medium">{citation.source}</span>
+          <span className="font-medium">{displaySource}</span>
           {citation.title && <> · {citation.title}</>}
           {citation.year && (
             <span className="text-muted-foreground"> ({citation.year})</span>
@@ -77,7 +83,7 @@ export function CitationsList({ citations, className }: CitationsListProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t("citations.viewSourceLabel", {
-                source: citation.source,
+                source: displaySource,
               })}
               className="ml-1 inline-flex items-center gap-0.5 text-primary underline-offset-4 hover:underline"
             >
@@ -125,11 +131,14 @@ export function InlineCitation({
   url,
   pmid,
 }: Omit<Citation, "year" | "title">) {
-  const linkUrl =
+  const locale = useLocale() === "fr" ? "fr" : "en";
+  const displaySource = localizeSourceName(source, locale);
+  const rawUrl =
     url || (pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : null);
+  const linkUrl = rawUrl ? localizeSourceUrl(rawUrl, locale) : null;
 
   if (!linkUrl) {
-    return <span className="text-muted-foreground">[{source}]</span>;
+    return <span className="text-muted-foreground">[{displaySource}]</span>;
   }
 
   return (
@@ -139,7 +148,7 @@ export function InlineCitation({
       rel="noopener noreferrer"
       className="inline-flex items-center gap-0.5 text-xs text-primary hover:underline"
     >
-      [{source}]
+      [{displaySource}]
       <ExternalLink className="size-3" />
     </a>
   );
@@ -162,6 +171,7 @@ export function SourceAttribution({
   className,
 }: SourceAttributionProps) {
   const t = useTranslations();
+  const locale = useLocale() === "fr" ? "fr" : "en";
   const reviewer = getReviewer(reviewedBy);
 
   // Nothing to attribute: a herb with no reviewer, no review date and no
@@ -190,12 +200,17 @@ export function SourceAttribution({
               </a>
               <span className="text-muted-foreground">
                 {" "}
-                — {reviewer.credentials}
+                —{" "}
+                {locale === "fr"
+                  ? (reviewer.credentialsFr ?? reviewer.credentials)
+                  : reviewer.credentials}
               </span>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <GraduationCap className="size-3" />
-                  {reviewer.affiliation}
+                  {locale === "fr"
+                    ? (reviewer.affiliationFr ?? reviewer.affiliation)
+                    : reviewer.affiliation}
                 </span>
                 {reviewer.researchUrl && (
                   <a
@@ -238,7 +253,9 @@ export function SourceAttribution({
           <span className="text-muted-foreground">
             {t("citations.sources")}
           </span>
-          <span className="text-muted-foreground">{sources.join(" · ")}</span>
+          <span className="text-muted-foreground">
+            {sources.map((s) => localizeSourceName(s, locale)).join(" · ")}
+          </span>
         </div>
       )}
     </div>

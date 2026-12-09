@@ -52,6 +52,7 @@ import { getLocale } from "@/lib/i18n/page-locale";
 import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
 import { type Locale } from "@/lib/i18n/config";
 import { herbPageCopy } from "@/lib/i18n/herb-page-copy";
+import { localizeSourceName } from "@/lib/i18n/localize-source";
 import {
   HERB_PAGE_TTL,
   PRERENDER_HERB_LIMIT,
@@ -493,7 +494,7 @@ export default async function HerbDetailPage({ params }: Props) {
             </p>
             <p className="text-xs font-medium text-destructive">
               {copyLocale === "fr"
-                ? "En cas d'exposition : Centre antipoison (Canada) 1-844-764-7669 · Poison Control (É.-U.) 1-800-222-1222 · Urgence 911."
+                ? "En cas d'exposition : Centre antipoison (Canada) 1-844-764-7669 · Centre antipoison (É.-U.) 1-800-222-1222 · Urgence 911."
                 : "If exposed: Poison Control (US) 1-800-222-1222 · Poison Control (Canada) 1-844-764-7669 · Emergency 911."}
             </p>
           </div>
@@ -703,7 +704,7 @@ export default async function HerbDetailPage({ params }: Props) {
           }
         )
       : undefined;
-  const regulatorName =
+  const rawRegulatorName =
     (
       (herb.provenance as { sources?: unknown[] } | null)?.sources?.find(
         (src) =>
@@ -712,8 +713,14 @@ export default async function HerbDetailPage({ params }: Props) {
           (src as { type?: string }).type === "regulator"
       ) as { name?: string } | undefined
     )?.name ?? null;
+  const regulatorName = rawRegulatorName
+    ? localizeSourceName(rawRegulatorName, copyLocale)
+    : null;
   const reviewedBy = registeredReviewer?.name;
-  const reviewerCredentials = registeredReviewer?.credentials;
+  const reviewerCredentials =
+    copyLocale === "fr"
+      ? (registeredReviewer?.credentialsFr ?? registeredReviewer?.credentials)
+      : registeredReviewer?.credentials;
   const rawLastVerified =
     typeof (herb.provenance as { last_verified_at?: unknown } | null)
       ?.last_verified_at === "string"
@@ -1100,6 +1107,7 @@ export default async function HerbDetailPage({ params }: Props) {
               taxonomyLabel={copy.sources.taxonomyLabel}
               historicalLabel={copy.sources.historicalLabel}
               note={copy.sources.note}
+              locale={copyLocale}
             />
           )}
 

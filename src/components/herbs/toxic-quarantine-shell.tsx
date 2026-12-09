@@ -72,7 +72,7 @@ export function ToxicQuarantineShell({
         <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
           <p className="font-medium text-foreground">
             {fr
-              ? "Quarantaine botanique toxique permanente · Centre antipoison (Canada) : 1-844-764-7669 · Poison Control (É.-U.) : 1-800-222-1222 · Urgence : 911 · © HerbAlly"
+              ? "Quarantaine botanique toxique permanente · Centre antipoison (Canada) : 1-844-764-7669 · Centre antipoison (É.-U.) : 1-800-222-1222 · Urgence : 911 · © HerbAlly"
               : "Permanent Toxic Botanical Quarantine · Poison Control (US): 1-800-222-1222 · Poison Control (Canada): 1-844-764-7669 · Emergency: 911 · © HerbAlly"}
           </p>
         </div>

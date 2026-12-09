@@ -11,8 +11,11 @@ import { getInteractionPairs } from "@/lib/interactions/pairs";
 import { aggregateMedications } from "@/lib/interactions/medications";
 import {
   findPairUrlCollisions,
+  isKnownUnresolvedPairCollision,
   selectSitemapPairEntries,
 } from "@/lib/interactions/pair-url";
+import { isIndexableInteractionRecord } from "@/lib/interactions/evidence";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { withTimeout } from "@/lib/utils/with-timeout";
 import { publishedGuides } from "@/lib/guides/guides";
 
@@ -715,8 +718,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
 
-    const publishedPairs = interactionPairs.filter(
-      (p) => p.publicationStatus === "published"
+    const indexablePairs = interactionPairs.filter((p) =>
+      isIndexableInteractionRecord({
+        publicationStatus: p.publicationStatus,
+        description: p.description,
+        source: p.source,
+        sourceUrl: p.sourceUrl,
+        hasUnresolvedCollision: isKnownUnresolvedPairCollision(
+          p.herbSlug,
+          p.drugSlug
+        ),
+      })
     );
     const pairEntries = selectSitemapPairEntries(interactionPairs);
     const pairPages: MetadataRoute.Sitemap = pairEntries.flatMap((info) => {
@@ -743,7 +755,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     const medicationPages: MetadataRoute.Sitemap = Array.from(
-      aggregateMedications(publishedPairs).values()
+      aggregateMedications(indexablePairs).values()
     ).flatMap((med) => {
       const lastModified = med.updatedAt
         ? new Date(med.updatedAt)
@@ -771,7 +783,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       string,
       { hasFr: boolean; updatedAt: string | null }
     >();
-    for (const pair of publishedPairs) {
+    for (const pair of indexablePairs) {
+      if (isDangerousHerb(pair.herbSlug)) continue;
       const prev = interactionHerbMap.get(pair.herbSlug);
       const updated =
         pair.updatedAt && (!prev?.updatedAt || pair.updatedAt > prev.updatedAt)

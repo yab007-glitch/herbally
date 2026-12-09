@@ -50,10 +50,14 @@ export interface Reviewer {
   licenceExpiresAt?: string | null;
   /** Short credential line shown inline, e.g. "MLT, OPTMQ · CSMLS". */
   credentials: string;
+  /** Localized French short credential line, e.g. "T.M., OPTMQ · SCSLM". */
+  credentialsFr?: string;
   /** Full qualification list for the reviewer profile/tooltip. */
   qualifications: string[];
   /** Primary affiliation summary line. */
   affiliation: string;
+  /** Localized French primary affiliation summary line. */
+  affiliationFr?: string;
   /** Structured affiliations for rich rendering + schema.org. */
   affiliations: ReviewerAffiliation[];
   /** Clinical / research focus areas. */
@@ -74,6 +78,7 @@ export const REVIEWERS: Record<string, Reviewer> = {
     consentRecorded: true,
     publicAttributionAllowed: true,
     credentials: "MLT, OPTMQ · CSMLS",
+    credentialsFr: "T.M., OPTMQ · SCSLM",
     qualifications: [
       "DEC in Biomedical Laboratory Technology, Dawson College (2016–2019)",
       "Diploma in Science (Biomedical Sciences), University of Mauritius (2007–2011)",
@@ -82,6 +87,8 @@ export const REVIEWERS: Record<string, Reviewer> = {
     ],
     affiliation:
       "Hospital laboratory, McGill University Health Centre, Montreal",
+    affiliationFr:
+      "Laboratoire hospitalier, Centre universitaire de santé McGill, Montréal",
     affiliations: [
       { name: "McGill University Health Centre — hospital laboratory" },
     ],
@@ -102,6 +109,7 @@ export const REVIEWERS: Record<string, Reviewer> = {
     consentRecorded: false,
     publicAttributionAllowed: false,
     credentials: "PhD (Health Sciences), BM (Chinese Medicine)",
+    credentialsFr: "Ph. D. (Sciences de la santé), B. Méd. (Médecine chinoise)",
     qualifications: [
       "Bachelor of Medicine (Chinese Medicine), Beijing University of Chinese Medicine",
       "PhD (Health Sciences), RMIT University",
@@ -110,6 +118,8 @@ export const REVIEWERS: Record<string, Reviewer> = {
     ],
     affiliation:
       "Hope Acupuncture & Chinese Medicine; RMIT University (Chinese Medicine programs)",
+    affiliationFr:
+      "Hope Acupuncture & Chinese Medicine ; Université RMIT (programmes de médecine chinoise)",
     affiliations: [
       {
         name: "Hope Acupuncture & Chinese Medicine",
@@ -209,9 +219,12 @@ function mapRegistryRowToReviewer(
     licenceJurisdiction: row.licence_jurisdiction ?? null,
     licenceExpiresAt: row.licence_expires_at ?? null,
     credentials: row.credentials?.trim() || staticBase?.credentials || role,
+    credentialsFr: staticBase?.credentialsFr,
     qualifications: staticBase?.qualifications ?? [],
     affiliation:
       row.licence_jurisdiction?.trim() || staticBase?.affiliation || "",
+    affiliationFr:
+      row.licence_jurisdiction?.trim() || staticBase?.affiliationFr,
     affiliations: row.licence_jurisdiction?.trim()
       ? [{ name: row.licence_jurisdiction.trim() }]
       : (staticBase?.affiliations ?? []),

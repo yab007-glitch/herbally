@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CheckCircle2,
   Sparkles,
@@ -8,6 +8,7 @@ import {
   FlaskConical,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { localizeSourceName } from "@/lib/i18n/localize-source";
 import {
   type Provenance,
   isVerified,
@@ -23,6 +24,7 @@ import {
  */
 export function ProvenanceBadge({ provenance }: { provenance: Provenance }) {
   const t = useTranslations("provenance");
+  const locale = useLocale() === "fr" ? "fr" : "en";
   const method = provenance.verification_method;
   const review = getReviewState(provenance);
 
@@ -134,7 +136,9 @@ export function ProvenanceBadge({ provenance }: { provenance: Provenance }) {
           regulator ? "sourceVerifiedTooltip" : "identityVerifiedTooltip",
           {
             count,
-            sources: provenance.verified_sources.join(", "),
+            sources: provenance.verified_sources
+              .map((s) => localizeSourceName(s, locale))
+              .join(", "),
           }
         )}
       >

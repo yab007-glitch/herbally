@@ -25,7 +25,7 @@ import {
 import {
   listGuides,
   getGuide,
-  publishedGuides,
+  selectSiblingGuides,
   type GuideCopy,
 } from "@/lib/guides/guides";
 import { getReviewer } from "@/lib/data/reviewers";
@@ -194,11 +194,7 @@ export default async function GuidePage({ params }: Props) {
   }));
 
   const relatedHrefs = new Set(guide.related.map((r) => r.href));
-  const siblingGuides = publishedGuides()
-    .filter(
-      (g) => g.slug !== guide.slug && !relatedHrefs.has(`/guides/${g.slug}`)
-    )
-    .slice(0, 3);
+  const siblingGuides = selectSiblingGuides(guide.slug, relatedHrefs, 3);
 
   return (
     <article className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
@@ -279,7 +275,15 @@ export default async function GuidePage({ params }: Props) {
               >
                 {reviewer.name}
               </Link>{" "}
-              — {reviewer.credentials} ({reviewer.affiliation})
+              —{" "}
+              {locale === "fr"
+                ? (reviewer.credentialsFr ?? reviewer.credentials)
+                : reviewer.credentials}{" "}
+              (
+              {locale === "fr"
+                ? (reviewer.affiliationFr ?? reviewer.affiliation)
+                : reviewer.affiliation}
+              )
               {guide.reviewedOn
                 ? ` · ${ui.reviewedOn} ${guide.reviewedOn}`
                 : ""}
