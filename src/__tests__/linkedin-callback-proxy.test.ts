@@ -11,6 +11,7 @@ vi.mock("@/lib/supabase/middleware", () => ({
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: async () => ({ success: true, remaining: 99 }),
+  rateLimitLocal: async () => ({ success: true, remaining: 99 }),
 }));
 
 import proxy from "../proxy";

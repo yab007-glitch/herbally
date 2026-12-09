@@ -22,7 +22,9 @@ import { getCachedPublishedHerbCount } from "@/lib/data/herb-count";
 import {
   compactHerbForDirectory,
   getCachedDefaultHerbsPage,
+  getCachedFilteredHerbsPage,
   getCachedHerbCategories,
+  MAX_CACHED_DIRECTORY_PAGE,
 } from "@/lib/data/herbs-directory";
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/seo/site-url";
@@ -116,28 +118,6 @@ export default async function HerbsPage({
   const isDefaultPage1 =
     !query && !category && !evidence && !review && page === 1;
   const isUnfiltered = !query && !category && !evidence && !review;
-  const [herbsResult, categoriesResult, exactCount] = await Promise.all([
-    isDefaultPage1
-      ? getCachedDefaultHerbsPage(locale, sort)
-          .then((data) => ({ success: true as const, data }))
-          .catch((err) => ({
-            success: false as const,
-            error: err instanceof Error ? err.message : "Failed to fetch herbs",
-          }))
-      : getHerbs({ query, category, evidence, review, page, sort }, locale),
-    getCachedHerbCategories(locale)
-      .then((data) => ({ success: true as const, data }))
-      .catch((err) => ({
-        success: false as const,
-        error:
-          err instanceof Error ? err.message : "Failed to fetch categories",
-      })),
-    isUnfiltered && !isDefaultPage1
-      ? getCachedPublishedHerbCount()
-      : Promise.resolve(null),
-  ]);
-
-  const categories = categoriesResult.success ? categoriesResult.data! : [];
   const buildCanonical = (opts: {
     dropPage?: boolean;
     dropCategory?: boolean;
@@ -155,6 +135,82 @@ export default async function HerbsPage({
       anchor: null,
     });
   };
+
+  const loadCategories = () =>
+    getCachedHerbCategories(locale)
+      .then((data) => ({ success: true as const, data }))
+      .catch((err) => ({
+        success: false as const,
+        error:
+          err instanceof Error ? err.message : "Failed to fetch categories",
+      }));
+
+  // When a non-search request specifies ?category=, resolve the cached
+  // category list first so invalid slugs redirect immediately without
+  // hitting Postgres or polluting the filtered directory cache.
+  let categoriesResult: Awaited<ReturnType<typeof loadCategories>>;
+  let matchedCategoryId = "";
+  if (category && !query) {
+    categoriesResult = await loadCategories();
+    if (categoriesResult.success) {
+      const matched = categoriesResult.data.find(
+        (c: { slug: string; id: string }) => c.slug === category
+      );
+      if (!matched) {
+        redirect(
+          addLocalePrefix(
+            buildCanonical({ dropPage: true, dropCategory: true }),
+            locale
+          )
+        );
+      }
+      matchedCategoryId = matched.id;
+    }
+  } else {
+    categoriesResult = { success: false, error: "" };
+  }
+
+  const canUseFilteredCache =
+    !query &&
+    !isDefaultPage1 &&
+    page <= MAX_CACHED_DIRECTORY_PAGE &&
+    (!category || Boolean(matchedCategoryId));
+
+  const [herbsResult, resolvedCategoriesResult, exactCount] = await Promise.all(
+    [
+      isDefaultPage1
+        ? getCachedDefaultHerbsPage(locale, sort)
+            .then((data) => ({ success: true as const, data }))
+            .catch((err) => ({
+              success: false as const,
+              error:
+                err instanceof Error ? err.message : "Failed to fetch herbs",
+            }))
+        : canUseFilteredCache
+          ? getCachedFilteredHerbsPage(
+              locale,
+              page,
+              matchedCategoryId,
+              sort,
+              evidence ?? "",
+              review ?? ""
+            )
+              .then((data) => ({ success: true as const, data }))
+              .catch((err) => ({
+                success: false as const,
+                error:
+                  err instanceof Error ? err.message : "Failed to fetch herbs",
+              }))
+          : getHerbs({ query, category, evidence, review, page, sort }, locale),
+      category && !query ? Promise.resolve(categoriesResult) : loadCategories(),
+      isUnfiltered && !isDefaultPage1 && !canUseFilteredCache
+        ? getCachedPublishedHerbCount()
+        : Promise.resolve(null),
+    ]
+  );
+
+  categoriesResult = resolvedCategoriesResult;
+  const categories = categoriesResult.success ? categoriesResult.data! : [];
 
   // Unknown ?category= previously rendered the UNFILTERED list with no hint
   // (looked like the filter was broken). Redirect to the canonical URL

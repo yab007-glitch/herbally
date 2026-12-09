@@ -39,7 +39,7 @@ async function loadHerb(slug: string): Promise<HerbOg | null> {
       `${base}/rest/v1/herbs?slug=eq.${encodeURIComponent(slug)}&is_published=eq.true&select=name,scientific_name,evidence_level,name_fr&limit=1`,
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
-        next: { revalidate: 3600 },
+        next: { revalidate: 604800 },
         signal: AbortSignal.timeout(5000),
       }
     );

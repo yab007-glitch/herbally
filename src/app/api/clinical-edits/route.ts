@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getLinkedInReviewerSession } from "@/lib/auth/linkedin-oidc";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimit, rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
 import { assertSameOrigin } from "@/lib/http/same-origin";
@@ -30,7 +30,7 @@ function escapeHtml(text: string): string {
 
 export async function GET(request: NextRequest) {
   const ip = getClientIP(request);
-  const rl = await rateLimit(
+  const rl = await rateLimitLocal(
     rateLimitKey("clinical-edits-get", ip),
     30,
     60_000

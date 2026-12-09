@@ -1,13 +1,19 @@
 import { unstable_cache } from "next/cache";
 import { getAnonClient } from "@/lib/supabase/anonymous";
-import { loadPublishedHerbCount } from "@/lib/data/herb-count";
-import { localizeHerb, localizeCategoryName } from "@/lib/utils/localize-herb";
+import { getCachedPublishedHerbCount } from "@/lib/data/herb-count";
+import {
+  localizeHerb,
+  localizeCategoryName,
+  redactPublicHerbFields,
+} from "@/lib/utils/localize-herb";
 import { parseProvenance } from "@/lib/types/provenance";
 import { logger } from "@/lib/utils/logger";
+import type { HerbReviewFilter } from "@/lib/search/herb-list-url";
 import type { HerbCategory, HerbWithCategory } from "@/lib/types";
 
 const DIRECTORY_PAGE_SIZE = 20;
-const DIRECTORY_TTL_SECONDS = 900;
+export const DIRECTORY_TTL_SECONDS = 3600;
+export const MAX_CACHED_DIRECTORY_PAGE = 250;
 
 export interface DirectoryHerbCard {
   id: string;
@@ -114,7 +120,7 @@ async function fetchDefaultDirectoryPage(
         ascending: true,
       })
       .range(0, DIRECTORY_PAGE_SIZE - 1),
-    loadPublishedHerbCount(),
+    getCachedPublishedHerbCount(),
   ]);
 
   if (error) {
@@ -126,7 +132,81 @@ async function fetchDefaultDirectoryPage(
   }
 
   const herbs = ((data as unknown as HerbWithCategory[]) ?? []).map((h) =>
-    compactHerbForDirectory(localizeHerb(h, locale))
+    compactHerbForDirectory(redactPublicHerbFields(localizeHerb(h, locale)))
+  );
+  return { herbs, total: exactCount ?? count ?? herbs.length };
+}
+
+export async function fetchFilteredDirectoryPage(
+  locale: string,
+  page: number,
+  categoryId: string,
+  sort: "name" | "evidence",
+  evidence: "clinical" | "",
+  review: HerbReviewFilter | ""
+): Promise<{ herbs: DirectoryHerbCard[]; total: number }> {
+  const supabase = getAnonClient();
+  if (!supabase) {
+    throw new Error("Supabase anonymous client unavailable");
+  }
+
+  const safePage = Number.isFinite(page) && page >= 1 ? Math.floor(page) : 1;
+  const from = (safePage - 1) * DIRECTORY_PAGE_SIZE;
+  const to = from + DIRECTORY_PAGE_SIZE - 1;
+
+  let query = supabase
+    .from("herbs_public" as never)
+    .select(DIRECTORY_CARD_SELECT, { count: "estimated" })
+    .eq("is_published", true);
+
+  if (categoryId) {
+    query = query.eq("category_id", categoryId);
+  }
+
+  if (evidence === "clinical") {
+    query = query.in("evidence_level", ["A", "B", "C"]);
+  }
+
+  if (review === "source_checked") {
+    query = query.in("provenance->>verification_status", [
+      "verified",
+      "single_source",
+    ]);
+  } else if (review === "clinically_reviewed") {
+    query = query
+      .eq("provenance->>review_status", "human_reviewed")
+      .eq("provenance->>review_role", "clinical");
+  } else if (review === "needs_review") {
+    query = query.eq("provenance->>review_status", "needs_re_review");
+  } else if (review === "ai_generated") {
+    query = query.eq("provenance->>review_status", "ai_generated");
+  }
+
+  query = query
+    .order(sort === "evidence" ? "evidence_level" : "name", {
+      ascending: true,
+    })
+    .range(from, to);
+
+  const isUnfiltered = !categoryId && !evidence && !review;
+  const [{ data, count, error }, exactCount] = await Promise.all([
+    query,
+    isUnfiltered ? getCachedPublishedHerbCount() : Promise.resolve(null),
+  ]);
+
+  if (error) {
+    if ((error as { code?: string }).code !== "PGRST103") {
+      logger.error("herbs_directory_cached_filtered_page_failed", {
+        error: error.message,
+        page: safePage,
+        sort,
+      });
+    }
+    throw new Error(error.message);
+  }
+
+  const herbs = ((data as unknown as HerbWithCategory[]) ?? []).map((h) =>
+    compactHerbForDirectory(redactPublicHerbFields(localizeHerb(h, locale)))
   );
   return { herbs, total: exactCount ?? count ?? herbs.length };
 }
@@ -164,6 +244,27 @@ export const getCachedDefaultHerbsPage = unstable_cache(
   async (locale: string, sort: "name" | "evidence") =>
     fetchDefaultDirectoryPage(locale, sort),
   ["herbs-directory-p1-v3"],
+  { revalidate: DIRECTORY_TTL_SECONDS, tags: ["herbs-directory"] }
+);
+
+export const getCachedFilteredHerbsPage = unstable_cache(
+  async (
+    locale: string,
+    page: number,
+    categoryId: string,
+    sort: "name" | "evidence",
+    evidence: "clinical" | "",
+    review: HerbReviewFilter | ""
+  ) =>
+    fetchFilteredDirectoryPage(
+      locale,
+      page,
+      categoryId,
+      sort,
+      evidence,
+      review
+    ),
+  ["herbs-directory-filtered-v1"],
   { revalidate: DIRECTORY_TTL_SECONDS, tags: ["herbs-directory"] }
 );
 

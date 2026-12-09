@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { logger } from "@/lib/utils/logger";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 
 const OPENFDA_BASE = process.env.OPENFDA_BASE_URL || "https://api.fda.gov";
@@ -48,7 +48,7 @@ const PUBLIC_CACHE_HEADERS = {
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 
 export async function GET(request: Request) {
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("openfda", getClientIP(request as NextRequest)),
     20,
     60_000

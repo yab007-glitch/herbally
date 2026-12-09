@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
   symptomMeta,
@@ -16,22 +17,26 @@ import {
  * hub, which saturated the connection pool during static generation and took
  * every symptom prerender down with it (deploy 9sPshC6T, 2026-11-02).
  *
- * So the answer is computed once per ten-minute window from a single column,
- * memoised on the promise, and bounded by a timeout. Callers fail **open**: unknown means
+ * Cached across requests via Next.js `unstable_cache` for 24 hours under tag
+ * `symptom-coverage` (replacing the old 10-minute in-memory scan that re-read
+ * every herb row 144x/day), with an in-memory promise memo for concurrent calls
+ * and non-request test/build contexts. Callers fail **open**: unknown means
  * "assume populated", because hiding a real page is worse than indexing a thin
- * one.
+ * one — and DB/timeout errors throw inside `unstable_cache` so failures are
+ * never cached for 24 hours.
  */
 
 const COVERAGE_TIMEOUT_MS = 8_000;
 const PAGE_SIZE = 1000;
+const COVERAGE_REVALIDATE_SECONDS = 86_400; // 24 hours
+const COVERAGE_TTL_MS = COVERAGE_REVALIDATE_SECONDS * 1_000;
 
-/**
- * The memo used to live for the whole process, so editing a herb's
- * symptom_keywords in the database left every hub's sitemap and robots
- * decision stale until the next restart. Ten minutes keeps the expensive
- * full-column read rare while letting content edits take effect.
- */
-const COVERAGE_TTL_MS = 10 * 60_000;
+class SymptomCoverageUnavailableError extends Error {
+  constructor(message = "Symptom coverage query failed or timed out") {
+    super(message);
+    this.name = "SymptomCoverageUnavailableError";
+  }
+}
 
 let coverage: { at: number; promise: Promise<Set<string> | null> } | null =
   null;
@@ -64,21 +69,69 @@ async function load(): Promise<Set<string> | null> {
   return keywords;
 }
 
-/** Every `symptom_keywords` value currently used by a published herb. */
-export function getPopulatedSymptomKeywords(): Promise<Set<string> | null> {
+function loadBounded(): Promise<Set<string> | null> {
+  return Promise.race([
+    load(),
+    new Promise<null>((resolve) =>
+      setTimeout(() => resolve(null), COVERAGE_TIMEOUT_MS)
+    ),
+  ]).catch(() => null);
+}
+
+function loadMemoisedInMemory(): Promise<Set<string> | null> {
   const now = Date.now();
   if (!coverage || now - coverage.at >= COVERAGE_TTL_MS) {
     coverage = {
       at: now,
-      promise: Promise.race([
-        load(),
-        new Promise<null>((resolve) =>
-          setTimeout(() => resolve(null), COVERAGE_TIMEOUT_MS)
-        ),
-      ]).catch(() => null),
+      promise: loadBounded(),
     };
   }
   return coverage.promise;
+}
+
+async function fetchPopulatedKeywordListStrict(): Promise<string[]> {
+  const known = await loadBounded();
+  if (!known) {
+    throw new SymptomCoverageUnavailableError();
+  }
+  return Array.from(known);
+}
+
+const getCachedPopulatedKeywordList = unstable_cache(
+  async () => fetchPopulatedKeywordListStrict(),
+  ["symptom-populated-keywords-v1"],
+  { revalidate: COVERAGE_REVALIDATE_SECONDS, tags: ["symptom-coverage"] }
+);
+
+function computeEmptySymptomHubs(known: Set<string>): string[] {
+  const empty = SYMPTOM_SLUGS.filter(
+    (slug) => !symptomQueryKeywords(slug).some((keyword) => known.has(keyword))
+  );
+  // Only report the ones that actually exist in the keyword map, so a typo in
+  // the metadata cannot silently drop a hub that has content.
+  return empty.filter((slug) => symptomMeta[slug]);
+}
+
+const getCachedEmptySymptomHubs = unstable_cache(
+  async (): Promise<string[]> => {
+    const list = await getCachedPopulatedKeywordList();
+    return computeEmptySymptomHubs(new Set(list));
+  },
+  ["symptom-empty-hubs-v1"],
+  { revalidate: COVERAGE_REVALIDATE_SECONDS, tags: ["symptom-coverage"] }
+);
+
+/** Every `symptom_keywords` value currently used by a published herb. */
+export async function getPopulatedSymptomKeywords(): Promise<Set<string> | null> {
+  try {
+    const list = await getCachedPopulatedKeywordList();
+    return new Set(list);
+  } catch (error) {
+    if (error instanceof SymptomCoverageUnavailableError) {
+      return null;
+    }
+    return loadMemoisedInMemory();
+  }
 }
 
 /**
@@ -96,14 +149,16 @@ export async function isSymptomHubPopulated(slug: string): Promise<boolean> {
 
 /** Hub slugs to omit from the sitemap. Empty when coverage failed. */
 export async function getEmptySymptomHubs(): Promise<string[]> {
-  const known = await getPopulatedSymptomKeywords();
-  if (!known) return [];
-  const empty = SYMPTOM_SLUGS.filter(
-    (slug) => !symptomQueryKeywords(slug).some((keyword) => known.has(keyword))
-  );
-  // Only report the ones that actually exist in the keyword map, so a typo in
-  // the metadata cannot silently drop a hub that has content.
-  return empty.filter((slug) => symptomMeta[slug]);
+  try {
+    return await getCachedEmptySymptomHubs();
+  } catch (error) {
+    if (error instanceof SymptomCoverageUnavailableError) {
+      return [];
+    }
+    const known = await loadMemoisedInMemory();
+    if (!known) return [];
+    return computeEmptySymptomHubs(known);
+  }
 }
 
 /** Test seam: forget the memoised set. */

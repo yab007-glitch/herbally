@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { logger } from "@/lib/utils/logger";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
   if (originError) return originError;
 
   try {
-    const { success } = await rateLimit(
+    const { success } = await rateLimitLocal(
       rateLimitKey("analytics-vitals", getClientIP(request)),
       60,
       60_000

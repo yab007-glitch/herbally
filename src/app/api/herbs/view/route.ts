@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/utils/logger";
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
   const originError = assertSameOrigin(request);
   if (originError) return originError;
 
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("herbs-view", getClientIP(request)),
     30,
     60_000

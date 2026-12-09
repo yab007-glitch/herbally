@@ -4,7 +4,7 @@ import {
   LINKEDIN_STATE_COOKIE,
   reviewerCookieOptions,
 } from "@/lib/auth/linkedin-oidc";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { assertSameOrigin } from "@/lib/http/same-origin";
 
@@ -15,7 +15,7 @@ export async function POST(request?: NextRequest) {
     const blocked = assertSameOrigin(request);
     if (blocked) return blocked;
 
-    const rl = await rateLimit(
+    const rl = await rateLimitLocal(
       rateLimitKey("linkedin-logout", getClientIP(request)),
       20,
       60_000

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { resolveAdRegion } from "@/lib/ads/policy";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
  * `no-store` keeps a per-visitor answer out of shared caches.
  */
 export async function GET(request: Request) {
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("ads-region", getClientIP(request)),
     60,
     60_000

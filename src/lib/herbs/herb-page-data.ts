@@ -19,7 +19,7 @@ import type { ActionResponse, Herb, HerbWithInteractions } from "@/lib/types";
 import type { Locale } from "@/lib/i18n/config";
 import { logger } from "@/lib/utils/logger";
 
-export const HERB_PAGE_TTL = 259200;
+export const HERB_PAGE_TTL = 604800;
 export const PRERENDER_HERB_LIMIT = 0;
 
 export const FAQ_FALLBACK_QUESTION_EN = "Safety information";

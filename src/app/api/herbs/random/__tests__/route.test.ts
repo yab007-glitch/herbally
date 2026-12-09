@@ -11,6 +11,7 @@ const { rateLimitMock, getAnonClientMock, loggerErrorMock } = vi.hoisted(
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: rateLimitMock,
+  rateLimitLocal: rateLimitMock,
   rateLimitKey: (route: string, ip: string) => `${route}:${ip}`,
 }));
 

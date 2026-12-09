@@ -44,6 +44,7 @@ vi.mock("@/lib/actions/guest-id", () => ({
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: async () => ({ success: true, remaining: 29 }),
+  rateLimitLocal: async () => ({ success: true, remaining: 29 }),
   rateLimitKey: (route: string, ip: string) => `${route}:${ip}`,
 }));
 

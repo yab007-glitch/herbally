@@ -9,7 +9,7 @@ import { CompareBuilderClient } from "@/components/compare/compare-builder-clien
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
   formatBrowseAllHerbsLabel,
-  loadPublishedHerbCount,
+  getCachedPublishedHerbCount,
 } from "@/lib/data/herb-count";
 import { siteUrl } from "@/lib/seo/site-url";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -125,7 +125,7 @@ export default async function CompareHubPage() {
   const baseUrl = siteUrl();
   const [names, herbCount] = await Promise.all([
     loadNames(fr),
-    loadPublishedHerbCount(),
+    getCachedPublishedHerbCount(),
   ]);
   const browseLabel = formatBrowseAllHerbsLabel(herbCount, fr);
 

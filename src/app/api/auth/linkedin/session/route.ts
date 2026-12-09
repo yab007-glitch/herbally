@@ -3,7 +3,7 @@ import {
   getLinkedInReviewerSession,
   isLinkedInOidcConfigured,
 } from "@/lib/auth/linkedin-oidc";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -15,7 +15,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
  */
 export async function GET(request: NextRequest) {
   const ip = getClientIP(request);
-  const rl = await rateLimit(
+  const rl = await rateLimitLocal(
     rateLimitKey("linkedin-session-get", ip),
     60,
     60_000

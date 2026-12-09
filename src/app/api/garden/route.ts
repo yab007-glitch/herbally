@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/utils/logger";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimit, rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { z } from "zod";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
@@ -43,7 +43,7 @@ function jsonNoStore(body: unknown, init?: ResponseInit) {
 }
 
 async function rateLimited(request: NextRequest) {
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("garden", getClientIP(request)),
     30,
     60_000

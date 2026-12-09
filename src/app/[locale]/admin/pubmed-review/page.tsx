@@ -35,7 +35,7 @@ export default async function AdminPubmedReviewPage({
     article_count: number;
     model: string;
     generated_at: string;
-    content: { summary?: string };
+    summary: string | null;
   }[] = [];
   let total = 0;
 
@@ -48,7 +48,9 @@ export default async function AdminPubmedReviewPage({
         .eq("status", "compiled"),
       supabase
         .from("herb_pubmed_monographs")
-        .select("slug,article_count,model,generated_at,content")
+        .select(
+          "slug,article_count,model,generated_at,summary:content->>summary"
+        )
         .eq("status", "compiled")
         .order("generated_at", { ascending: false })
         .range(from, from + PAGE_SIZE - 1),
@@ -98,7 +100,7 @@ export default async function AdminPubmedReviewPage({
               </CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-sm text-muted-foreground line-clamp-2">
-                  {r.content?.summary ?? "—"}
+                  {r.summary ?? "—"}
                 </p>
                 <form
                   action={markSheetReviewedAction}

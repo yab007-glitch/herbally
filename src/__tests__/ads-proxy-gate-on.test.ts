@@ -18,9 +18,13 @@ function cspOf(response: Response): string {
   return response.headers.get("content-security-policy") ?? "";
 }
 
-async function fetchPath(path: string, headers: Record<string, string> = {}) {
+async function fetchPath(
+  path: string,
+  headers: Record<string, string> = {},
+  method = "GET"
+) {
   return proxy(
-    new NextRequest(new URL(path, "https://herbally.app"), { headers })
+    new NextRequest(new URL(path, "https://herbally.app"), { method, headers })
   );
 }
 
@@ -84,13 +88,23 @@ describe("proxy — CSP with the launch gate on", () => {
   });
 
   it("keeps the ad origins out of a rate-limited API response", async () => {
-    // Exhaust the chat burst limit (20/minute) and confirm the 429 the proxy
-    // renders itself carries the same strict policy.
+    // Non-POST requests to /api/chat must not consume the POST burst budget.
+    const getRes = await fetchPath(
+      "/api/chat",
+      { "x-vercel-forwarded-for": "9.9.9.9" },
+      "GET"
+    );
+    expect(getRes.status).not.toBe(429);
+
+    // Exhaust the POST chat burst pre-filter (25/minute) and confirm the 429
+    // the proxy renders itself carries the same strict policy.
     let response: Response | null = null;
-    for (let i = 0; i < 25; i += 1) {
-      response = await fetchPath("/api/chat", {
-        "x-vercel-forwarded-for": "9.9.9.9",
-      });
+    for (let i = 0; i < 30; i += 1) {
+      response = await fetchPath(
+        "/api/chat",
+        { "x-vercel-forwarded-for": "9.9.9.9" },
+        "POST"
+      );
       if (response.status === 429) break;
     }
     expect(response?.status).toBe(429);

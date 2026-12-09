@@ -27,6 +27,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: (...args: unknown[]) => rateLimitMock(...args),
+  rateLimitLocal: (...args: unknown[]) => rateLimitMock(...args),
   rateLimitKey: (route: string, ip: string) => `${route}:${ip}`,
 }));
 
