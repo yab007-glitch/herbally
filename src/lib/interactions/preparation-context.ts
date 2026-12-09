@@ -17,6 +17,7 @@ const CULINARY_VS_EXTRACT_HERBS = new Set([
   "licorice",
   "cranberry",
   "grapefruit",
+  "citrus-paradisi",
   "cayenne",
   "black-pepper",
   "flaxseed",

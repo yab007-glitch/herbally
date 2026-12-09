@@ -95,3 +95,120 @@ export const FDA_ARISTOLOCHIC = {
   label: "FDA — Aristolochic Acid Botanical Safety Warning",
   url: "https://www.fda.gov/food/alerts-advisories-safety-information/fda-warns-consumers-discontinue-use-botanical-products-contain-aristolochic-acid",
 };
+export const FDA_GRAPEFRUIT = {
+  label: "FDA — Grapefruit Juice and Some Drugs Don't Mix",
+  url: "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix",
+};
+export const FDA_SEMAGLUTIDE = {
+  label: "FDA — Medications Containing Semaglutide (GLP-1 Safety Information)",
+  url: "https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/medications-containing-semaglutide-marketed-type-2-diabetes-or-weight-loss",
+};
+export const FDA_CBD_REGULATION = {
+  label: "FDA — Regulation of Cannabis and Cannabidiol (CBD) Products",
+  url: "https://www.fda.gov/news-events/public-health-focus/fda-regulation-cannabis-and-cannabis-derived-products-including-cannabidiol-cbd",
+};
+export const FDA_EPIDIOLEX_LABEL = {
+  label: "FDA — Epidiolex (Cannabidiol) Prescribing Information",
+  url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/210365lbl.pdf",
+};
+export const FDA_ACETAMINOPHEN = {
+  label: "FDA — Don't Overuse Acetaminophen",
+  url: "https://www.fda.gov/consumers/consumer-updates/dont-overuse-acetaminophen",
+};
+export const HC_CBD = {
+  label: "Health Canada — About Cannabidiol (CBD)",
+  url: "https://www.canada.ca/en/health-canada/services/drugs-medication/cannabis/about/cannabidiol.html",
+};
+export const HC_CANNABIS_EFFECTS = {
+  label: "Health Canada — Health Effects of Cannabis",
+  url: "https://www.canada.ca/en/health-canada/services/drugs-medication/cannabis/health-effects/effects.html",
+};
+export const HC_NHP_FR = {
+  label: "Santé Canada — Produits de santé naturels et sans ordonnance",
+  url: "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/naturels-sans-ordonnance.html",
+};
+export const HC_LNHPD_FR = {
+  label:
+    "Santé Canada — Base de données des produits de santé naturels homologués (BDPSNH)",
+  url: "https://health-products.canada.ca/lnhpd-bdpsnh/index-fra.jsp",
+};
+export const QUEBEC_CAPQ = {
+  label: "CIUSSS de la Capitale-Nationale — Centre antipoison du Québec (CAPQ)",
+  url: "https://www.ciusss-capitalenationale.gouv.qc.ca/antipoison/",
+};
+export const NCCIH_DETOX = {
+  label: 'NCCIH — "Detoxes" and "Cleanses": What You Need To Know',
+  url: "https://www.nccih.nih.gov/health/detoxes-and-cleanses-what-you-need-to-know",
+};
+export const NCCIH_MILK_THISTLE = {
+  label: "NCCIH — Milk Thistle",
+  url: "https://www.nccih.nih.gov/health/milk-thistle",
+};
+export const NCCIH_PEPPERMINT = {
+  label: "NCCIH — Peppermint Oil",
+  url: "https://www.nccih.nih.gov/health/peppermint-oil",
+};
+export const NCCIH_BITTER_ORANGE = {
+  label: "NCCIH — Bitter Orange",
+  url: "https://www.nccih.nih.gov/health/bitter-orange",
+};
+export const NCCIH_YOHIMBE = {
+  label: "NCCIH — Yohimbe",
+  url: "https://www.nccih.nih.gov/health/yohimbe",
+};
+export const NCCIH_GINKGO = {
+  label: "NCCIH — Ginkgo",
+  url: "https://www.nccih.nih.gov/health/ginkgo",
+};
+export const NCCIH_GARLIC = {
+  label: "NCCIH — Garlic",
+  url: "https://www.nccih.nih.gov/health/garlic",
+};
+export const NCCIH_PROBIOTICS = {
+  label: "NCCIH — Probiotics: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/probiotics-usefulness-and-safety",
+};
+export const NCCIH_CANNABIS = {
+  label: "NCCIH — Cannabis (Marijuana) and Cannabinoids",
+  url: "https://www.nccih.nih.gov/health/cannabis-marijuana-and-cannabinoids-what-you-need-to-know",
+};
+export const NCCIH_LICORICE = {
+  label: "NCCIH — Licorice Root",
+  url: "https://www.nccih.nih.gov/health/licorice-root",
+};
+export const NCCIH_GOLDENSEAL = {
+  label: "NCCIH — Goldenseal",
+  url: "https://www.nccih.nih.gov/health/goldenseal",
+};
+export const NCCIH_BLACK_COHOSH = {
+  label: "NCCIH — Black Cohosh",
+  url: "https://www.nccih.nih.gov/health/black-cohosh",
+};
+export const NCCIH_GARCINIA = {
+  label: "NCCIH — Garcinia Cambogia",
+  url: "https://www.nccih.nih.gov/health/garcinia-cambogia",
+};
+export const NCCIH_DANDELION = {
+  label: "NCCIH — Dandelion",
+  url: "https://www.nccih.nih.gov/health/dandelion",
+};
+export const NCCIH_CINNAMON = {
+  label: "NCCIH — Cinnamon",
+  url: "https://www.nccih.nih.gov/health/cinnamon",
+};
+export const EMA_PEPPERMINT_OIL = {
+  label: "EMA HMPC — Menthae piperitae aetheroleum (Peppermint oil)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/menthae-piperitae-aetheroleum",
+};
+export const EMA_ARTICHOKE = {
+  label: "EMA HMPC — Cynarae folium (Artichoke leaf)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/cynarae-folium",
+};
+export const EMA_BOLDO = {
+  label: "EMA HMPC — Boldi folium (Boldo leaf)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/boldi-folium",
+};
+export const EMA_WILLOW_BARK = {
+  label: "EMA HMPC — Salicis cortex (Willow bark)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/salicis-cortex",
+};

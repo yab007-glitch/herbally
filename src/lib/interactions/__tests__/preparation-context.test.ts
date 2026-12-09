@@ -12,6 +12,18 @@ describe("interaction preparation context and evidence buckets", () => {
     expect(ginger.shortLabel).toContain("Dietary");
     expect(ginger.detail).toContain("culinary");
 
+    const grapefruit = getInteractionPreparationContext(
+      "citrus-paradisi",
+      false
+    );
+    expect(grapefruit.shortLabel).toContain("Dietary");
+
+    const grapefruitFr = getInteractionPreparationContext(
+      "citrus-paradisi",
+      true
+    );
+    expect(grapefruitFr.shortLabel).toContain("Alimentaire");
+
     const kava = getInteractionPreparationContext("kava", false);
     expect(kava.shortLabel).toContain("preparation");
   });

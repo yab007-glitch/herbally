@@ -17,6 +17,7 @@ import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { WelcomeToast } from "@/components/auth/welcome-toast";
 import { HerbImage } from "@/components/herbs/HerbImage";
 import { HERB_PHOTOS } from "@/lib/herbs/photo-credits";
+import { publishedGuides } from "@/lib/guides/guides";
 import {
   ArrowRight,
   BookOpen,
@@ -602,7 +603,9 @@ export default async function HomePage() {
                     prefetch={false}
                     className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
                   >
-                    {fr ? "Tous les 24 guides" : "Browse all 24 guides"}
+                    {fr
+                      ? `Tous les ${publishedGuides().length} guides`
+                      : `Browse all ${publishedGuides().length} guides`}
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Link>
                 </div>

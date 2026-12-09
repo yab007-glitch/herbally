@@ -15,6 +15,10 @@ import {
 import { SAFETY_GUIDES } from "@/lib/guides/safety-guides";
 import { CONDITION_GUIDES } from "@/lib/guides/condition-guides";
 import { HERB_SAFETY_GUIDES } from "@/lib/guides/herb-safety-guides";
+import {
+  DRUG_CLASS_SAFETY_GUIDES,
+  LIVER_DETOX_SAFETY_GUIDES,
+} from "@/lib/guides/clinical-safety-guides";
 import { getReviewer } from "@/lib/data/reviewers";
 import { buttonVariants } from "@/components/ui/button-variants";
 import {
@@ -184,7 +188,13 @@ export default async function GuidesIndexPage() {
       serializeGuideItem(g, "safety", locale, g.slug === featured?.slug)
     ),
     ...CONDITION_GUIDES.map((g) => serializeGuideItem(g, "condition", locale)),
+    ...LIVER_DETOX_SAFETY_GUIDES.map((g) =>
+      serializeGuideItem(g, "condition", locale)
+    ),
     ...HERB_SAFETY_GUIDES.map((g) => serializeGuideItem(g, "herb", locale)),
+    ...DRUG_CLASS_SAFETY_GUIDES.map((g) =>
+      serializeGuideItem(g, "herb", locale)
+    ),
   ];
 
   return (
