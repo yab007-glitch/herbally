@@ -66,7 +66,7 @@ export function FloatingChatButton() {
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
-  const wasOpenRef = useRef(false);
+  const restoreFocusOnCloseRef = useRef(false);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -206,52 +206,49 @@ export function FloatingChatButton() {
     return () => window.clearTimeout(hide);
   }, [teaser]);
 
-  const closeDrawer = useCallback(() => {
+  const closeDrawer = useCallback((restoreFocus = true) => {
+    restoreFocusOnCloseRef.current = restoreFocus;
     setOpen(false);
   }, []);
 
   useEffect(() => {
     if (!open) {
-      if (wasOpenRef.current) {
-        wasOpenRef.current = false;
+      if (restoreFocusOnCloseRef.current) {
+        restoreFocusOnCloseRef.current = false;
         launcherRef.current?.focus();
       }
       return;
     }
-    wasOpenRef.current = true;
     if (inputRef.current) {
       inputRef.current.focus();
     }
     const onGlobalKeyDown = (e: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const current = document.activeElement as HTMLElement | null;
+      const focusInside = Boolean(current && dialog.contains(current));
+      if (!focusInside) return;
+
       if (e.key === "Escape") {
         e.preventDefault();
-        closeDrawer();
+        closeDrawer(true);
         return;
       }
-      if (e.key === "Tab" && dialogRef.current) {
+      if (e.key === "Tab") {
         const focusables = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(
+          dialog.querySelectorAll<HTMLElement>(
             'a[href], button:not([disabled]):not([aria-disabled="true"]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"]):not([disabled]):not([aria-disabled="true"])'
           )
         );
         if (focusables.length === 0) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        const current = document.activeElement as HTMLElement | null;
         if (e.shiftKey) {
-          if (
-            !current ||
-            current === first ||
-            !dialogRef.current.contains(current)
-          ) {
+          if (current === first) {
             e.preventDefault();
             last.focus();
           }
-        } else if (
-          !current ||
-          current === last ||
-          !dialogRef.current.contains(current)
-        ) {
+        } else if (current === last) {
           e.preventDefault();
           first.focus();
         }
@@ -396,7 +393,7 @@ export function FloatingChatButton() {
             </div>
             <button
               type="button"
-              onClick={closeDrawer}
+              onClick={() => closeDrawer(true)}
               aria-label={t("herbalistPage.widgetClose")}
               className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >

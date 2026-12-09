@@ -274,7 +274,18 @@ describe("FloatingChatButton — teaser", () => {
     fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(focusables[focusables.length - 1]);
 
-    // Escape closes dialog and restores focus to launcher button
+    // Escape while focused on an external combobox does NOT hijack focus or close drawer
+    const externalInput = document.createElement("input");
+    externalInput.setAttribute("role", "combobox");
+    document.body.appendChild(externalInput);
+    externalInput.focus();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(document.activeElement).toBe(externalInput);
+    externalInput.remove();
+
+    // Return focus inside dialog: Escape closes drawer and restores focus to launcher button
+    chatInput.focus();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(
