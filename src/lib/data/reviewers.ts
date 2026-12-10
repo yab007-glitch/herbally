@@ -22,6 +22,7 @@ import * as nextCache from "next/cache";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 
 function sanitizeFilterValue(value: string): string {
+  if (typeof value !== "string") return "";
   return value.replace(/[,().*\\]/g, "").trim();
 }
 
@@ -148,8 +149,9 @@ export const REVIEWERS: Record<string, Reviewer> = {
  * Fails closed unless consent and public attribution are explicitly recorded.
  */
 export function getPublicReviewer(ref?: string | null): Reviewer | null {
-  if (!ref) return null;
+  if (typeof ref !== "string") return null;
   const key = ref.trim().toLowerCase();
+  if (!key) return null;
   const candidate =
     REVIEWERS[key] ??
     Object.values(REVIEWERS).find((r) => r.name.toLowerCase() === key);
@@ -191,7 +193,14 @@ function mapRegistryRowToReviewer(
   row: ReviewerRegistryRow,
   requireClinical: boolean
 ): Reviewer | null {
-  if (!row.reviewer_id || !row.display_name) return null;
+  if (
+    typeof row.reviewer_id !== "string" ||
+    !row.reviewer_id.trim() ||
+    typeof row.display_name !== "string" ||
+    !row.display_name.trim()
+  ) {
+    return null;
+  }
   if (row.consent_recorded !== true || !row.verified_at) return null;
   if (!requireClinical && row.public_attribution_allowed !== true) return null;
 
@@ -209,6 +218,12 @@ function mapRegistryRowToReviewer(
   }
 
   const staticBase = REVIEWERS[row.reviewer_id.trim().toLowerCase()];
+  const credentials =
+    typeof row.credentials === "string" ? row.credentials.trim() : "";
+  const jurisdiction =
+    typeof row.licence_jurisdiction === "string"
+      ? row.licence_jurisdiction.trim()
+      : "";
   return {
     id: row.reviewer_id,
     name: row.display_name,
@@ -218,15 +233,13 @@ function mapRegistryRowToReviewer(
     licenceNumberVerified: Boolean(row.licence_number_verified),
     licenceJurisdiction: row.licence_jurisdiction ?? null,
     licenceExpiresAt: row.licence_expires_at ?? null,
-    credentials: row.credentials?.trim() || staticBase?.credentials || role,
+    credentials: credentials || staticBase?.credentials || role,
     credentialsFr: staticBase?.credentialsFr,
     qualifications: staticBase?.qualifications ?? [],
-    affiliation:
-      row.licence_jurisdiction?.trim() || staticBase?.affiliation || "",
-    affiliationFr:
-      row.licence_jurisdiction?.trim() || staticBase?.affiliationFr,
-    affiliations: row.licence_jurisdiction?.trim()
-      ? [{ name: row.licence_jurisdiction.trim() }]
+    affiliation: jurisdiction || staticBase?.affiliation || "",
+    affiliationFr: jurisdiction || staticBase?.affiliationFr,
+    affiliations: jurisdiction
+      ? [{ name: jurisdiction }]
       : (staticBase?.affiliations ?? []),
     expertise: staticBase?.expertise ?? [],
     languages: staticBase?.languages,
@@ -241,6 +254,7 @@ async function queryReviewerRegistryRow(
   ref: string,
   client: unknown
 ): Promise<{ row: ReviewerRegistryRow | null; queried: boolean }> {
+  if (typeof ref !== "string") return { row: null, queried: false };
   const safe = sanitizeFilterValue(ref.trim());
   if (!safe) return { row: null, queried: false };
   try {
@@ -333,7 +347,7 @@ export async function resolvePublicReviewerFromDb(
   ref?: string | null,
   client?: unknown
 ): Promise<Reviewer | null> {
-  if (!ref || !ref.trim()) return null;
+  if (typeof ref !== "string" || !ref.trim()) return null;
   if (client) {
     return resolvePublicReviewerUncached(ref, client);
   }
@@ -349,7 +363,7 @@ export async function resolveVerifiedClinicalReviewer(
   ref?: string | null,
   client?: unknown
 ): Promise<Reviewer | null> {
-  if (!ref || !ref.trim() || !client) return null;
+  if (typeof ref !== "string" || !ref.trim() || !client) return null;
   const { row, queried } = await queryReviewerRegistryRow(ref, client);
   if (!queried || !row) return null;
   return mapRegistryRowToReviewer(row, true);

@@ -39,6 +39,23 @@ describe("localizeSourceName", () => {
     expect(localizeSourceName("Custom Journal 2024", "fr")).toBe(
       "Custom Journal 2024"
     );
+    expect(localizeSourceName("Primary literature", "fr")).toBe(
+      "Littérature primaire"
+    );
+  });
+
+  it("returns empty string safely for undefined, null, blank, or non-string inputs", () => {
+    for (const bad of [
+      undefined,
+      null,
+      "",
+      "   ",
+      123 as unknown as string,
+      {} as unknown as string,
+    ]) {
+      expect(localizeSourceName(bad, "en")).toBe("");
+      expect(localizeSourceName(bad, "fr")).toBe("");
+    }
   });
 });
 
@@ -92,5 +109,19 @@ describe("localizeSourceUrl", () => {
     expect(
       localizeSourceUrl("https://pubmed.ncbi.nlm.nih.gov/12345/", "fr")
     ).toBe("https://pubmed.ncbi.nlm.nih.gov/12345/");
+  });
+
+  it("returns empty string safely for undefined, null, blank, or non-string URLs", () => {
+    for (const bad of [
+      undefined,
+      null,
+      "",
+      "   ",
+      123 as unknown as string,
+      {} as unknown as string,
+    ]) {
+      expect(localizeSourceUrl(bad, "en")).toBe("");
+      expect(localizeSourceUrl(bad, "fr")).toBe("");
+    }
   });
 });

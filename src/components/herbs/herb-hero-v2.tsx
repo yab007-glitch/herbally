@@ -232,8 +232,8 @@ export function HerbHeroV2({
                 this line can repeat the H1 verbatim ("Abies nigra" / "Abies
                 nigra"). Print it only when it adds something — same guard as
                 the herb card. */}
-            {herb.scientific_name?.trim().toLowerCase() !==
-              herb.name.trim().toLowerCase() && (
+            {(herb.scientific_name ?? "").trim().toLowerCase() !==
+              (herb.name ?? "").trim().toLowerCase() && (
               <p className="mt-1 text-sm italic text-muted-foreground">
                 {herb.scientific_name}
               </p>

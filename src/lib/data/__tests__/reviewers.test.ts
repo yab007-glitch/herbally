@@ -121,4 +121,28 @@ describe("reviewer_registry runtime attribution and clinical verification", () =
       await resolveVerifiedClinicalReviewer("editor-1", editorialClient)
     ).toBeNull();
   });
+
+  it("fails closed without throwing on undefined, null, blank, or non-string reviewer inputs", async () => {
+    const badInputs = [
+      undefined,
+      null,
+      "",
+      "   ",
+      123 as unknown as string,
+      {} as unknown as string,
+      [] as unknown as string,
+    ];
+    const client = mockReviewerClient(null);
+
+    for (const bad of badInputs) {
+      expect(reviewersModule.getPublicReviewer(bad)).toBeNull();
+      expect(reviewersModule.getReviewer(bad)).toBeUndefined();
+      expect(
+        await reviewersModule.resolvePublicReviewerFromDb(bad, client)
+      ).toBeNull();
+      expect(
+        await reviewersModule.resolveVerifiedClinicalReviewer(bad, client)
+      ).toBeNull();
+    }
+  });
 });
