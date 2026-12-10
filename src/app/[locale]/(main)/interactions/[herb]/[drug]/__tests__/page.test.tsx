@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 const getInteractionPairMock = vi.fn();
 const getHerbPairsMock = vi.fn().mockResolvedValue([]);
 const getRelatedPairsMock = vi.fn();
+let currentLocale = "en";
 const notFoundMock = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
 });
@@ -22,7 +23,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 vi.mock("@/lib/i18n/page-locale", () => ({
-  getLocale: async () => "en",
+  getLocale: async () => currentLocale,
 }));
 
 vi.mock("@/lib/interactions/pairs", () => ({
@@ -72,8 +73,43 @@ import {
 describe("InteractionPairPage availability & collision fail-safe", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    currentLocale = "en";
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://api.herbally.app";
     getRelatedPairsMock.mockResolvedValue({ sameHerb: [], sameDrug: [] });
+  });
+
+  it("degrades generateMetadata gracefully with noindex on InteractionDataUnavailableError (EN & FR) while InteractionPairPage still throws (HERBALLY-1T)", async () => {
+    getInteractionPairMock.mockRejectedValue(
+      new InteractionDataUnavailableError(
+        "canceling statement due to statement timeout"
+      )
+    );
+
+    const enMeta = await generateMetadata({
+      params: Promise.resolve({ herb: "turmeric", drug: "warfarin" }),
+    });
+    expect(enMeta).toEqual({
+      title: { absolute: "Herb-Drug Interaction | HerbAlly" },
+      robots: { index: false, follow: false },
+    });
+    expect(notFoundMock).not.toHaveBeenCalled();
+
+    currentLocale = "fr";
+    const frMeta = await generateMetadata({
+      params: Promise.resolve({ herb: "turmeric", drug: "warfarin" }),
+    });
+    expect(frMeta).toEqual({
+      title: { absolute: "Interaction herbe-médicament | HerbAlly" },
+      robots: { index: false, follow: false },
+    });
+    expect(notFoundMock).not.toHaveBeenCalled();
+
+    await expect(
+      InteractionPairPage({
+        params: Promise.resolve({ herb: "turmeric", drug: "warfarin" }),
+      })
+    ).rejects.toBeInstanceOf(InteractionDataUnavailableError);
+    expect(notFoundMock).not.toHaveBeenCalled();
   });
 
   it("propagates InteractionDataUnavailableError instead of calling notFound() in production", async () => {

@@ -23,6 +23,7 @@ PSQL_URL=""
 PHASE="all"
 VERIFY_ONLY="false"
 ROLLBACK_CONTRACT="false"
+FORCE_REAPPLY="false"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -48,6 +49,10 @@ while [ "$#" -gt 0 ]; do
       ;;
     --rollback-contract)
       ROLLBACK_CONTRACT="true"
+      shift
+      ;;
+    --force-reapply)
+      FORCE_REAPPLY="true"
       shift
       ;;
     *)
@@ -99,6 +104,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00122_native_fr_regulatory_and_monograph_translations.sql"
   "supabase/migrations/00123_disambiguate_pair_url_collisions.sql"
   "supabase/migrations/00124_backfill_missing_citation_sources.sql"
+  "supabase/migrations/00125_interactions_pairs_composite_index.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -123,6 +129,41 @@ run_psql() {
   else
     docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"
   fi
+}
+
+file_sha256() {
+  local path="$1"
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$path" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$path" | awk '{print $1}'
+  else
+    python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$path"
+  fi
+}
+
+is_expand_migration() {
+  local target="$1"
+  local item
+  for item in "${EXPAND_MIGRATIONS[@]}"; do
+    if [ "$item" = "$target" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+ensure_migrations_ledger_table() {
+  run_psql -X -q <<'SQL'
+CREATE TABLE IF NOT EXISTS public.herbally_applied_migrations (
+  migration_name TEXT PRIMARY KEY,
+  sha256 TEXT NOT NULL,
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE public.herbally_applied_migrations ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.herbally_applied_migrations FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.herbally_applied_migrations TO service_role;
+SQL
 }
 
 # PostgREST caches the exposed schema. DDL applied by psql does not refresh it
@@ -878,6 +919,16 @@ BEGIN
   IF v_sourceless_citations > 0 THEN
     RAISE EXCEPTION 'Found % published herb citation entries with missing or empty source post-00124', v_sourceless_citations;
   END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_indexes
+    WHERE schemaname = 'public'
+      AND tablename = 'drug_interactions'
+      AND indexname = 'idx_drug_interactions_herb_drug_id'
+  ) THEN
+    RAISE EXCEPTION 'Missing composite index public.idx_drug_interactions_herb_drug_id post-00125';
+  END IF;
 END
 $$;
 SQL
@@ -1139,9 +1190,38 @@ if [ "$TEST_MODE" != "true" ] && { [ "$PHASE" = "expand" ] || [ "$PHASE" = "all"
   fi
 fi
 
+ensure_migrations_ledger_table
+
 for rel in "${SELECTED_MIGRATIONS[@]}"; do
+  hash="$(file_sha256 "${REPO_DIR}/${rel}")"
+  if [ "$FORCE_REAPPLY" != "true" ] && is_expand_migration "$rel"; then
+    already_applied="$(run_psql -X -q -t -A -v migration_name="$rel" -v migration_sha="$hash" <<'SQL'
+SELECT CASE
+  WHEN EXISTS (
+    SELECT 1
+    FROM public.herbally_applied_migrations
+    WHERE migration_name = :'migration_name'
+      AND sha256 = :'migration_sha'
+  ) THEN '1'
+  ELSE '0'
+END;
+SQL
+)"
+    if [ "$already_applied" = "1" ]; then
+      echo "==> Skipping already-applied ${rel} (sha256=${hash:0:12})"
+      continue
+    fi
+  fi
+
   echo "==> Applying ${rel}"
   run_psql < "${REPO_DIR}/${rel}"
+  run_psql -X -q -v migration_name="$rel" -v migration_sha="$hash" <<'SQL' >/dev/null
+INSERT INTO public.herbally_applied_migrations (migration_name, sha256, applied_at)
+VALUES (:'migration_name', :'migration_sha', now())
+ON CONFLICT (migration_name) DO UPDATE
+SET sha256 = EXCLUDED.sha256,
+    applied_at = now();
+SQL
 done
 
 if [ "$PHASE" = "expand" ] || [ "$PHASE" = "all" ]; then

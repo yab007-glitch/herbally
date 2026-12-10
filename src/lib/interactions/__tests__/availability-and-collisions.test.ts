@@ -239,6 +239,76 @@ describe("interaction DB availability guarantees", () => {
     expect(pair?.drugSlug).toBe("rivaroxaban");
     expect(calls).toBe(2);
   });
+
+  it("getInteractionPair recovers cleanly after two consecutive transient timeouts", async () => {
+    let calls = 0;
+    getAnonClientMock.mockReturnValue(
+      mockHerbQueryClient({
+        onPairs: () => {
+          calls += 1;
+          if (calls <= 2) {
+            return {
+              data: null,
+              error: {
+                message: "canceling statement due to statement timeout",
+              },
+            };
+          }
+          return {
+            data: [
+              {
+                id: "row-2",
+                drug_name: "Warfarin",
+                severity: "severe",
+                description: "Increased bleeding risk",
+                mechanism: "CYP2C9 inhibition",
+                evidence_level: "well-documented",
+                source: "PubMed",
+                source_url: "https://pubmed.ncbi.nlm.nih.gov/32478963/",
+                evidence_note: null,
+                updated_at: "2026-12-10T00:00:00Z",
+                translations: null,
+                herbs: {
+                  slug: "ginkgo",
+                  name: "Ginkgo",
+                  scientific_name: "Ginkgo biloba",
+                  is_published: true,
+                },
+              },
+            ],
+            error: null,
+          };
+        },
+      })
+    );
+
+    const pair = await getInteractionPair("ginkgo", "warfarin");
+    expect(pair).not.toBeNull();
+    expect(pair?.drugSlug).toBe("warfarin");
+    expect(calls).toBe(3);
+  });
+
+  it("getInteractionPair throws InteractionDataUnavailableError after exhausting all timeout retries", async () => {
+    let calls = 0;
+    getAnonClientMock.mockReturnValue(
+      mockHerbQueryClient({
+        onPairs: () => {
+          calls += 1;
+          return {
+            data: null,
+            error: {
+              message: "canceling statement due to statement timeout",
+            },
+          };
+        },
+      })
+    );
+
+    await expect(
+      getInteractionPair("ginkgo", "warfarin")
+    ).rejects.toBeInstanceOf(InteractionDataUnavailableError);
+    expect(calls).toBe(3);
+  });
 });
 
 describe("interaction URL collision detection and fail-safe resolution", () => {

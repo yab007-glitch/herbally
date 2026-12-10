@@ -65,6 +65,7 @@ import { InteractionPairRadarBridge } from "@/components/interactions/interactio
 import { InteractionPathwayDiagram } from "@/components/graphics/interaction-pathway-diagram";
 import { PrintPageButton } from "@/components/shared/print-page-button";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
+import { logger } from "@/lib/utils/logger";
 
 // ISR, same reasoning as herbs/[slug]: the locale is a root param now, so
 // on-demand static generation no longer throws. Pairs outside the prerendered
@@ -95,7 +96,8 @@ const PRERENDER_PAIR_LIMIT = 0;
 type PairLookupOutcome =
   | { kind: "ok"; pair: InteractionPair }
   | { kind: "not_found" }
-  | { kind: "collision"; pairs: InteractionPair[] };
+  | { kind: "collision"; pairs: InteractionPair[] }
+  | { kind: "unavailable"; error: InteractionDataUnavailableError };
 
 const loadPair = cache(
   async (
@@ -112,7 +114,7 @@ const loadPair = cache(
       }
       if (err instanceof InteractionDataUnavailableError) {
         if (isStubSupabase()) return { kind: "not_found" };
-        throw err;
+        return { kind: "unavailable", error: err };
       }
       throw err;
     }
@@ -364,6 +366,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const fr = locale === "fr";
   const outcome = await loadPair(herb, drug, locale);
 
+  if (outcome.kind === "unavailable") {
+    logger.warn("interactions.pair_metadata_degraded", {
+      herb,
+      drug,
+      locale,
+      error: outcome.error.message,
+    });
+    return {
+      title: {
+        absolute: fr
+          ? "Interaction herbe-médicament | HerbAlly"
+          : "Herb-Drug Interaction | HerbAlly",
+      },
+      robots: { index: false, follow: false },
+    };
+  }
+
   if (outcome.kind === "collision") {
     const first = outcome.pairs[0];
     return {
@@ -505,6 +524,10 @@ export default async function InteractionPairPage({ params }: Props) {
   const fr = locale === "fr";
   const t = await getTranslations({ locale });
   const outcome = await loadPair(herb, drug, locale);
+
+  if (outcome.kind === "unavailable") {
+    throw outcome.error;
+  }
 
   if (outcome.kind === "not_found") {
     const canonicalDrugSlug = await resolvePairRedirect(herb, drug, locale);
