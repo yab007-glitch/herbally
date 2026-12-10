@@ -12,9 +12,21 @@ export interface GuideMatchInput {
 }
 
 const BLOOD_THINNER_RE =
-  /\b(warfarin|aspirin|clopidogrel|apixaban|rivaroxaban|heparin|anticoagulant|antiplatelet)\b/i;
+  /\b(warfarin|aspirin|clopidogrel|apixaban|rivaroxaban|dabigatran|edoxaban|heparin|anticoagulant|antiplatelet)\b/i;
+const DOAC_RE =
+  /\b(apixaban|eliquis|rivaroxaban|xarelto|dabigatran|pradaxa|edoxaban|savaysa|doac)\b/i;
+const WARFARIN_DOAC_RE =
+  /\b(warfarin|coumadin|apixaban|eliquis|rivaroxaban|xarelto|dabigatran|pradaxa|edoxaban|savaysa|doac)\b/i;
 const ANTIDEPRESSANT_RE =
   /\b(ssri|snri|antidepressant|fluoxetine|sertraline|trazodone|maoi)\b/i;
+const LITHIUM_AED_RE =
+  /\b(lithium|carbamazepine|tegretol|lamotrigine|lamictal|phenytoin|dilantin|valproate|valproic|depakote|divalproex|levetiracetam|oxcarbazepine|topiramate|anticonvulsant|antiepileptic|mood stabilizer)\b/i;
+const SEDATIVE_CNS_RE =
+  /\b(benzodiazepine|alprazolam|xanax|lorazepam|ativan|diazepam|valium|clonazepam|klonopin|triazolam|midazolam|clobazam|zolpidem|ambien|zopiclone|eszopiclone|opioid|morphine|oxycodone|hydromorphone|hydrocodone|fentanyl|codeine|tramadol|methadone|sedative|barbiturate|cns|anesthetic)\b/i;
+const HEART_RHYTHM_RE =
+  /\b(digoxin|lanoxin|amiodarone|sotalol|antiarrhythmic|nadolol|metoprolol|propranolol|carvedilol|atenolol|bisoprolol|beta-blocker)\b/i;
+const STEROID_AUTOIMMUNE_RE =
+  /\b(prednisone|prednisolone|methylprednisolone|dexamethasone|hydrocortisone|budesonide|corticosteroid|methotrexate|adalimumab|infliximab|etanercept|biologic|dmard|autoimmune)\b/i;
 const DIABETES_RE =
   /\b(metformin|insulin|glipizide|glyburide|sulfonylurea|antidiabetic)\b/i;
 const BP_RE =
@@ -28,7 +40,7 @@ const IMMUNOSUPPRESSANT_RE =
   /\b(cyclosporine|tacrolimus|sirolimus|everolimus|azathioprine|mycophenolate|immunosuppressant)\b/i;
 const CHEMO_RE =
   /\b(chemotherapy|irinotecan|imatinib|tamoxifen|bortezomib|doxorubicin|paclitaxel|cisplatin|fluorouracil)\b/i;
-const KIDNEY_RE = /\b(nephrotoxic|lithium|spironolactone|furosemide)\b/i;
+const KIDNEY_RE = /\b(nephrotoxic|spironolactone|furosemide)\b/i;
 const GLP1_RE =
   /\b(semaglutide|ozempic|wegovy|rybelsus|tirzepatide|mounjaro|zepbound|liraglutide|dulaglutide|glp-1|glp1)\b/i;
 const ADHD_STIMULANT_RE =
@@ -88,12 +100,17 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (input.slug === "licorice-root" || input.slug === "cranberry") {
     push("herbs-and-kidney-safety");
   }
+  if (input.slug === "licorice-root") {
+    push("herbs-and-corticosteroids-autoimmune-medications");
+    push("herbs-and-heart-rhythm-digoxin-beta-blockers");
+  }
   if (
     input.slug === "echinacea" ||
     input.slug === "astragalus" ||
     input.slug === "cats-claw"
   ) {
     push("herbs-and-immunosuppressants-transplant");
+    push("herbs-and-corticosteroids-autoimmune-medications");
   }
   if (input.slug === "citrus-paradisi") {
     push("grapefruit-cyp3a4-drug-interactions");
@@ -136,14 +153,67 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (input.slug === "bitter-melon-metabolic" || input.slug === "gymnema") {
     push("herbs-and-glp1-ozempic-medications");
   }
+  if (input.slug === "dong-quai") {
+    push("warfarin-and-doacs-herbal-deep-dive");
+  }
+  if (
+    input.slug === "horsetail" ||
+    input.slug === "evening-primrose" ||
+    input.slug === "sage"
+  ) {
+    push("herbs-and-lithium-mood-stabilizers-anticonvulsants");
+  }
+  if (
+    input.slug === "valerian" ||
+    input.slug === "kava" ||
+    input.slug === "passionflower" ||
+    input.slug === "skullcap" ||
+    input.slug === "lemon-balm" ||
+    input.slug === "kratom"
+  ) {
+    push("herbs-and-sedatives-benzodiazepines-opioids");
+  }
+  if (input.slug === "hawthorn" || input.slug === "senna") {
+    push("herbs-and-heart-rhythm-digoxin-beta-blockers");
+  }
+  if (input.slug === "goldenseal" || input.slug === "black-pepper") {
+    push("cyp450-and-p-glycoprotein-herb-interactions");
+  }
+  if (
+    input.slug === "comfrey" ||
+    input.slug === "ephedra-sinica" ||
+    input.slug === "chelidonium-majus" ||
+    input.slug === "chaparral" ||
+    input.slug === "pennyroyal" ||
+    input.slug === "germander" ||
+    input.slug === "aconite" ||
+    input.slug === "kava"
+  ) {
+    push("high-risk-and-quarantined-botanicals");
+  }
 
   // Interaction class matches
   if (BLOOD_THINNER_RE.test(drugText)) {
     push("herbs-and-blood-thinners");
     push("herbs-to-stop-before-surgery");
   }
+  if (DOAC_RE.test(drugText)) {
+    push("warfarin-and-doacs-herbal-deep-dive");
+  }
   if (IMMUNOSUPPRESSANT_RE.test(drugText)) {
     push("herbs-and-immunosuppressants-transplant");
+  }
+  if (STEROID_AUTOIMMUNE_RE.test(drugText)) {
+    push("herbs-and-corticosteroids-autoimmune-medications");
+  }
+  if (HEART_RHYTHM_RE.test(drugText)) {
+    push("herbs-and-heart-rhythm-digoxin-beta-blockers");
+  }
+  if (LITHIUM_AED_RE.test(drugText)) {
+    push("herbs-and-lithium-mood-stabilizers-anticonvulsants");
+  }
+  if (SEDATIVE_CNS_RE.test(drugText)) {
+    push("herbs-and-sedatives-benzodiazepines-opioids");
   }
   if (STATIN_RE.test(drugText)) {
     push("herbs-and-statins-cholesterol-medications");
@@ -177,6 +247,17 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (hasLiverTox) push("liver-safety-and-herbal-supplements");
   if (input.slug === "turmeric" || input.slug === "curcumin") {
     push("turmeric-curcumin-drug-interactions-safety");
+    push("herbal-supplement-quality-heavy-metals-adulteration");
+  }
+  if (input.slug === "ashwagandha") {
+    push("herbal-supplement-quality-heavy-metals-adulteration");
+  }
+  if (
+    input.slug === "st-johns-wort" ||
+    input.slug === "berberine" ||
+    input.slug === "citrus-paradisi"
+  ) {
+    push("cyp450-and-p-glycoprotein-herb-interactions");
   }
   if (input.pregnancySafe === false || input.pregnancySafeOral === false) {
     push("pregnancy-and-herbal-teas");
@@ -213,8 +294,24 @@ export function matchGuidesForMedication(drugName: string): Guide[] {
     push("herbs-and-blood-thinners");
     push("herbs-to-stop-before-surgery");
   }
+  if (WARFARIN_DOAC_RE.test(drugName)) {
+    push("warfarin-and-doacs-herbal-deep-dive");
+  }
   if (IMMUNOSUPPRESSANT_RE.test(drugName)) {
     push("herbs-and-immunosuppressants-transplant");
+    push("cyp450-and-p-glycoprotein-herb-interactions");
+  }
+  if (STEROID_AUTOIMMUNE_RE.test(drugName)) {
+    push("herbs-and-corticosteroids-autoimmune-medications");
+  }
+  if (CBD_DRUG_RE.test(drugName)) {
+    push("cbd-cannabidiol-drug-interactions-safety");
+  }
+  if (LITHIUM_AED_RE.test(drugName)) {
+    push("herbs-and-lithium-mood-stabilizers-anticonvulsants");
+  }
+  if (HEART_RHYTHM_RE.test(drugName)) {
+    push("herbs-and-heart-rhythm-digoxin-beta-blockers");
   }
   if (STATIN_RE.test(drugName)) {
     push("herbs-and-statins-cholesterol-medications");
@@ -230,9 +327,6 @@ export function matchGuidesForMedication(drugName: string): Guide[] {
   if (NSAID_APAP_RE.test(drugName)) push("herbs-and-nsaids-acetaminophen");
   if (PPI_RE.test(drugName)) push("herbs-and-ppi-acid-reducers");
   if (ANTIBIOTIC_RE.test(drugName)) push("herbs-and-antibiotics");
-  if (CBD_DRUG_RE.test(drugName)) {
-    push("cbd-cannabidiol-drug-interactions-safety");
-  }
   if (GRAPEFRUIT_DRUG_RE.test(drugName)) {
     push("grapefruit-cyp3a4-drug-interactions");
   }
@@ -243,16 +337,15 @@ export function matchGuidesForMedication(drugName: string): Guide[] {
   }
   if (BP_RE.test(drugName)) push("herbs-and-blood-pressure-medications");
   if (THYROID_RE.test(drugName)) push("herbs-and-thyroid-medications");
-  if (KIDNEY_RE.test(drugName)) push("herbs-and-kidney-safety");
+  if (KIDNEY_RE.test(drugName) || /\blithium\b/i.test(drugName)) {
+    push("herbs-and-kidney-safety");
+  }
   if (/\b(hepatotoxic|liver|acetaminophen|paracetamol)\b/i.test(drugName)) {
     push("liver-safety-and-herbal-supplements");
     push("liver-detox-herbs-myths-and-safety");
   }
-  if (
-    /\b(sedative|benzodiazepine|barbiturate|cns|anesthetic|opioid)\b/i.test(
-      drugName
-    )
-  ) {
+  if (SEDATIVE_CNS_RE.test(drugName)) {
+    push("herbs-and-sedatives-benzodiazepines-opioids");
     push("herbs-to-stop-before-surgery");
     push("herbs-for-sleep-and-anxiety");
   }

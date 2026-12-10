@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { LIVER_DETOX_SAFETY_GUIDES } from "../clinical-safety-guides";
+import {
+  ADVANCED_DRUG_CLASS_GUIDES,
+  FOUNDATIONAL_SAFETY_GUIDES,
+} from "../advanced-safety-guides";
+import {
+  DRUG_CLASS_SAFETY_GUIDES,
+  LIVER_DETOX_SAFETY_GUIDES,
+} from "../clinical-safety-guides";
 import { CONDITION_GUIDES } from "../condition-guides";
 import { GUIDES, selectSiblingGuides } from "../guides";
+import { HERB_SAFETY_GUIDES } from "../herb-safety-guides";
+import { SAFETY_GUIDES } from "../safety-guides";
 
 describe("selectSiblingGuides", () => {
   it("excludes the current guide and any already-linked related guide hrefs", () => {
@@ -48,6 +57,36 @@ describe("selectSiblingGuides", () => {
     );
     for (const s of siblings) {
       expect(conditionSlugs.has(s.slug)).toBe(true);
+    }
+
+    const safetySlugs = new Set(
+      [...SAFETY_GUIDES, ...FOUNDATIONAL_SAFETY_GUIDES].map((g) => g.slug)
+    );
+    const safetySiblings = selectSiblingGuides(
+      FOUNDATIONAL_SAFETY_GUIDES[0].slug,
+      new Set(),
+      3
+    );
+    expect(safetySiblings).toHaveLength(3);
+    for (const s of safetySiblings) {
+      expect(safetySlugs.has(s.slug)).toBe(true);
+    }
+
+    const herbSlugs = new Set(
+      [
+        ...HERB_SAFETY_GUIDES,
+        ...DRUG_CLASS_SAFETY_GUIDES,
+        ...ADVANCED_DRUG_CLASS_GUIDES,
+      ].map((g) => g.slug)
+    );
+    const advancedSiblings = selectSiblingGuides(
+      ADVANCED_DRUG_CLASS_GUIDES[0].slug,
+      new Set(),
+      3
+    );
+    expect(advancedSiblings).toHaveLength(3);
+    for (const s of advancedSiblings) {
+      expect(herbSlugs.has(s.slug)).toBe(true);
     }
   });
 });

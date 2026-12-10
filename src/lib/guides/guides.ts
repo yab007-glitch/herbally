@@ -19,13 +19,19 @@ import {
   DRUG_CLASS_SAFETY_GUIDES,
   LIVER_DETOX_SAFETY_GUIDES,
 } from "./clinical-safety-guides";
+import {
+  ADVANCED_DRUG_CLASS_GUIDES,
+  FOUNDATIONAL_SAFETY_GUIDES,
+} from "./advanced-safety-guides";
 
 export const GUIDES: Guide[] = [
   ...SAFETY_GUIDES,
+  ...FOUNDATIONAL_SAFETY_GUIDES,
   ...CONDITION_GUIDES,
   ...LIVER_DETOX_SAFETY_GUIDES,
   ...HERB_SAFETY_GUIDES,
   ...DRUG_CLASS_SAFETY_GUIDES,
+  ...ADVANCED_DRUG_CLASS_GUIDES,
 ];
 
 export function listGuides(): Guide[] {
@@ -42,12 +48,16 @@ export function publishedGuides(): Guide[] {
 }
 
 const GUIDE_GROUPS: ReadonlyArray<ReadonlySet<string>> = [
-  new Set(SAFETY_GUIDES.map((g) => g.slug)),
+  new Set([...SAFETY_GUIDES, ...FOUNDATIONAL_SAFETY_GUIDES].map((g) => g.slug)),
   new Set(
     [...CONDITION_GUIDES, ...LIVER_DETOX_SAFETY_GUIDES].map((g) => g.slug)
   ),
   new Set(
-    [...HERB_SAFETY_GUIDES, ...DRUG_CLASS_SAFETY_GUIDES].map((g) => g.slug)
+    [
+      ...HERB_SAFETY_GUIDES,
+      ...DRUG_CLASS_SAFETY_GUIDES,
+      ...ADVANCED_DRUG_CLASS_GUIDES,
+    ].map((g) => g.slug)
   ),
 ];
 

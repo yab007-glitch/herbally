@@ -19,6 +19,10 @@ import {
   DRUG_CLASS_SAFETY_GUIDES,
   LIVER_DETOX_SAFETY_GUIDES,
 } from "@/lib/guides/clinical-safety-guides";
+import {
+  ADVANCED_DRUG_CLASS_GUIDES,
+  FOUNDATIONAL_SAFETY_GUIDES,
+} from "@/lib/guides/advanced-safety-guides";
 import { getReviewer } from "@/lib/data/reviewers";
 import { buttonVariants } from "@/components/ui/button-variants";
 import {
@@ -187,12 +191,18 @@ export default async function GuidesIndexPage() {
     ...SAFETY_GUIDES.map((g) =>
       serializeGuideItem(g, "safety", locale, g.slug === featured?.slug)
     ),
+    ...FOUNDATIONAL_SAFETY_GUIDES.map((g) =>
+      serializeGuideItem(g, "safety", locale)
+    ),
     ...CONDITION_GUIDES.map((g) => serializeGuideItem(g, "condition", locale)),
     ...LIVER_DETOX_SAFETY_GUIDES.map((g) =>
       serializeGuideItem(g, "condition", locale)
     ),
     ...HERB_SAFETY_GUIDES.map((g) => serializeGuideItem(g, "herb", locale)),
     ...DRUG_CLASS_SAFETY_GUIDES.map((g) =>
+      serializeGuideItem(g, "herb", locale)
+    ),
+    ...ADVANCED_DRUG_CLASS_GUIDES.map((g) =>
       serializeGuideItem(g, "herb", locale)
     ),
   ];
