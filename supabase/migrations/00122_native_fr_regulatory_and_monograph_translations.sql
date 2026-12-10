@@ -40,7 +40,7 @@ BEGIN
     RETURN COALESCE(p_translations, '{}'::jsonb);
   END IF;
 
-  IF jsonb_typeof(p_translations->'fr') <> 'object' THEN
+  IF NOT (p_translations ? 'fr') OR jsonb_typeof(p_translations->'fr') IS DISTINCT FROM 'object' THEN
     RETURN p_translations;
   END IF;
 
@@ -72,7 +72,7 @@ BEGIN
     RETURN COALESCE(p_translations, '{}'::jsonb);
   END IF;
 
-  IF jsonb_typeof(p_translations->'fr') <> 'object' THEN
+  IF NOT (p_translations ? 'fr') OR jsonb_typeof(p_translations->'fr') IS DISTINCT FROM 'object' THEN
     RETURN p_translations;
   END IF;
 
@@ -180,7 +180,7 @@ BEGIN
       v_out := jsonb_set(
         v_out,
         '{regulatory,translations}',
-        public.redact_regulatory_translations_jsonb(v_out->'regulatory'->'translations'),
+        COALESCE(public.redact_regulatory_translations_jsonb(v_out->'regulatory'->'translations'), '{}'::jsonb),
         true
       );
     END IF;
@@ -202,7 +202,7 @@ BEGIN
           v_src := jsonb_set(
             v_src,
             '{translations}',
-            public.redact_monograph_source_translations_jsonb(v_src->'translations'),
+            COALESCE(public.redact_monograph_source_translations_jsonb(v_src->'translations'), '{}'::jsonb),
             true
           );
         END IF;

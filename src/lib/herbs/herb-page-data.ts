@@ -319,29 +319,30 @@ export function sanitizeHerbPageBundle<
 
   const sanitizeSourcesArray = (sources: unknown) =>
     Array.isArray(sources)
-      ? sources.map((s) => {
-          if (!s || typeof s !== "object") return s;
-          const src = s as Record<string, unknown>;
-          const srcSlug =
-            typeof src.herb_slug === "string" ? src.herb_slug : herbSlug;
-          const suppressSource = srcSlug
-            ? shouldSuppressPublicAdultDose(srcSlug)
-            : false;
-          return {
-            ...src,
-            claims: suppressSource ? [] : sanitizeTextEntries(src.claims),
-            safety: sanitizeTextEntries(src.safety),
-            doses: sanitizeMonographDoseList(src.doses, suppressSource),
-            ...(src.translations !== undefined
-              ? {
-                  translations: sanitizeSourceTranslations(
-                    src.translations,
-                    suppressSource
-                  ),
-                }
-              : {}),
-          };
-        })
+      ? sources
+          .filter((s) => s !== null && typeof s === "object")
+          .map((s) => {
+            const src = s as Record<string, unknown>;
+            const srcSlug =
+              typeof src.herb_slug === "string" ? src.herb_slug : herbSlug;
+            const suppressSource = srcSlug
+              ? shouldSuppressPublicAdultDose(srcSlug)
+              : false;
+            return {
+              ...src,
+              claims: suppressSource ? [] : sanitizeTextEntries(src.claims),
+              safety: sanitizeTextEntries(src.safety),
+              doses: sanitizeMonographDoseList(src.doses, suppressSource),
+              ...(src.translations !== undefined
+                ? {
+                    translations: sanitizeSourceTranslations(
+                      src.translations,
+                      suppressSource
+                    ),
+                  }
+                : {}),
+            };
+          })
       : sources;
 
   const PUBMED_DOSE_KEY_RE =

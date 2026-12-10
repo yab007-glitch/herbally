@@ -811,11 +811,33 @@ BEGIN;
 DO $$
 DECLARE
   v_cham_reg_fr JSONB;
+  v_cham_bundle JSONB;
   v_reg_fr JSONB;
   v_src_fr JSONB;
   v_fennel_bundle JSONB;
   v_fennel_src_fr JSONB;
 BEGIN
+  -- Regression guard: empty '{}' translations must NEVER turn into SQL NULL
+  -- (SQL three-valued logic: jsonb_typeof(NULL) <> 'object' is NULL, not TRUE)
+  IF public.redact_regulatory_translations_jsonb('{}'::jsonb) IS DISTINCT FROM '{}'::jsonb THEN
+    RAISE EXCEPTION 'redact_regulatory_translations_jsonb(''{}'') must return ''{}'', got %',
+      public.redact_regulatory_translations_jsonb('{}'::jsonb);
+  END IF;
+  IF public.redact_monograph_source_translations_jsonb('{}'::jsonb) IS DISTINCT FROM '{}'::jsonb THEN
+    RAISE EXCEPTION 'redact_monograph_source_translations_jsonb(''{}'') must return ''{}'', got %',
+      public.redact_monograph_source_translations_jsonb('{}'::jsonb);
+  END IF;
+
+  SELECT public.herb_page_bundle('chamomile') INTO v_cham_bundle;
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(COALESCE(v_cham_bundle->'sources', '[]'::jsonb)) elem
+    WHERE jsonb_typeof(elem) <> 'object' OR COALESCE(elem->>'source', '') = ''
+  ) THEN
+    RAISE EXCEPTION 'herb_page_bundle(''chamomile'')->sources contains null or malformed entry: %',
+      v_cham_bundle->'sources';
+  END IF;
+
   -- Chamomile LNHPD native French backfill from 00122 must be readable via public view
   SELECT translations->'fr' INTO v_cham_reg_fr
   FROM public.herb_regulatory_evidence_public
