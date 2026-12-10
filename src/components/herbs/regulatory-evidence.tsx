@@ -46,6 +46,10 @@ const COPY = {
     expandLabel: "Show source text",
     verbatimBadge:
       "Verbatim Health Canada LNHPD Excerpt · Not HerbAlly Editorial Synthesis",
+    translatedBadge:
+      "Verbatim Health Canada LNHPD Excerpt · Not HerbAlly Editorial Synthesis",
+    officialBadge:
+      "Verbatim Health Canada LNHPD Excerpt · Not HerbAlly Editorial Synthesis",
   },
   fr: {
     heading: "Ce que déclarent les produits homologués",
@@ -70,6 +74,9 @@ const COPY = {
     expandLabel: "Afficher les mentions originales en anglais",
     verbatimBadge:
       "Extrait verbatim Santé Canada BDPSNH · Hors synthèse éditoriale HerbAlly",
+    translatedBadge:
+      "Traduction française vérifiée — BDPSNH Santé Canada · Hors synthèse éditoriale HerbAlly",
+    officialBadge: "BDPSNH Santé Canada · Hors synthèse éditoriale HerbAlly",
   },
 } as const;
 
@@ -87,10 +94,15 @@ export function RegulatoryEvidenceSection({
   isHomeopathic?: boolean;
 }) {
   if (!evidence) return null;
+  const frTranslation =
+    locale === "fr" ? (evidence.translations?.fr ?? null) : null;
   const hasAny =
     evidence.purposes?.length ||
     evidence.doses?.length ||
-    evidence.risks?.length;
+    evidence.risks?.length ||
+    frTranslation?.purposes?.length ||
+    frTranslation?.doses?.length ||
+    frTranslation?.risks?.length;
   if (!hasAny) return null;
 
   const c = COPY[locale];
@@ -137,10 +149,34 @@ export function RegulatoryEvidenceSection({
   }
 
   const isHomeopathic = isHomeopathicProp ?? isHomeopathicEvidence(evidence);
-  const adultDoses = filterAdultDoses(evidence.doses, isHomeopathic);
-  const filteredRisks = (evidence.risks ?? []).filter(
+  const frPurposes = frTranslation?.purposes ?? [];
+  const frAdultDoses = filterAdultDoses(frTranslation?.doses, isHomeopathic);
+  const frFilteredRisks = (frTranslation?.risks ?? []).filter(
     (r) => !isCrossContaminatedRisk(evidence.herb_slug, r)
   );
+  const hasNativeFr =
+    locale === "fr" &&
+    Boolean(frTranslation) &&
+    (frPurposes.length > 0 ||
+      frAdultDoses.length > 0 ||
+      frFilteredRisks.length > 0);
+
+  const activePurposes = hasNativeFr ? frPurposes : (evidence.purposes ?? []);
+  const adultDoses = hasNativeFr
+    ? frAdultDoses
+    : filterAdultDoses(evidence.doses, isHomeopathic);
+  const filteredRisks = hasNativeFr
+    ? frFilteredRisks
+    : (evidence.risks ?? []).filter(
+        (r) => !isCrossContaminatedRisk(evidence.herb_slug, r)
+      );
+
+  const isEnglishFallbackOnFr = locale === "fr" && !hasNativeFr;
+  const badgeText = hasNativeFr
+    ? frTranslation?.source_kind === "official_hc_fr"
+      ? c.officialBadge
+      : c.translatedBadge
+    : c.verbatimBadge;
 
   return (
     <section
@@ -151,7 +187,7 @@ export function RegulatoryEvidenceSection({
       )}
     >
       <p className="mb-2 inline-flex max-w-full rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
-        {c.verbatimBadge}
+        {badgeText}
       </p>
       <h2
         id="regulatory-evidence-heading"
@@ -172,16 +208,16 @@ export function RegulatoryEvidenceSection({
       {(() => {
         const lists = (
           <>
-            {evidence.purposes?.length > 0 && (
+            {activePurposes.length > 0 && (
               <div className="mt-4">
                 <h3 className="text-sm font-semibold text-foreground">
                   {c.purposes}
                 </h3>
                 <ul
-                  lang={locale === "fr" ? "en" : undefined}
+                  lang={isEnglishFallbackOnFr ? "en" : undefined}
                   className="mt-2 space-y-1.5"
                 >
-                  {evidence.purposes.slice(0, 6).map((p) => (
+                  {activePurposes.slice(0, 6).map((p) => (
                     <li
                       key={p}
                       className="border-l-2 border-primary/30 pl-3 text-sm leading-relaxed text-muted-foreground"
@@ -199,7 +235,7 @@ export function RegulatoryEvidenceSection({
                   {c.doses}
                 </h3>
                 <ul
-                  lang={locale === "fr" ? "en" : undefined}
+                  lang={isEnglishFallbackOnFr ? "en" : undefined}
                   className="mt-2 flex flex-wrap gap-2"
                 >
                   {adultDoses.slice(0, 6).map((d) => {
@@ -212,9 +248,9 @@ export function RegulatoryEvidenceSection({
                         key={`${d.text}-${d.population ?? ""}`}
                         className="rounded-full border border-border bg-background px-3 py-1 text-xs text-foreground"
                       >
-                        {formatDoseText(d.text, "en")}
+                        {formatDoseText(d.text, hasNativeFr ? "fr" : "en")}
                         {localizedPop ? (
-                          <span lang={locale === "fr" ? "fr" : undefined}>
+                          <span lang={isEnglishFallbackOnFr ? "fr" : undefined}>
                             {` · ${localizedPop}`}
                           </span>
                         ) : null}
@@ -235,7 +271,7 @@ export function RegulatoryEvidenceSection({
                   {c.risks}
                 </h3>
                 <ul
-                  lang={locale === "fr" ? "en" : undefined}
+                  lang={isEnglishFallbackOnFr ? "en" : undefined}
                   className="mt-2 space-y-1.5"
                 >
                   {filteredRisks.slice(0, 5).map((r) => (
@@ -251,10 +287,10 @@ export function RegulatoryEvidenceSection({
             )}
           </>
         );
-        // On /fr the quoted indications, doses and risk statements stay in
-        // their source language; the notice says so and the text opens on
-        // demand rather than leading the page in English.
-        if (!c.verbatimNote) return lists;
+        // On /fr with native French translations, render directly open.
+        // Without native French, keep the quoted English source collapsed under
+        // an explicit language notice so the French page stays readable.
+        if (!isEnglishFallbackOnFr || !c.verbatimNote) return lists;
         return (
           <>
             <p className="mt-3 rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">

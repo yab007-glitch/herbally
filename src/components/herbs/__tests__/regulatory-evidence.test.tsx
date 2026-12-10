@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { compactRegulatoryEvidence } from "@/lib/herbs/regulatory-evidence";
 import {
   RegulatoryEvidenceSection,
   formatDoseText,
@@ -570,6 +571,184 @@ describe("RegulatoryEvidenceSection", () => {
       expect(ul.getAttribute("lang")).toBeNull();
     }
     expect(enContainer.textContent).toContain("Adults");
+  });
+
+  it("renders native French translations directly open without lang=en or English warning when translations.fr is present", () => {
+    const ev = makeEvidence({
+      herb_slug: "turmeric",
+      purposes: ["Used in Herbal Medicine as an anti-inflammatory."],
+      doses: [{ text: "1-2 capsules daily", population: "Adults" }],
+      risks: ["Consult a health care practitioner if you have gallstones."],
+      translations: {
+        fr: {
+          purposes: [
+            "Utilisé en phytothérapie comme anti-inflammatoire pour aider à soulager la douleur articulaire.",
+          ],
+          doses: [
+            {
+              text: "0-2 capsules par jour",
+              population: "Adultes",
+              age_minimum: 18,
+            },
+            {
+              text: "Enfants de 6 à 12 ans : 100 mg",
+              population: "Enfants",
+              age_minimum: 6,
+            },
+          ],
+          risks: [
+            "Consulter un praticien de soins de santé avant d'en faire l'usage si vous souffrez de calculs biliaires.",
+            "De rares cas d'atteinte hépatique ont été associés à des produits contenant de l'extrait de thé vert.",
+            "Ne pas utiliser si vous êtes allergique au venin d'abeille.",
+          ],
+          source_kind: "verified_translation",
+        },
+      },
+    });
+
+    const { container, rerender } = render(
+      <RegulatoryEvidenceSection evidence={ev} locale="fr" />
+    );
+
+    // Open directly: no <details> disclosure and no English-verbatim notice.
+    expect(container.querySelector("details")).toBeNull();
+    expect(container.textContent).not.toContain(
+      "reproduites dans leur langue d'origine"
+    );
+    expect(container.textContent).not.toContain("anti-inflammatory");
+
+    // Native French lists carry no lang="en" attribute.
+    const lists = container.querySelectorAll("ul");
+    expect(lists.length).toBe(3);
+    for (const ul of lists) {
+      expect(ul.getAttribute("lang")).toBeNull();
+    }
+
+    // Verified French badge, FR dose formatting, adult population, and cross-contamination / pediatric filtering.
+    expect(container.textContent).toContain(
+      "Traduction française vérifiée — BDPSNH Santé Canada"
+    );
+    expect(container.textContent).toContain("soulager la douleur articulaire");
+    expect(container.textContent).toContain("jusqu'à 2 capsules par jour");
+    expect(container.textContent).toContain("Adultes");
+    expect(container.textContent).toContain("18+");
+    expect(container.textContent).toContain("calculs biliaires");
+    expect(container.textContent).not.toContain("Enfants de 6 à 12 ans");
+    expect(container.textContent).not.toContain("extrait de thé vert");
+    expect(container.textContent).not.toContain("venin d'abeille");
+
+    // Official Health Canada French badge variant omits "Traduction française vérifiée".
+    const officialEv: RegulatoryEvidence = {
+      ...ev,
+      translations: {
+        fr: {
+          ...ev.translations!.fr!,
+          source_kind: "official_hc_fr",
+        },
+      },
+    };
+    rerender(<RegulatoryEvidenceSection evidence={officialEv} locale="fr" />);
+    expect(container.textContent).toContain(
+      "BDPSNH Santé Canada · Hors synthèse éditoriale HerbAlly"
+    );
+    expect(container.textContent).not.toContain(
+      "Traduction française vérifiée — BDPSNH Santé Canada"
+    );
+
+    // Locale="en" still renders English text even when translations.fr is present.
+    rerender(<RegulatoryEvidenceSection evidence={ev} locale="en" />);
+    expect(container.textContent).toContain("anti-inflammatory");
+    expect(container.textContent).not.toContain(
+      "soulager la douleur articulaire"
+    );
+  });
+
+  it("preserves collapsed English fallback with verbatimNote and lang=en on /fr when translations.fr is absent", () => {
+    const ev = makeEvidence({
+      herb_slug: "untranslated-herb",
+      translations: null,
+    });
+    const { container } = render(
+      <RegulatoryEvidenceSection evidence={ev} locale="fr" />
+    );
+    expect(container.querySelector("details")).not.toBeNull();
+    expect(container.textContent).toContain(
+      "reproduites dans leur langue d'origine (anglais)"
+    );
+    expect(container.textContent).toContain(
+      "Extrait verbatim Santé Canada BDPSNH"
+    );
+    const lists = container.querySelectorAll("ul");
+    expect(lists.length).toBeGreaterThan(0);
+    for (const ul of lists) {
+      expect(ul.getAttribute("lang")).toBe("en");
+    }
+  });
+
+  it("compacts RegulatoryEvidence per locale without dropping translations.fr on /fr or leaking bytes onto /en", () => {
+    const ev = makeEvidence({
+      herb_slug: "turmeric",
+      purposes: Array.from({ length: 10 }, (_, i) => `Purpose EN ${i + 1}`),
+      doses: [{ text: "500 mg daily", population: "Adults" }],
+      risks: Array.from({ length: 8 }, (_, i) => `Risk EN ${i + 1}`),
+      translations: {
+        fr: {
+          purposes: Array.from(
+            { length: 9 },
+            (_, i) => `Indication FR ${i + 1}`
+          ),
+          doses: [
+            ...Array.from({ length: 8 }, (_, i) => ({
+              text: `${100 * (i + 1)} mg par jour`,
+              population: "Adultes",
+              age_minimum: 18,
+            })),
+            {
+              text: "50 mg pour enfants de 6 à 12 ans",
+              population: "Enfants",
+              age_minimum: 6,
+            },
+          ],
+          risks: [
+            "De rares cas liés à l'extrait de thé vert.",
+            ...Array.from({ length: 7 }, (_, i) => `Risque FR ${i + 1}`),
+          ],
+          source_kind: "verified_translation",
+        },
+      },
+    });
+
+    const enCompact = compactRegulatoryEvidence(ev, "en");
+    expect(enCompact.evidence.translations).toBeUndefined();
+    expect(enCompact.evidence.purposes).toHaveLength(6);
+    expect(enCompact.evidence.risks).toHaveLength(5);
+
+    const frCompact = compactRegulatoryEvidence(ev, "fr");
+    expect(frCompact.evidence.purposes).toEqual([]);
+    expect(frCompact.evidence.doses).toEqual([]);
+    expect(frCompact.evidence.risks).toEqual([]);
+    expect(frCompact.evidence.translations?.fr?.purposes).toHaveLength(6);
+    expect(frCompact.evidence.translations?.fr?.doses).toHaveLength(6);
+    expect(frCompact.evidence.translations?.fr?.risks).toHaveLength(5);
+    expect(JSON.stringify(frCompact.evidence.translations?.fr)).not.toContain(
+      "extrait de thé vert"
+    );
+    expect(JSON.stringify(frCompact.evidence.translations?.fr)).not.toContain(
+      "Enfants"
+    );
+
+    // Rendering the compacted FR payload works seamlessly without EN arrays.
+    const { container } = render(
+      <RegulatoryEvidenceSection
+        evidence={frCompact.evidence}
+        locale="fr"
+        isHomeopathic={frCompact.isHomeopathic}
+      />
+    );
+    expect(container.querySelector("details")).toBeNull();
+    expect(container.textContent).toContain("Indication FR 1");
+    expect(container.textContent).toContain("100 mg par jour");
+    expect(container.textContent).toContain("Risque FR 1");
   });
 
   it("contains zero Safari-incompatible lookbehind regexes across client-reachable herb/chat guards (HERBALLY-1F)", () => {

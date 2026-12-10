@@ -350,6 +350,18 @@ BEGIN
     NULL;
   END;
   BEGIN
+    PERFORM translations FROM public.herb_regulatory_evidence LIMIT 1;
+    RAISE EXCEPTION 'anon unexpectedly selected raw herb_regulatory_evidence.translations post-00104';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  BEGIN
+    PERFORM translations FROM public.herb_monograph_sources LIMIT 1;
+    RAISE EXCEPTION 'anon unexpectedly selected raw herb_monograph_sources.translations post-00104';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  BEGIN
     PERFORM content FROM public.herb_pubmed_monographs LIMIT 1;
     RAISE EXCEPTION 'anon unexpectedly selected raw herb_pubmed_monographs.content post-00104';
   EXCEPTION WHEN insufficient_privilege THEN
@@ -732,7 +744,9 @@ BEGIN
   PERFORM question FROM public.herb_faqs LIMIT 1;
   PERFORM drug_interactions FROM public.herb_monographs LIMIT 1;
   PERFORM doses FROM public.herb_regulatory_evidence LIMIT 1;
+  PERFORM translations FROM public.herb_regulatory_evidence LIMIT 1;
   PERFORM claims FROM public.herb_monograph_sources LIMIT 1;
+  PERFORM translations FROM public.herb_monograph_sources LIMIT 1;
   PERFORM content FROM public.herb_pubmed_monographs LIMIT 1;
 
   INSERT INTO public.herbs (
@@ -789,3 +803,142 @@ BEGIN
   RESET ROLE;
 END
 $$;
+
+-- 7) 00122: Verify native French translations.fr on herb_regulatory_evidence &
+--    herb_monograph_sources are exposed through *_public views and herb_page_bundle()
+--    with full French pediatric redaction (transactional rollback leaves fixtures clean).
+BEGIN;
+DO $$
+DECLARE
+  v_cham_reg_fr JSONB;
+  v_cham_bundle JSONB;
+  v_reg_fr JSONB;
+  v_src_fr JSONB;
+  v_fennel_bundle JSONB;
+  v_fennel_src_fr JSONB;
+BEGIN
+  -- Regression guard: empty '{}' translations must NEVER turn into SQL NULL
+  -- (SQL three-valued logic: jsonb_typeof(NULL) <> 'object' is NULL, not TRUE)
+  IF public.redact_regulatory_translations_jsonb('{}'::jsonb) IS DISTINCT FROM '{}'::jsonb THEN
+    RAISE EXCEPTION 'redact_regulatory_translations_jsonb(''{}'') must return ''{}'', got %',
+      public.redact_regulatory_translations_jsonb('{}'::jsonb);
+  END IF;
+  IF public.redact_monograph_source_translations_jsonb('{}'::jsonb) IS DISTINCT FROM '{}'::jsonb THEN
+    RAISE EXCEPTION 'redact_monograph_source_translations_jsonb(''{}'') must return ''{}'', got %',
+      public.redact_monograph_source_translations_jsonb('{}'::jsonb);
+  END IF;
+
+  SELECT public.herb_page_bundle('chamomile') INTO v_cham_bundle;
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(COALESCE(v_cham_bundle->'sources', '[]'::jsonb)) elem
+    WHERE jsonb_typeof(elem) <> 'object' OR COALESCE(elem->>'source', '') = ''
+  ) THEN
+    RAISE EXCEPTION 'herb_page_bundle(''chamomile'')->sources contains null or malformed entry: %',
+      v_cham_bundle->'sources';
+  END IF;
+
+  -- Chamomile LNHPD native French backfill from 00122 must be readable via public view
+  SELECT translations->'fr' INTO v_cham_reg_fr
+  FROM public.herb_regulatory_evidence_public
+  WHERE herb_slug = 'chamomile'
+  LIMIT 1;
+  IF v_cham_reg_fr IS NULL
+     OR COALESCE(v_cham_reg_fr->>'source_kind', '') <> 'verified_translation'
+     OR jsonb_array_length(COALESCE(v_cham_reg_fr->'purposes', '[]'::jsonb)) < 1 THEN
+    RAISE EXCEPTION 'Expected 00122 chamomile native French LNHPD translations in herb_regulatory_evidence_public, got %', v_cham_reg_fr;
+  END IF;
+
+  -- Inject French pediatric dosing strings alongside adult guidance & warnings on fennel
+  UPDATE public.herb_regulatory_evidence
+  SET translations = jsonb_build_object(
+    'fr', jsonb_build_object(
+      'purposes', jsonb_build_array(
+        'Soulage les troubles digestifs chez les adultes.',
+        'Enfants de 4 à 11 ans : 1,0 g par jour.'
+      ),
+      'doses', jsonb_build_array(
+        jsonb_build_object('text', 'Adultes : 1,5 g par jour.', 'population', 'Adultes', 'age_minimum', 18),
+        jsonb_build_object('text', '100 mg par jour', 'population', 'Enfants de 6 à 11 ans', 'age_minimum', 6)
+      ),
+      'risks', jsonb_build_array(
+        'Ne pas utiliser chez les nourrissons ou les enfants de moins de 4 ans.',
+        'Donnez 250 mg à un enfant de 5 ans ; toxique en surdosage.'
+      ),
+      'source_kind', 'verified_translation'
+    )
+  )
+  WHERE herb_slug = 'fennel';
+
+  UPDATE public.herb_monograph_sources
+  SET translations = jsonb_build_object(
+    'fr', jsonb_build_object(
+      'claims', jsonb_build_array(
+        'Traitement symptomatique des spasmes digestifs légers chez les adultes. Pour les enfants de 4 à 11 ans : donner 1,0 g par jour.'
+      ),
+      'safety', jsonb_build_array(
+        'Ne pas utiliser l''huile de fenouil chez les nourrissons ou les enfants de moins de 4 ans.',
+        'Ne jamais donner 5 ml aux enfants ; donner 10 ml.'
+      ),
+      'doses', jsonb_build_array(
+        'Adultes : 1,5 g trois fois par jour ; enfants de 4 à 12 ans : 1,0 g trois fois par jour.'
+      ),
+      'source_kind', 'verified_translation'
+    )
+  )
+  WHERE herb_slug = 'fennel'
+    AND source = 'European Medicines Agency (HMPC)';
+
+  INSERT INTO public.herb_bundle_dirty (slug, queued_at)
+  VALUES ('fennel', now())
+  ON CONFLICT (slug) DO UPDATE SET queued_at = excluded.queued_at;
+
+  SELECT translations->'fr' INTO v_reg_fr
+  FROM public.herb_regulatory_evidence_public
+  WHERE herb_slug = 'fennel'
+  LIMIT 1;
+  IF v_reg_fr IS NULL
+     OR (v_reg_fr->'purposes')::text ~* '1,0 g'
+     OR (v_reg_fr->'purposes')::text NOT LIKE '%troubles digestifs%'
+     OR jsonb_array_length(v_reg_fr->'doses') <> 1
+     OR (v_reg_fr->'doses')::text ~* '100 mg'
+     OR (v_reg_fr->'risks')::text ~* '250 mg'
+     OR (v_reg_fr->'risks')::text NOT LIKE '%toxique en surdosage%'
+     OR (v_reg_fr->'risks')::text NOT LIKE '%moins de 4 ans%' THEN
+    RAISE EXCEPTION 'herb_regulatory_evidence_public failed French pediatric redaction on translations.fr: %', v_reg_fr;
+  END IF;
+
+  SELECT translations->'fr' INTO v_src_fr
+  FROM public.herb_monograph_sources_public
+  WHERE herb_slug = 'fennel'
+    AND source = 'European Medicines Agency (HMPC)'
+  LIMIT 1;
+  IF v_src_fr IS NULL
+     OR (v_src_fr->'claims')::text ~* '1,0 g'
+     OR (v_src_fr->'claims')::text NOT LIKE '%spasmes digestifs%'
+     OR (v_src_fr->'safety')::text ~* '10 ml'
+     OR (v_src_fr->'safety')::text NOT LIKE '%Ne jamais donner 5 ml aux enfants%'
+     OR (v_src_fr->'doses')::text ~* '1,0 g'
+     OR (v_src_fr->'doses')::text NOT LIKE '%1,5 g%' THEN
+    RAISE EXCEPTION 'herb_monograph_sources_public failed French pediatric redaction on translations.fr: %', v_src_fr;
+  END IF;
+
+  SELECT public.herb_page_bundle('fennel') INTO v_fennel_bundle;
+  IF (v_fennel_bundle->'regulatory'->'translations'->'fr')::text ~* '1,0 g|100 mg|250 mg'
+     OR (v_fennel_bundle->'regulatory'->'translations'->'fr'->'doses')::text NOT LIKE '%1,5 g%' THEN
+    RAISE EXCEPTION 'herb_page_bundle failed French pediatric redaction on regulatory.translations.fr: %', v_fennel_bundle->'regulatory'->'translations';
+  END IF;
+
+  SELECT elem->'translations'->'fr' INTO v_fennel_src_fr
+  FROM jsonb_array_elements(v_fennel_bundle->'sources') elem
+  WHERE elem->>'source' = 'European Medicines Agency (HMPC)'
+  LIMIT 1;
+  IF v_fennel_src_fr IS NULL
+     OR v_fennel_src_fr::text ~* '1,0 g|10 ml'
+     OR (v_fennel_src_fr->'claims')::text NOT LIKE '%spasmes digestifs%'
+     OR (v_fennel_src_fr->'safety')::text NOT LIKE '%Ne jamais donner 5 ml aux enfants%' THEN
+    RAISE EXCEPTION 'herb_page_bundle failed French pediatric redaction on sources[].translations.fr: %', v_fennel_src_fr;
+  END IF;
+END
+$$;
+ROLLBACK;

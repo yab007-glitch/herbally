@@ -5,20 +5,32 @@ import { cleanQuotedText } from "@/lib/herbs/clean-quote";
  * Kept separate from the `"use client"` view component so Server Components
  * can compact evidence before passing it across the RSC boundary.
  */
+export type RegulatoryEvidenceDose = {
+  text: string;
+  population?: string | null;
+  age_minimum?: number | null;
+};
+
+export type RegulatoryEvidenceFrTranslation = {
+  purposes?: string[];
+  doses?: RegulatoryEvidenceDose[];
+  risks?: string[];
+  source_kind?: "verified_translation" | "official_hc_fr" | string;
+};
+
 export type RegulatoryEvidence = {
   herb_slug: string;
   source: string;
   source_licence: string;
   purposes: string[];
-  doses: {
-    text: string;
-    population?: string | null;
-    age_minimum?: number | null;
-  }[];
+  doses: RegulatoryEvidenceDose[];
   risks: string[];
   products_sampled: number;
   source_urls: string[];
   retrieved_at: string;
+  translations?: {
+    fr?: RegulatoryEvidenceFrTranslation | null;
+  } | null;
 };
 
 const PEDIATRIC_KEYWORD_PATTERN =
@@ -384,20 +396,23 @@ export function isCrossContaminatedRisk(slug: string, risk: string): boolean {
   const r = risk.toLowerCase();
   if (
     !/green-tea|camellia-sinensis|thea-sinensis/i.test(slug) &&
-    r.includes("green tea extract")
+    (r.includes("green tea extract") ||
+      r.includes("extrait de thé vert") ||
+      r.includes("extrait de the vert"))
   ) {
     return true;
   }
   if (
     !/psyllium|plantago/i.test(slug) &&
     (r.includes("psyllium") ||
-      r.includes("choking if swallowed without sufficient water"))
+      r.includes("choking if swallowed without sufficient water") ||
+      r.includes("étouffement s'il est avalé sans suffisamment d'eau"))
   ) {
     return true;
   }
   if (
     !/bee|propolis|royal-jelly|apitherapy/i.test(slug) &&
-    /\b(bee venom|propolis|royal jelly|bee\s+pollen|allergic to bee(?:s|\s+products?)?|vaccine)\b/i.test(
+    /\b(bee venom|propolis|royal jelly|bee\s+pollen|allergic to bee(?:s|\s+products?)?|vaccine|venin d['’]abeille|gel[eé]e royale|pollen d['’]abeille|produits? apicoles?|allergique aux abeilles|vaccin)\b/i.test(
       r
     )
   ) {
@@ -405,7 +420,9 @@ export function isCrossContaminatedRisk(slug: string, risk: string): boolean {
   }
   if (
     !/nicotin|tobacco|lobelia/i.test(slug) &&
-    /\b(nicotine replacement|stop smoking|quit smoking)\b/i.test(r)
+    /\b(nicotine replacement|stop smoking|quit smoking|remplacement de la nicotine|cesser de fumer|arr[eê]ter de fumer)\b/i.test(
+      r
+    )
   ) {
     return true;
   }
@@ -415,13 +432,27 @@ export function isCrossContaminatedRisk(slug: string, risk: string): boolean {
 export function isHomeopathicEvidence(evidence: {
   purposes?: string[];
   doses?: Array<{ text?: string | null; population?: string | null }>;
+  translations?: {
+    fr?: {
+      purposes?: string[];
+      doses?: Array<{ text?: string | null; population?: string | null }>;
+    } | null;
+  } | null;
 }): boolean {
   return /\b(homeopath|hom[eé]opath|globule|granule|pellet|organotherapy|dilution)\b/i.test(
-    JSON.stringify({ p: evidence.purposes, d: evidence.doses })
+    JSON.stringify({
+      p: evidence.purposes,
+      d: evidence.doses,
+      frp: evidence.translations?.fr?.purposes,
+      frd: evidence.translations?.fr?.doses,
+    })
   );
 }
 
-export function compactRegulatoryEvidence(evidence: RegulatoryEvidence): {
+export function compactRegulatoryEvidence(
+  evidence: RegulatoryEvidence,
+  locale?: "en" | "fr"
+): {
   evidence: RegulatoryEvidence;
   isHomeopathic: boolean;
 } {
@@ -433,18 +464,40 @@ export function compactRegulatoryEvidence(evidence: RegulatoryEvidence): {
   const filteredRisks = (evidence.risks ?? [])
     .filter((r) => !isCrossContaminatedRisk(evidence.herb_slug, r))
     .slice(0, 5);
+
+  let compactFr: RegulatoryEvidenceFrTranslation | undefined;
+  const rawFr = evidence.translations?.fr;
+  if (locale !== "en" && rawFr && typeof rawFr === "object") {
+    const frPurposes = (rawFr.purposes ?? []).slice(0, 6);
+    const frDoses = filterAdultDoses(rawFr.doses, isHomeopathic).slice(0, 6);
+    const frRisks = (rawFr.risks ?? [])
+      .filter((r) => !isCrossContaminatedRisk(evidence.herb_slug, r))
+      .slice(0, 5);
+    if (frPurposes.length > 0 || frDoses.length > 0 || frRisks.length > 0) {
+      compactFr = {
+        purposes: frPurposes,
+        doses: frDoses,
+        risks: frRisks,
+        ...(rawFr.source_kind ? { source_kind: rawFr.source_kind } : {}),
+      };
+    }
+  }
+
+  const dropRedundantEn = locale === "fr" && Boolean(compactFr);
+
   return {
     isHomeopathic,
     evidence: {
       herb_slug: evidence.herb_slug,
       source: evidence.source,
       source_licence: "",
-      purposes: (evidence.purposes ?? []).slice(0, 6),
-      doses: adultDoses,
-      risks: filteredRisks,
+      purposes: dropRedundantEn ? [] : (evidence.purposes ?? []).slice(0, 6),
+      doses: dropRedundantEn ? [] : adultDoses,
+      risks: dropRedundantEn ? [] : filteredRisks,
       products_sampled: evidence.products_sampled,
       source_urls: [],
       retrieved_at: evidence.retrieved_at,
+      ...(compactFr ? { translations: { fr: compactFr } } : {}),
     },
   };
 }

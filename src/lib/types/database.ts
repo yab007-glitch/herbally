@@ -757,6 +757,7 @@ export type Database = {
           source: string;
           source_licence: string;
           source_urls: Json;
+          translations: Json;
           updated_at: string;
         };
         Insert: {
@@ -769,6 +770,7 @@ export type Database = {
           source: string;
           source_licence: string;
           source_urls?: Json;
+          translations?: Json;
           updated_at?: string;
         };
         Update: {
@@ -781,6 +783,7 @@ export type Database = {
           source?: string;
           source_licence?: string;
           source_urls?: Json;
+          translations?: Json;
           updated_at?: string;
         };
         Relationships: [];

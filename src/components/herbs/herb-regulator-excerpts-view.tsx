@@ -15,6 +15,8 @@ export interface RegulatorExcerptItem {
   renderAs: "list" | "prose";
   collapsible: boolean;
   collapseSummary?: string;
+  verbatimNote?: string | null;
+  reproducedLabel?: string;
 }
 
 export function HerbRegulatorExcerptsView({
@@ -46,9 +48,11 @@ export function HerbRegulatorExcerptsView({
           title={herbName}
           notice={item.notice}
           renderAs={item.renderAs}
-          verbatimNote={verbatimNote}
+          verbatimNote={
+            item.verbatimNote !== undefined ? item.verbatimNote : verbatimNote
+          }
           expandLabel={expandLabel}
-          reproducedLabel={reproducedLabel}
+          reproducedLabel={item.reproducedLabel ?? reproducedLabel}
           collapsible={item.collapsible}
           collapseSummary={
             item.collapsible
