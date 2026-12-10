@@ -234,7 +234,7 @@ export const monographsPart1: Record<string, Monograph> = {
   chamomile: {
     slug: "chamomile",
     summary:
-      "Chamomile (Matricaria chamomilla) is one of the most widely consumed herbal teas globally, with Level B evidence for anxiety and sleep disorders. Its gentle sedative effects make it suitable for all ages, including children.",
+      "Chamomile (Matricaria chamomilla) is one of the most widely consumed herbal teas globally, with Level B evidence for anxiety and sleep disorders in adults. Its gentle calming profile makes it commonly used orally as an herbal infusion in adults (18+).",
     mechanism:
       "Apigenin binds to benzodiazepine receptors (BZD) in the CNS, producing anxiolytic effects without sedation, dependence, or tolerance. Matricin and chamazulene provide anti-inflammatory effects via COX inhibition.",
     claims: [
@@ -254,21 +254,16 @@ export const monographsPart1: Record<string, Monograph> = {
         note: "German Commission E approved for oral mucosa inflammation",
       },
       {
-        claim: "Colic in infants",
-        evidence: "B",
-        note: "Meta-analysis shows symptom improvement",
-      },
-      {
         claim: "GI spasm",
         evidence: "C",
         note: "Traditional antispasmodic use",
       },
     ],
     safetyNotes: [
-      "Generally recognized as safe (GRAS) for culinary/tea use",
+      "Generally recognized as safe (GRAS) for culinary/tea use in adults",
       "Severe anaphylaxis and bronchospasm reported in individuals with Asteraceae (ragweed, mugwort, chrysanthemum) allergy — avoid if allergic",
       "Mild GI upset in some users",
-      "EMA notes traditional herbal tea preparations, while concentrated extracts lack adequate safety data during pregnancy or under age 12",
+      "EMA describes traditional herbal tea use in adults, while safety during pregnancy and lactation has not been established (particularly for concentrated extracts) — adult use only (18+)",
     ],
     drugInteractions: [
       {

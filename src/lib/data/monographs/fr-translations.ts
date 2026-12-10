@@ -163,7 +163,7 @@ export const FR_MONOGRAPH_TRANSLATIONS: Record<
 
   chamomile: {
     summary:
-      "La camomille allemande (Matricaria chamomilla) figure parmi les tisanes médicinales les plus consommées au monde et bénéficie d'un niveau de preuve B pour l'anxiété légère et les troubles du sommeil chez l'adulte. Son profil apaisant doux en fait une plante couramment utilisée par voie orale en infusion chez l'adulte.",
+      "La camomille allemande (Matricaria chamomilla) figure parmi les tisanes médicinales les plus consommées au monde et bénéficie d'un niveau de preuve B pour l'anxiété légère et les troubles du sommeil chez l'adulte. Son profil apaisant doux en fait une plante couramment utilisée par voie orale en infusion chez l'adulte (18 ans et plus).",
     mechanism:
       "L'apigénine se lie aux sites des benzodiazépines (BZD) dans le système nerveux central, exerçant un effet anxiolytique sans sédation marquée, dépendance ni tolérance. La matricine et le chamazulène confèrent une activité anti-inflammatoire par inhibition de la cyclo-oxygénase (COX).",
     claims: [
@@ -183,11 +183,6 @@ export const FR_MONOGRAPH_TRANSLATIONS: Record<
         note: "Approuvée par la Commission E allemande pour l'inflammation de la muqueuse buccale",
       },
       {
-        claim: "Spasmes abdominaux et coliques fonctionnelles",
-        evidence: "B",
-        note: "Des méta-analyses rapportent une amélioration des symptômes ; les repères d'usage de cette fiche concernent exclusivement les adultes (18 ans et plus)",
-      },
-      {
         claim: "Spasmes gastro-intestinaux",
         evidence: "C",
         note: "Usage antispasmodique traditionnel",
@@ -197,7 +192,7 @@ export const FR_MONOGRAPH_TRANSLATIONS: Record<
       "Généralement reconnue comme sûre (statut GRAS) pour un usage alimentaire ou en infusion chez l'adulte",
       "Des cas d'anaphylaxie sévère et de bronchospasme ont été rapportés chez les personnes allergiques aux Astéracées (herbe à poux, armoise, chrysanthème) — éviter en cas d'allergie",
       "Troubles gastro-intestinaux légers possibles chez certains adultes",
-      "L'EMA décrit l'usage traditionnel en tisane chez l'adulte, tandis que les extraits concentrés manquent de données de sécurité suffisantes pendant la grossesse et l'allaitement — usage adulte uniquement (18 ans et plus)",
+      "L'EMA décrit l'usage traditionnel en tisane chez l'adulte, tandis que la sécurité pendant la grossesse et l'allaitement n'est pas établie (en particulier pour les extraits concentrés) — usage adulte uniquement (18 ans et plus)",
     ],
   },
 

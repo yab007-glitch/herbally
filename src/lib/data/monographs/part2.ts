@@ -64,14 +64,14 @@ export const monographsPart2: Record<string, Monograph> = {
   cranberry: {
     slug: "cranberry",
     summary:
-      "Cranberry (Vaccinium macrocarpon) has Level A evidence for preventing recurrent UTIs in healthy women, children, and susceptible adults following interventions, but the 2023 Cochrane review found insufficient or no clear benefit in pregnant women, elderly institutionalized adults, or neurogenic bladder. Cranberry does NOT treat active UTIs.",
+      "Cranberry (Vaccinium macrocarpon) has Level A evidence for preventing recurrent UTIs in healthy adult women and susceptible adults following interventions, but the 2023 Cochrane review found insufficient or no clear benefit in pregnant women, elderly institutionalized adults, or neurogenic bladder. Cranberry does NOT treat active UTIs.",
     mechanism:
-      "A-type proanthocyanidins (PACs) are the active constituents, distinct from B-type PACs in other berries. They inhibit P-fimbriae adhesion of uropathogenic E. coli (UPEC) to uroepithelial cells by binding to bacterial adhesins. This anti-adhesion effect is dose-dependent and requires minimum 36mg PACs daily. Cranberry also acidifies urine slightly and may have quorum-sensing inhibition. The effect is bacterial-specific and doesn't significantly alter vaginal or gut microbiome. Antioxidant effects come from flavonols, anthocyanins, and phenolic acids.",
+      "A-type proanthocyanidins (PACs) are the active constituents, distinct from B-type PACs in other berries. They inhibit P-fimbriae adhesion of uropathogenic E. coli (UPEC) to uroepithelial cells by binding to bacterial adhesins. This anti-adhesion effect is dose-dependent and requires minimum 36mg PACs daily in adults. Cranberry also acidifies urine slightly and may have quorum-sensing inhibition. The effect is bacterial-specific and doesn't significantly alter vaginal or gut microbiome. Antioxidant effects come from flavonols, anthocyanins, and phenolic acids.",
     claims: [
       {
         claim: "UTI prevention (recurrent)",
         evidence: "A",
-        note: "Cochrane 2023: reduces UTI recurrence in women with recurrent UTIs; no clear benefit proven in pregnancy or elderly/catheter cohorts",
+        note: "Cochrane 2023: reduces UTI recurrence in adult women with recurrent UTIs; no clear benefit proven in pregnancy or elderly/catheter cohorts",
       },
       {
         claim: "UTI treatment",
@@ -96,10 +96,10 @@ export const monographsPart2: Record<string, Monograph> = {
     ],
     safetyNotes: [
       "Does NOT treat active UTIs — do not delay or replace prescribed antibiotics",
-      "Requires minimum 36mg PACs daily for recurrent-UTI prophylaxis",
+      "Requires minimum 36mg PACs daily in adults for recurrent-UTI prophylaxis",
       "Concentrated cranberry extracts lack conclusive safety data in pregnancy (Cochrane 2023 found no clear UTI benefit in pregnant women)",
       "High oxalate content — caution with kidney stones",
-      "Well-tolerated; GI upset at high doses",
+      "Generally well-tolerated in adults (18+); GI upset at high doses",
     ],
     drugInteractions: [
       {
