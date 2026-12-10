@@ -217,13 +217,13 @@ describe("00079 / 00099b / 00100 / 00104 expand-contract pediatric containment m
       contractSql.match(
         /GRANT\s+SELECT\s*\(([^)]+)\)\s*ON\s+public\.herb_regulatory_evidence\s+TO/i
       )?.[1] ?? "";
-    expect(regGrant).not.toMatch(/\b(purposes|doses|risks)\b/i);
+    expect(regGrant).not.toMatch(/\b(purposes|doses|risks|translations)\b/i);
 
     const srcGrant =
       contractSql.match(
         /GRANT\s+SELECT\s*\(([^)]+)\)\s*ON\s+public\.herb_monograph_sources\s+TO/i
       )?.[1] ?? "";
-    expect(srcGrant).not.toMatch(/\b(claims|safety|doses)\b/i);
+    expect(srcGrant).not.toMatch(/\b(claims|safety|doses|translations)\b/i);
 
     expect(fs.existsSync(ROLLBACK_PATH)).toBe(true);
     const rollbackSql = fs.readFileSync(ROLLBACK_PATH, "utf-8");
@@ -266,5 +266,28 @@ describe("00079 / 00099b / 00100 / 00104 expand-contract pediatric containment m
       }
     }
     expect(violations).toEqual([]);
+  });
+
+  it("keeps 00122 pure transactional, lookbehind-free, expand-safe (no REVOKE SELECT), and aligned with 00100 views", () => {
+    const mig122Path = path.resolve(
+      process.cwd(),
+      "supabase/migrations/00122_native_fr_regulatory_and_monograph_translations.sql"
+    );
+    expect(fs.existsSync(mig122Path)).toBe(true);
+    const sql122 = fs.readFileSync(mig122Path, "utf-8");
+    const noComments = sql122
+      .replace(/--[^\n]*/g, "")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+
+    expect(sql122).toMatch(/^\s*BEGIN\s*;/im);
+    expect(sql122).toMatch(/^\s*COMMIT\s*;/im);
+    expect(noComments).not.toMatch(/\(\?<[=!]/);
+    expect(noComments).not.toMatch(/REVOKE\s+SELECT/i);
+    expect(noComments).not.toMatch(
+      /ON\s+CONFLICT\s*\(\s*herb_slug\s*,\s*source\s*\)/i
+    );
+    expect(noComments).not.toMatch(/\bupdated_at\b/i);
+    expect(sql122).toMatch(/redact_regulatory_translations_jsonb/i);
+    expect(sql122).toMatch(/redact_monograph_source_translations_jsonb/i);
   });
 });

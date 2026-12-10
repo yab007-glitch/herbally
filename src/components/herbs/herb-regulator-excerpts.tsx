@@ -4,6 +4,7 @@ import {
 } from "@/components/herbs/herb-regulator-excerpts-view";
 import type { MonographSourceRow } from "@/lib/herbs/herb-page-data";
 import { herbPageCopy } from "@/lib/i18n/herb-page-copy";
+import { localizeSourceUrl } from "@/lib/i18n/localize-source";
 
 function normalizeClaims(
   raw: unknown
@@ -127,8 +128,27 @@ export function HerbRegulatorExcerpts({
                       safetyHeading: copy.nccih.safetyHeading,
                     };
 
-      const claims = isDangerous ? [] : normalizeClaims(source.claims);
-      const safety = normalizeSafety(source.safety);
+      const frTrans =
+        locale === "fr" ? (source.translations?.fr ?? null) : null;
+      const frClaims = isDangerous ? [] : normalizeClaims(frTrans?.claims);
+      const frSafety = normalizeSafety(frTrans?.safety);
+      const hasNativeFr =
+        locale === "fr" &&
+        Boolean(frTrans) &&
+        (frClaims.length > 0 || frSafety.length > 0);
+
+      const claims = hasNativeFr
+        ? frClaims
+        : isDangerous
+          ? []
+          : normalizeClaims(source.claims);
+      const safety = hasNativeFr ? frSafety : normalizeSafety(source.safety);
+      const resolvedUrl =
+        hasNativeFr && frTrans?.url
+          ? frTrans.url
+          : source.url
+            ? localizeSourceUrl(source.url, locale)
+            : null;
       const totalChars =
         claims.reduce(
           (sum, c) =>
@@ -136,13 +156,18 @@ export function HerbRegulatorExcerpts({
           0
         ) + safety.reduce((sum, s) => sum + s.length, 0);
       const isVerboseModernExcerpt = !historical && totalChars > 1000;
+      const reproducedLabel = hasNativeFr
+        ? frTrans?.source_kind === "official_hc_fr"
+          ? "Monographie en français —"
+          : "Traduction française vérifiée de"
+        : undefined;
 
       return {
         key: source.source,
         id: `source-${source.source.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
         claims,
         safety,
-        url: source.url,
+        url: resolvedUrl,
         notice: historical?.notice ?? null,
         renderAs: historical ? "prose" : "list",
         collapsible: Boolean(historical) || isVerboseModernExcerpt,
@@ -151,6 +176,7 @@ export function HerbRegulatorExcerpts({
             ? `Source réglementaire primaire (${labels.sourceLabel}) — Afficher l'extrait intégral (${claims.length + safety.length} points)`
             : `Primary Regulatory Source (${labels.sourceLabel}) — Expand full verbatim excerpt (${claims.length + safety.length} sections)`
           : undefined,
+        ...(hasNativeFr ? { verbatimNote: null, reproducedLabel } : {}),
         ...labels,
       } satisfies RegulatorExcerptItem;
     })

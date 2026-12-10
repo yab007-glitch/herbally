@@ -45,6 +45,14 @@ export function isPubmedPediatricKey(key: string): boolean {
   );
 }
 
+export type MonographSourceFrTranslation = {
+  claims?: unknown;
+  safety?: unknown;
+  doses?: unknown;
+  url?: string | null;
+  source_kind?: "verified_translation" | "official_hc_fr" | string;
+};
+
 export type MonographSourceRow = {
   source: string;
   licence: string | null;
@@ -54,6 +62,9 @@ export type MonographSourceRow = {
   safety: unknown;
   doses: unknown;
   monograph_date: string | null;
+  translations?: {
+    fr?: MonographSourceFrTranslation | null;
+  } | null;
 };
 
 export type HerbPageBundle = {
@@ -161,6 +172,74 @@ function sanitizeTextEntries(items: unknown): unknown {
     .filter((item) => item !== null && item !== "");
 }
 
+function sanitizeRegulatoryTranslations(
+  translations: unknown,
+  suppressAll: boolean
+): unknown {
+  if (!translations || typeof translations !== "object") return translations;
+  const trans = { ...(translations as Record<string, unknown>) };
+  if (trans.fr && typeof trans.fr === "object") {
+    const fr = { ...(trans.fr as Record<string, unknown>) };
+    const sanitizedRisks = Array.isArray(fr.risks)
+      ? (sanitizeTextEntries(fr.risks) as string[])
+      : fr.risks;
+    if (suppressAll) {
+      trans.fr = {
+        ...fr,
+        purposes: [],
+        doses: [],
+        ...(sanitizedRisks !== undefined ? { risks: sanitizedRisks } : {}),
+      };
+    } else {
+      trans.fr = {
+        ...fr,
+        ...(Array.isArray(fr.purposes)
+          ? { purposes: sanitizeTextEntries(fr.purposes) as string[] }
+          : {}),
+        ...(sanitizedRisks !== undefined ? { risks: sanitizedRisks } : {}),
+        ...(Array.isArray(fr.doses)
+          ? {
+              doses: filterAdultDoses(
+                fr.doses as Array<{
+                  text?: string | null;
+                  population?: string | null;
+                  age_minimum?: number | null;
+                }>
+              ),
+            }
+          : {}),
+      };
+    }
+  }
+  return trans;
+}
+
+function sanitizeSourceTranslations(
+  translations: unknown,
+  suppressSource: boolean
+): unknown {
+  if (!translations || typeof translations !== "object") return translations;
+  const trans = { ...(translations as Record<string, unknown>) };
+  if (trans.fr && typeof trans.fr === "object") {
+    const fr = { ...(trans.fr as Record<string, unknown>) };
+    trans.fr = {
+      ...fr,
+      ...(fr.claims !== undefined
+        ? {
+            claims: suppressSource ? [] : sanitizeTextEntries(fr.claims),
+          }
+        : {}),
+      ...(fr.safety !== undefined
+        ? { safety: sanitizeTextEntries(fr.safety) }
+        : {}),
+      ...(fr.doses !== undefined
+        ? { doses: sanitizeMonographDoseList(fr.doses, suppressSource) }
+        : {}),
+    };
+  }
+  return trans;
+}
+
 function sanitizeRegulatoryBlock<
   T extends {
     herb_slug?: string;
@@ -171,6 +250,7 @@ function sanitizeRegulatoryBlock<
       age_minimum?: number | null;
     }>;
     risks?: string[];
+    translations?: unknown;
   },
 >(reg: T, parentSlug: string): T {
   const slug = reg.herb_slug ?? parentSlug;
@@ -178,12 +258,19 @@ function sanitizeRegulatoryBlock<
   const sanitizedRisks = Array.isArray(reg.risks)
     ? (sanitizeTextEntries(reg.risks) as string[])
     : reg.risks;
+  const sanitizedTranslations =
+    reg.translations !== undefined
+      ? sanitizeRegulatoryTranslations(reg.translations, suppressAll)
+      : undefined;
   if (suppressAll) {
     return {
       ...reg,
       purposes: [],
       doses: [],
       ...(sanitizedRisks !== undefined ? { risks: sanitizedRisks } : {}),
+      ...(sanitizedTranslations !== undefined
+        ? { translations: sanitizedTranslations }
+        : {}),
     };
   }
   return {
@@ -193,6 +280,9 @@ function sanitizeRegulatoryBlock<
       : {}),
     ...(sanitizedRisks !== undefined ? { risks: sanitizedRisks } : {}),
     doses: filterAdultDoses(reg.doses ?? []),
+    ...(sanitizedTranslations !== undefined
+      ? { translations: sanitizedTranslations }
+      : {}),
   };
 }
 
@@ -242,6 +332,14 @@ export function sanitizeHerbPageBundle<
             claims: suppressSource ? [] : sanitizeTextEntries(src.claims),
             safety: sanitizeTextEntries(src.safety),
             doses: sanitizeMonographDoseList(src.doses, suppressSource),
+            ...(src.translations !== undefined
+              ? {
+                  translations: sanitizeSourceTranslations(
+                    src.translations,
+                    suppressSource
+                  ),
+                }
+              : {}),
           };
         })
       : sources;
@@ -453,7 +551,7 @@ export const loadHerbPageBundle = cache(
     try {
       return await unstable_cache(
         fetchHerbPageBundle,
-        ["herb-page-bundle-v12"],
+        ["herb-page-bundle-v13"],
         {
           revalidate: HERB_PAGE_TTL,
           tags: ["herb-page-bundle", `herb-page-bundle-${slug}`],
@@ -484,7 +582,7 @@ export const loadSourcesCached = cache(
     const { data, error } = await supabase
       .from("herb_monograph_sources_public" as never)
       .select(
-        "source, licence, attribution, url, claims, safety, doses, monograph_date"
+        "source, licence, attribution, url, claims, safety, doses, monograph_date, translations"
       )
       .eq("herb_slug", slug)
       .order("source", { ascending: true });

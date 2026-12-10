@@ -124,9 +124,9 @@ node -e '
 ' "$SEARCH_BODY"
 echo "OK [/rpc/search_herbs_by_symptom]"
 
-echo "==> 6) herb_monograph_sources_public sanitization (fennel & senna-leaf)"
+echo "==> 6) herb_monograph_sources_public & herb_regulatory_evidence_public sanitization (fennel, senna-leaf, chamomile)"
 SRC_BODY="$(curl -fsS -H "Authorization: Bearer ${ANON_JWT}" \
-  "${POSTGREST_URL}/herb_monograph_sources_public?select=herb_slug,claims,safety,doses&herb_slug=in.(fennel,senna-leaf)")"
+  "${POSTGREST_URL}/herb_monograph_sources_public?select=herb_slug,claims,safety,doses,translations&herb_slug=in.(fennel,senna-leaf)")"
 node -e '
   const rows = JSON.parse(process.argv[1]);
   if (!Array.isArray(rows) || rows.length < 2) throw new Error("Missing fennel/senna-leaf source rows");
@@ -138,7 +138,15 @@ node -e '
     throw new Error("herb_monograph_sources_public stripped genuine warnings: " + serialized);
   }
 ' "$SRC_BODY"
-echo "OK [herb_monograph_sources_public sanitized]"
+REG_FR_BODY="$(curl -fsS -H "Authorization: Bearer ${ANON_JWT}" \
+  "${POSTGREST_URL}/herb_regulatory_evidence_public?select=herb_slug,translations&herb_slug=eq.chamomile")"
+node -e '
+  const rows = JSON.parse(process.argv[1]);
+  if (!Array.isArray(rows) || rows.length !== 1 || rows[0].translations?.fr?.source_kind !== "verified_translation") {
+    throw new Error("herb_regulatory_evidence_public missing chamomile native FR translation: " + process.argv[1]);
+  }
+' "$REG_FR_BODY"
+echo "OK [herb_monograph_sources_public & herb_regulatory_evidence_public sanitized]"
 
 echo "==> 6b) herb_monographs_public, herb_faqs_public, herb_pubmed_monographs_public sanitization"
 MONO_BODY="$(curl -fsS -H "Authorization: Bearer ${ANON_JWT}" \
@@ -208,7 +216,9 @@ for endpoint in \
   "/herb_monographs?select=summary" \
   "/herb_monographs?select=drug_interactions" \
   "/herb_regulatory_evidence?select=doses,purposes,risks" \
+  "/herb_regulatory_evidence?select=translations" \
   "/herb_monograph_sources?select=claims,safety,doses" \
+  "/herb_monograph_sources?select=translations" \
   "/herb_pubmed_monographs?select=content"; do
   status=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${ANON_JWT}" "${POSTGREST_URL}${endpoint}")
   expect_status "anon deny ${endpoint}" "401|403" "$status"

@@ -978,6 +978,76 @@ GRANT SELECT ON public.herb_monographs_public TO anon, authenticated, service_ro
 ALTER TABLE public.herb_regulatory_evidence
   ADD COLUMN IF NOT EXISTS id UUID DEFAULT gen_random_uuid();
 
+ALTER TABLE public.herb_regulatory_evidence
+  ADD COLUMN IF NOT EXISTS translations JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+ALTER TABLE public.herb_monograph_sources
+  ADD COLUMN IF NOT EXISTS translations JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+CREATE OR REPLACE FUNCTION public.redact_regulatory_translations_jsonb(p_translations JSONB)
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_fr JSONB;
+BEGIN
+  IF p_translations IS NULL OR jsonb_typeof(p_translations) <> 'object' THEN
+    RETURN COALESCE(p_translations, '{}'::jsonb);
+  END IF;
+
+  IF jsonb_typeof(p_translations->'fr') <> 'object' THEN
+    RETURN p_translations;
+  END IF;
+
+  v_fr := p_translations->'fr';
+  IF jsonb_typeof(v_fr->'purposes') = 'array' THEN
+    v_fr := jsonb_set(v_fr, '{purposes}', public.redact_text_array_jsonb(v_fr->'purposes'), true);
+  END IF;
+  IF v_fr ? 'doses' THEN
+    v_fr := jsonb_set(v_fr, '{doses}', public.filter_public_doses_jsonb(v_fr->'doses'), true);
+  END IF;
+  IF jsonb_typeof(v_fr->'risks') = 'array' THEN
+    v_fr := jsonb_set(v_fr, '{risks}', public.redact_text_array_jsonb(v_fr->'risks'), true);
+  END IF;
+
+  RETURN jsonb_set(p_translations, '{fr}', v_fr, true);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.redact_monograph_source_translations_jsonb(p_translations JSONB)
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_fr JSONB;
+BEGIN
+  IF p_translations IS NULL OR jsonb_typeof(p_translations) <> 'object' THEN
+    RETURN COALESCE(p_translations, '{}'::jsonb);
+  END IF;
+
+  IF jsonb_typeof(p_translations->'fr') <> 'object' THEN
+    RETURN p_translations;
+  END IF;
+
+  v_fr := p_translations->'fr';
+  IF jsonb_typeof(v_fr->'claims') = 'array' THEN
+    v_fr := jsonb_set(v_fr, '{claims}', public.redact_text_array_jsonb(v_fr->'claims'), true);
+  END IF;
+  IF jsonb_typeof(v_fr->'safety') = 'array' THEN
+    v_fr := jsonb_set(v_fr, '{safety}', public.redact_text_array_jsonb(v_fr->'safety'), true);
+  END IF;
+  IF v_fr ? 'doses' THEN
+    v_fr := jsonb_set(v_fr, '{doses}', public.filter_public_doses_jsonb(v_fr->'doses'), true);
+  END IF;
+
+  RETURN jsonb_set(p_translations, '{fr}', v_fr, true);
+END;
+$$;
+
 CREATE OR REPLACE VIEW public.herb_regulatory_evidence_public AS
 SELECT
   r.id,
@@ -989,7 +1059,8 @@ SELECT
   public.redact_text_array_jsonb(r.risks) AS risks,
   r.products_sampled,
   r.source_urls,
-  r.retrieved_at
+  r.retrieved_at,
+  public.redact_regulatory_translations_jsonb(r.translations) AS translations
 FROM public.herb_regulatory_evidence r
 JOIN public.herbs h ON h.slug = r.herb_slug
 WHERE h.is_published = true;
@@ -1009,7 +1080,8 @@ SELECT
   public.filter_public_doses_jsonb(s.doses) AS doses,
   s.generation_method,
   s.monograph_date,
-  s.retrieved_at
+  s.retrieved_at,
+  public.redact_monograph_source_translations_jsonb(s.translations) AS translations
 FROM public.herb_monograph_sources s
 JOIN public.herbs h ON h.slug = s.herb_slug
 WHERE h.is_published = true;
@@ -1081,6 +1153,14 @@ BEGIN
         true
       );
     END IF;
+    IF jsonb_typeof(v_out->'regulatory'->'translations') = 'object' THEN
+      v_out := jsonb_set(
+        v_out,
+        '{regulatory,translations}',
+        public.redact_regulatory_translations_jsonb(v_out->'regulatory'->'translations'),
+        true
+      );
+    END IF;
   END IF;
 
   IF jsonb_typeof(v_out->'sources') = 'array' THEN
@@ -1094,6 +1174,14 @@ BEGIN
         END IF;
         IF jsonb_typeof(v_src->'safety') = 'array' THEN
           v_src := jsonb_set(v_src, '{safety}', public.redact_text_array_jsonb(v_src->'safety'), true);
+        END IF;
+        IF jsonb_typeof(v_src->'translations') = 'object' THEN
+          v_src := jsonb_set(
+            v_src,
+            '{translations}',
+            public.redact_monograph_source_translations_jsonb(v_src->'translations'),
+            true
+          );
         END IF;
       END IF;
       v_sources := v_sources || jsonb_build_array(v_src);
@@ -1245,7 +1333,8 @@ BEGIN
         'claims', s.claims,
         'safety', s.safety,
         'doses', s.doses,
-        'monograph_date', s.monograph_date
+        'monograph_date', s.monograph_date,
+        'translations', COALESCE(s.translations, '{}'::jsonb)
       ) ORDER BY s.source)
       FROM public.herb_monograph_sources s
       WHERE s.herb_slug = p_slug

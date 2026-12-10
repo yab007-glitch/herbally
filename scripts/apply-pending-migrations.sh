@@ -96,6 +96,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00119_dedupe_berberine_shilajit_california_poppy_acai.sql"
   "supabase/migrations/00120_blockbuster_herb_drug_interactions.sql"
   "supabase/migrations/00121_fix_wrong_botanical_photos.sql"
+  "supabase/migrations/00122_native_fr_regulatory_and_monograph_translations.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -229,6 +230,8 @@ BEGIN
       'strip_pediatric_dosage_text',
       'redact_text_array',
       'redact_text_array_jsonb',
+      'redact_regulatory_translations_jsonb',
+      'redact_monograph_source_translations_jsonb',
       'filter_public_doses_jsonb',
       'redact_herb_page_bundle',
       'herb_page_bundle',
@@ -732,6 +735,55 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Missing provenance.image licence or credit on 00121 remediated herb';
   END IF;
+
+  -- Post-00122 native French regulatory & monograph translations column/view/backfill postconditions
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'herb_regulatory_evidence' AND column_name = 'translations'
+  ) THEN
+    RAISE EXCEPTION 'Missing column public.herb_regulatory_evidence.translations post-00122';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'herb_monograph_sources' AND column_name = 'translations'
+  ) THEN
+    RAISE EXCEPTION 'Missing column public.herb_monograph_sources.translations post-00122';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'herb_regulatory_evidence_public' AND column_name = 'translations'
+  ) THEN
+    RAISE EXCEPTION 'Missing view column public.herb_regulatory_evidence_public.translations post-00122';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'herb_monograph_sources_public' AND column_name = 'translations'
+  ) THEN
+    RAISE EXCEPTION 'Missing view column public.herb_monograph_sources_public.translations post-00122';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herb_regulatory_evidence WHERE herb_slug = 'turmeric')
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herb_regulatory_evidence
+       WHERE herb_slug = 'turmeric'
+         AND translations->'fr'->>'source_kind' = 'verified_translation'
+         AND jsonb_array_length(COALESCE(translations->'fr'->'purposes', '[]'::jsonb)) > 0
+     ) THEN
+    RAISE EXCEPTION 'turmeric missing native French LNHPD translations post-00122';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herb_monograph_sources
+    WHERE herb_slug = 'turmeric' AND source = 'European Medicines Agency (HMPC)'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM public.herb_monograph_sources
+    WHERE herb_slug = 'turmeric'
+      AND source = 'European Medicines Agency (HMPC)'
+      AND translations->'fr'->>'source_kind' = 'verified_translation'
+      AND jsonb_array_length(COALESCE(translations->'fr'->'claims', '[]'::jsonb)) > 0
+  ) THEN
+    RAISE EXCEPTION 'turmeric missing native French EMA HMPC translations post-00122';
+  END IF;
 END
 $$;
 SQL
@@ -817,19 +869,23 @@ BEGIN
   IF has_column_privilege('anon', 'public.herb_regulatory_evidence', 'doses', 'SELECT')
      OR has_column_privilege('anon', 'public.herb_regulatory_evidence', 'purposes', 'SELECT')
      OR has_column_privilege('anon', 'public.herb_regulatory_evidence', 'risks', 'SELECT')
+     OR has_column_privilege('anon', 'public.herb_regulatory_evidence', 'translations', 'SELECT')
      OR has_column_privilege('authenticated', 'public.herb_regulatory_evidence', 'doses', 'SELECT')
      OR has_column_privilege('authenticated', 'public.herb_regulatory_evidence', 'purposes', 'SELECT')
-     OR has_column_privilege('authenticated', 'public.herb_regulatory_evidence', 'risks', 'SELECT') THEN
-    RAISE EXCEPTION 'anon/authenticated must NOT retain SELECT on raw herb_regulatory_evidence arrays post-00104';
+     OR has_column_privilege('authenticated', 'public.herb_regulatory_evidence', 'risks', 'SELECT')
+     OR has_column_privilege('authenticated', 'public.herb_regulatory_evidence', 'translations', 'SELECT') THEN
+    RAISE EXCEPTION 'anon/authenticated must NOT retain SELECT on raw herb_regulatory_evidence arrays or translations post-00104';
   END IF;
 
   IF has_column_privilege('anon', 'public.herb_monograph_sources', 'doses', 'SELECT')
      OR has_column_privilege('anon', 'public.herb_monograph_sources', 'claims', 'SELECT')
      OR has_column_privilege('anon', 'public.herb_monograph_sources', 'safety', 'SELECT')
+     OR has_column_privilege('anon', 'public.herb_monograph_sources', 'translations', 'SELECT')
      OR has_column_privilege('authenticated', 'public.herb_monograph_sources', 'doses', 'SELECT')
      OR has_column_privilege('authenticated', 'public.herb_monograph_sources', 'claims', 'SELECT')
-     OR has_column_privilege('authenticated', 'public.herb_monograph_sources', 'safety', 'SELECT') THEN
-    RAISE EXCEPTION 'anon/authenticated must NOT retain SELECT on raw herb_monograph_sources arrays post-00104';
+     OR has_column_privilege('authenticated', 'public.herb_monograph_sources', 'safety', 'SELECT')
+     OR has_column_privilege('authenticated', 'public.herb_monograph_sources', 'translations', 'SELECT') THEN
+    RAISE EXCEPTION 'anon/authenticated must NOT retain SELECT on raw herb_monograph_sources arrays or translations post-00104';
   END IF;
 
   IF has_column_privilege('anon', 'public.herb_pubmed_monographs', 'content', 'SELECT')

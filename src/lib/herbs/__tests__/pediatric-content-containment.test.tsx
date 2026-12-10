@@ -949,4 +949,193 @@ describe("Phase A.6 pediatric content & print containment", () => {
       );
     }
   });
+
+  it("sanitizes regulatory.translations.fr and sources[].translations.fr for pediatric dosing and suppresses translated claims/doses on dangerous herbs", () => {
+    const safeBundle = sanitizeHerbPageBundle({
+      herb: {
+        id: "h-chamomile",
+        slug: "chamomile",
+        name: "Chamomile",
+        scientific_name: "Matricaria chamomilla",
+      } as unknown as Herb,
+      regulatory: {
+        herb_slug: "chamomile",
+        source: "Health Canada LNHPD",
+        source_licence: "OGL",
+        purposes: ["Relief of mild digestive upset."],
+        doses: [{ text: "1-2 g daily", population: "Adults" }],
+        risks: ["Stop use if allergy occurs."],
+        products_sampled: 3,
+        source_urls: [],
+        retrieved_at: "2026-11-22T00:00:00Z",
+        translations: {
+          fr: {
+            purposes: [
+              "Soulagement des troubles digestifs légers chez l'adulte.",
+              "Enfants de 4 à 12 ans : 100 mg par jour.",
+            ],
+            doses: [
+              {
+                text: "1 à 2 g en infusion, 3 fois par jour",
+                population: "Adultes",
+                age_minimum: 18,
+              },
+              {
+                text: "Donner 100 mg deux fois par jour",
+                population: "Enfants de 6 à 12 ans",
+                age_minimum: 6,
+              },
+            ],
+            risks: [
+              "Déconseillé chez les enfants de moins de 12 ans.",
+              "Donner 50 mg à un enfant de 5 ans ; toxique en surdose.",
+            ],
+            source_kind: "verified_translation",
+          },
+        },
+      },
+      sources: [
+        {
+          herb_slug: "chamomile",
+          source: "European Medicines Agency (HMPC)",
+          licence: "EMA Legal Notice",
+          attribution: "EMA",
+          url: "https://www.ema.europa.eu",
+          claims: ["Relief of minor gastrointestinal complaints."],
+          safety: ["Hypersensitivity to Asteraceae."],
+          doses: ["Adults: 1.5-4 g herbal tea."],
+          monograph_date: "2015-07-07",
+          translations: {
+            fr: {
+              claims: [
+                "Soulagement symptomatique des troubles gastro-intestinaux mineurs. Enfants de 6 à 12 ans : 250 mg.",
+              ],
+              safety: [
+                "Ne pas utiliser chez les enfants de moins de 12 ans.",
+                "Donner 10 ml à un enfant ; risque d'allergie.",
+              ],
+              doses: [
+                "Adultes : 1,5 à 4 g de fleurs en infusion.",
+                "Enfants de 4 à 12 ans : 1,0 g dans 100 ml d'eau bouillante.",
+              ],
+              source_kind: "verified_translation",
+            },
+          },
+        },
+      ],
+    } as Record<string, unknown>) as {
+      regulatory: {
+        translations: {
+          fr: {
+            purposes: string[];
+            doses: Array<{ text: string; population?: string }>;
+            risks: string[];
+            source_kind: string;
+          };
+        };
+      };
+      sources: Array<{
+        translations: {
+          fr: {
+            claims: string[];
+            safety: string[];
+            doses: string[];
+            source_kind: string;
+          };
+        };
+      }>;
+    };
+
+    const regFr = safeBundle.regulatory.translations.fr;
+    expect(regFr.purposes).toEqual([
+      "Soulagement des troubles digestifs légers chez l'adulte.",
+    ]);
+    expect(regFr.doses).toHaveLength(1);
+    expect(regFr.doses[0]?.text).toContain("1 à 2 g");
+    expect(regFr.risks[0]).toContain("moins de 12 ans");
+    expect(regFr.risks[1]).not.toContain("50 mg");
+    expect(regFr.risks[1]).toContain("toxique en surdose");
+    expect(regFr.source_kind).toBe("verified_translation");
+
+    const srcFr = safeBundle.sources[0]!.translations.fr;
+    expect(srcFr.claims).toEqual([
+      "Soulagement symptomatique des troubles gastro-intestinaux mineurs.",
+    ]);
+    expect(srcFr.safety[0]).toContain("moins de 12 ans");
+    expect(srcFr.safety[1]).not.toContain("10 ml");
+    expect(srcFr.doses).toEqual(["Adultes : 1,5 à 4 g de fleurs en infusion."]);
+    expect(srcFr.source_kind).toBe("verified_translation");
+
+    // Dangerous herb must suppress translated purposes/claims/doses while keeping safety warnings.
+    const dangerousBundle = sanitizeHerbPageBundle({
+      herb: {
+        id: "h-aconite",
+        slug: "aconite-processed",
+        name: "Aconite",
+        scientific_name: "Aconitum carmichaelii",
+      } as unknown as Herb,
+      regulatory: {
+        herb_slug: "aconite-processed",
+        source: "Health Canada LNHPD",
+        source_licence: "OGL",
+        purposes: ["Homeopathic relief"],
+        doses: [{ text: "300 mg daily", population: "Adults" }],
+        risks: ["Cardiotoxic plant."],
+        products_sampled: 1,
+        source_urls: [],
+        retrieved_at: "2026-11-22T00:00:00Z",
+        translations: {
+          fr: {
+            purposes: ["Soulagement homéopathique"],
+            doses: [{ text: "300 mg par jour", population: "Adultes" }],
+            risks: ["Plante cardiotoxique potentiellement mortelle."],
+            source_kind: "verified_translation",
+          },
+        },
+      },
+      sources: [
+        {
+          herb_slug: "aconite-processed",
+          source: "Health Canada",
+          licence: "OGL",
+          attribution: null,
+          url: null,
+          claims: ["Should be suppressed"],
+          safety: ["Toxic alkaloid content."],
+          doses: ["100 mg daily"],
+          monograph_date: null,
+          translations: {
+            fr: {
+              claims: ["Allégation à supprimer"],
+              safety: ["Contient des alcaloïdes cardiotoxiques."],
+              doses: ["100 mg par jour"],
+              source_kind: "verified_translation",
+            },
+          },
+        },
+      ],
+    } as Record<string, unknown>) as {
+      regulatory: {
+        translations: {
+          fr: { purposes: string[]; doses: unknown[]; risks: string[] };
+        };
+      };
+      sources: Array<{
+        translations: {
+          fr: { claims: string[]; doses: string[]; safety: string[] };
+        };
+      }>;
+    };
+
+    expect(dangerousBundle.regulatory.translations.fr.purposes).toEqual([]);
+    expect(dangerousBundle.regulatory.translations.fr.doses).toEqual([]);
+    expect(dangerousBundle.regulatory.translations.fr.risks).toEqual([
+      "Plante cardiotoxique potentiellement mortelle.",
+    ]);
+    expect(dangerousBundle.sources[0]!.translations.fr.claims).toEqual([]);
+    expect(dangerousBundle.sources[0]!.translations.fr.doses).toEqual([]);
+    expect(dangerousBundle.sources[0]!.translations.fr.safety).toEqual([
+      "Contient des alcaloïdes cardiotoxiques.",
+    ]);
+  });
 });

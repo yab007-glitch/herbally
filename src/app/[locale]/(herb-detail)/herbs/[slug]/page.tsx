@@ -884,7 +884,7 @@ export default async function HerbDetailPage({ params }: Props) {
         }))
       : fallbackFaqs;
   const compactRegulatory = regulatoryEvidence
-    ? compactRegulatoryEvidence(regulatoryEvidence)
+    ? compactRegulatoryEvidence(regulatoryEvidence, copyLocale)
     : null;
   const compactRelatedGuides = relatedGuides.map((guide) => {
     const gCopy = copyLocale === "fr" ? guide.fr : guide.en;
