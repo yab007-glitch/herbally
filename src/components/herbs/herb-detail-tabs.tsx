@@ -68,6 +68,7 @@ export interface MonographTabData {
     mild: number;
   };
   locale: CopyLocale;
+  isEnglishFallback?: boolean;
 }
 
 interface HerbDetailTabsProps {
@@ -131,6 +132,7 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
             reviewedBy={data.reviewedBy}
             isClinicallyReviewed={data.isClinicallyReviewed}
             locale={data.locale}
+            isEnglishFallback={data.isEnglishFallback}
           />
         );
       case "uses":
@@ -147,6 +149,7 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
               keyCitations: [],
             }}
             locale={data.locale}
+            isEnglishFallback={data.isEnglishFallback}
           />
         );
       case "dosage":
@@ -164,6 +167,8 @@ export function HerbDetailTabs({ tabs, data }: HerbDetailTabsProps) {
             interactionCount={data.interactionCount}
             severityCounts={data.severityCounts}
             showInteractions={false}
+            locale={data.locale}
+            isEnglishFallback={data.isEnglishFallback}
           />
         );
     }

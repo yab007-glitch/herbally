@@ -29,6 +29,7 @@ export function HerbBodyContent({
   herb,
   compactProvenance,
   monograph,
+  monographIsEnglishFallback,
   isManualMonograph,
   isClinicallyReviewed = false,
   lastReviewed,
@@ -44,6 +45,7 @@ export function HerbBodyContent({
   herb: HerbWithInteractions;
   compactProvenance?: Record<string, unknown> | null;
   monograph: Monograph | null;
+  monographIsEnglishFallback?: boolean;
   isManualMonograph: boolean;
   isClinicallyReviewed?: boolean;
   showCalculator?: boolean;
@@ -114,6 +116,7 @@ export function HerbBodyContent({
           interactionCount: interactions.length,
           severityCounts,
           locale,
+          isEnglishFallback: monographIsEnglishFallback,
         }}
       />
     );

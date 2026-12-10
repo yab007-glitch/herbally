@@ -25,6 +25,7 @@ import {
   InteractionAlert,
 } from "@/components/herbs/safety-alert";
 import { useLocale, useTranslations } from "next-intl";
+import { herbPageCopy, type CopyLocale } from "@/lib/i18n/herb-page-copy";
 import { cleanQuotedText } from "@/lib/herbs/clean-quote";
 import { stripFieldLabels } from "@/lib/herbs/clean-faq";
 import { stripPediatricDosageSentences } from "@/lib/herbs/regulatory-evidence";
@@ -33,7 +34,6 @@ import {
   resolvePregnancyNursingStatus,
   verdictToBoolean,
 } from "@/lib/herbs/canonical-safety";
-import { herbPageCopy } from "@/lib/i18n/herb-page-copy";
 
 interface HerbSafetyPanelProps {
   herb: {
@@ -64,6 +64,8 @@ interface HerbSafetyPanelProps {
    * same table twice on one page.
    */
   showInteractions?: boolean;
+  locale?: CopyLocale;
+  isEnglishFallback?: boolean;
 }
 
 export function HerbSafetyPanel({
@@ -74,9 +76,17 @@ export function HerbSafetyPanel({
   interactionCount,
   severityCounts,
   showInteractions = true,
+  locale,
+  isEnglishFallback,
 }: HerbSafetyPanelProps) {
   const t = useTranslations();
-  const fr = useLocale() === "fr";
+  const activeLocale = useLocale();
+  const effectiveLocale: CopyLocale =
+    locale ?? (activeLocale === "fr" ? "fr" : "en");
+  const fr = effectiveLocale === "fr";
+  const copy = herbPageCopy(effectiveLocale);
+  const showSafetyNotesEnglishFallback =
+    fr && (isEnglishFallback ?? true) && Boolean(copy.monographEnglishNotice);
   const dangerous = isDangerousHerb(herb.slug);
   const safetyStatus = resolvePregnancyNursingStatus(
     herb,
@@ -239,10 +249,9 @@ export function HerbSafetyPanel({
               )
               .filter(Boolean);
             if (sanitizedNotes.length === 0) return null;
-            const copy = herbPageCopy(fr ? "fr" : "en");
             const notesList = (
               <ul
-                lang={copy.monographEnglishNotice ? "en" : undefined}
+                lang={showSafetyNotesEnglishFallback ? "en" : undefined}
                 className="space-y-2"
               >
                 {sanitizedNotes.map((note) => (
@@ -263,16 +272,18 @@ export function HerbSafetyPanel({
                     ? "Notes de sécurité de la monographie clinique"
                     : "Clinical monograph safety notes"}
                 </h3>
-                {copy.monographEnglishNotice ? (
+                {showSafetyNotesEnglishFallback ? (
                   <>
                     <p className="mb-2 text-xs leading-relaxed text-muted-foreground">
                       {copy.monographEnglishNotice}
                     </p>
-                    <details className="rounded-lg border border-border/60">
+                    <details className="rounded-xl border border-border/60">
                       <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-foreground">
                         {copy.verbatimExpandLabel}
                       </summary>
-                      <div className="px-3 pb-3 pt-1">{notesList}</div>
+                      <div lang="en" className="px-3 pb-3 pt-1">
+                        {notesList}
+                      </div>
                     </details>
                   </>
                 ) : (

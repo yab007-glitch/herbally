@@ -21,6 +21,7 @@ interface HerbOverviewPanelProps {
   reviewedBy?: string;
   isClinicallyReviewed?: boolean;
   locale?: CopyLocale;
+  isEnglishFallback?: boolean;
 }
 
 export function HerbOverviewPanel({
@@ -30,9 +31,14 @@ export function HerbOverviewPanel({
   reviewedBy,
   isClinicallyReviewed = false,
   locale = "en",
+  isEnglishFallback,
 }: HerbOverviewPanelProps) {
   const t = useTranslations();
   const copy = herbPageCopy(locale);
+  const showEnglishFallback =
+    locale === "fr" &&
+    (isEnglishFallback ?? true) &&
+    Boolean(copy.monographEnglishNotice);
 
   return (
     <div className="space-y-8">
@@ -45,15 +51,16 @@ export function HerbOverviewPanel({
         </p>
         {monograph &&
           (() => {
-            // The monograph prose is authored in English. On /fr it opens
-            // collapsed behind a notice, so the French description leads.
+            // Untranslated monographs on /fr open collapsed behind a notice so
+            // native French prose leads; translated flagship monographs render
+            // directly open in French.
             const body = (
               <>
                 <h3 className="font-semibold text-foreground">
                   {t("herbDetail.clinicalSummary")}
                 </h3>
                 <p
-                  lang={copy.monographEnglishNotice ? "en" : undefined}
+                  lang={showEnglishFallback ? "en" : undefined}
                   className="measure prose-body mt-2 leading-relaxed text-muted-foreground"
                 >
                   {monograph.summary}
@@ -64,7 +71,7 @@ export function HerbOverviewPanel({
                       {t("herbDetail.mechanismOfAction")}
                     </h4>
                     <p
-                      lang={copy.monographEnglishNotice ? "en" : undefined}
+                      lang={showEnglishFallback ? "en" : undefined}
                       className="measure prose-body mt-1 leading-relaxed text-muted-foreground"
                     >
                       {monograph.mechanism}
@@ -75,7 +82,7 @@ export function HerbOverviewPanel({
             );
             return (
               <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/[0.03] p-5">
-                {copy.monographEnglishNotice ? (
+                {showEnglishFallback ? (
                   <>
                     <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
                       {copy.monographEnglishNotice}

@@ -1,4 +1,4 @@
-import { getMonograph } from "./monographs";
+import { getMonograph, localizeStaticMonograph } from "./monographs";
 import type { Monograph } from "./monographs";
 import type { Interaction } from "@/lib/types/interactions";
 
@@ -29,7 +29,8 @@ export function generateMonograph(
 ): Monograph | null {
   // Check for hand-written monograph first
   const manual = getMonograph(herb.slug);
-  if (manual) return manual;
+  if (manual)
+    return localizeStaticMonograph(herb.slug, manual, locale).monograph;
 
   // Auto-generate from DB data
   const displayName = herb.name || herb.scientific_name;

@@ -2,6 +2,14 @@
 // All other herbs get auto-generated monographs via generate-monograph.ts
 
 export type { Monograph } from "./monographs/types";
+export {
+  FR_MONOGRAPH_TRANSLATIONS,
+  type FrenchMonographTranslation,
+} from "./monographs/fr-translations";
+export {
+  localizeStaticMonograph,
+  type LocalizedMonographResult,
+} from "./monographs/localize";
 import type { Monograph } from "./monographs/types";
 import { monographsPart1 } from "./monographs/part1";
 import { monographsPart2 } from "./monographs/part2";
