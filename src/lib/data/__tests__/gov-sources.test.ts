@@ -66,7 +66,14 @@ describe("gov-sources", () => {
     expect(list.find((s) => s.id === "health-canada")).toMatchObject({
       kind: "monograph",
       authoritative: true,
+      label: "Santé Canada — Monographie PSN",
     });
+    expect(list.find((s) => s.id === "health-canada")?.url).toContain(
+      "lang=fra"
+    );
+    expect(list.find((s) => s.id === "nccih")?.label).toBe(
+      "NCCIH (NIH) — Plantes médicinales en bref"
+    );
     expect(list.find((s) => s.id === "livertox")).toMatchObject({
       kind: "monograph",
       authoritative: true,

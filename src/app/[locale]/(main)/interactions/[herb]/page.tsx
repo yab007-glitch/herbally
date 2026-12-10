@@ -32,11 +32,15 @@ import {
   InteractionDataUnavailableError,
   isStubSupabase,
 } from "@/lib/interactions/errors";
-import { pairPath } from "@/lib/interactions/pair-url";
+import {
+  isKnownUnresolvedPairCollision,
+  pairPath,
+} from "@/lib/interactions/pair-url";
 import { findCollisionsForHerb } from "@/lib/interactions/drug-matching-unified";
 import {
   getCollisionWarningBanner,
   getInteractionStatusBadge,
+  isIndexableInteractionRecord,
   summarizeInteractionPublicationStatus,
 } from "@/lib/interactions/evidence";
 import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
@@ -138,12 +142,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? title.absolute
         : `${herb.name} Interactions`;
 
-  const hasPublished = pairs.some((p) => p.publicationStatus === "published");
+  const hasIndexable =
+    !isDangerousHerb(herb.slug) &&
+    pairs.some((p) =>
+      isIndexableInteractionRecord({
+        publicationStatus: p.publicationStatus,
+        description: p.description,
+        source: p.source,
+        sourceUrl: p.sourceUrl,
+        hasUnresolvedCollision: isKnownUnresolvedPairCollision(
+          p.herbSlug,
+          p.drugSlug
+        ),
+      })
+    );
 
   return {
     title,
     description,
-    ...(!hasPublished || (fr && !hasFr)
+    ...(!hasIndexable || (fr && !hasFr)
       ? { robots: { index: false, follow: true } }
       : {}),
     alternates: hasFr

@@ -93,6 +93,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00117_crosscheck_drug_interactions.sql"
   "supabase/migrations/00118_crosscheck_citations_archives_lnhpd_copy.sql"
   "supabase/migrations/00118b_sync_00116_pregnancy_nursing_flags.sql"
+  "supabase/migrations/00119_dedupe_berberine_shilajit_california_poppy_acai.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -580,6 +581,38 @@ BEGIN
       AND pregnancy_safe = true
   ) THEN
     RAISE EXCEPTION 'Unreconciled pregnancy_safe true flag on cranberry post-00118b';
+  END IF;
+
+  -- Post-00119 duplicate slug consolidation postconditions (no-op when canonical herbs are absent in targeted fixture)
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'berberine' AND is_published = true)
+     AND EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'berberine-metabolic' AND is_published = true) THEN
+    RAISE EXCEPTION 'Duplicate slug berberine-metabolic must be unpublished post-00119';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'shilajit-mineral' AND is_published = true)
+     AND EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'shilajit-tibetan' AND is_published = true) THEN
+    RAISE EXCEPTION 'Duplicate slug shilajit-tibetan must be unpublished post-00119';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'eschscholzia-californica-herb' AND is_published = true) THEN
+    IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'california-poppy-tea' AND is_published = true) THEN
+      RAISE EXCEPTION 'Duplicate slug california-poppy-tea must be unpublished post-00119';
+    END IF;
+    IF EXISTS (
+      SELECT 1
+      FROM public.herbs h,
+           jsonb_array_elements(COALESCE(h.citations, '[]'::jsonb)) x
+      WHERE h.slug = 'eschscholzia-californica-herb'
+        AND jsonb_typeof(COALESCE(h.citations, '[]'::jsonb)) = 'array'
+        AND COALESCE(x->>'pmid', '') = '27671811'
+    ) THEN
+      RAISE EXCEPTION 'Accidental Berberine citation PMID 27671811 still present on eschscholzia-californica-herb post-00119';
+    END IF;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'acai-berry-antioxidant' AND is_published = true)
+     AND EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'euterpe-oleracea-mart-arecaceae' AND is_published = true) THEN
+    RAISE EXCEPTION 'Duplicate slug euterpe-oleracea-mart-arecaceae must be unpublished post-00119';
   END IF;
 END
 $$;

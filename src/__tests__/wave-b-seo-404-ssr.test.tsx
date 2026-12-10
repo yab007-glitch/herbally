@@ -189,9 +189,47 @@ describe("Wave B: 404 recovery, SSR indexability, SEO & caching", () => {
       ).toBe("uncategorized");
     });
 
-    it("localizes partner labels in French", () => {
+    it("localizes partner labels in French including skullcap/hops and newly localized slugs", () => {
       const frLinks = getPopularComparisonsForHerb("turmeric", 4, "fr");
       expect(frLinks.some((l) => l.partnerLabel === "Gingembre")).toBe(true);
+
+      expect(findPopularComparison("skullcap", "hops").status).toBe(
+        "canonical"
+      );
+      expect(findPopularComparison("hops", "skullcap").status).toBe("reversed");
+
+      const skullcapFr = getPopularComparisonsForHerb("skullcap", 4, "fr");
+      expect(skullcapFr.some((l) => l.partnerLabel === "Houblon")).toBe(true);
+
+      const hopsFr = getPopularComparisonsForHerb("hops", 8, "fr");
+      expect(hopsFr.some((l) => l.partnerLabel === "Scutellaire")).toBe(true);
+
+      const basilFr = getPopularComparisonsForHerb("thai-basil", 4, "fr");
+      expect(
+        basilFr.some((l) => l.partnerLabel === "Basilic citron (Kemangi)")
+      ).toBe(true);
+      const kemangiFr = getPopularComparisonsForHerb("kemangi-indo", 4, "fr");
+      expect(kemangiFr.some((l) => l.partnerLabel === "Basilic thaï")).toBe(
+        true
+      );
+      const selfhealFr = getPopularComparisonsForHerb("selfheal-herb", 4, "fr");
+      expect(selfhealFr.some((l) => l.partnerLabel === "Sauge des prés")).toBe(
+        true
+      );
+      const salviaFr = getPopularComparisonsForHerb(
+        "salvia-pratensis",
+        4,
+        "fr"
+      );
+      expect(salviaFr.some((l) => l.partnerLabel === "Brunelle commune")).toBe(
+        true
+      );
+      const kelpFr = getPopularComparisonsForHerb("kelp", 4, "fr");
+      expect(
+        kelpFr.some(
+          (l) => l.partnerLabel === "Goémon noir (Ascophyllum nodosum)"
+        )
+      ).toBe(true);
     });
   });
 

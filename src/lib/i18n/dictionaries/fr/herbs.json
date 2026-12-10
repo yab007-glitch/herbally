@@ -233,7 +233,7 @@
     "footnote": "Un résumé, pas une liste complète — vérifiez chaque médicament avec votre pharmacien.",
     "severityCount": {
       "contraindicated": "{count, plural, one {# contre-indiquée} other {# contre-indiquées}}",
-      "severe": "{count, plural, one {# sévère} other {# sévères}}",
+      "severe": "{count, plural, one {# grave} other {# graves}}",
       "moderate": "{count, plural, one {# modérée} other {# modérées}}",
       "mild": "{count, plural, one {# légère} other {# légères}}"
     },

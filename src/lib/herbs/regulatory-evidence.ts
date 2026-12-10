@@ -339,11 +339,44 @@ export function isGarbageOrHomeopathicDose(
   return false;
 }
 
+const ENGLISH_DOSE_PHRASE_RE =
+  /\b(?:per\s+day|daily|once|twice|three\s+times|times?\s+(?:a|per)\s+day|with\s+(?:food|meals?|water)|before\s+(?:meals?|bed)|after\s+meals?|tablets?|drops?|teaspoons?|tablespoons?|cups?|orally|hours?|weeks?|every|bedtime|adults?|as\s+directed|needed)\b/i;
+
+const FR_POPULATION_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^adults?\s+and\s+elderly$/i, "Adultes et personnes âgées"],
+  [/^adults?,\s*elderly$/i, "Adultes, personnes âgées"],
+  [
+    /^adults?\s*\(?\s*18\s*(?:years?\s+and\s+older|\+)\s*\)?$/i,
+    "Adultes (18+)",
+  ],
+  [/^adults?\s+18\s+years?\s+and\s+older$/i, "Adultes (18 ans et plus)"],
+  [/^adults?$/i, "Adultes"],
+  [/^elderly$/i, "Personnes âgées"],
+];
+
+/**
+ * Localize an LNHPD/EMA population label for UI badges so French pages never
+ * display untranslated "Adults" alongside French headings.
+ */
+export function localizeDosePopulation(
+  population: string | null | undefined,
+  locale: "en" | "fr" = "en"
+): string | null {
+  const trimmed = population?.trim() ?? "";
+  if (!trimmed) return null;
+  if (locale !== "fr") return trimmed;
+  for (const [pattern, replacement] of FR_POPULATION_LABELS) {
+    if (pattern.test(trimmed)) return replacement;
+  }
+  return trimmed;
+}
+
 export function formatDoseText(raw: string, locale: "en" | "fr"): string {
   const cleaned = cleanQuotedText(raw);
+  const useFrPrefix = locale === "fr" && !ENGLISH_DOSE_PHRASE_RE.test(cleaned);
   return cleaned.replace(
     /^0(?:\.0+)?\s*[-–]\s*(\d+(?:\.\d+)?)\s+/i,
-    locale === "fr" ? "jusqu'à $1 " : "up to $1 "
+    useFrPrefix ? "jusqu'à $1 " : "up to $1 "
   );
 }
 

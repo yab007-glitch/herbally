@@ -33,6 +33,7 @@ import {
   resolvePregnancyNursingStatus,
   verdictToBoolean,
 } from "@/lib/herbs/canonical-safety";
+import { herbPageCopy } from "@/lib/i18n/herb-page-copy";
 
 interface HerbSafetyPanelProps {
   herb: {
@@ -238,6 +239,23 @@ export function HerbSafetyPanel({
               )
               .filter(Boolean);
             if (sanitizedNotes.length === 0) return null;
+            const copy = herbPageCopy(fr ? "fr" : "en");
+            const notesList = (
+              <ul
+                lang={copy.monographEnglishNotice ? "en" : undefined}
+                className="space-y-2"
+              >
+                {sanitizedNotes.map((note) => (
+                  <li
+                    key={note}
+                    className="flex items-start gap-2 text-sm text-muted-foreground"
+                  >
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-600 dark:bg-amber-400" />
+                    {note}
+                  </li>
+                ))}
+              </ul>
+            );
             return (
               <div>
                 <h3 className="mb-2 text-sm font-medium text-foreground">
@@ -245,17 +263,21 @@ export function HerbSafetyPanel({
                     ? "Notes de sécurité de la monographie clinique"
                     : "Clinical monograph safety notes"}
                 </h3>
-                <ul className="space-y-2">
-                  {sanitizedNotes.map((note) => (
-                    <li
-                      key={note}
-                      className="flex items-start gap-2 text-sm text-muted-foreground"
-                    >
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-600 dark:bg-amber-400" />
-                      {note}
-                    </li>
-                  ))}
-                </ul>
+                {copy.monographEnglishNotice ? (
+                  <>
+                    <p className="mb-2 text-xs leading-relaxed text-muted-foreground">
+                      {copy.monographEnglishNotice}
+                    </p>
+                    <details className="rounded-lg border border-border/60">
+                      <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-foreground">
+                        {copy.verbatimExpandLabel}
+                      </summary>
+                      <div className="px-3 pb-3 pt-1">{notesList}</div>
+                    </details>
+                  </>
+                ) : (
+                  notesList
+                )}
               </div>
             );
           })()}

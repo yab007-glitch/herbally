@@ -98,6 +98,7 @@ export function HerbSources({
   taxonomyLabel = "Botanical identity confirmed via:",
   historicalLabel = "Historical archival texts (pre-modern, not clinical evidence):",
   note = "Cross-checked against these sources; where nothing was found, the page says so rather than filling the gap.",
+  locale = "en",
 }: {
   sources: string[];
   lastChecked?: string | null;
@@ -107,6 +108,7 @@ export function HerbSources({
   taxonomyLabel?: string;
   historicalLabel?: string;
   note?: string;
+  locale?: "en" | "fr";
 }) {
   const { referenceSources, taxonomySources, historicalSources } =
     partitionSources(sources);
@@ -136,6 +138,7 @@ export function HerbSources({
       taxonomyLabel={taxonomyLabel}
       historicalLabel={historicalLabel}
       note={note}
+      locale={locale}
     />
   );
 }

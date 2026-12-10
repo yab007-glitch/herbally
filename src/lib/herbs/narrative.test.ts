@@ -222,17 +222,28 @@ describe("French copy (used on /fr herb pages)", () => {
     ).toBe(true);
   });
 
-  it("strips the French label prefix the way it strips the English one", () => {
+  it("strips both French and English LNHPD label prefixes and contracts 'de le' to 'du' in French", () => {
     const quoted = quotedContraindications(
       {
         name: "Gingembre",
+        regulator: "le Centre national de santé complémentaire",
         contraindications: [
           "Contre-indications : Ne pas utiliser avant une chirurgie",
+          "Contra-Indications: Do not use during pregnancy",
+          "Known Adverse Reactions: Mild stomach upset may occur",
+          "Cautions and Warnings: Consult a health care practitioner",
         ],
       },
       NARRATIVE_FR
     );
+    expect(quoted).toContain(
+      "Les dossiers du Centre national de santé complémentaire"
+    );
+    expect(quoted).not.toContain("de le ");
     expect(quoted).not.toContain("Contre-indications :");
+    expect(quoted).not.toContain("Contra-Indications:");
+    expect(quoted).not.toContain("Known Adverse Reactions:");
+    expect(quoted).not.toContain("Cautions and Warnings:");
     expect(quoted).toContain("Ne pas utiliser avant une chirurgie");
   });
 });

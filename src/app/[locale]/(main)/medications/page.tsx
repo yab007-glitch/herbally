@@ -121,12 +121,19 @@ export default async function MedicationsIndexPage() {
               name: "HerbAlly",
               url: baseUrl,
             },
-            variableMeasured: [
-              "Medication or Drug Class Scope",
-              "Herb–Drug Potential Interaction Severity",
-              "Clinical Review Status",
-              "Primary Bibliographic Citation",
-            ],
+            variableMeasured: fr
+              ? [
+                  "Portée par médicament ou classe thérapeutique",
+                  "Gravité potentielle de l'interaction plante-médicament",
+                  "Statut de révision clinique",
+                  "Citation bibliographique primaire",
+                ]
+              : [
+                  "Medication or Drug Class Scope",
+                  "Herb–Drug Potential Interaction Severity",
+                  "Clinical Review Status",
+                  "Primary Bibliographic Citation",
+                ],
           }).replace(/</g, "\\u003c"),
         }}
       />
@@ -198,7 +205,7 @@ export default async function MedicationsIndexPage() {
             <StaticShieldCheckIcon className="size-3.5 text-primary" />
             <span>
               {fr
-                ? "Compilation éditoriale : Yasser Bheekun — MLT, OPTMQ · CSMLS (non une validation clinique)"
+                ? "Compilation éditoriale : Yasser Bheekun — T.M., OPTMQ · SCSLM (non une validation clinique)"
                 : "Editorial compilation: Yasser Bheekun — MLT, OPTMQ · CSMLS (not clinical sign-off)"}
             </span>
           </span>

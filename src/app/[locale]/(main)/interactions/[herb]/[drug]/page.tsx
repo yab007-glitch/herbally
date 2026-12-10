@@ -29,7 +29,10 @@ import {
   InteractionUrlCollisionError,
   isStubSupabase,
 } from "@/lib/interactions/errors";
-import { pairPath } from "@/lib/interactions/pair-url";
+import {
+  isKnownUnresolvedPairCollision,
+  pairPath,
+} from "@/lib/interactions/pair-url";
 import { siteUrl } from "@/lib/seo/site-url";
 import { pairTitleMeta } from "@/lib/seo/pair-title";
 import { truncateDescription } from "@/lib/seo/truncate-description";
@@ -48,6 +51,7 @@ import {
   classifyInteractionEvidence,
   getClinicalActionDisplay,
   getEvidenceTaxonomyExplainer,
+  isIndexableInteractionRecord,
 } from "@/lib/interactions/evidence";
 import {
   getInteractionPreparationContext,
@@ -419,10 +423,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonicalUrl =
     fr && !isUntranslatedFr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`;
 
+  const hasUnresolvedCollision = isKnownUnresolvedPairCollision(
+    pair.herbSlug,
+    pair.drugSlug
+  );
+  const canIndex =
+    !isDangerousHerb(pair.herbSlug) &&
+    isIndexableInteractionRecord({
+      publicationStatus: pair.publicationStatus,
+      description: pair.description,
+      source: pair.source,
+      sourceUrl: pair.sourceUrl,
+      hasUnresolvedCollision,
+    });
+
   return {
     title,
     description,
-    ...(pair.publicationStatus !== "published" || isUntranslatedFr
+    ...(!canIndex || isUntranslatedFr
       ? { robots: { index: false, follow: true } }
       : {}),
     alternates: pair.hasFr

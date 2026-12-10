@@ -118,14 +118,21 @@ export const NARRATIVE_FR: NarrativeCopy = {
     "Aucune interaction médicamenteuse curatée n'est actuellement listée ci-dessous ; l'absence dans ce tableau n'exclut pas un risque d'interaction.",
   dangerousSafetyWarning:
     "Cette plante est toxique ou potentiellement mortelle ; ne pas s'automédiquer ni interpréter l'absence d'interactions répertoriées comme une preuve d'innocuité.",
-  regulatorSource: (regulator) =>
-    regulator
-      ? ` Les dossiers de ${regulator} indiquent`
-      : " Les sources indiquent",
+  regulatorSource: (regulator) => {
+    if (!regulator) return " Les sources indiquent";
+    const trimmed = regulator.trim();
+    if (/^le\s+/i.test(trimmed)) {
+      return ` Les dossiers du ${trimmed.slice(3)} indiquent`;
+    }
+    if (/^les\s+/i.test(trimmed)) {
+      return ` Les dossiers des ${trimmed.slice(4)} indiquent`;
+    }
+    return ` Les dossiers de ${trimmed} indiquent`;
+  },
   // French typography puts a space before a colon; English does not.
   colon: " :",
   labelPattern:
-    /^(précautions?\s+et\s+mises?\s+en\s+garde|mises?\s+en\s+garde(\s+et\s+précautions)?|contre-indications?|réactions?\s+indésirables(\s+connues?)?|effets?\s+indésirables(\s+connus?)?|informations\s+sur\s+les\s+risques)\s*:\s*/i,
+    /^(précautions?\s+et\s+mises?\s+en\s+garde|mises?\s+en\s+garde(\s+et\s+précautions)?|contre-indications?|réactions?\s+indésirables(\s+connues?)?|effets?\s+indésirables(\s+connus?)?|informations\s+sur\s+les\s+risques|contra-?indications?|cautions?(\s+and\s+warnings?)?|warnings?(\s+and\s+precautions?)?|known\s+adverse\s+reactions?|adverse\s+reactions?|risk\s+information)\s*:\s*/i,
 };
 
 /** "a, b and c" — an Oxford-comma-free list, as prose wants. */

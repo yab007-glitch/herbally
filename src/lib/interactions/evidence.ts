@@ -272,6 +272,49 @@ export function getCollisionWarningBanner(
     : `Unresolved collision warning (${count} pair${count > 1 ? "s" : ""}): conflicting legacy interaction records share the same canonical drug key and remain quarantined/fail-safe without automated ranking or selection. Confirm with a pharmacist or prescriber.`;
 }
 
+export interface IndexableInteractionCandidate {
+  publicationStatus?: string | null;
+  description?: string | null;
+  source?: string | null;
+  sourceUrl?: string | null;
+  hasUnresolvedCollision?: boolean;
+}
+
+/**
+ * Decouple search-engine indexability from clinician sign-off (`published`).
+ *
+ * Returns `true` when a record is `"published"` OR is a `"legacy_unreviewed"`
+ * record carrying both non-empty description prose and a source/citation,
+ * while strictly excluding `"retracted_hold"`, `"quarantined_collision"`,
+ * `"draft"`, `"clinically_verified"` (unreleased), unsourced stubs, and
+ * unresolved URL collisions.
+ *
+ * Clinician-reviewed badges, `reviewedBy` / `MedicalWebPage` schema, and
+ * directive clinical actions remain strictly gated on `publicationStatus === "published"`
+ * and `clinicalActionStatus === "clinician_approved"`.
+ */
+export function isIndexableInteractionRecord(
+  pair: IndexableInteractionCandidate | null | undefined
+): boolean {
+  if (!pair) return false;
+  if (pair.hasUnresolvedCollision) return false;
+
+  const status = pair.publicationStatus ?? "legacy_unreviewed";
+  if (status === "published") return true;
+
+  if (status === "legacy_unreviewed") {
+    const hasDescription =
+      typeof pair.description === "string" &&
+      pair.description.trim().length > 0;
+    const hasCitation =
+      (typeof pair.source === "string" && pair.source.trim().length > 0) ||
+      (typeof pair.sourceUrl === "string" && pair.sourceUrl.trim().length > 0);
+    return hasDescription && hasCitation;
+  }
+
+  return false;
+}
+
 export interface InteractionStatusBadge {
   status: string;
   label: string;

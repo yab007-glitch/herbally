@@ -444,19 +444,19 @@ describe("sitemap", () => {
     ]);
   });
 
-  it("withholds legacy_unreviewed and unpublished interaction pairs from sitemap URLs", async () => {
+  it("withholds unsourced legacy_unreviewed stubs while indexing sourced legacy_unreviewed interaction pairs and hubs", async () => {
     herbsRangeMock.mockResolvedValue({ data: [], error: null });
     getEmptySymptomHubsMock.mockResolvedValue([]);
     getInteractionPairsMock.mockResolvedValue([
       {
-        id: "p-unreviewed",
+        id: "p-unreviewed-stub",
         herbSlug: "chamomile",
         herbName: "Chamomile",
         herbScientificName: "Matricaria chamomilla",
         drugName: "Warfarin",
         drugSlug: "warfarin",
         severity: "moderate",
-        description: "Legacy record.",
+        description: "Legacy record without source.",
         mechanism: null,
         evidenceLevel: "C",
         source: null,
@@ -465,6 +465,40 @@ describe("sitemap", () => {
         hasFr: true,
         publicationStatus: "legacy_unreviewed",
       },
+      {
+        id: "p-unreviewed-sourced",
+        herbSlug: "ashwagandha",
+        herbName: "Ashwagandha",
+        herbScientificName: "Withania somnifera",
+        drugName: "Levothyroxine",
+        drugSlug: "levothyroxine",
+        severity: "moderate",
+        description: "May increase thyroid hormone levels.",
+        mechanism: "Observed thyroid-stimulating activity.",
+        evidenceLevel: "B",
+        source: "NCCIH",
+        sourceUrl: "https://www.nccih.nih.gov/health/ashwagandha",
+        updatedAt: "2026-11-12T00:00:00.000Z",
+        hasFr: true,
+        publicationStatus: "legacy_unreviewed",
+      },
+      {
+        id: "p-held",
+        herbSlug: "kava",
+        herbName: "Kava",
+        herbScientificName: "Piper methysticum",
+        drugName: "Alprazolam",
+        drugSlug: "alprazolam",
+        severity: "severe",
+        description: "Withheld record.",
+        mechanism: null,
+        evidenceLevel: "B",
+        source: "PubMed",
+        sourceUrl: "https://pubmed.ncbi.nlm.nih.gov/12345/",
+        updatedAt: "2026-11-12T00:00:00.000Z",
+        hasFr: true,
+        publicationStatus: "retracted_hold",
+      },
     ]);
 
     const urls = (await sitemap()).map((entry) => entry.url);
@@ -472,6 +506,19 @@ describe("sitemap", () => {
     expect(urls).not.toContain(
       `${BASE_URL}/fr/interactions/chamomile/warfarin`
     );
+    expect(urls).not.toContain(`${BASE_URL}/interactions/kava/alprazolam`);
+    expect(urls).not.toContain(`${BASE_URL}/medications/alprazolam`);
+
+    expect(urls).toContain(
+      `${BASE_URL}/interactions/ashwagandha/levothyroxine`
+    );
+    expect(urls).toContain(
+      `${BASE_URL}/fr/interactions/ashwagandha/levothyroxine`
+    );
+    expect(urls).toContain(`${BASE_URL}/interactions/ashwagandha`);
+    expect(urls).toContain(`${BASE_URL}/fr/interactions/ashwagandha`);
+    expect(urls).toContain(`${BASE_URL}/medications/levothyroxine`);
+    expect(urls).toContain(`${BASE_URL}/fr/medications/levothyroxine`);
   });
 
   it("withholds mixed-status unresolved collisions (one published + one legacy_unreviewed) from sitemap", async () => {

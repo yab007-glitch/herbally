@@ -34,3 +34,56 @@ export function getGuide(slug: string): Guide | undefined {
 export function publishedGuides(): Guide[] {
   return GUIDES.filter((g) => g.status === "published");
 }
+
+const GUIDE_GROUPS: ReadonlyArray<ReadonlySet<string>> = [
+  new Set(SAFETY_GUIDES.map((g) => g.slug)),
+  new Set(CONDITION_GUIDES.map((g) => g.slug)),
+  new Set(HERB_SAFETY_GUIDES.map((g) => g.slug)),
+];
+
+function stableSlugHash(slug: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < slug.length; i += 1) {
+    hash ^= slug.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function rotateArray<T>(items: readonly T[], offset: number): T[] {
+  if (items.length <= 1) return [...items];
+  const shift = ((offset % items.length) + items.length) % items.length;
+  return [...items.slice(shift), ...items.slice(0, shift)];
+}
+
+/**
+ * Deterministically rotate sibling guides by `currentSlug` — preferring
+ * same-category peers first, then cross-category peers — so "More guides"
+ * distributes internal links across the full guide library instead of
+ * repeating the same 3 slugs on every page.
+ */
+export function selectSiblingGuides(
+  currentSlug: string,
+  relatedHrefs: ReadonlySet<string>,
+  limit = 3
+): Guide[] {
+  const candidates = publishedGuides().filter(
+    (g) => g.slug !== currentSlug && !relatedHrefs.has(`/guides/${g.slug}`)
+  );
+  if (candidates.length <= limit) return candidates;
+
+  const groupIndex = GUIDE_GROUPS.findIndex((set) => set.has(currentSlug));
+  const sameCategory =
+    groupIndex >= 0
+      ? candidates.filter((g) => GUIDE_GROUPS[groupIndex].has(g.slug))
+      : [];
+  const otherCategories =
+    groupIndex >= 0
+      ? candidates.filter((g) => !GUIDE_GROUPS[groupIndex].has(g.slug))
+      : candidates;
+
+  const seed = stableSlugHash(currentSlug);
+  const rotatedPeers = rotateArray(sameCategory, seed);
+  const rotatedOthers = rotateArray(otherCategories, seed);
+  return [...rotatedPeers, ...rotatedOthers].slice(0, limit);
+}

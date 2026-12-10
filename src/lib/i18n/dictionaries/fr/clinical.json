@@ -56,7 +56,7 @@
     "coverageNotice": "Cette liste reflète un sous-ensemble sélectionné d'interactions documentées et n'est pas exhaustive. L'absence d'un médicament ici ne prouve pas qu'il est sans danger à combiner. Confirmez toujours auprès d'un pharmacien ou d'un professionnel de santé.",
     "severity": {
       "contraindicated": "Contre-indiqué",
-      "severe": "Sévère",
+      "severe": "Grave",
       "moderate": "Modéré",
       "mild": "Léger"
     },
@@ -87,7 +87,7 @@
     "nursingUnknownMsg": "La sécurité pendant l'allaitement n'est pas établie dans les sources examinées ici.",
     "consultProvider": "Consultez votre professionnel de santé avant l'utilisation.",
     "severityContraindicated": "Contre-indiqué",
-    "severitySevere": "Sévère",
+    "severitySevere": "Grave",
     "severityModerate": "Modéré",
     "severityMild": "Léger",
     "personalizedInteractionsTitle": "Avertissement d'interaction personnalisé",

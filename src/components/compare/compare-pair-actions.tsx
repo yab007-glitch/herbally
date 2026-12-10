@@ -22,6 +22,7 @@ import {
   readSessionStack,
   writeSessionStack,
 } from "@/lib/garden/regimen-sync";
+import { findPopularComparison } from "@/lib/data/popular-comparisons";
 import { cn } from "@/lib/utils";
 
 export interface ComparePairHerbActionMeta {
@@ -115,6 +116,9 @@ export function ComparePairActions({
   const pillCls =
     "glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/45 hover:bg-accent/70 sm:min-h-10";
 
+  const popularMatch = findPopularComparison(herbA.slug, herbB.slug);
+  const showSwapOrder = popularMatch.status !== "canonical";
+
   return (
     <div
       role="region"
@@ -123,13 +127,19 @@ export function ComparePairActions({
       }
       className="no-print glass-card flex flex-wrap items-center gap-2 rounded-2xl p-3 sm:p-4"
     >
-      <Link
-        href={`/compare/${herbB.slug}/vs/${herbA.slug}`}
-        className={pillCls}
-      >
-        <ArrowLeftRight className="size-3.5 text-primary" aria-hidden="true" />
-        <span>{fr ? "Inverser l'ordre" : "Swap order"}</span>
-      </Link>
+      {showSwapOrder && (
+        <Link
+          href={`/compare/${herbB.slug}/vs/${herbA.slug}`}
+          rel="nofollow"
+          className={pillCls}
+        >
+          <ArrowLeftRight
+            className="size-3.5 text-primary"
+            aria-hidden="true"
+          />
+          <span>{fr ? "Inverser l'ordre" : "Swap order"}</span>
+        </Link>
+      )}
 
       <Link
         href={

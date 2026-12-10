@@ -317,7 +317,7 @@ const FR: HerbPageCopy = {
   narrative: NARRATIVE_FR,
   severity: {
     contraindicated: "Contre-indiqué",
-    severe: "Sévère",
+    severe: "Grave",
     moderate: "Modéré",
     mild: "Léger",
   },

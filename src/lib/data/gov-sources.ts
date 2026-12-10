@@ -27,6 +27,11 @@
  * fetch script (scripts/fetch-gov-sources.ts), never by blind overwrite.
  */
 
+import {
+  localizeSourceName,
+  localizeSourceUrl,
+} from "@/lib/i18n/localize-source";
+
 export type GovSourceKind = "monograph" | "search" | "index";
 
 export interface MonographSourceRef {
@@ -519,7 +524,10 @@ function getDirectMonographMeta(
     case "NCCIH":
       return {
         id: "nccih",
-        label: "NCCIH (NIH) — Herbs at a Glance",
+        label: localizeSourceName(
+          "NCCIH (NIH) — Herbs at a Glance",
+          fr ? "fr" : "en"
+        ),
         kind: "monograph",
         authoritative: true,
       };
@@ -553,7 +561,7 @@ function extractDirectDbMonographs(
     direct.push({
       id: meta.id,
       label: meta.label,
-      url: row.url.trim(),
+      url: localizeSourceUrl(row.url.trim(), fr ? "fr" : "en"),
       kind: meta.kind,
       authoritative: meta.authoritative,
     });
@@ -585,7 +593,7 @@ export function getGovSources(
   if (nccihDirectUrl) {
     out.push({
       id: "nccih",
-      label: "NCCIH (NIH) — Herbs at a Glance",
+      label: localizeSourceName("NCCIH (NIH) — Herbs at a Glance", locale),
       url: nccihDirectUrl,
       kind: "monograph",
       authoritative: true,
@@ -620,7 +628,7 @@ export function getGovSources(
       label: fr
         ? "Santé Canada — Monographie PSN"
         : "Health Canada — NHP Monograph",
-      url: hcDirectUrl,
+      url: localizeSourceUrl(hcDirectUrl, locale),
       kind: "monograph",
       authoritative: true,
     });
@@ -665,16 +673,16 @@ export function getGovSources(
   // General authoritative indexes (no per-herb page; always relevant).
   out.push({
     id: "ods",
-    label: GOV_SOURCES.ods.label,
-    url: GOV_SOURCES.ods.indexUrl,
+    label: localizeSourceName(GOV_SOURCES.ods.label, locale),
+    url: localizeSourceUrl(GOV_SOURCES.ods.indexUrl, locale),
     kind: "index",
     authoritative: false,
   });
   if (!seenIds.has("ema")) {
     out.push({
       id: "ema",
-      label: GOV_SOURCES.ema.label,
-      url: GOV_SOURCES.ema.indexUrl,
+      label: localizeSourceName(GOV_SOURCES.ema.label, locale),
+      url: localizeSourceUrl(GOV_SOURCES.ema.indexUrl, locale),
       kind: "index",
       authoritative: false,
     });
@@ -682,8 +690,8 @@ export function getGovSources(
   if (!seenIds.has("who")) {
     out.push({
       id: "who",
-      label: GOV_SOURCES.who.label,
-      url: GOV_SOURCES.who.indexUrl,
+      label: localizeSourceName(GOV_SOURCES.who.label, locale),
+      url: localizeSourceUrl(GOV_SOURCES.who.indexUrl, locale),
       kind: "index",
       authoritative: false,
     });

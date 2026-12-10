@@ -65,7 +65,7 @@
     "interactions": {
       "dangerous": {
         "q": "Quelles sont les interactions plante-médicament les plus dangereuses ?",
-        "a": "Les interactions les plus graves incluent : le millepertuis avec les antidépresseurs (risque de syndrome sérotoninergique), la warfarine avec de nombreuses plantes (risque hémorragique), l'ail et le ginkgo avec les anticoagulants, et le kava avec les sédatifs. Notre vérificateur classe la sévérité en Contre-indiqué, Sévère, Modéré ou Léger."
+        "a": "Les interactions les plus graves incluent : le millepertuis avec les antidépresseurs (risque de syndrome sérotoninergique), la warfarine avec de nombreuses plantes (risque hémorragique), l'ail et le ginkgo avec les anticoagulants, et le kava avec les sédatifs. Notre vérificateur classe la gravité en Contre-indiqué, Grave, Modéré ou Léger."
       },
       "accuracy": {
         "q": "Quelle est la précision des données d'interaction ?",

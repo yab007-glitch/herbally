@@ -6,6 +6,7 @@ import {
   isCrossContaminatedRisk,
   isGarbageOrHomeopathicDose,
   isPediatricOnlyOrTaggedDose,
+  localizeDosePopulation,
   stripPediatricDosageSentences,
   type RegulatoryEvidence,
 } from "../regulatory-evidence";
@@ -66,11 +67,17 @@ describe("regulatory-evidence hygiene helpers", () => {
     ).toBe(true);
   });
 
-  it("formats zero-lower-bound ranges cleanly in EN and FR", () => {
+  it("formats zero-lower-bound ranges cleanly in EN and FR without creating franglais", () => {
     expect(formatDoseText("0–2 capsules daily", "en")).toBe(
       "up to 2 capsules daily"
     );
     expect(formatDoseText("0-2 capsules", "fr")).toBe("jusqu'à 2 capsules");
+    expect(formatDoseText("0-3 capsules per day", "fr")).toBe(
+      "up to 3 capsules per day"
+    );
+    expect(localizeDosePopulation("Adults", "fr")).toBe("Adultes");
+    expect(localizeDosePopulation("Adults (18+)", "fr")).toBe("Adultes (18+)");
+    expect(localizeDosePopulation("Adults", "en")).toBe("Adults");
   });
 
   it("filters pediatric doses including age_minimum=0, EN/FR tokens, and dosage sentences while preserving organ-toxicity and child-poisoning warnings", () => {
@@ -536,8 +543,10 @@ describe("RegulatoryEvidenceSection", () => {
     );
   });
 
-  it("marks verbatim English LNHPD lists with lang=en on French pages (WCAG 3.1.2) and omits on English pages", () => {
-    const ev = makeEvidence();
+  it("marks verbatim English LNHPD lists with lang=en on French pages (WCAG 3.1.2), localizes population badge and dataset URL, and avoids franglais", () => {
+    const ev = makeEvidence({
+      doses: [{ text: "0-3 capsules per day", population: "Adults" }],
+    });
     const { container: frContainer } = render(
       <RegulatoryEvidenceSection evidence={ev} locale="fr" />
     );
@@ -546,6 +555,11 @@ describe("RegulatoryEvidenceSection", () => {
     for (const ul of frLists) {
       expect(ul.getAttribute("lang")).toBe("en");
     }
+    expect(frContainer.textContent).toContain("up to 3 capsules per day");
+    expect(frContainer.textContent).not.toContain("jusqu'à 3 capsules per day");
+    expect(frContainer.textContent).toContain("Adultes");
+    const datasetLink = frContainer.querySelector('a[href*="open.canada.ca"]');
+    expect(datasetLink?.getAttribute("href")).toContain("/data/fr/dataset/");
 
     const { container: enContainer } = render(
       <RegulatoryEvidenceSection evidence={ev} locale="en" />
@@ -555,6 +569,7 @@ describe("RegulatoryEvidenceSection", () => {
     for (const ul of enLists) {
       expect(ul.getAttribute("lang")).toBeNull();
     }
+    expect(enContainer.textContent).toContain("Adults");
   });
 
   it("contains zero Safari-incompatible lookbehind regexes across client-reachable herb/chat guards (HERBALLY-1F)", () => {

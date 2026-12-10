@@ -790,5 +790,21 @@
   {
     "from": "/herbs/zimbabwean-bitter-leaf",
     "to": "/herbs/maytenus-senegalensis"
+  },
+  {
+    "from": "/herbs/berberine-metabolic",
+    "to": "/herbs/berberine"
+  },
+  {
+    "from": "/herbs/shilajit-tibetan",
+    "to": "/herbs/shilajit-mineral"
+  },
+  {
+    "from": "/herbs/california-poppy-tea",
+    "to": "/herbs/eschscholzia-californica-herb"
+  },
+  {
+    "from": "/herbs/euterpe-oleracea-mart-arecaceae",
+    "to": "/herbs/acai-berry-antioxidant"
   }
 ]

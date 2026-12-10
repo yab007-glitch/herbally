@@ -33,6 +33,7 @@ import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { findCollisionsForDrug } from "@/lib/interactions/drug-matching-unified";
 import {
   getCollisionWarningBanner,
+  isIndexableInteractionRecord,
   summarizeInteractionPublicationStatus,
 } from "@/lib/interactions/evidence";
 import { countEvidenceBuckets } from "@/lib/interactions/preparation-context";
@@ -40,7 +41,10 @@ import type {
   InteractionPair,
   InteractionSeverity,
 } from "@/lib/interactions/pairs";
-import { pairPath } from "@/lib/interactions/pair-url";
+import {
+  isKnownUnresolvedPairCollision,
+  pairPath,
+} from "@/lib/interactions/pair-url";
 import { cn } from "@/lib/utils";
 import { ClinicianReviewDisclosure } from "@/components/review/clinician-review-disclosure";
 import { PrintPageButton } from "@/components/shared/print-page-button";
@@ -162,14 +166,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? title.absolute
         : med.drugName;
 
-  const hasPublished = med.interactions.some(
-    (p) => p.publicationStatus === "published"
+  const hasIndexable = med.interactions.some((p) =>
+    isIndexableInteractionRecord({
+      publicationStatus: p.publicationStatus,
+      description: p.description,
+      source: p.source,
+      sourceUrl: p.sourceUrl,
+      hasUnresolvedCollision: isKnownUnresolvedPairCollision(
+        p.herbSlug,
+        p.drugSlug
+      ),
+    })
   );
 
   return {
     title,
     description,
-    ...(!hasPublished || (fr && !med.hasFr)
+    ...(!hasIndexable || (fr && !med.hasFr)
       ? { robots: { index: false, follow: true } }
       : {}),
     alternates: med.hasFr

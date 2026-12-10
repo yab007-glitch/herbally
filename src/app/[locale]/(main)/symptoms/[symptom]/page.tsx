@@ -29,6 +29,7 @@ import {
 } from "@/lib/symptoms/symptom-meta";
 import { isSymptomHubPopulated } from "@/lib/symptoms/hub-coverage";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import { POPULAR_COMPARISONS } from "@/lib/data/popular-comparisons";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { siteUrl } from "@/lib/seo/site-url";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -374,29 +375,47 @@ export default async function SymptomDetailPage({ params }: Props) {
       )}
 
       {/* Compare CTA */}
-      {herbs && herbs.length >= 2 && (
-        <div className="glass-panel-hero mt-8 rounded-2xl p-6 text-center">
-          <h2 className="text-xl font-bold text-foreground">
-            {t("symptomsDetail.compareThese")}
-          </h2>
-          <p className="mt-2 text-muted-foreground">
-            {t("symptomsDetail.compareDesc")}
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <Link
-              href={addLocalePrefix(
-                `/compare/${herbs[0].slug}/vs/${herbs[1].slug}`,
-                locale
-              )}
-              prefetch={false}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              <StaticShieldIcon className="size-4" />
-              {herbs[0].name} vs {herbs[1].name}
-            </Link>
+      {(() => {
+        const safeHerbs = (herbs ?? []).filter((h) => !isDangerousHerb(h.slug));
+        if (safeHerbs.length < 2) return null;
+
+        const safeBySlug = new Map(safeHerbs.map((h) => [h.slug, h]));
+        const curatedMatch = POPULAR_COMPARISONS.find(
+          (pair) => safeBySlug.has(pair.slug1) && safeBySlug.has(pair.slug2)
+        );
+        const firstHerb = curatedMatch
+          ? safeBySlug.get(curatedMatch.slug1)!
+          : safeHerbs[0];
+        const secondHerb = curatedMatch
+          ? safeBySlug.get(curatedMatch.slug2)!
+          : safeHerbs[1];
+        const isCurated = Boolean(curatedMatch);
+
+        return (
+          <div className="glass-panel-hero mt-8 rounded-2xl p-6 text-center">
+            <h2 className="text-xl font-bold text-foreground">
+              {t("symptomsDetail.compareThese")}
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              {t("symptomsDetail.compareDesc")}
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+              <Link
+                href={addLocalePrefix(
+                  `/compare/${firstHerb.slug}/vs/${secondHerb.slug}`,
+                  locale
+                )}
+                prefetch={false}
+                rel={isCurated ? undefined : "nofollow"}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              >
+                <StaticShieldIcon className="size-4" />
+                {firstHerb.name} vs {secondHerb.name}
+              </Link>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Bottom CTA */}
       <div className="no-print mt-8 flex flex-wrap items-center justify-center gap-3 text-center">
