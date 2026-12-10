@@ -97,6 +97,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00120_blockbuster_herb_drug_interactions.sql"
   "supabase/migrations/00121_fix_wrong_botanical_photos.sql"
   "supabase/migrations/00122_native_fr_regulatory_and_monograph_translations.sql"
+  "supabase/migrations/00123_disambiguate_pair_url_collisions.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -148,6 +149,9 @@ DO $$
 DECLARE
   v_view TEXT;
   v_fn TEXT;
+  v_pair RECORD;
+  v_pair_count INTEGER;
+  v_canonical_matches INTEGER;
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_proc p
@@ -784,6 +788,73 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'turmeric missing native French EMA HMPC translations post-00122';
   END IF;
+
+  -- Post-00123 pair-URL collision disambiguation postconditions across all 6 canonical pairs
+  FOR v_pair IN
+    SELECT *
+    FROM (
+      VALUES
+        ('sage',             'anticonvulsants',    'Anticonvulsants (Phenytoin, Valproate, Carbamazepine)',                        'severe'),
+        ('rhodiola',         'antidepressants',    'Antidepressants (MAOIs, SSRIs, SNRIs)',                                        'moderate'),
+        ('astragalus',       'immunosuppressants', 'Immunosuppressants (Cyclosporine, Tacrolimus, Prednisone, Cyclophosphamide)',  'severe'),
+        ('cats-claw',        'immunosuppressants', 'Immunosuppressants (Cyclosporine, Tacrolimus)',                                'severe'),
+        ('cordyceps',        'immunosuppressants', 'Immunosuppressants (Cyclosporine, Prednisone)',                                'moderate'),
+        ('evening-primrose', 'phenothiazines',     'Phenothiazines (Chlorpromazine, Fluphenazine)',                                'severe')
+    ) AS expected_pairs(herb_slug, target_drug_slug, canonical_drug_name, expected_severity)
+  LOOP
+    SELECT count(*)
+    INTO v_pair_count
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = v_pair.herb_slug
+      AND regexp_replace(
+            regexp_replace(
+              regexp_replace(
+                lower(split_part(COALESCE(di.drug_name, ''), ' (', 1)),
+                '[''’]', '', 'g'
+              ),
+              '[^a-z0-9]+', '-', 'g'
+            ),
+            '^-+|-+$', '', 'g'
+          ) = v_pair.target_drug_slug;
+
+    IF v_pair_count > 1 THEN
+      RAISE EXCEPTION 'Unresolved drug_interactions pair URL collision for %/% post-00123 (found % rows)',
+        v_pair.herb_slug, v_pair.target_drug_slug, v_pair_count;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = v_pair.herb_slug AND is_published = true)
+       AND v_pair_count > 0 THEN
+      SELECT count(*)
+      INTO v_canonical_matches
+      FROM public.drug_interactions di
+      JOIN public.herbs h ON h.id = di.herb_id
+      WHERE h.slug = v_pair.herb_slug
+        AND regexp_replace(
+              regexp_replace(
+                regexp_replace(
+                  lower(split_part(COALESCE(di.drug_name, ''), ' (', 1)),
+                  '[''’]', '', 'g'
+                ),
+                '[^a-z0-9]+', '-', 'g'
+              ),
+              '^-+|-+$', '', 'g'
+            ) = v_pair.target_drug_slug
+        AND di.drug_name = v_pair.canonical_drug_name
+        AND di.severity = v_pair.expected_severity::public.interaction_severity
+        AND di.rxcui IS NULL
+        AND di.single_ingredient_rxcui IS NULL
+        AND di.is_drug_class = true
+        AND length(trim(COALESCE(di.translations->'fr'->>'drug_name', ''))) > 0
+        AND length(trim(COALESCE(di.translations->'fr'->>'description', ''))) > 0
+        AND length(trim(COALESCE(di.translations->'fr'->>'mechanism', ''))) > 0;
+
+      IF v_pair_count <> 1 OR v_canonical_matches <> 1 THEN
+        RAISE EXCEPTION 'Disambiguated pair %/% failed canonical severity/FR/class assertion post-00123 (rows=%, canonical=%)',
+          v_pair.herb_slug, v_pair.target_drug_slug, v_pair_count, v_canonical_matches;
+      END IF;
+    END IF;
+  END LOOP;
 END
 $$;
 SQL
