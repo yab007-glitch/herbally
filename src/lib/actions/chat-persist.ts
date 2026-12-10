@@ -9,6 +9,7 @@ import { getGuestId, readGuestId } from "@/lib/actions/guest-id";
 import { migrateGuestData } from "@/lib/actions/guest-migration";
 import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { clientIPFromHeaders } from "@/lib/utils/client-ip";
+import { getLocaleFromRequest } from "@/lib/i18n/server-locale";
 
 const chatSessionIdSchema = z
   .string()
@@ -379,7 +380,8 @@ async function deleteGuestSession(
 // ── Public actions ───────────────────────────────────────────────────
 
 export async function createChatSession(
-  herbContext?: string | null
+  herbContext?: string | null,
+  locale?: "en" | "fr"
 ): Promise<ChatPersistResult<PersistedChatSession>> {
   const parsedContext = chatHerbContextSchema.safeParse(herbContext);
   if (!parsedContext.success) {
@@ -405,12 +407,19 @@ export async function createChatSession(
         await migrateGuestData();
       }
 
+      const resolvedLocale =
+        locale === "fr" || locale === "en"
+          ? locale
+          : await getLocaleFromRequest();
+      const defaultTitle =
+        resolvedLocale === "fr" ? "Nouvelle conversation" : "New Chat";
+
       const supabase = await createClient();
       const { data, error } = await supabase
         .from("chat_sessions")
         .insert({
           user_id: viewer.userId,
-          title: "New Chat",
+          title: defaultTitle,
           herb_context: safeHerbContext,
         })
         .select("id,title,herb_context,created_at,updated_at")

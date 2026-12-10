@@ -462,7 +462,7 @@ export const CONDITION_GUIDES: Guide[] = [
         fr: "Interactions de la metformine",
       },
       {
-        href: "/symptoms/blood-sugar",
+        href: "/symptoms/diabetes",
         en: "Blood-sugar herbs database",
         fr: "Plantes pour la glycémie",
       },
@@ -544,7 +544,7 @@ export const CONDITION_GUIDES: Guide[] = [
         fr: "Interactions du furosémide",
       },
       {
-        href: "/symptoms/blood-pressure",
+        href: "/symptoms/bloodPressure",
         en: "Blood-pressure herbs overview",
         fr: "Plantes et pression artérielle",
       },

@@ -115,7 +115,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const guide = getGuide(slug);
   const locale = (await getLocale()) === "fr" ? "fr" : "en";
-  if (!guide) return { title: "Guide not found", robots: { index: false } };
+  if (!guide)
+    return {
+      title: locale === "fr" ? "Guide introuvable" : "Guide not found",
+      robots: { index: false },
+    };
 
   const c = guide[locale];
   const base = siteUrl();

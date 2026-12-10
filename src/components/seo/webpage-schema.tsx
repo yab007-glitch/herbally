@@ -12,6 +12,18 @@ interface WebPageSchemaProps {
   breadcrumbs?: { name: string; url: string }[];
 }
 
+export function inferLanguageFromUrl(url: string): "en" | "fr" {
+  try {
+    const pathname = url.startsWith("/")
+      ? url.split(/[?#]/)[0]
+      : new URL(url).pathname;
+    return pathname === "/fr" || pathname.startsWith("/fr/") ? "fr" : "en";
+  } catch {
+    const path = url.split(/[?#]/)[0];
+    return path === "/fr" || path.startsWith("/fr/") ? "fr" : "en";
+  }
+}
+
 export function WebPageSchema({
   title,
   description,
@@ -24,7 +36,7 @@ export function WebPageSchema({
   breadcrumbs,
 }: WebPageSchemaProps) {
   const base = siteUrl();
-  const resolvedLanguage = inLanguage ?? (url.includes("/fr") ? "fr" : "en");
+  const resolvedLanguage = inLanguage ?? inferLanguageFromUrl(url);
 
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",

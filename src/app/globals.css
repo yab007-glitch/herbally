@@ -723,6 +723,7 @@ body {
 .reveal-item[data-reveal="hidden"] {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
+  transition: none;
 }
 
 .reveal-item[data-reveal="visible"] {

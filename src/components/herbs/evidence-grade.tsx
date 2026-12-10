@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { FlaskConical, Beaker, Leaf, HelpCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 export type EvidenceLevel = "A" | "B" | "C" | "D" | "trad";
 
@@ -31,7 +31,7 @@ const evidenceConfig: Record<
     fullDescKey: "evidence.A.fullDesc",
     color: "text-green-800 dark:text-green-300",
     bgColor: "bg-green-100 dark:bg-green-900/30",
-    icon: <FlaskConical className="size-3" />,
+    icon: <FlaskConical className="size-3" aria-hidden="true" />,
   },
   B: {
     labelKey: "evidence.B.label",
@@ -39,7 +39,7 @@ const evidenceConfig: Record<
     fullDescKey: "evidence.B.fullDesc",
     color: "text-blue-800 dark:text-blue-300",
     bgColor: "bg-blue-100 dark:bg-blue-900/30",
-    icon: <Beaker className="size-3" />,
+    icon: <Beaker className="size-3" aria-hidden="true" />,
   },
   C: {
     labelKey: "evidence.C.label",
@@ -47,7 +47,7 @@ const evidenceConfig: Record<
     fullDescKey: "evidence.C.fullDesc",
     color: "text-amber-900 dark:text-amber-300",
     bgColor: "bg-amber-100 dark:bg-amber-900/30",
-    icon: <Leaf className="size-3" />,
+    icon: <Leaf className="size-3" aria-hidden="true" />,
   },
   D: {
     labelKey: "evidence.D.label",
@@ -55,7 +55,7 @@ const evidenceConfig: Record<
     fullDescKey: "evidence.D.fullDesc",
     color: "text-gray-800 dark:text-gray-300",
     bgColor: "bg-gray-100 dark:bg-gray-900/30",
-    icon: <HelpCircle className="size-3" />,
+    icon: <HelpCircle className="size-3" aria-hidden="true" />,
   },
   trad: {
     labelKey: "evidence.trad.label",
@@ -63,9 +63,16 @@ const evidenceConfig: Record<
     fullDescKey: "evidence.trad.fullDesc",
     color: "text-purple-800 dark:text-purple-300",
     bgColor: "bg-purple-100 dark:bg-purple-900/30",
-    icon: <Leaf className="size-3" />,
+    icon: <Leaf className="size-3" aria-hidden="true" />,
   },
 };
+
+function formatDisplayLevel(level: EvidenceLevel, locale: string): string {
+  if (level === "trad") {
+    return locale === "fr" ? "Traditionnel" : "Traditional";
+  }
+  return level;
+}
 
 export function EvidenceGrade({
   level,
@@ -73,7 +80,9 @@ export function EvidenceGrade({
   showLabel = true,
 }: EvidenceGradeProps) {
   const t = useTranslations();
+  const locale = useLocale();
   const config = evidenceConfig[level] || evidenceConfig.C;
+  const displayLevel = formatDisplayLevel(level, locale);
   const tipId = useId();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLSpanElement>(null);
@@ -128,7 +137,7 @@ export function EvidenceGrade({
       >
         {config.icon}
         <span>
-          {t("evidence.prefix")} {level}
+          {t("evidence.prefix")} {displayLevel}
         </span>
         {showLabel && (
           <span className="hidden sm:inline">- {t(config.shortDescKey)}</span>
@@ -154,7 +163,9 @@ export function EvidenceGrade({
 
 export function EvidenceGradeBadge({ level }: { level: EvidenceLevel }) {
   const t = useTranslations();
+  const locale = useLocale();
   const config = evidenceConfig[level] || evidenceConfig.C;
+  const displayLevel = formatDisplayLevel(level, locale);
 
   return (
     <Badge
@@ -163,7 +174,7 @@ export function EvidenceGradeBadge({ level }: { level: EvidenceLevel }) {
       className={cn("gap-1 font-medium", config.bgColor, config.color)}
     >
       {config.icon}
-      {level}
+      {displayLevel}
       {/* The bare letter is all a screen reader used to get ("C", "trad").
           Spell out the grade so the chip means something out of context. */}
       <span className="sr-only"> — {t(config.labelKey)}</span>

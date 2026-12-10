@@ -224,7 +224,7 @@
   "auth": {
     "rateLimited": "Trop de tentatives. Veuillez patienter une minute avant de réessayer.",
     "login": {
-      "email": "Email",
+      "email": "Courriel",
       "password": "Mot de passe",
       "emailPlaceholder": "vous@exemple.com",
       "passwordPlaceholder": "Votre mot de passe",
@@ -241,7 +241,7 @@
       "title": "Créer votre compte",
       "fullName": "Nom complet",
       "fullNamePlaceholder": "Jean Dupont",
-      "email": "Email",
+      "email": "Courriel",
       "password": "Mot de passe",
       "passwordPlaceholder": "Au moins 12 caractères",
       "submit": "Créer le compte",
@@ -254,7 +254,7 @@
     "forgot": {
       "title": "Réinitialiser votre mot de passe",
       "subtitle": "Nous vous enverrons un lien sécurisé pour définir un nouveau mot de passe.",
-      "email": "Email",
+      "email": "Courriel",
       "emailPlaceholder": "vous@exemple.com",
       "submit": "Envoyer le lien",
       "submitting": "Envoi...",
@@ -271,9 +271,17 @@
       "back": "Retour à la connexion"
     },
     "errors": {
-      "invalidEmail": "Veuillez saisir un email valide.",
+      "invalidEmail": "Veuillez saisir un courriel valide.",
       "shortPassword": "Le mot de passe doit comporter au moins 12 caractères.",
-      "nameRequired": "Veuillez saisir votre nom."
+      "nameRequired": "Veuillez saisir votre nom.",
+      "invalidCredentials": "Identifiants de connexion invalides",
+      "emailNotConfirmed": "Courriel non confirmé",
+      "passwordMinLength": "Le mot de passe doit comporter au moins 12 caractères",
+      "passwordTooWeak": "Le mot de passe est trop faible",
+      "passwordSameAsOld": "Le nouveau mot de passe doit être différent de l'ancien",
+      "sessionMissing": "Session d'authentification manquante",
+      "invalidRegistration": "Veuillez saisir un courriel, un mot de passe et un nom valides (100 caractères maximum).",
+      "genericFailure": "La demande d'authentification a échoué. Vérifiez vos renseignements et réessayez."
     }
   },
   "herbalistPage": {

@@ -190,6 +190,7 @@ export default async function HomePage() {
         }
         description={tMeta("appDescription")}
         url={pageUrl}
+        locale={fr ? "fr" : "en"}
         featureList={homeWebAppFeatures}
       />
       <Suspense fallback={null}>

@@ -59,11 +59,11 @@ export default function GlobalNotFound() {
                 style={{ fontFamily: "Georgia, serif" }}
                 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
               >
-                Page not found · Page introuvable
+                Page not found · <span lang="fr">Page introuvable</span>
               </h1>
               <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                The page you requested does not exist. · La page demandée
-                n&apos;existe pas.
+                The page you requested does not exist. ·{" "}
+                <span lang="fr">La page demandée n&apos;existe pas.</span>
               </p>
             </div>
             <div className="mt-1 flex flex-wrap justify-center gap-3">
@@ -81,12 +81,14 @@ export default function GlobalNotFound() {
               </Link>
               <Link
                 href="/fr/herbs"
+                lang="fr"
                 className="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-medium text-foreground hover:text-primary"
               >
                 Plantes (FR)
               </Link>
               <Link
                 href="/fr"
+                lang="fr"
                 className="glass-pill inline-flex min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-medium text-foreground hover:text-primary"
               >
                 Accueil

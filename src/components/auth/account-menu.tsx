@@ -72,23 +72,29 @@ export function AccountMenu({
     };
   }, []);
 
-  // Not yet resolved: render a neutral placeholder (matches SSR logged-out shell).
+  // Not yet resolved: render an invisible mirror of the logged-out control so
+  // the navbar width/height matches "Sign In" / "Se Connecter" on every locale
+  // and viewport with zero horizontal CLS.
   if (user === undefined) {
-    return compact && !showLabels ? (
+    if (showLabels) {
+      return (
+        <span
+          className="inline-flex h-11 w-full rounded-md border border-border/50 bg-muted/35"
+          aria-hidden="true"
+        />
+      );
+    }
+    return (
       <span
-        className="inline-flex h-8 w-8 items-center justify-center"
-        aria-hidden
-      />
-    ) : (
-      <span
+        aria-hidden="true"
         className={cn(
-          "inline-flex",
-          showLabels
-            ? "h-11 w-full rounded-md border border-border/50 bg-muted/35"
-            : "h-8 w-20"
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "invisible pointer-events-none select-none"
         )}
-        aria-hidden
-      />
+      >
+        <LogIn className="size-4" aria-hidden="true" />
+        {!compact && <span className="hidden sm:inline">{t("submit")}</span>}
+      </span>
     );
   }
 
@@ -103,7 +109,7 @@ export function AccountMenu({
           showLabels && "min-h-11 w-full justify-start gap-2.5 px-3"
         )}
       >
-        <LogIn className="size-4" />
+        <LogIn className="size-4" aria-hidden="true" />
         {(!compact || showLabels) && (
           <span className={showLabels ? "inline" : "hidden sm:inline"}>
             {t("submit")}
@@ -128,7 +134,7 @@ export function AccountMenu({
           showLabels && "min-h-11 gap-2"
         )}
       >
-        <User className="size-4" />
+        <User className="size-4" aria-hidden="true" />
         {(!compact || showLabels) && (
           <span className={showLabels ? "inline" : "hidden sm:inline"}>
             {fr ? "Profil" : "Profile"}
@@ -145,7 +151,7 @@ export function AccountMenu({
             showLabels && "min-h-11 gap-2"
           )}
         >
-          <Shield className="size-4" />
+          <Shield className="size-4" aria-hidden="true" />
           {(!compact || showLabels) && (
             <span className={showLabels ? "inline" : "hidden sm:inline"}>
               {fr ? "Administration" : "Admin"}
@@ -171,7 +177,7 @@ export function AccountMenu({
           aria-label={t("logout")}
           className={showLabels ? "min-h-11" : undefined}
         >
-          <LogOut className="size-4" />
+          <LogOut className="size-4" aria-hidden="true" />
           {(!compact || showLabels) && (
             <span
               className={

@@ -56,11 +56,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "meta" });
   const title = t("homeTitle");
   const description = t("appDescription");
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app"
+  ).replace(/\/$/, "");
 
   return {
-    metadataBase: new URL(
-      process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app"
-    ),
+    metadataBase: new URL(baseUrl),
     title: {
       default: title,
       template: `%s | HerbAlly`,
@@ -98,7 +99,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "HerbAlly",
       title,
       description,
-      url: process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app",
+      url: locale === "fr" ? `${baseUrl}/fr` : baseUrl,
       locale: locale === "fr" ? "fr_FR" : "en_US",
       alternateLocale: locale === "fr" ? ["en_US"] : ["fr_FR"],
       images: [
@@ -106,7 +107,10 @@ export async function generateMetadata(): Promise<Metadata> {
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: "HerbAlly - Your Trusted Guide to Medicinal Herbs",
+          alt:
+            locale === "fr"
+              ? "HerbAlly — Votre guide fiable sur les plantes médicinales"
+              : "HerbAlly - Your Trusted Guide to Medicinal Herbs",
         },
       ],
     },

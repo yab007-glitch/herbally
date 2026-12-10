@@ -64,6 +64,9 @@ export function FloatingChatButton() {
   const [input, setInput] = useState("");
   const [hasOpened, setHasOpened] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusOnCloseRef = useRef(false);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -203,19 +206,57 @@ export function FloatingChatButton() {
     return () => window.clearTimeout(hide);
   }, [teaser]);
 
+  const closeDrawer = useCallback((restoreFocus = true) => {
+    restoreFocusOnCloseRef.current = restoreFocus;
+    setOpen(false);
+  }, []);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (restoreFocusOnCloseRef.current) {
+        restoreFocusOnCloseRef.current = false;
+        launcherRef.current?.focus();
+      }
+      return;
+    }
     if (inputRef.current) {
       inputRef.current.focus();
     }
     const onGlobalKeyDown = (e: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const current = document.activeElement as HTMLElement | null;
+      const focusInside = Boolean(current && dialog.contains(current));
+      if (!focusInside) return;
+
       if (e.key === "Escape") {
-        setOpen(false);
+        e.preventDefault();
+        closeDrawer(true);
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]):not([aria-disabled="true"]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"]):not([disabled]):not([aria-disabled="true"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (current === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (current === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", onGlobalKeyDown);
     return () => window.removeEventListener("keydown", onGlobalKeyDown);
-  }, [open]);
+  }, [open, closeDrawer]);
 
   const dismissTeaser = useCallback(() => {
     setTeaser(false);
@@ -257,7 +298,7 @@ export function FloatingChatButton() {
         >
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Leaf className="size-3.5" />
+              <Leaf className="size-3.5" aria-hidden="true" />
             </div>
             <p className="text-sm leading-relaxed text-foreground">
               {t("herbalistPage.greeting.bubbleText")}
@@ -266,9 +307,9 @@ export function FloatingChatButton() {
               type="button"
               onClick={dismissTeaser}
               aria-label={t("herbalistPage.greeting.bubbleDismiss")}
-              className="-mr-1 -mt-1 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
+              className="-mr-1 -mt-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <X className="size-3.5" />
+              <X className="size-3.5" aria-hidden="true" />
             </button>
           </div>
           <div className="mt-2.5 flex justify-end gap-2">
@@ -297,6 +338,7 @@ export function FloatingChatButton() {
       {/* Toggle button. Hidden while the greeting bubble is up or an interaction result is active. */}
       {!resultActive && (
         <button
+          ref={launcherRef}
           type="button"
           onClick={() => {
             setOpen(!open);
@@ -323,9 +365,9 @@ export function FloatingChatButton() {
           }
         >
           {open ? (
-            <X className="size-5" />
+            <X className="size-5" aria-hidden="true" />
           ) : (
-            <MessageCircle className="size-5" />
+            <MessageCircle className="size-5" aria-hidden="true" />
           )}
         </button>
       )}
@@ -333,7 +375,9 @@ export function FloatingChatButton() {
       {/* Chat drawer */}
       {open && !resultActive && (
         <div
+          ref={dialogRef}
           role="dialog"
+          aria-modal="true"
           aria-label={t("herbalistPage.title")}
           className="glass-popover fixed bottom-36 right-4 z-40 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl md:bottom-20 max-md:hidden no-print"
         >
@@ -349,9 +393,9 @@ export function FloatingChatButton() {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => closeDrawer(true)}
               aria-label={t("herbalistPage.widgetClose")}
-              className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -384,7 +428,7 @@ export function FloatingChatButton() {
               onKeyDown={handleKeyDown}
               placeholder={t("herbalistPage.widgetPlaceholder")}
               aria-label={t("herbalistPage.widgetPlaceholder")}
-              className="min-h-10 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none"
+              className="min-h-10 flex-1 rounded-md bg-transparent px-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Button
               size="sm"

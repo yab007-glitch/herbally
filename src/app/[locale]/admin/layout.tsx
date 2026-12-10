@@ -12,6 +12,8 @@ import {
 import { ClipboardCheck } from "lucide-react";
 import { getAdminAccess } from "@/lib/auth/admin-guard";
 import { AdminMfaGate } from "@/components/admin/admin-mfa-gate";
+import { getLocale } from "@/lib/i18n/page-locale";
+import { addLocalePrefix } from "@/lib/i18n/routing";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -47,10 +49,10 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const access = await getAdminAccess();
+  const [access, locale] = await Promise.all([getAdminAccess(), getLocale()]);
 
   if (access.status === "unauthenticated" || access.status === "forbidden") {
-    redirect("/");
+    redirect(addLocalePrefix("/", locale));
   }
 
   if (access.status === "mfa_enroll_required") {
@@ -65,31 +67,38 @@ export default async function AdminLayout({
     <div className="flex min-h-screen">
       <aside className="w-64 border-r bg-card p-4 hidden md:block">
         <div className="flex items-center gap-2 mb-8 px-2">
-          <Leaf className="h-6 w-6 text-primary" />
+          <Leaf className="h-6 w-6 text-primary" aria-hidden="true" />
           <span className="font-bold text-lg">HerbAlly Admin</span>
         </div>
-        <nav className="space-y-1">
+        <nav
+          aria-label={
+            locale === "fr" ? "Navigation d'administration" : "Admin navigation"
+          }
+          className="space-y-1"
+        >
           {adminNavItems.map((item) => (
             <Link
               key={item.href}
-              href={item.href}
+              href={addLocalePrefix(item.href, locale)}
               className="flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-accent transition-colors"
             >
-              <item.icon className="h-4 w-4" />
+              <item.icon className="h-4 w-4" aria-hidden="true" />
               {item.label}
             </Link>
           ))}
         </nav>
         <div className="mt-8 border-t pt-4">
           <Link
-            href="/"
+            href={addLocalePrefix("/", locale)}
             className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             Back to Site
           </Link>
         </div>
       </aside>
-      <main className="flex-1 p-6">{children}</main>
+      <main id="main-content" className="flex-1 p-6">
+        {children}
+      </main>
     </div>
   );
 }

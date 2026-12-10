@@ -252,6 +252,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: `${siteUrl()}${path}`,
       type: "website",
+      siteName: "HerbAlly",
+      locale: locale === "fr" ? "fr_FR" : "en_US",
+      alternateLocale: locale === "fr" ? ["en_US"] : ["fr_FR"],
       images: [
         {
           url: "/opengraph-image",
@@ -473,7 +476,8 @@ export default async function TrustCenterPage() {
               href="/open-data/source-monitor-latest.json"
               className="glass-pill inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-mono text-primary"
             >
-              /open-data/source-monitor-latest.json (A8 Monitor Report)
+              /open-data/source-monitor-latest.json (
+              {fr ? "Rapport moniteur A8" : "A8 Monitor Report"})
             </a>
             <a
               href="/.well-known/security.txt"
@@ -492,7 +496,7 @@ export default async function TrustCenterPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center py-2 font-mono text-primary underline underline-offset-4"
             >
-              Source Monitor (API)
+              {fr ? "Moniteur des sources (API)" : "Source Monitor (API)"}
             </a>{" "}
             ·{" "}
             <a
@@ -501,7 +505,7 @@ export default async function TrustCenterPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center py-2 font-mono text-primary underline underline-offset-4"
             >
-              Deploy (API)
+              {fr ? "Déploiement (API)" : "Deploy (API)"}
             </a>{" "}
             ·{" "}
             <a
@@ -510,7 +514,7 @@ export default async function TrustCenterPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center py-2 font-mono text-primary underline underline-offset-4"
             >
-              CI Pipeline (API)
+              {fr ? "Pipeline CI (API)" : "CI Pipeline (API)"}
             </a>
           </p>
         </section>

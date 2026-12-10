@@ -8,6 +8,8 @@ import { clientIPFromHeaders } from "@/lib/utils/client-ip";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { migrateGuestData } from "@/lib/actions/guest-migration";
 import { getLocaleFromRequest } from "@/lib/i18n/server-locale";
+import { addLocalePrefix } from "@/lib/i18n/routing";
+import type { Locale } from "@/lib/i18n/config";
 import { getTranslations } from "next-intl/server";
 import { safeNextPath } from "@/lib/utils/safe-redirect";
 import { siteUrl } from "@/lib/seo/site-url";
@@ -25,6 +27,13 @@ import type { ActionResponse } from "@/lib/types";
  */
 function safeReturnTo(fd: FormData): string {
   return safeNextPath(fd.get("returnTo") as string | null);
+}
+
+function localizeRedirectPath(path: string, locale: Locale): string {
+  if (locale === "en") return path;
+  const url = new URL(path, "https://herbally.local");
+  const localizedPathname = addLocalePrefix(url.pathname, locale);
+  return `${localizedPathname}${url.search}${url.hash}`;
 }
 
 function appendWelcomeParam(path: string, value: string): string {
@@ -60,25 +69,72 @@ const emailSchema = z.string().trim().email().max(254);
 const passwordInputSchema = z.string().min(1).max(256);
 const fullNameSchema = z.string().trim().max(100);
 
-function sanitizeAuthError(message: string): string {
+type AuthErrorMessages = {
+  invalidCredentials: string;
+  emailNotConfirmed: string;
+  passwordMinLength: string;
+  passwordTooWeak: string;
+  passwordSameAsOld: string;
+  sessionMissing: string;
+  rateLimited: string;
+  invalidRegistration: string;
+  invalidEmail: string;
+  genericFailure: string;
+};
+
+async function getAuthErrorMessages(
+  locale: Locale
+): Promise<AuthErrorMessages> {
+  const t = await getTranslations({ locale, namespace: "auth" });
+  return {
+    invalidCredentials: t("errors.invalidCredentials"),
+    emailNotConfirmed: t("errors.emailNotConfirmed"),
+    passwordMinLength: t("errors.passwordMinLength"),
+    passwordTooWeak: t("errors.passwordTooWeak"),
+    passwordSameAsOld: t("errors.passwordSameAsOld"),
+    sessionMissing: t("errors.sessionMissing"),
+    rateLimited: t("rateLimited"),
+    invalidRegistration: t("errors.invalidRegistration"),
+    invalidEmail: t("errors.invalidEmail"),
+    genericFailure: t("errors.genericFailure"),
+  };
+}
+
+function sanitizeAuthError(
+  message: string,
+  errors: AuthErrorMessages,
+  locale: Locale
+): string {
   const trimmed = message.trim();
   const lower = trimmed.toLowerCase();
-  if (
-    lower.includes("invalid login credentials") ||
-    lower.includes("email not confirmed") ||
-    lower.includes("password should be at least") ||
-    lower.includes("password too weak") ||
-    lower.includes("new password should be different") ||
-    lower.includes("auth session missing") ||
-    lower.includes("rate limit")
-  ) {
-    return trimmed;
+  if (lower.includes("invalid login credentials")) {
+    return errors.invalidCredentials;
   }
-  return "Authentication request failed. Please check your details and try again.";
+  if (lower.includes("email not confirmed")) {
+    return errors.emailNotConfirmed;
+  }
+  if (lower.includes("password should be at least")) {
+    return locale === "fr" ? errors.passwordMinLength : trimmed;
+  }
+  if (lower.includes("password too weak")) {
+    return errors.passwordTooWeak;
+  }
+  if (lower.includes("new password should be different")) {
+    return errors.passwordSameAsOld;
+  }
+  if (lower.includes("auth session missing")) {
+    return errors.sessionMissing;
+  }
+  if (lower.includes("rate limit")) {
+    return errors.rateLimited;
+  }
+  return errors.genericFailure;
 }
 
 export async function login(formData: FormData): Promise<ActionResponse> {
   if (await isRateLimited("auth-login", 10)) return rateLimitedError();
+  const locale = await getLocaleFromRequest();
+  const errors = await getAuthErrorMessages(locale);
   const supabase = await createClient();
 
   const parsedEmail = emailSchema.safeParse(formData.get("email"));
@@ -86,7 +142,7 @@ export async function login(formData: FormData): Promise<ActionResponse> {
     formData.get("password")
   );
   if (!parsedEmail.success || !parsedPassword.success) {
-    return { success: false, error: "Invalid login credentials" };
+    return { success: false, error: errors.invalidCredentials };
   }
   const email = parsedEmail.data;
   const password = parsedPassword.data;
@@ -97,7 +153,10 @@ export async function login(formData: FormData): Promise<ActionResponse> {
   });
 
   if (error) {
-    return { success: false, error: sanitizeAuthError(error.message) };
+    return {
+      success: false,
+      error: sanitizeAuthError(error.message, errors, locale),
+    };
   }
 
   // FUNC-8: claim the guest's anonymous garden + chat history into the
@@ -107,11 +166,18 @@ export async function login(formData: FormData): Promise<ActionResponse> {
 
   // Redirect to the return URL (or home). redirect() throws a special
   // error that Next.js intercepts — the browser navigates automatically.
-  redirect(appendWelcomeParam(safeReturnTo(formData), "login"));
+  redirect(
+    appendWelcomeParam(
+      localizeRedirectPath(safeReturnTo(formData), locale),
+      "login"
+    )
+  );
 }
 
 export async function register(formData: FormData): Promise<ActionResponse> {
   if (await isRateLimited("auth-register", 5)) return rateLimitedError();
+  const locale = await getLocaleFromRequest();
+  const errors = await getAuthErrorMessages(locale);
   const supabase = await createClient();
 
   const parsedEmail = emailSchema.safeParse(formData.get("email"));
@@ -122,20 +188,21 @@ export async function register(formData: FormData): Promise<ActionResponse> {
   if (!parsedEmail.success || !parsedPassword.success || !parsedName.success) {
     return {
       success: false,
-      error:
-        "Please enter a valid email, password, and name (max 100 characters).",
+      error: errors.invalidRegistration,
     };
   }
   const email = parsedEmail.data;
   const password = parsedPassword.data;
   const fullName = parsedName.data;
+  const localizedHome = addLocalePrefix("/", locale);
+  const localizedReset = addLocalePrefix("/reset-password", locale);
 
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=/`,
+      emailRedirectTo: `${siteUrl()}/auth/callback?next=${localizedHome}`,
     },
   });
 
@@ -147,18 +214,21 @@ export async function register(formData: FormData): Promise<ActionResponse> {
     const msg = error.message.toLowerCase();
     if (msg.includes("already registered") || msg.includes("already exists")) {
       await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
+        redirectTo: `${siteUrl()}/auth/callback?next=${localizedReset}`,
       });
       return { success: true };
     }
-    return { success: false, error: sanitizeAuthError(error.message) };
+    return {
+      success: false,
+      error: sanitizeAuthError(error.message, errors, locale),
+    };
   }
 
   // Scenario 1: New user with email confirmation DISABLED.
   // signUp returns a session immediately — the user is logged in.
   if (data.session) {
     await migrateGuestData();
-    redirect("/?welcome=register");
+    redirect(appendWelcomeParam(localizedHome, "register"));
   }
 
   // Scenario 2: Email confirmation ENABLED — no session, user needs to
@@ -180,7 +250,7 @@ export async function register(formData: FormData): Promise<ActionResponse> {
       // The user already had an account with this email + password.
       // They're now logged in — redirect to home.
       await migrateGuestData();
-      redirect("/?welcome=login");
+      redirect(appendWelcomeParam(localizedHome, "login"));
     }
 
     if (signInError) {
@@ -199,7 +269,7 @@ export async function register(formData: FormData): Promise<ActionResponse> {
       // and send a password-reset mail: the real owner can get back in, and an
       // attacker learns nothing from the response.
       await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
+        redirectTo: `${siteUrl()}/auth/callback?next=${localizedReset}`,
       });
       return { success: true };
     }
@@ -213,22 +283,28 @@ export async function forgotPassword(
   formData: FormData
 ): Promise<ActionResponse> {
   if (await isRateLimited("auth-forgot", 5)) return rateLimitedError();
+  const locale = await getLocaleFromRequest();
+  const errors = await getAuthErrorMessages(locale);
   const supabase = await createClient();
 
   const parsedEmail = emailSchema.safeParse(formData.get("email"));
   if (!parsedEmail.success) {
-    return { success: false, error: "Please enter a valid email address." };
+    return { success: false, error: errors.invalidEmail };
   }
+  const localizedReset = addLocalePrefix("/reset-password", locale);
 
   const { error } = await supabase.auth.resetPasswordForEmail(
     parsedEmail.data,
     {
-      redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
+      redirectTo: `${siteUrl()}/auth/callback?next=${localizedReset}`,
     }
   );
 
   if (error) {
-    return { success: false, error: sanitizeAuthError(error.message) };
+    return {
+      success: false,
+      error: sanitizeAuthError(error.message, errors, locale),
+    };
   }
 
   return { success: true };
@@ -238,6 +314,8 @@ export async function resetPassword(
   formData: FormData
 ): Promise<ActionResponse> {
   if (await isRateLimited("auth-reset", 5)) return rateLimitedError();
+  const locale = await getLocaleFromRequest();
+  const errors = await getAuthErrorMessages(locale);
   const supabase = await createClient();
 
   const parsedPassword = passwordInputSchema.safeParse(
@@ -246,7 +324,7 @@ export async function resetPassword(
   if (!parsedPassword.success) {
     return {
       success: false,
-      error: "Password should be at least 12 characters",
+      error: errors.passwordMinLength,
     };
   }
 
@@ -255,16 +333,20 @@ export async function resetPassword(
   });
 
   if (error) {
-    return { success: false, error: sanitizeAuthError(error.message) };
+    return {
+      success: false,
+      error: sanitizeAuthError(error.message, errors, locale),
+    };
   }
 
   return { success: true };
 }
 
 export async function logout(): Promise<void> {
+  const locale = await getLocaleFromRequest();
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/");
+  redirect(addLocalePrefix("/", locale));
 }
 
 /**

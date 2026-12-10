@@ -47,6 +47,7 @@ export default async function SurgeryPlannerPage() {
         name={heading}
         description={intro}
         url={url}
+        locale={fr ? "fr" : "en"}
         featureList={[
           fr
             ? "Liste de vérification imprimable avant chirurgie et anesthésie"

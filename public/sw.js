@@ -1,4 +1,4 @@
-const CACHE_NAME = "herbally-public-v11";
+const CACHE_NAME = "herbally-public-v12";
 const API_CACHE = "herbally-public-api-v5";
 
 // Lightweight offline shell precache — avoids firing 13+ concurrent HTML
@@ -13,10 +13,17 @@ const PRIVATE_PATH_RE =
 
 const PUBLIC_ASSET_PREFIXES = [
   "/_next/static/",
-  "/icons/",
-  "/images/",
+  "/media/",
+  "/icon-",
+  "/apple-icon.png",
+  "/apple-touch-icon.png",
+  "/favicon.ico",
   "/offline.html",
 ];
+
+// Match only static image files under /herbs/ so /herbs/<slug> HTML pages keep
+// their network-first strategy and never serve stale deployment chunks.
+const HERB_IMAGE_ASSET_RE = /^\/herbs\/[^/]+\.(?:jpg|jpeg|png|webp|avif|svg)$/i;
 
 const PUBLIC_PAGE_RE =
   /^(\/|\/(herbs|symptoms|medications|guides|compare|interactions|herb-drug-interactions|calculator|npn-checker|surgery-planner|widgets|about|faq|methodology|editorial-policy|privacy|terms|trust|open-data|clinical-review|disclaimer|sponsors|contact)(\/.*)?)$/;
@@ -36,7 +43,10 @@ function isPrivatePath(pathname) {
 }
 
 function isPublicAsset(pathname) {
-  return PUBLIC_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  return (
+    PUBLIC_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+    HERB_IMAGE_ASSET_RE.test(pathname)
+  );
 }
 
 function isAllowlistedPublicPage(pathname) {

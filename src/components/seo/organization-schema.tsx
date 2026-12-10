@@ -52,7 +52,10 @@ export async function OrganizationSchema({ locale }: { locale: Locale }) {
         "@type": "Person",
         "@id": editorId,
         name: "Yasser Bheekun",
-        jobTitle: "Medical Laboratory Technologist",
+        jobTitle:
+          locale === "fr"
+            ? "Technologiste médical"
+            : "Medical Laboratory Technologist",
         url: `${base}${prefix}/editorial-policy`,
         worksFor: { "@id": organizationId },
         hasCredential: [

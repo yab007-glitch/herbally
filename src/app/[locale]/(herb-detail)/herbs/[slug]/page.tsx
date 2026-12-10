@@ -1031,6 +1031,7 @@ export default async function HerbDetailPage({ params }: Props) {
               publisher={imageMeta?.publisher}
               licence={imageMeta?.licence}
               licenceUrl={imageMeta?.licence_url ?? imageMeta?.licenceUrl}
+              priority
             />
           )}
 

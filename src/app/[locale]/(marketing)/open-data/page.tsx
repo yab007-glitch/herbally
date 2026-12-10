@@ -52,6 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       siteName: "HerbAlly",
       locale: fr ? "fr_FR" : "en_US",
+      alternateLocale: fr ? ["en_US"] : ["fr_FR"],
       images: [
         {
           url: "/opengraph-image",
@@ -154,7 +155,9 @@ export default async function OpenDataPortalPage() {
   const dataCatalogSchema = {
     "@context": "https://schema.org",
     "@type": "DataCatalog",
-    name: "HerbAlly Open Botanical Safety Data Catalog",
+    name: fr
+      ? "Catalogue de données ouvertes sur la sécurité des plantes HerbAlly"
+      : "HerbAlly Open Botanical Safety Data Catalog",
     description,
     url: pageUrl,
     inLanguage: fr ? "fr" : "en",
@@ -175,6 +178,13 @@ export default async function OpenDataPortalPage() {
           ? (meta?.descFr ?? file.path)
           : (meta?.descEn ?? file.path),
         url: `${baseUrl}${file.path}`,
+        license: "https://creativecommons.org/licenses/by/4.0/",
+        creator: {
+          "@id": `${baseUrl}/#organization`,
+          "@type": "Organization",
+          name: "HerbAlly",
+          url: baseUrl,
+        },
         version: OPEN_DATA_DATASET_VERSION,
         dateModified: snapshot.generatedAt,
         distribution: {

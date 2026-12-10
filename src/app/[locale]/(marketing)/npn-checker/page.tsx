@@ -39,6 +39,7 @@ export default async function NpnCheckerPage() {
           name={t("heading")}
           description={t("intro")}
           url={url}
+          locale={fr ? "fr" : "en"}
           featureList={[
             fr
               ? "Consultation en direct de la BDPSNH (LNHPD) de Santé Canada par NPN à 8 chiffres"

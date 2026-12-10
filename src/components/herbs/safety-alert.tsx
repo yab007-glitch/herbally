@@ -52,7 +52,7 @@ export function SafetyAlert({
         config.borderColor,
         className
       )}
-      role="alert"
+      role={severity === "critical" ? "alert" : "note"}
     >
       <div className="flex gap-3">
         <Icon
