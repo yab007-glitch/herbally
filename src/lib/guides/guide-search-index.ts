@@ -284,4 +284,86 @@ export const GUIDE_SEARCH_INDEX: readonly GuideSearchEntry[] = [
     keywords:
       "liver detox cleanse foie cure milk thistle chardon-marie artichoke boldo livertox npn capq quebec",
   },
+  {
+    slug: "warfarin-and-doacs-herbal-deep-dive",
+    titleEn: "Warfarin vs DOACs & herbal interactions deep dive",
+    titleFr: "Warfarine, AOD et plantes : analyse des interactions",
+    subEn: "Vitamin K & CYP2C9 INR vs apixaban/rivaroxaban/dabigatran P-gp",
+    subFr: "Vitamine K et CYP2C9 (RIN) vs apixaban, rivaroxaban et dabigatran",
+    keywords:
+      "warfarin warfarine doac aod apixaban eliquis rivaroxaban xarelto dabigatran pradaxa cyp2c9 cyp3a4 p-gp inr rin vitamin k bleeding",
+  },
+  {
+    slug: "herbs-and-lithium-mood-stabilizers-anticonvulsants",
+    titleEn: "Herbs with lithium, mood stabilizers & anticonvulsants",
+    titleFr: "Plantes, lithium, thymorégulateurs et anticonvulsivants",
+    subEn:
+      "Diuretic herbs, caffeine shifts, carbamazepine, valproate & seizures",
+    subFr:
+      "Diurétiques végétaux, caféine, carbamazépine, valproate et convulsions",
+    keywords:
+      "lithium anticonvulsant antiepileptic carbamazepine lamotrigine phenytoin valproate dandelion horsetail caffeine ginkgo sage thujone evening primrose seizure",
+  },
+  {
+    slug: "herbs-and-sedatives-benzodiazepines-opioids",
+    titleEn: "Herbs with benzodiazepines, Z-drugs & opioids",
+    titleFr: "Plantes, benzodiazépines, hypnotiques et opioïdes",
+    subEn: "Valerian, kava, passionflower, kratom & CBD CNS depression",
+    subFr:
+      "Valériane, kava, passiflore, kratom, CBD et dépression respiratoire",
+    keywords:
+      "sedative benzodiazepine alprazolam xanax lorazepam ativan diazepam zolpidem opioid opioide morphine oxycodone tramadol valerian kava passionflower skullcap kratom cbd",
+  },
+  {
+    slug: "herbs-and-heart-rhythm-digoxin-beta-blockers",
+    titleEn: "Herbs with digoxin, antiarrhythmics & beta-blockers",
+    titleFr: "Plantes, digoxine, antiarythmiques et bêtabloquants",
+    subEn: "St. John's wort P-gp, licorice/senna potassium & green tea nadolol",
+    subFr:
+      "Millepertuis P-gp, hypokaliémie réglisse/séné, aubépine et thé vert nadolol",
+    keywords:
+      "digoxin digoxine arrhythmia arythmie amiodarone sotalol beta-blocker betabloquant nadolol metoprolol hawthorn aubepine licorice reglisse senna green tea oatp1a2 hypokalemia",
+  },
+  {
+    slug: "herbs-and-corticosteroids-autoimmune-medications",
+    titleEn: "Herbs with corticosteroids & autoimmune medications",
+    titleFr: "Plantes, corticostéroïdes et traitements auto-immuns",
+    subEn: "Prednisone + licorice 11β-HSD2, echinacea, methotrexate & GI bleed",
+    subFr:
+      "Prednisone et réglisse 11β-HSD2, échinacée, méthotrexate et biologiques",
+    keywords:
+      "corticosteroid corticoide prednisone methylprednisolone methotrexate biologic autoimmune licorice reglisse 11beta-hsd2 echinacea astragalus cats claw ashwagandha willow bark",
+  },
+  {
+    slug: "herbal-supplement-quality-heavy-metals-adulteration",
+    titleEn: "Herbal supplement quality: heavy metals & adulteration",
+    titleFr: "Qualité des suppléments : métaux lourds et adultération",
+    subEn:
+      "Lead/arsenic, FDA tainted products, Health Canada NPN vs DSHEA & USP",
+    subFr:
+      "Plomb, arsenic, produits adultérés, NPN Santé Canada vs DSHEA et USP",
+    keywords:
+      "quality qualite heavy metals metaux lourds lead plomb arsenic mercury cadmium adulteration tainted fda usp nsf consumerlab npn dshea ayurvedic turmeric shilajit",
+  },
+  {
+    slug: "cyp450-and-p-glycoprotein-herb-interactions",
+    titleEn: "CYP450, P-glycoprotein & OATP herb interactions",
+    titleFr: "CYP450, glycoprotéine P et OATP : mécanismes d'interactions",
+    subEn: "Inhibition vs St. John's wort induction & why 2-hour spacing fails",
+    subFr:
+      "Inhibition, induction du millepertuis et limites d'un espacement de 2 h",
+    keywords:
+      "cyp450 cyp3a4 cyp2c9 cyp2d6 cyp1a2 cyp2c19 p-gp p-glycoprotein glycoproteine p oatp inhibition induction washout spacing espacement goldenseal berberine piperine grapefruit",
+  },
+  {
+    slug: "high-risk-and-quarantined-botanicals",
+    titleEn: "High-risk & quarantined botanicals: organ toxicity",
+    titleFr: "Plantes à haut risque et en quarantaine : toxicités graves",
+    subEn:
+      "Aristolochia, comfrey PAs, kava, ephedra, pennyroyal, aconite & cyanide",
+    subFr:
+      "Aristoloche, consoude, kava, éphédra, pouliot, germandrée, aconit, cyanure",
+    keywords:
+      "quarantine quarantaine toxic toxique aristolochia aristoloche comfrey consoude borage coltsfoot pyrrolizidine kava ephedra pennyroyal pouliot chaparral germander celandine aconite amygdalin laetrile cyanide",
+  },
 ];

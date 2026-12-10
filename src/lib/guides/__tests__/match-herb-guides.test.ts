@@ -3,6 +3,11 @@ import { GUIDES, publishedGuides } from "../guides";
 import { HERB_SAFETY_GUIDES } from "../herb-safety-guides";
 import { CLINICAL_SAFETY_GUIDES } from "../clinical-safety-guides";
 import {
+  ADVANCED_DRUG_CLASS_GUIDES,
+  ADVANCED_SAFETY_GUIDES,
+  FOUNDATIONAL_SAFETY_GUIDES,
+} from "../advanced-safety-guides";
+import {
   matchGuidesForHerb,
   matchGuidesForMedication,
 } from "../match-herb-guides";
@@ -157,6 +162,103 @@ describe("matchGuidesForHerb", () => {
     ).toContain("cbd-cannabidiol-drug-interactions-safety");
   });
 
+  it("matches the 8 advanced safety guides (Batch 2) for herbs and medications", () => {
+    expect(
+      matchGuidesForHerb({
+        slug: "dong-quai",
+        interactions: [{ drug_name: "Apixaban (Eliquis)" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("warfarin-and-doacs-herbal-deep-dive");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "horsetail",
+        interactions: [{ drug_name: "Lithium" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("herbs-and-lithium-mood-stabilizers-anticonvulsants");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "valerian",
+        interactions: [{ drug_name: "Alprazolam (Xanax)" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("herbs-and-sedatives-benzodiazepines-opioids");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "hawthorn",
+        interactions: [{ drug_name: "Digoxin" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("herbs-and-heart-rhythm-digoxin-beta-blockers");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "licorice-root",
+        interactions: [{ drug_name: "Prednisone" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("herbs-and-corticosteroids-autoimmune-medications");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "turmeric",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("herbal-supplement-quality-heavy-metals-adulteration");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "goldenseal",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("cyp450-and-p-glycoprotein-herb-interactions");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "comfrey",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("high-risk-and-quarantined-botanicals");
+
+    expect(
+      matchGuidesForMedication("Apixaban (Eliquis)").map((g) => g.slug)
+    ).toContain("warfarin-and-doacs-herbal-deep-dive");
+
+    expect(matchGuidesForMedication("Lithium").map((g) => g.slug)).toEqual(
+      expect.arrayContaining([
+        "herbs-and-lithium-mood-stabilizers-anticonvulsants",
+        "herbs-and-kidney-safety",
+      ])
+    );
+
+    expect(
+      matchGuidesForMedication("Alprazolam (Xanax)").map((g) => g.slug)
+    ).toContain("herbs-and-sedatives-benzodiazepines-opioids");
+
+    expect(matchGuidesForMedication("Digoxin").map((g) => g.slug)).toContain(
+      "herbs-and-heart-rhythm-digoxin-beta-blockers"
+    );
+
+    expect(matchGuidesForMedication("Nadolol").map((g) => g.slug)).toContain(
+      "herbs-and-heart-rhythm-digoxin-beta-blockers"
+    );
+
+    expect(matchGuidesForMedication("Prednisone").map((g) => g.slug)).toContain(
+      "herbs-and-corticosteroids-autoimmune-medications"
+    );
+
+    expect(matchGuidesForMedication("Tacrolimus").map((g) => g.slug)).toContain(
+      "cyp450-and-p-glycoprotein-herb-interactions"
+    );
+  });
+
   it("falls back to core interaction/evidence guides when no specialized trigger hits", () => {
     const guides = matchGuidesForHerb({
       slug: "chamomile",
@@ -171,10 +273,11 @@ describe("matchGuidesForHerb", () => {
 });
 
 describe("published guides registry", () => {
-  it("exposes 32 published bilingual guides with complete metadata, sources, and links", () => {
+  it("exposes 40 published bilingual guides with complete metadata, sources, and links", () => {
     const published = publishedGuides();
-    expect(published.length).toBe(32);
-    expect(GUIDES.length).toBe(32);
+    expect(published.length).toBe(40);
+    expect(GUIDES.length).toBe(40);
+    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(40);
 
     for (const guide of published) {
       for (const locale of ["en", "fr"] as const) {
@@ -214,6 +317,25 @@ describe("published guides registry", () => {
         expect(copy.metaDescription.trim().length).toBeLessThanOrEqual(155);
         expect(copy.sections.length).toBeGreaterThanOrEqual(4);
         expect(copy.sources.length).toBeGreaterThanOrEqual(4);
+      }
+    }
+
+    expect(ADVANCED_DRUG_CLASS_GUIDES).toHaveLength(5);
+    expect(FOUNDATIONAL_SAFETY_GUIDES).toHaveLength(3);
+    expect(ADVANCED_SAFETY_GUIDES).toHaveLength(8);
+    for (const guide of ADVANCED_SAFETY_GUIDES) {
+      expect(guide.status).toBe("published");
+      expect(guide.updated).toBe("2026-12-10");
+      expect(guide.reviewedBy).toBeUndefined();
+      expect(guide.reviewedOn).toBeUndefined();
+      expect(guide.related.length).toBeGreaterThanOrEqual(4);
+      for (const locale of ["en", "fr"] as const) {
+        const copy = guide[locale];
+        expect(copy.metaTitle.trim().length).toBeLessThanOrEqual(60);
+        expect(copy.metaDescription.trim().length).toBeGreaterThanOrEqual(110);
+        expect(copy.metaDescription.trim().length).toBeLessThanOrEqual(155);
+        expect(copy.sections.length).toBeGreaterThanOrEqual(4);
+        expect(copy.sources.length).toBeGreaterThanOrEqual(6);
       }
     }
   });

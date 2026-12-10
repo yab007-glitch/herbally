@@ -212,3 +212,165 @@ export const EMA_WILLOW_BARK = {
   label: "EMA HMPC — Salicis cortex (Willow bark)",
   url: "https://www.ema.europa.eu/en/medicines/herbal/salicis-cortex",
 };
+export const EMA_VALERIAN = {
+  label: "EMA HMPC — Valerianae radix (Valerian root)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/valerianae-radix",
+};
+export const EMA_PASSIFLORA = {
+  label: "EMA HMPC — Passiflorae herba (Passionflower)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/passiflorae-herba",
+};
+export const EMA_ESCHSCHOLZIA = {
+  label: "EMA HMPC — Eschscholziae herba (California poppy)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/eschscholziae-herba",
+};
+export const EMA_MELISSA = {
+  label: "EMA HMPC — Melissae folium (Lemon balm)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/melissae-folium",
+};
+export const EMA_EQUISETI = {
+  label: "EMA HMPC — Equiseti herba (Horsetail)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/equiseti-herba",
+};
+export const EMA_GINKGO = {
+  label: "EMA HMPC — Ginkgo folium (Ginkgo leaf)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/ginkgo-folium",
+};
+export const EMA_SENNA = {
+  label: "EMA HMPC — Sennae folium (Senna leaf)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/sennae-folium",
+};
+export const EMA_ECHINACEA = {
+  label: "EMA HMPC — Echinaceae purpureae herba (Purple coneflower)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/echinaceae-purpureae-herba",
+};
+export const EMA_PA_STATEMENT = {
+  label:
+    "EMA HMPC — Public Statement on Toxic Unsaturated Pyrrolizidine Alkaloids (PAs)",
+  url: "https://www.ema.europa.eu/en/scientific-guidelines/public-statement-use-herbal-medicinal-products-containing-toxic-unsaturated-pyrrolizidine-alkaloids-pas-including-recommendations-regarding-contamination-herbal-medicinal-products-pas",
+};
+export const NCCIH_VALERIAN = {
+  label: "NCCIH — Valerian: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/valerian",
+};
+export const NCCIH_PASSIONFLOWER = {
+  label: "NCCIH — Passionflower: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/passionflower",
+};
+export const NCCIH_HAWTHORN = {
+  label: "NCCIH — Hawthorn: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/hawthorn",
+};
+export const NCCIH_ECHINACEA = {
+  label: "NCCIH — Echinacea: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/echinacea",
+};
+export const NCCIH_ASTRAGALUS = {
+  label: "NCCIH — Astragalus: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/astragalus",
+};
+export const NCCIH_CATS_CLAW = {
+  label: "NCCIH — Cat's Claw: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/cats-claw",
+};
+export const NCCIH_EVENING_PRIMROSE = {
+  label: "NCCIH — Evening Primrose Oil: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/evening-primrose-oil",
+};
+export const NCCIH_SAGE = {
+  label: "NCCIH — Sage: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/sage",
+};
+export const NCCIH_EPHEDRA = {
+  label: "NCCIH — Ephedra: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/ephedra",
+};
+export const NCCIH_AYURVEDA = {
+  label: "NCCIH — Ayurvedic Medicine: In Depth (Heavy Metals Safety)",
+  url: "https://www.nccih.nih.gov/health/ayurvedic-medicine-in-depth",
+};
+export const NCCIH_DRUG_INTERACTIONS = {
+  label:
+    "NCCIH — Know the Science: How Medications and Supplements Can Interact",
+  url: "https://www.nccih.nih.gov/health/know-science/how-medications-and-supplements-can-interact/introduction",
+};
+export const FDA_CYP_TABLE = {
+  label:
+    "FDA — Drug Development and Drug Interactions: Table of Substrates, Inhibitors and Inducers",
+  url: "https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers",
+};
+export const FDA_BENZO_BOXED = {
+  label:
+    "FDA — Boxed Warning Update for Benzodiazepines and Concurrent CNS Depressants",
+  url: "https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class",
+};
+export const FDA_KRATOM = {
+  label: "FDA — FDA and Kratom Safety Advisories",
+  url: "https://www.fda.gov/news-events/public-health-focus/fda-and-kratom",
+};
+export const FDA_HEALTH_FRAUD = {
+  label: "FDA — Health Fraud Product Database (Tainted Supplements)",
+  url: "https://www.fda.gov/consumers/health-fraud-scams/health-fraud-product-database",
+};
+export const FDA_DIETARY_101 = {
+  label: "FDA — FDA 101: Dietary Supplements (DSHEA Oversight)",
+  url: "https://www.fda.gov/consumers/consumer-updates/fda-101-dietary-supplements",
+};
+export const NCI_LAETRILE = {
+  label: "National Cancer Institute (NCI) — Laetrile / Amygdalin (PDQ)",
+  url: "https://www.cancer.gov/about-cancer/treatment/cam/patient/laetrile-pdq",
+};
+export const NCI_ARISTOLOCHIC = {
+  label:
+    "National Cancer Institute (NCI) — Aristolochic Acids (Cancer & Kidney Risk)",
+  url: "https://www.cancer.gov/about-cancer/causes-prevention/risk/substances/aristolochic-acids",
+};
+export const DAILYMED_EPIDIOLEX = {
+  label: "NIH DailyMed — Epidiolex (Cannabidiol) Prescribing Information",
+  url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=EPIDIOLEX",
+};
+export const LIVERTOX_KAVA_NBK = {
+  label: "NIH LiverTox — Kava Kava (NBK548637)",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK548637/",
+};
+export const LIVERTOX_KRATOM = {
+  label: "NIH LiverTox — Kratom (NBK548231)",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK548231/",
+};
+export const LIVERTOX_CHAPARRAL = {
+  label: "NIH LiverTox — Chaparral (NBK548355)",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK548355/",
+};
+export const LIVERTOX_GERMANDER = {
+  label: "NIH LiverTox — Germander (NBK548282)",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK548282/",
+};
+export const LIVERTOX_PENNYROYAL = {
+  label: "NIH LiverTox — Pennyroyal Oil (NBK548673)",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK548673/",
+};
+export const LIVERTOX_CELANDINE = {
+  label: "NIH LiverTox — Greater Celandine (NBK548684)",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK548684/",
+};
+export const LIVERTOX_COMFREY_NBK = {
+  label: "NIH LiverTox — Comfrey (NBK548370)",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK548370/",
+};
+export const HC_QUALITY_GUIDE = {
+  label: "Health Canada — Quality of Natural Health Products Guide",
+  url: "https://www.canada.ca/en/health-canada/services/drugs-health-products/natural-non-prescription/legislation-guidelines/guidance-documents/quality-guide.html",
+};
+export const HC_QUALITY_GUIDE_FR = {
+  label:
+    "Santé Canada — Ligne directrice sur la qualité des produits de santé naturels",
+  url: "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/naturels-sans-ordonnance/legislation-lignes-directrices/documents-reference/guide-qualite.html",
+};
+export const HC_RECALLS = {
+  label: "Health Canada — Recalls, Advisories and Safety Alerts",
+  url: "https://recalls-rappels.canada.ca/en",
+};
+export const HC_RECALLS_FR = {
+  label: "Santé Canada — Rappels, avis et avis de sécurité",
+  url: "https://recalls-rappels.canada.ca/fr",
+};
