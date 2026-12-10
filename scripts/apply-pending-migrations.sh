@@ -95,6 +95,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00118b_sync_00116_pregnancy_nursing_flags.sql"
   "supabase/migrations/00119_dedupe_berberine_shilajit_california_poppy_acai.sql"
   "supabase/migrations/00120_blockbuster_herb_drug_interactions.sql"
+  "supabase/migrations/00121_fix_wrong_botanical_photos.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -665,6 +666,71 @@ BEGIN
          AND name = 'Irish Moss (Sea Moss)'
      ) THEN
     RAISE EXCEPTION 'irish-moss missing Sea Moss display-name alignment post-00120';
+  END IF;
+
+  -- Post-00121 botanical photo remediation postconditions (no-op when target herbs are absent in targeted fixture)
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'citrus-limonum'
+      AND is_published = true
+      AND image_url LIKE '%Lime_Blossom.jpg%'
+  ) THEN
+    RAISE EXCEPTION 'Misidentified Lime_Blossom.jpg still present on citrus-limonum post-00121';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'yellow-dock-root'
+      AND is_published = true
+      AND image_url LIKE '%Micrococcus_luteus%'
+  ) THEN
+    RAISE EXCEPTION 'Bacterial micrograph Micrococcus_luteus still present on yellow-dock-root post-00121';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'pareira-brava'
+      AND is_published = true
+      AND image_url LIKE '%False_Pareira_Brava%'
+  ) THEN
+    RAISE EXCEPTION 'Wrong-species False_Pareira_Brava photo still present on pareira-brava post-00121';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'castanea-vesca'
+      AND is_published = true
+      AND image_url LIKE '%Castanea_sativa_001.jpg%'
+  ) THEN
+    RAISE EXCEPTION 'Wrong-species Castanea_sativa_001.jpg still present on castanea-vesca post-00121';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'codonopsis-tangshen'
+      AND is_published = true
+      AND image_url LIKE '%Codonopsis_pilosula_flowers.jpg%'
+  ) THEN
+    RAISE EXCEPTION 'Wrong-species Codonopsis_pilosula_flowers.jpg still present on codonopsis-tangshen post-00121';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug IN (
+      'citrus-limonum',
+      'yellow-dock-root',
+      'pareira-brava',
+      'castanea-vesca',
+      'codonopsis-tangshen'
+    )
+      AND is_published = true
+      AND image_url IS NOT NULL
+      AND (
+        COALESCE(btrim(provenance->'image'->>'licence'), '') = ''
+        OR COALESCE(btrim(provenance->'image'->>'credit'), '') = ''
+      )
+  ) THEN
+    RAISE EXCEPTION 'Missing provenance.image licence or credit on 00121 remediated herb';
   END IF;
 END
 $$;
