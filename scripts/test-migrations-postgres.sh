@@ -767,8 +767,20 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "${REPO_DIR}/supabase/tests/old-image
 echo "==> Applying contract migration (00104)"
 bash "${REPO_DIR}/scripts/apply-pending-migrations.sh" --test-mode --phase contract --repo-dir "$REPO_DIR" --psql-url "$DATABASE_URL"
 
-echo "==> Pass 2: re-applying migrations (00097–00104) idempotency check"
-bash "${REPO_DIR}/scripts/apply-pending-migrations.sh" --test-mode --phase all --repo-dir "$REPO_DIR" --psql-url "$DATABASE_URL"
+echo "==> Pass 2: re-applying migrations (00097–00104, 00105–00125) idempotency check (--force-reapply)"
+bash "${REPO_DIR}/scripts/apply-pending-migrations.sh" --test-mode --phase all --force-reapply --repo-dir "$REPO_DIR" --psql-url "$DATABASE_URL"
+
+echo "==> Pass 2b: verifying expand migration ledger skips already-applied unchanged files"
+pass2b_out="$(bash "${REPO_DIR}/scripts/apply-pending-migrations.sh" --test-mode --phase expand --repo-dir "$REPO_DIR" --psql-url "$DATABASE_URL")"
+echo "$pass2b_out"
+if ! printf '%s\n' "$pass2b_out" | grep -q "Skipping already-applied supabase/migrations/00100_pediatric_containment_dosage_calculations.sql"; then
+  echo "Expected Pass 2b to skip unchanged already-applied 00100 via migration ledger" >&2
+  exit 1
+fi
+if ! printf '%s\n' "$pass2b_out" | grep -q "Skipping already-applied supabase/migrations/00125_interactions_pairs_composite_index.sql"; then
+  echo "Expected Pass 2b to skip unchanged already-applied 00125 via migration ledger" >&2
+  exit 1
+fi
 
 echo "==> Testing real 00104 rollback on disposable clone database ${PGDATABASE}_rollback (never commits grants on main DB)"
 ROLLBACK_DB="${PGDATABASE}_rollback"

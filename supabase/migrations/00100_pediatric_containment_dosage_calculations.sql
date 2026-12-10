@@ -19,8 +19,22 @@ BEGIN;
 
 -- 1) Add quarantine flag and tag existing legacy non-adult / unknown-age / scaling-formula
 -- rows without deleting historical user data and without blocking old-image expand writes.
-ALTER TABLE public.dosage_calculations
-  ADD COLUMN IF NOT EXISTS is_legacy_pediatric_quarantined BOOLEAN NOT NULL DEFAULT false;
+-- Guard DDL with information_schema checks so re-running 00100 does not take an
+-- ACCESS EXCLUSIVE lock on live tables when the column already exists.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'dosage_calculations'
+      AND column_name = 'is_legacy_pediatric_quarantined'
+  ) THEN
+    ALTER TABLE public.dosage_calculations
+      ADD COLUMN IF NOT EXISTS is_legacy_pediatric_quarantined BOOLEAN NOT NULL DEFAULT false;
+  END IF;
+END
+$$;
 
 UPDATE public.dosage_calculations
 SET is_legacy_pediatric_quarantined = true
@@ -34,21 +48,45 @@ WHERE is_legacy_pediatric_quarantined = false
   );
 
 -- 3) Add computed eligibility column on patient_profiles without deleting legacy rows.
-ALTER TABLE public.patient_profiles
-  ADD COLUMN IF NOT EXISTS adult_dosing_eligible BOOLEAN
-  GENERATED ALWAYS AS (
-    age_years IS NOT NULL
-    AND age_years >= 18
-    AND age_years <= 120
-    AND relationship <> 'child'
-    AND age_months IS NULL
-  ) STORED;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'patient_profiles'
+      AND column_name = 'adult_dosing_eligible'
+  ) THEN
+    ALTER TABLE public.patient_profiles
+      ADD COLUMN IF NOT EXISTS adult_dosing_eligible BOOLEAN
+      GENERATED ALWAYS AS (
+        age_years IS NOT NULL
+        AND age_years >= 18
+        AND age_years <= 120
+        AND relationship <> 'child'
+        AND age_months IS NULL
+      ) STORED;
+  END IF;
+END
+$$;
 
 -- 4) Quarantine public.herbs.dosage_child & translations.fr.dosage_child at DB boundary,
 -- and add stored generated name_fr so post-contract interaction queries never need raw translations.
-ALTER TABLE public.herbs
-  ADD COLUMN IF NOT EXISTS name_fr TEXT
-  GENERATED ALWAYS AS (NULLIF(translations->'fr'->>'name', '')) STORED;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'herbs'
+      AND column_name = 'name_fr'
+  ) THEN
+    ALTER TABLE public.herbs
+      ADD COLUMN IF NOT EXISTS name_fr TEXT
+      GENERATED ALWAYS AS (NULLIF(translations->'fr'->>'name', '')) STORED;
+  END IF;
+END
+$$;
 
 COMMENT ON COLUMN public.herbs.dosage_child IS
   'QUARANTINED NON-PUBLIC LEGACY FIELD: archived to herbs_pediatric_quarantine, excluded from public views/RPCs, and revoked from anon/authenticated in contract 00104.';
@@ -124,10 +162,26 @@ $$;
 
 REVOKE ALL ON FUNCTION public.quarantine_herb_pediatric_fields() FROM PUBLIC, anon, authenticated;
 
-DROP TRIGGER IF EXISTS trg_herbs_quarantine_pediatric ON public.herbs;
-CREATE TRIGGER trg_herbs_quarantine_pediatric
-  BEFORE INSERT OR UPDATE ON public.herbs
-  FOR EACH ROW EXECUTE FUNCTION public.quarantine_herb_pediatric_fields();
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_trigger t
+    JOIN pg_proc p ON p.oid = t.tgfoid
+    JOIN pg_namespace pn ON pn.oid = p.pronamespace
+    WHERE t.tgrelid = 'public.herbs'::regclass
+      AND t.tgname = 'trg_herbs_quarantine_pediatric'
+      AND NOT t.tgisinternal
+      AND pn.nspname = 'public'
+      AND p.proname = 'quarantine_herb_pediatric_fields'
+  ) THEN
+    DROP TRIGGER IF EXISTS trg_herbs_quarantine_pediatric ON public.herbs;
+    CREATE TRIGGER trg_herbs_quarantine_pediatric
+      BEFORE INSERT OR UPDATE ON public.herbs
+      FOR EACH ROW EXECUTE FUNCTION public.quarantine_herb_pediatric_fields();
+  END IF;
+END
+$$;
 
 -- 5) SQL-level PostgreSQL-16-compatible pediatric dosing clause stripper & public redaction.
 CREATE OR REPLACE FUNCTION public.strip_pediatric_dosage_text(p_text TEXT)
@@ -1505,9 +1559,16 @@ $function$;
 REVOKE ALL ON FUNCTION public.herb_page_bundle(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.herb_page_bundle(text) TO anon, authenticated, service_role;
 
-UPDATE public.herb_page_bundles
-SET payload = public.redact_herb_page_bundle(payload),
-    built_at = now();
+WITH redacted AS (
+  SELECT slug, public.redact_herb_page_bundle(payload) AS next_payload
+  FROM public.herb_page_bundles
+)
+UPDATE public.herb_page_bundles AS b
+SET payload = r.next_payload,
+    built_at = now()
+FROM redacted AS r
+WHERE b.slug = r.slug
+  AND b.payload IS DISTINCT FROM r.next_payload;
 
 -- Update search_herbs_by_symptom so it never exposes dosage_child or pediatric dosing text.
 -- Hosted projects still carry the legacy SETOF herbs signature, which cannot be
