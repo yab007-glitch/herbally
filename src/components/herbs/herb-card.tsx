@@ -169,8 +169,8 @@ export function HerbCard({ herb, className }: HerbCardProps) {
                   {/* Half the library is catalogued under its botanical name, so
                     the italic line repeated the title verbatim ("Abies alba" /
                     "Abies alba"). Print it only when it adds something. */}
-                  {herb.scientific_name?.trim().toLowerCase() !==
-                    herb.name.trim().toLowerCase() && (
+                  {(herb.scientific_name ?? "").trim().toLowerCase() !==
+                    (herb.name ?? "").trim().toLowerCase() && (
                     <p
                       title={herb.scientific_name}
                       className="mt-0.5 text-xs italic text-muted-foreground line-clamp-1"

@@ -178,8 +178,8 @@ export function HerbRelatedSection({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {relatedHerbs.map((related) => {
               const showName =
-                related.name.trim().toLowerCase() !==
-                related.scientific_name.trim().toLowerCase();
+                (related.name ?? "").trim().toLowerCase() !==
+                (related.scientific_name ?? "").trim().toLowerCase();
               return (
                 <Link
                   key={related.slug}

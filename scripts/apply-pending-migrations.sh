@@ -98,6 +98,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00121_fix_wrong_botanical_photos.sql"
   "supabase/migrations/00122_native_fr_regulatory_and_monograph_translations.sql"
   "supabase/migrations/00123_disambiguate_pair_url_collisions.sql"
+  "supabase/migrations/00124_backfill_missing_citation_sources.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -152,6 +153,7 @@ DECLARE
   v_pair RECORD;
   v_pair_count INTEGER;
   v_canonical_matches INTEGER;
+  v_sourceless_citations INTEGER;
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_proc p
@@ -855,6 +857,27 @@ BEGIN
       END IF;
     END IF;
   END LOOP;
+
+  -- Post-00124 citation source integrity postcondition (prevents HERBALLY-1S crash)
+  SELECT count(*)
+  INTO v_sourceless_citations
+  FROM public.herbs h
+  CROSS JOIN LATERAL jsonb_array_elements(
+    CASE
+      WHEN jsonb_typeof(h.citations) = 'array' THEN h.citations
+      ELSE '[]'::jsonb
+    END
+  ) AS elem
+  WHERE h.is_published = true
+    AND jsonb_typeof(elem) = 'object'
+    AND (
+      jsonb_typeof(elem->'source') IS DISTINCT FROM 'string'
+      OR length(trim(COALESCE(elem->>'source', ''))) = 0
+    );
+
+  IF v_sourceless_citations > 0 THEN
+    RAISE EXCEPTION 'Found % published herb citation entries with missing or empty source post-00124', v_sourceless_citations;
+  END IF;
 END
 $$;
 SQL

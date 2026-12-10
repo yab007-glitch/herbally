@@ -66,6 +66,7 @@ export function partitionSources(sources: string[]): {
   const historicalSources: string[] = [];
 
   for (const raw of sources) {
+    if (typeof raw !== "string") continue;
     const name = raw.trim();
     if (!name) continue;
     if (TAXONOMIC_SOURCES.has(name)) {

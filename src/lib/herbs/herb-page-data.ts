@@ -18,6 +18,11 @@ import { redactPublicHerbFields } from "@/lib/utils/localize-herb";
 import type { ActionResponse, Herb, HerbWithInteractions } from "@/lib/types";
 import type { Locale } from "@/lib/i18n/config";
 import { logger } from "@/lib/utils/logger";
+import {
+  normalizeCitation,
+  type NormalizedCitation,
+  type RawCitationInput,
+} from "@/lib/herbs/normalize-citations";
 
 export const HERB_PAGE_TTL = 604800;
 export const PRERENDER_HERB_LIMIT = 0;
@@ -80,13 +85,7 @@ export type HerbPageBundle = {
   symptom_peers?: LinkHerb[];
 };
 
-export interface CitationData {
-  source: string;
-  title?: string;
-  url?: string;
-  year?: number;
-  pmid?: string;
-}
+export type CitationData = NormalizedCitation;
 
 export async function fetchHerb(
   slug: string,
@@ -552,7 +551,7 @@ export const loadHerbPageBundle = cache(
     try {
       return await unstable_cache(
         fetchHerbPageBundle,
-        ["herb-page-bundle-v13"],
+        ["herb-page-bundle-v14"],
         {
           revalidate: HERB_PAGE_TTL,
           tags: ["herb-page-bundle", `herb-page-bundle-${slug}`],
@@ -782,13 +781,15 @@ export function getEvidenceLevel(
 }
 
 export function formatCitations(
-  citations: CitationData[] | null | undefined,
+  citations: Array<RawCitationInput | CitationData> | null | undefined,
   _t?: (key: string, params?: Record<string, string | number>) => string
 ): CitationData[] {
-  if (!citations || citations.length === 0) {
+  if (!Array.isArray(citations) || citations.length === 0) {
     return [];
   }
-  return citations;
+  return citations
+    .map((item) => normalizeCitation(item))
+    .filter((item): item is CitationData => item !== null);
 }
 
 /** Pick the latest non-future timestamp between `updated_at` and `last_reviewed`. */

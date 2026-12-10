@@ -478,8 +478,8 @@ export default async function HerbDetailPage({ params }: Props) {
             >
               {herb.name}
             </h1>
-            {herb.scientific_name?.trim().toLowerCase() !==
-              herb.name.trim().toLowerCase() && (
+            {(herb.scientific_name ?? "").trim().toLowerCase() !==
+              (herb.name ?? "").trim().toLowerCase() && (
               <p className="mt-1 text-sm italic text-muted-foreground">
                 {herb.scientific_name}
               </p>
@@ -899,9 +899,9 @@ export default async function HerbDetailPage({ params }: Props) {
     : getPopularComparisonsForHerb(slug, 4, copyLocale);
 
   const herbKeywordSet = new Set(
-    ((herb.symptom_keywords as string[] | null) ?? []).map((k) =>
-      k.trim().toLowerCase()
-    )
+    ((herb.symptom_keywords as string[] | null) ?? [])
+      .filter((k): k is string => typeof k === "string")
+      .map((k) => k.trim().toLowerCase())
   );
   const studiedSymptomHubs =
     !isDangerous && herbKeywordSet.size > 0

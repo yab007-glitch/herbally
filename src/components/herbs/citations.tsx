@@ -6,15 +6,16 @@ import {
   localizeSourceName,
   localizeSourceUrl,
 } from "@/lib/i18n/localize-source";
+import { inferCitationSource } from "@/lib/herbs/normalize-citations";
 import { useLocale, useTranslations } from "next-intl";
 import { CopyPmidButton } from "@/components/herbs/copy-pmid-button";
 
 interface Citation {
-  source: string;
-  title?: string;
-  url?: string;
-  year?: number;
-  pmid?: string;
+  source?: string | null;
+  title?: string | null;
+  url?: string | null;
+  year?: number | null;
+  pmid?: string | number | null;
 }
 
 interface CitationsListProps {
@@ -32,10 +33,16 @@ const sourceIcons: Record<string, React.ReactNode> = {
 };
 
 function extractPmid(citation: Citation): string | null {
-  if (citation.pmid && /^\d{4,10}$/.test(citation.pmid.trim())) {
-    return citation.pmid.trim();
+  if (
+    typeof citation.pmid === "string" ||
+    (typeof citation.pmid === "number" && Number.isFinite(citation.pmid))
+  ) {
+    const trimmed = String(citation.pmid).trim();
+    if (/^\d{4,10}$/.test(trimmed)) {
+      return trimmed;
+    }
   }
-  if (citation.url) {
+  if (typeof citation.url === "string") {
     const match = citation.url.match(
       /pubmed\.ncbi\.nlm\.nih\.gov\/(\d{4,10})/i
     );
@@ -50,7 +57,13 @@ export function CitationsList({ citations, className }: CitationsListProps) {
   const t = useTranslations();
   const locale = useLocale() === "fr" ? "fr" : "en";
 
-  if (!citations || citations.length === 0) {
+  const safeCitations = Array.isArray(citations)
+    ? citations.filter((c): c is Citation =>
+        Boolean(c && typeof c === "object")
+      )
+    : [];
+
+  if (safeCitations.length === 0) {
     return (
       <div className={cn("text-sm text-muted-foreground italic", className)}>
         {t("citations.pending")}
@@ -59,13 +72,18 @@ export function CitationsList({ citations, className }: CitationsListProps) {
   }
 
   const renderItem = (citation: Citation, index: number) => {
-    const icon = sourceIcons[citation.source] || sourceIcons.default;
-    const displaySource = localizeSourceName(citation.source, locale);
+    const resolvedSource = inferCitationSource(citation);
+    const icon = sourceIcons[resolvedSource] || sourceIcons.default;
+    const displaySource =
+      localizeSourceName(resolvedSource, locale) || resolvedSource;
     const pmid = extractPmid(citation);
-    const hasUrl = citation.url || pmid;
+    const cleanUrl =
+      typeof citation.url === "string" && citation.url.trim().length > 0
+        ? citation.url.trim()
+        : null;
+    const hasUrl = Boolean(cleanUrl || pmid);
     const rawUrl =
-      citation.url ||
-      (pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : null);
+      cleanUrl || (pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : null);
     const linkUrl = rawUrl ? localizeSourceUrl(rawUrl, locale) : null;
 
     return (
@@ -73,10 +91,13 @@ export function CitationsList({ citations, className }: CitationsListProps) {
         <span className="mt-0.5 shrink-0 text-muted-foreground">{icon}</span>
         <div className="flex-1">
           <span className="font-medium">{displaySource}</span>
-          {citation.title && <> · {citation.title}</>}
-          {citation.year && (
-            <span className="text-muted-foreground"> ({citation.year})</span>
+          {typeof citation.title === "string" && citation.title.trim() && (
+            <> · {citation.title}</>
           )}
+          {typeof citation.year === "number" &&
+            Number.isFinite(citation.year) && (
+              <span className="text-muted-foreground"> ({citation.year})</span>
+            )}
           {hasUrl && linkUrl && (
             <a
               href={linkUrl}
@@ -101,8 +122,8 @@ export function CitationsList({ citations, className }: CitationsListProps) {
     );
   };
 
-  const initialItems = citations.slice(0, CITATIONS_COLLAPSE_THRESHOLD);
-  const overflowItems = citations.slice(CITATIONS_COLLAPSE_THRESHOLD);
+  const initialItems = safeCitations.slice(0, CITATIONS_COLLAPSE_THRESHOLD);
+  const overflowItems = safeCitations.slice(CITATIONS_COLLAPSE_THRESHOLD);
 
   return (
     <div className={cn("space-y-2.5", className)}>
@@ -132,9 +153,20 @@ export function InlineCitation({
   pmid,
 }: Omit<Citation, "year" | "title">) {
   const locale = useLocale() === "fr" ? "fr" : "en";
-  const displaySource = localizeSourceName(source, locale);
+  const resolvedSource = inferCitationSource({ source, url, pmid });
+  const displaySource =
+    localizeSourceName(resolvedSource, locale) || resolvedSource;
+  const cleanPmid =
+    typeof pmid === "string"
+      ? pmid.trim()
+      : typeof pmid === "number" && Number.isFinite(pmid)
+        ? String(pmid).trim()
+        : "";
+  const cleanUrl =
+    typeof url === "string" && url.trim().length > 0 ? url.trim() : null;
   const rawUrl =
-    url || (pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : null);
+    cleanUrl ||
+    (cleanPmid ? `https://pubmed.ncbi.nlm.nih.gov/${cleanPmid}/` : null);
   const linkUrl = rawUrl ? localizeSourceUrl(rawUrl, locale) : null;
 
   if (!linkUrl) {
@@ -172,19 +204,39 @@ export function SourceAttribution({
 }: SourceAttributionProps) {
   const t = useTranslations();
   const locale = useLocale() === "fr" ? "fr" : "en";
-  const reviewer = getReviewer(reviewedBy);
+  const safeReviewedBy =
+    typeof reviewedBy === "string" && reviewedBy.trim().length > 0
+      ? reviewedBy.trim()
+      : undefined;
+  const safeCredentials =
+    typeof reviewerCredentials === "string" &&
+    reviewerCredentials.trim().length > 0
+      ? reviewerCredentials.trim()
+      : undefined;
+  const safeLastReviewed =
+    typeof lastReviewed === "string" && lastReviewed.trim().length > 0
+      ? lastReviewed.trim()
+      : undefined;
+  const safeSources = Array.isArray(sources)
+    ? sources.filter(
+        (s): s is string => typeof s === "string" && s.trim().length > 0
+      )
+    : [];
+  const reviewer = getReviewer(safeReviewedBy);
 
   // Nothing to attribute: a herb with no reviewer, no review date and no
   // source list used to render the bordered wrapper on its own — an empty
   // 832×34 box under the citations on every such page. An empty container is
   // a bug, not a placeholder.
-  const hasContent = Boolean(reviewedBy || lastReviewed || sources?.length);
+  const hasContent = Boolean(
+    safeReviewedBy || safeLastReviewed || safeSources.length
+  );
   if (!hasContent) return null;
 
   return (
     <div className={cn("rounded-lg border bg-muted/50 p-4 text-sm", className)}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {reviewedBy &&
+        {safeReviewedBy &&
           (reviewer ? (
             <div className="min-w-0">
               <span className="text-muted-foreground">
@@ -230,31 +282,31 @@ export function SourceAttribution({
               <span className="text-muted-foreground">
                 {t("citations.reviewedBy")}
               </span>
-              <span className="font-medium">{reviewedBy}</span>
-              {reviewerCredentials && (
+              <span className="font-medium">{safeReviewedBy}</span>
+              {safeCredentials && (
                 <span className="text-muted-foreground">
-                  , {reviewerCredentials}
+                  , {safeCredentials}
                 </span>
               )}
             </div>
           ))}
-        {lastReviewed && (
+        {safeLastReviewed && (
           <div>
             <span className="text-muted-foreground">
               {t("citations.lastUpdated")}
             </span>
-            <span className="font-medium">{lastReviewed}</span>
+            <span className="font-medium">{safeLastReviewed}</span>
           </div>
         )}
       </div>
 
-      {sources && sources.length > 0 && (
+      {safeSources.length > 0 && (
         <div className="mt-2 pt-2 border-t">
           <span className="text-muted-foreground">
             {t("citations.sources")}
           </span>
           <span className="text-muted-foreground">
-            {sources.map((s) => localizeSourceName(s, locale)).join(" · ")}
+            {safeSources.map((s) => localizeSourceName(s, locale)).join(" · ")}
           </span>
         </div>
       )}

@@ -13,6 +13,7 @@ export interface HerbNaming {
 /** True when the herb has a name of its own, not just its Latin binomial. */
 export function hasDistinctCommonName(herb: HerbNaming): boolean {
   return (
-    herb.name.trim().toLowerCase() !== herb.scientific_name.trim().toLowerCase()
+    (herb.name ?? "").trim().toLowerCase() !==
+    (herb.scientific_name ?? "").trim().toLowerCase()
   );
 }

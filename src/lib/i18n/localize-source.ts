@@ -30,6 +30,7 @@ const FR_SOURCE_NAMES: Readonly<Record<string, string>> = {
   "US Dispensatory 1918": "Dispensaire américain (1918)",
   "US Dispensatory 1894": "Dispensaire américain (1894)",
   "Fernie's Herbal Simples 1897": "Herbal Simples de Fernie (1897)",
+  "Primary literature": "Littérature primaire",
 };
 
 const FR_SOURCE_NAMES_LOWER: ReadonlyMap<string, string> = new Map(
@@ -41,9 +42,10 @@ const FR_SOURCE_NAMES_LOWER: ReadonlyMap<string, string> = new Map(
  * name unchanged in English or when no French translation is registered.
  */
 export function localizeSourceName(
-  name: string,
+  name: string | null | undefined,
   locale: "en" | "fr" = "en"
 ): string {
+  if (typeof name !== "string") return "";
   const trimmed = name.trim();
   if (!trimmed || locale !== "fr") return trimmed;
   return (
@@ -59,9 +61,10 @@ export function localizeSourceName(
  * Non-bilingual URLs (PubMed, EMA PDFs, NIH) are returned untouched.
  */
 export function localizeSourceUrl(
-  url: string,
+  url: string | null | undefined,
   locale: "en" | "fr" = "en"
 ): string {
+  if (typeof url !== "string") return "";
   const trimmed = url.trim();
   if (!trimmed || locale !== "fr") return trimmed;
 
