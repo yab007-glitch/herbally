@@ -14,7 +14,7 @@ const ALL_STATIC_MONOGRAPHS = {
 const ALL_STATIC_SLUGS = Object.keys(ALL_STATIC_MONOGRAPHS);
 
 const PEDIATRIC_TERM_PATTERN =
-  /\b(enfant|enfants|nourrisson|nourrissons|bébé|bébés|bebe|bebes|pédiatrique|pediatrique|mineur|mineurs|adolescent|adolescents|moins de 12|moins de 18|child|children|infant|infants|pediatric|paediatric|under age 12|tous les âges)\b/i;
+  /\b(enfant|enfants|nourrisson|nourrissons|bébé|bébés|bebe|bebes|pédiatrique|pediatrique|mineur|mineurs|adolescent|adolescents|moins de 12|moins de 18|child|children|infant|infants|colic in infants|suitable for all ages|all ages|pediatric|paediatric|under age 12|tous les âges)\b/i;
 
 describe("FR_MONOGRAPH_TRANSLATIONS", () => {
   it("covers 100% of all 21 static flagship monographs from part1 and part2", () => {
@@ -77,21 +77,43 @@ describe("FR_MONOGRAPH_TRANSLATIONS", () => {
     }
   });
 
-  it("keeps Chamomile and Cranberry strictly adult-only with zero pediatric dosing phrases", () => {
+  it("keeps Chamomile and Cranberry strictly adult-only in both EN and FR with zero pediatric indication or suitability phrases", () => {
     for (const slug of ["chamomile", "cranberry"] as const) {
+      const en = ALL_STATIC_MONOGRAPHS[slug];
       const fr = FR_MONOGRAPH_TRANSLATIONS[slug];
+      expect(en).toBeDefined();
       expect(fr).toBeDefined();
 
-      expect(fr.summary).not.toMatch(PEDIATRIC_TERM_PATTERN);
-      expect(fr.mechanism).not.toMatch(PEDIATRIC_TERM_PATTERN);
-      for (const claim of fr.claims) {
-        expect(claim.claim).not.toMatch(PEDIATRIC_TERM_PATTERN);
-        if (claim.note) {
-          expect(claim.note).not.toMatch(PEDIATRIC_TERM_PATTERN);
+      for (const variant of [
+        { label: `${slug} (en)`, data: en },
+        { label: `${slug} (fr)`, data: fr },
+      ]) {
+        expect(variant.data.summary, `${variant.label} summary`).not.toMatch(
+          PEDIATRIC_TERM_PATTERN
+        );
+        expect(
+          variant.data.mechanism,
+          `${variant.label} mechanism`
+        ).not.toMatch(PEDIATRIC_TERM_PATTERN);
+        for (const claim of variant.data.claims) {
+          expect(claim.claim, `${variant.label} claim`).not.toMatch(
+            PEDIATRIC_TERM_PATTERN
+          );
+          if (claim.note) {
+            expect(claim.note, `${variant.label} claim note`).not.toMatch(
+              PEDIATRIC_TERM_PATTERN
+            );
+          }
         }
-      }
-      for (const note of fr.safetyNotes) {
-        expect(note).not.toMatch(PEDIATRIC_TERM_PATTERN);
+        for (const note of variant.data.safetyNotes) {
+          expect(note, `${variant.label} safetyNote`).not.toMatch(
+            PEDIATRIC_TERM_PATTERN
+          );
+          expect(
+            stripPediatricDosageSentences(note),
+            `${variant.label} safetyNote should retain all clauses after sanitization`
+          ).toBe(note.replace(/\s*;\s*/g, "; "));
+        }
       }
     }
   });
