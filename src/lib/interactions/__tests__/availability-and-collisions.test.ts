@@ -7,7 +7,11 @@ vi.mock("@/lib/supabase/anonymous", () => ({
 }));
 
 import { resolveHerb } from "../resolve-herb";
-import { getHerbPairs, getInteractionPair } from "../pairs";
+import {
+  getHerbPairs,
+  getInteractionPair,
+  getInteractionPairs,
+} from "../pairs";
 import { findPairUrlCollisions } from "../pair-url";
 import { matchInteractionPairDetailed } from "../check";
 import {
@@ -102,6 +106,79 @@ describe("interaction DB availability guarantees", () => {
     await expect(getHerbPairs("turmeric")).rejects.toBeInstanceOf(
       InteractionDataUnavailableError
     );
+  });
+
+  it("getHerbPairs throws InteractionDataUnavailableError when Supabase client is null", async () => {
+    getAnonClientMock.mockReturnValue(null);
+    await expect(getHerbPairs("turmeric")).rejects.toBeInstanceOf(
+      InteractionDataUnavailableError
+    );
+  });
+
+  it("getInteractionPairs projects EN and FR from the shared raw snapshot and degrades cleanly on DB error", async () => {
+    const rawRow = {
+      id: "row-turmeric-warfarin",
+      drug_name: "Warfarin",
+      severity: "severe",
+      description: "Increased bleeding risk",
+      mechanism: "Antiplatelet effect",
+      evidence_level: "B",
+      source: "PubMed",
+      source_url: "https://pubmed.ncbi.nlm.nih.gov/34062109/",
+      evidence_note: null,
+      updated_at: "2026-11-28T00:00:00Z",
+      translations: {
+        fr: {
+          drug_name: "Warfarine",
+          description: "Risque accru de saignement",
+          mechanism: "Effet antiplaquettaire",
+        },
+      },
+      publication_status: "published",
+      herbs: {
+        slug: "turmeric",
+        name: "Turmeric",
+        scientific_name: "Curcuma longa",
+        is_published: true,
+        name_fr: "Curcuma",
+      },
+    };
+    getAnonClientMock.mockReturnValue(
+      mockHerbQueryClient({
+        onPairs: () => ({ data: [rawRow], error: null }),
+      })
+    );
+
+    const enPairs = await getInteractionPairs("en");
+    const frPairs = await getInteractionPairs("fr");
+    expect(enPairs).toHaveLength(1);
+    expect(enPairs[0]).toMatchObject({
+      herbName: "Turmeric",
+      drugName: "Warfarin",
+      localizedDrugName: "Warfarin",
+      description: "Increased bleeding risk",
+      hasFr: true,
+    });
+    expect(frPairs).toHaveLength(1);
+    expect(frPairs[0]).toMatchObject({
+      herbName: "Curcuma",
+      drugName: "Warfarin",
+      localizedDrugName: "Warfarine",
+      description: "Risque accru de saignement",
+      mechanism: "Effet antiplaquettaire",
+      hasFr: true,
+    });
+
+    // DB failure degrades gracefully to [] instead of throwing
+    getAnonClientMock.mockReturnValue(
+      mockHerbQueryClient({
+        onPairs: () => ({
+          data: null,
+          error: { message: "statement timeout" },
+        }),
+      })
+    );
+    await expect(getInteractionPairs("en")).resolves.toEqual([]);
   });
 
   it("getInteractionPair throws InteractionDataUnavailableError on DB error instead of returning null", async () => {

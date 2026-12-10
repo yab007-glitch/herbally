@@ -6,6 +6,7 @@ import { buildContentSecurityPolicy } from "@/lib/ads/csp";
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: vi.fn().mockResolvedValue({ success: true }),
+  rateLimitLocal: vi.fn().mockResolvedValue({ success: true }),
   rateLimitKey: vi.fn((prefix: string, ip: string) => `${prefix}:${ip}`),
 }));
 

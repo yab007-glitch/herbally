@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimitLocal } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import {
   isLocalePrefixed,
@@ -195,19 +195,21 @@ export default async function proxy(request: NextRequest) {
   }
 
   // ── API rate limiting (before session refresh) ────────────────────
-  // Rate-limit /api/chat BEFORE the Supabase session refresh so an
-  // unauthenticated flood is rejected without doing DB/session work first.
-  // Separate key prefix (`proxy-chat`) from /api/chat (`chat`) so a single
-  // request is not double-counted against the same quota bucket.
-  if (pathname.startsWith("/api/chat")) {
+  // Fast in-memory POST burst pre-filter for /api/chat BEFORE the Supabase
+  // session refresh so an unauthenticated flood is rejected without doing
+  // DB/session work or burning Upstash Redis commands first.
+  // Capped at 25/min (> verified auth's 20/min inside /api/chat) with NO daily
+  // proxy cap so authenticated users are never silently blocked before
+  // /api/chat's 150/day verified tier applies. Authoritative minute + daily
+  // distributed quotas live in /api/chat.
+  if (pathname.startsWith("/api/chat") && request.method === "POST") {
     const ip = getClientIP(request);
     // Do NOT raise proxy rate caps based on unverified `sb-*` cookie presence:
     // an unauthenticated caller could spoof `Cookie: sb-x-auth-token=1` to
     // bypass the proxy pre-filter. Verified authenticated tiers are enforced
     // inside `/api/chat` after `supabase.auth.getUser()`.
-    const minuteCap = 12;
-    const dayCap = 80;
-    const perMinute = await rateLimit(
+    const minuteCap = 25;
+    const perMinute = await rateLimitLocal(
       `${ip}:proxy-chat:minute`,
       minuteCap,
       60_000
@@ -220,25 +222,6 @@ export default async function proxy(request: NextRequest) {
             status: 429,
             headers: {
               "Retry-After": "60",
-              "X-RateLimit-Remaining": "0",
-              "Cache-Control": "no-store",
-            },
-          }
-        ),
-        securityOpts
-      );
-    }
-    const perDay = await rateLimit(`${ip}:proxy-chat:day`, dayCap, 86_400_000);
-    if (!perDay.success) {
-      return applySecurityHeaders(
-        NextResponse.json(
-          {
-            error: "Daily message limit reached. Please come back tomorrow.",
-          },
-          {
-            status: 429,
-            headers: {
-              "Retry-After": "3600",
               "X-RateLimit-Remaining": "0",
               "Cache-Control": "no-store",
             },

@@ -25,7 +25,7 @@ export async function loadPublishedHerbCount(): Promise<number | null> {
 const getCachedCountInner = unstable_cache(
   async () => loadPublishedHerbCount(),
   ["published-herb-count-v1"],
-  { revalidate: 3600, tags: ["herbs-directory"] }
+  { revalidate: 21600, tags: ["herbs-directory"] }
 );
 
 /** Cached exact count wrapper with fallback for non-request test contexts. */

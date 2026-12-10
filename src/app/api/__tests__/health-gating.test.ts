@@ -25,6 +25,7 @@ vi.mock("@/lib/supabase/anonymous", () => ({
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: async () => rateLimitResult,
+  rateLimitLocal: async () => rateLimitResult,
   rateLimitKey: (route: string, ip: string) => route + ":" + ip,
 }));
 

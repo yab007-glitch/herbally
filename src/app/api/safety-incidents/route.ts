@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAnonClient } from "@/lib/supabase/anonymous";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimit, rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
 import { assertSameOrigin } from "@/lib/http/same-origin";
@@ -24,7 +24,7 @@ function getAdminSafely() {
 
 export async function GET(request: NextRequest) {
   const ip = getClientIP(request);
-  const rl = await rateLimit(
+  const rl = await rateLimitLocal(
     rateLimitKey("safety-incidents-get", ip),
     60,
     60_000

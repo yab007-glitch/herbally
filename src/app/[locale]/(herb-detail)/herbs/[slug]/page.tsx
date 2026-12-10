@@ -105,7 +105,7 @@ import {
 } from "@/lib/symptoms/symptom-meta";
 
 // ISR: locale comes from [locale] param and no page-level code reads a request API.
-export const revalidate = 259200;
+export const revalidate = 604800;
 
 type Props = { params: Promise<{ slug: string }> };
 

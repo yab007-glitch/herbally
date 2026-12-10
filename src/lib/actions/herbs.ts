@@ -506,9 +506,13 @@ async function fetchDailyHerbForDate(
   );
   const index = dayOfYear % count;
 
+  const dailySelect =
+    resolvedLocale === "fr"
+      ? "slug, name, description, traditional_uses, translations"
+      : "slug, name, description, traditional_uses";
   const { data, error } = await supabase
     .from("herbs_public" as never)
-    .select("slug, name, description, traditional_uses, translations")
+    .select(dailySelect)
     .eq("is_published", true)
     .not("slug", "in", blockedSlugsList)
     .order("name", { ascending: true })
@@ -546,8 +550,8 @@ async function fetchDailyHerbForDate(
 const getCachedDailyHerb = unstable_cache(
   async (utcDateKey: string, resolvedLocale: string) =>
     fetchDailyHerbForDate(utcDateKey, resolvedLocale),
-  ["daily-herb-v2"],
-  { revalidate: 3600, tags: ["daily-herb", "herbs-directory"] }
+  ["daily-herb-v3"],
+  { revalidate: 86400, tags: ["daily-herb", "herbs-directory"] }
 );
 
 export async function getDailyHerb(

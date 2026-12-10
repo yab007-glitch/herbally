@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import { logger } from "@/lib/utils/logger";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 
 // The health check is consumed by uptime monitors and must never be cached:
@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
   // HEALTHCHECK (127.0.0.1:3000/api/health) so external traffic cannot share
   // the `"unknown"` bucket and self-DoS container health status.
   if (!isLocalLoopbackHealthcheck(request)) {
-    const { success } = await rateLimit(
+    const { success } = await rateLimitLocal(
       rateLimitKey("health", getClientIP(request)),
       30,
       60_000

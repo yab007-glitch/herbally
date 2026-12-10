@@ -11,7 +11,7 @@ import {
   matchDangerousHerbInput,
   type DangerousHerb,
 } from "@/lib/data/dangerous-herbs";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
 
@@ -83,7 +83,7 @@ function buildQuarantinedResponse(
 }
 
 export async function GET(request: NextRequest) {
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("interactions-check", getClientIP(request)),
     30,
     60_000

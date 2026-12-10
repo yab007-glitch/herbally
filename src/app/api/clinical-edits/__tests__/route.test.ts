@@ -21,6 +21,7 @@ vi.mock("@/lib/auth/linkedin-oidc", () => ({
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: rateLimitMock,
+  rateLimitLocal: rateLimitMock,
   rateLimitKey: (ns: string, id: string) => `${ns}:${id}`,
 }));
 

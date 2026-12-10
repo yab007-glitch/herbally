@@ -96,7 +96,7 @@ describe("symptom hub coverage", () => {
     expect(rangeMock).toHaveBeenCalledTimes(1);
   });
 
-  it("refreshes the memo after the ten-minute TTL", async () => {
+  it("refreshes the fallback memo after the 24-hour TTL", async () => {
     vi.useFakeTimers();
     try {
       rangeMock.mockResolvedValue({ data: [], error: null });
@@ -104,9 +104,13 @@ describe("symptom hub coverage", () => {
       await getPopulatedSymptomKeywords();
       expect(rangeMock).toHaveBeenCalledTimes(1);
 
+      // Still cached well past the old 10-minute window
       vi.setSystemTime(Date.now() + 10 * 60_000 + 1);
+      await getPopulatedSymptomKeywords();
+      expect(rangeMock).toHaveBeenCalledTimes(1);
 
-      // Content edits must reach the sitemap/robots decision without a restart.
+      // Refreshes after 24 hours
+      vi.setSystemTime(Date.now() + 24 * 60 * 60_000 + 1);
       await getPopulatedSymptomKeywords();
       expect(rangeMock).toHaveBeenCalledTimes(2);
     } finally {

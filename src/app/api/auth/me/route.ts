@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 
 const NO_STORE_HEADERS = {
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ user: null }, { headers: NO_STORE_HEADERS });
   }
 
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("auth-me", getClientIP(request)),
     60,
     60_000

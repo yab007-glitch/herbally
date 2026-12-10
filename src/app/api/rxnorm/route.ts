@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NextResponse, type NextRequest } from "next/server";
 import { searchDrugsWithAvailability } from "@/lib/utils/rxnorm-client";
 import { logger } from "@/lib/utils/logger";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 
 /**
@@ -32,7 +32,7 @@ const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 
 export async function GET(request: NextRequest) {
   try {
-    const { success } = await rateLimit(
+    const { success } = await rateLimitLocal(
       rateLimitKey("rxnorm", getClientIP(request)),
       20,
       60_000

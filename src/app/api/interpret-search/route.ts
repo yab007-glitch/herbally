@@ -4,7 +4,7 @@ import {
   getOllamaCloudBaseUrl,
   getOllamaCloudModel,
 } from "@/lib/ai/ollama-cloud-client";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, rateLimitLocal } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
 import { z } from "zod";
@@ -36,20 +36,11 @@ export async function POST(request: NextRequest) {
   }
 
   const ip = getClientIP(request);
-  const perMinute = await rateLimit(`${ip}:interpret:minute`, 20, 60_000);
+  const perMinute = await rateLimitLocal(`${ip}:interpret:minute`, 20, 60_000);
   if (!perMinute.success) {
     return jsonNoStore(
       { error: "Too many requests. Please try again later." },
       { status: 429, headers: { "Retry-After": "60" } }
-    );
-  }
-  // Daily cap so a single IP cannot burn free-tier AI costs all day
-  // (20/min alone allows ~28k/day). Matches /api/chat two-tier pattern.
-  const perDay = await rateLimit(`${ip}:interpret:day`, 200, 86_400_000);
-  if (!perDay.success) {
-    return jsonNoStore(
-      { error: "Daily limit reached. Please come back tomorrow." },
-      { status: 429, headers: { "Retry-After": "3600" } }
     );
   }
 
@@ -99,6 +90,17 @@ export async function POST(request: NextRequest) {
     const apiKey = getOllamaCloudApiKey();
     if (!apiKey) {
       return jsonNoStore({ keywords: [trimmed.toLowerCase()] });
+    }
+
+    // Daily cap enforced right before calling Ollama Cloud so validation
+    // failures, emergency red-flag refusals, and <=2-word local queries do not
+    // consume distributed Upstash commands or daily AI quota.
+    const perDay = await rateLimit(`${ip}:interpret:day`, 200, 86_400_000);
+    if (!perDay.success) {
+      return jsonNoStore(
+        { error: "Daily limit reached. Please come back tomorrow." },
+        { status: 429, headers: { "Retry-After": "3600" } }
+      );
     }
 
     const response = await fetch(

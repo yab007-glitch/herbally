@@ -11,6 +11,7 @@ const { mockRateLimit, mockGetAnonClient, mockResolveHerb, mockGetHerbPairs } =
 
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: mockRateLimit,
+  rateLimitLocal: mockRateLimit,
   rateLimitKey: (ns: string, ip: string) => `${ns}:${ip}`,
 }));
 

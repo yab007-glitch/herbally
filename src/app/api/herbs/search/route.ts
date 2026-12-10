@@ -9,7 +9,7 @@ import {
   buildHerbTextOrFilter,
 } from "@/lib/search/normalize-query";
 import { logger } from "@/lib/utils/logger";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
 import { assertSameOrigin } from "@/lib/http/same-origin";
@@ -310,7 +310,7 @@ async function searchHerbs(
 }
 
 export async function GET(request: NextRequest) {
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("herbs-search", getClientIP(request)),
     30,
     60_000
@@ -334,7 +334,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const originError = assertSameOrigin(request);
   if (originError) return originError;
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("herbs-search", getClientIP(request)),
     30,
     60_000

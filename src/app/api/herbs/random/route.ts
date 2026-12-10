@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import { DANGEROUS_HERB_SLUGS } from "@/lib/data/dangerous-herb-slugs";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(request: NextRequest) {
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("herbs-random", getClientIP(request)),
     20,
     60_000

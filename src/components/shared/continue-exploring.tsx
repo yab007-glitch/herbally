@@ -4,7 +4,7 @@ import { ArrowRight, Leaf, ShieldAlert, Stethoscope } from "lucide-react";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
   formatBrowseAllHerbsLabel,
-  loadPublishedHerbCount,
+  getCachedPublishedHerbCount,
 } from "@/lib/data/herb-count";
 import { getLocale } from "@/lib/i18n/page-locale";
 
@@ -102,7 +102,7 @@ export async function ContinueExploring() {
   const fr = locale === "fr";
   const [popular, herbCount] = await Promise.all([
     loadPopular(fr),
-    loadPublishedHerbCount(),
+    getCachedPublishedHerbCount(),
   ]);
   const browseLabel = formatBrowseAllHerbsLabel(herbCount, fr);
 

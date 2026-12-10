@@ -23,7 +23,7 @@ import {
   type StackUnrecordedItem,
   type StackWithheldItem,
 } from "@/lib/interactions/stack";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
 
   const headerFr = request.headers.get("x-locale") === "fr";
 
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("interactions-stack", getClientIP(request)),
     30,
     60_000

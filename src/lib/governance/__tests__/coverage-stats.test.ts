@@ -124,4 +124,32 @@ describe("fetchGovernanceCoverageStats", () => {
       "/interactions/ginger/warfarin"
     );
   });
+
+  it("derives interaction counts from preloaded cached pairs without re-scanning drug_interactions", async () => {
+    const client = makeMockClient({
+      totalHerbs: 3122,
+      sourceChecked: 1840,
+      clinicallyReviewed: 12,
+    });
+    const res = await fetchGovernanceCoverageStats(
+      client as unknown as Parameters<typeof fetchGovernanceCoverageStats>[0],
+      {
+        interactionPairs: [
+          { drugName: "Warfarin", clinicalActionStatus: "clinician_approved" },
+          {
+            drugName: "Warfarin (Coumadin)",
+            clinicalActionStatus: "unreviewed_blocked",
+          },
+          { drugName: "Aspirin", clinicalActionStatus: "clinician_approved" },
+        ],
+      }
+    );
+
+    expect(res.available).toBe(true);
+    expect(res.totalInteractions).toBe(3);
+    expect(res.totalMedications).toBe(2);
+    expect(res.clinicianApprovedInteractions).toBe(2);
+    expect(res.legacyUnreviewedInteractions).toBe(1);
+    expect(client.from).not.toHaveBeenCalledWith("drug_interactions");
+  });
 });

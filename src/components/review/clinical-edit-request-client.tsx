@@ -423,7 +423,7 @@ export function ClinicalEditRequestClient({
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
-          `/api/herbs/search?q=${encodeURIComponent(q)}`,
+          `/api/herbs/search?q=${encodeURIComponent(q)}&locale=${locale}`,
           { signal: ctrl.signal }
         );
         if (!res.ok) return;
@@ -439,7 +439,7 @@ export function ClinicalEditRequestClient({
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [herbLookup, session]);
+  }, [herbLookup, locale, session]);
 
   const reviewBase = fr ? "/fr/clinical-review" : "/clinical-review";
   const nextParams = new URLSearchParams();

@@ -67,10 +67,6 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "*.supabase.co",
-      },
       // Botanical photographs come from Wikimedia Commons and iNaturalist;
       // every one carries its author and licence in provenance.image and is
       // credited under the figure.
@@ -180,14 +176,14 @@ const nextConfig: NextConfig = {
         headers: [...securityHeaders, ...staticIsolatedHeaders],
       },
       {
-        // Allow edge/shared caches to serve the generated XML sitemap while keeping
-        // updates fresh within an hour.
+        // Allow edge/shared caches to serve the generated XML sitemap for 6h,
+        // matching sitemap.ts `revalidate = 21600` (/api/revalidate-herb purges on edits).
         source: "/sitemap.xml",
         headers: [
           {
             key: "Cache-Control",
             value:
-              "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+              "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400",
           },
           ...securityHeaders,
         ],

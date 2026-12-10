@@ -1,5 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { getAnonClient } from "@/lib/supabase/anonymous";
+import {
+  getInteractionPairs,
+  type InteractionPair,
+} from "@/lib/interactions/pairs";
 import { drugSlug } from "@/lib/interactions/pair-url";
 
 export interface PublicCorrectionEntry {
@@ -45,13 +49,23 @@ interface InteractionCoverageRow {
 }
 
 export async function fetchGovernanceCoverageStats(
-  client: QueryClient | null
+  client: QueryClient | null,
+  opts?: {
+    interactionPairs?: ReadonlyArray<
+      Pick<InteractionPair, "drugName" | "clinicalActionStatus">
+    >;
+  }
 ): Promise<GovernanceCoverageStats> {
   if (!client) {
     return EMPTY_STATS();
   }
 
   try {
+    const preloadedPairs =
+      opts?.interactionPairs && opts.interactionPairs.length > 0
+        ? opts.interactionPairs
+        : null;
+
     const [
       totalHerbsRes,
       sourceCheckedRes,
@@ -71,13 +85,22 @@ export async function fetchGovernanceCoverageStats(
         .select("id", { count: "exact", head: true })
         .eq("provenance->>review_status", "human_reviewed")
         .eq("provenance->>review_role", "clinical"),
-      client
-        .from("drug_interactions" as never)
-        .select(
-          "id, drug_name, clinical_action_status, herbs!inner(is_published)"
-        )
-        .eq("herbs.is_published", true)
-        .limit(5000),
+      preloadedPairs
+        ? Promise.resolve({
+            data: preloadedPairs.map((pair, idx) => ({
+              id: String(idx),
+              drug_name: pair.drugName,
+              clinical_action_status: pair.clinicalActionStatus ?? null,
+            })),
+            error: null,
+          })
+        : client
+            .from("drug_interactions" as never)
+            .select(
+              "id, drug_name, clinical_action_status, herbs!inner(is_published)"
+            )
+            .eq("herbs.is_published", true)
+            .limit(5000),
       client
         .from("public_corrections_log" as never)
         .select(
@@ -140,11 +163,12 @@ export async function fetchGovernanceCoverageStats(
 export const getGovernanceCoverageStats = unstable_cache(
   async (): Promise<GovernanceCoverageStats> => {
     const client = getAnonClient();
-    return fetchGovernanceCoverageStats(client);
+    const interactionPairs = await getInteractionPairs("en");
+    return fetchGovernanceCoverageStats(client, { interactionPairs });
   },
-  ["governance-coverage-stats-v3"],
+  ["governance-coverage-stats-v4"],
   {
-    revalidate: 3600,
-    tags: ["governance-stats"],
+    revalidate: 21600,
+    tags: ["governance-stats", "interaction-pairs"],
   }
 );

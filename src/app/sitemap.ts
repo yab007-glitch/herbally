@@ -827,5 +827,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
-// Revalidate every hour
-export const revalidate = 3600;
+// Revalidate every 6 hours (/api/revalidate-herb also invalidates /sitemap.xml on edits)
+export const revalidate = 21600;

@@ -15,7 +15,7 @@ import { resolveHerb } from "@/lib/interactions/resolve-herb";
 import { getHerbPairs } from "@/lib/interactions/pairs";
 import { isDangerousHerb } from "@/lib/data/dangerous-herbs";
 import { isPediatricOnlyOrTaggedDose } from "@/lib/herbs/regulatory-evidence";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 import { logger } from "@/lib/utils/logger";
 
@@ -49,7 +49,7 @@ async function fetchLnhpdJson(
 }
 
 export async function GET(request: NextRequest) {
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey("npn-lookup", getClientIP(request)),
     30,
     60_000

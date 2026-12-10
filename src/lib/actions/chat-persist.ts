@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/utils/logger";
 import { getGuestId, readGuestId } from "@/lib/actions/guest-id";
 import { migrateGuestData } from "@/lib/actions/guest-migration";
-import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
 import { clientIPFromHeaders } from "@/lib/utils/client-ip";
 
 const chatSessionIdSchema = z
@@ -36,7 +36,7 @@ async function isChatPersistRateLimited(
     viewer.kind === "account"
       ? `u:${viewer.userId}`
       : `g:${viewer.guestId ?? ip}`;
-  const { success } = await rateLimit(
+  const { success } = await rateLimitLocal(
     rateLimitKey(scope, `${ip}:${actor}`),
     limit,
     60_000
