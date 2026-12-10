@@ -94,6 +94,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00118_crosscheck_citations_archives_lnhpd_copy.sql"
   "supabase/migrations/00118b_sync_00116_pregnancy_nursing_flags.sql"
   "supabase/migrations/00119_dedupe_berberine_shilajit_california_poppy_acai.sql"
+  "supabase/migrations/00120_blockbuster_herb_drug_interactions.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -613,6 +614,57 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'acai-berry-antioxidant' AND is_published = true)
      AND EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'euterpe-oleracea-mart-arecaceae' AND is_published = true) THEN
     RAISE EXCEPTION 'Duplicate slug euterpe-oleracea-mart-arecaceae must be unpublished post-00119';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'citrus-paradisi' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herbs
+       WHERE slug = 'citrus-paradisi'
+         AND name = 'Grapefruit'
+         AND name_fr = 'Pamplemousse'
+     ) THEN
+    RAISE EXCEPTION 'citrus-paradisi missing Grapefruit/Pamplemousse name alignment post-00120';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'citrus-paradisi' AND is_published = true)
+     AND (
+       SELECT count(DISTINCT lower(di.drug_name))
+       FROM public.drug_interactions di
+       JOIN public.herbs h ON h.id = di.herb_id
+       WHERE h.slug = 'citrus-paradisi'
+     ) < 9 THEN
+    RAISE EXCEPTION 'Missing grapefruit drug_interactions rows post-00120';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'cbd-analgesic' AND is_published = true)
+     AND (
+       SELECT count(DISTINCT lower(di.drug_name))
+       FROM public.drug_interactions di
+       JOIN public.herbs h ON h.id = di.herb_id
+       WHERE h.slug = 'cbd-analgesic'
+     ) < 7 THEN
+    RAISE EXCEPTION 'Missing cbd-analgesic drug_interactions rows post-00120';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'velvet-bean' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1
+       FROM public.drug_interactions di
+       JOIN public.herbs h ON h.id = di.herb_id
+       WHERE h.slug = 'velvet-bean'
+         AND di.severity = 'contraindicated'
+         AND lower(di.drug_name) LIKE 'mao inhibitors%'
+     ) THEN
+    RAISE EXCEPTION 'Missing contraindicated MAO Inhibitors interaction on velvet-bean post-00120';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.herbs WHERE slug = 'irish-moss' AND is_published = true)
+     AND NOT EXISTS (
+       SELECT 1 FROM public.herbs
+       WHERE slug = 'irish-moss'
+         AND name = 'Irish Moss (Sea Moss)'
+     ) THEN
+    RAISE EXCEPTION 'irish-moss missing Sea Moss display-name alignment post-00120';
   END IF;
 END
 $$;

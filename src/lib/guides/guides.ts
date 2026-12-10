@@ -15,11 +15,17 @@ import type { Guide } from "./types";
 import { SAFETY_GUIDES } from "./safety-guides";
 import { CONDITION_GUIDES } from "./condition-guides";
 import { HERB_SAFETY_GUIDES } from "./herb-safety-guides";
+import {
+  DRUG_CLASS_SAFETY_GUIDES,
+  LIVER_DETOX_SAFETY_GUIDES,
+} from "./clinical-safety-guides";
 
 export const GUIDES: Guide[] = [
   ...SAFETY_GUIDES,
   ...CONDITION_GUIDES,
+  ...LIVER_DETOX_SAFETY_GUIDES,
   ...HERB_SAFETY_GUIDES,
+  ...DRUG_CLASS_SAFETY_GUIDES,
 ];
 
 export function listGuides(): Guide[] {
@@ -37,8 +43,12 @@ export function publishedGuides(): Guide[] {
 
 const GUIDE_GROUPS: ReadonlyArray<ReadonlySet<string>> = [
   new Set(SAFETY_GUIDES.map((g) => g.slug)),
-  new Set(CONDITION_GUIDES.map((g) => g.slug)),
-  new Set(HERB_SAFETY_GUIDES.map((g) => g.slug)),
+  new Set(
+    [...CONDITION_GUIDES, ...LIVER_DETOX_SAFETY_GUIDES].map((g) => g.slug)
+  ),
+  new Set(
+    [...HERB_SAFETY_GUIDES, ...DRUG_CLASS_SAFETY_GUIDES].map((g) => g.slug)
+  ),
 ];
 
 function stableSlugHash(slug: string): number {

@@ -212,4 +212,76 @@ export const GUIDE_SEARCH_INDEX: readonly GuideSearchEntry[] = [
     subFr: "Pourquoi infusion aqueuse et gélule QCE 10:1 diffèrent",
     keywords: "tea infusion extract standardized der qce egcg green tea",
   },
+  {
+    slug: "herbs-and-glp1-ozempic-medications",
+    titleEn: "Herbs & GLP-1 drugs (Ozempic, Wegovy, Mounjaro)",
+    titleFr: "Plantes et médicaments GLP-1 (Ozempic, Mounjaro)",
+    subEn: "Delayed gastric emptying, berberine hypoglycemia & pre-op safety",
+    subFr: "Vidange gastrique ralentie, berbérine, glycémie et chirurgie",
+    keywords:
+      "glp1 glp-1 ozempic wegovy rybelsus semaglutide mounjaro zepbound tirzepatide berberine",
+  },
+  {
+    slug: "grapefruit-cyp3a4-drug-interactions",
+    titleEn: "Grapefruit & CYP3A4 drug interactions",
+    titleFr: "Pamplemousse et interactions CYP3A4",
+    subEn: "24–72h furanocoumarin block, statins, CCBs & OATP fexofenadine",
+    subFr: "Blocage 24–72 h, statines, inhibiteurs calciques et fexofénadine",
+    keywords:
+      "grapefruit pamplemousse citrus paradisi cyp3a4 oatp1a2 fexofenadine simvastatin seville pomelo",
+  },
+  {
+    slug: "herbs-and-adhd-stimulants",
+    titleEn: "Herbs & ADHD stimulants (Adderall, Vyvanse, Ritalin)",
+    titleFr: "Plantes et stimulants TDAH (Adderall, Vyvanse, Ritalin)",
+    subEn: "Bitter orange, yohimbe, guarana stacking & urinary pH effects",
+    subFr: "Orange amère, yohimbé, guarana, sérotonine et pH urinaire",
+    keywords:
+      "adhd tdah stimulant methylphenidate ritalin concerta adderall amphetamine vyvanse bitter orange yohimbe",
+  },
+  {
+    slug: "herbs-and-nsaids-acetaminophen",
+    titleEn: "Herbs with NSAIDs & acetaminophen (Tylenol)",
+    titleFr: "Plantes, AINS et acétaminophène (Tylenol)",
+    subEn: "GI bleeding with ginkgo/willow bark, LiverTox & renal stress",
+    subFr: "Saignement digestif ginkgo/saule blanc, foie et charge rénale",
+    keywords:
+      "nsaid ains ibuprofen naproxen aspirin celecoxib acetaminophen tylenol paracetamol bleeding liver",
+  },
+  {
+    slug: "cbd-cannabidiol-drug-interactions-safety",
+    titleEn: "CBD (cannabidiol) drug interactions & safety",
+    titleFr: "Interactions et sécurité du CBD (cannabidiol)",
+    subEn: "CYP2C19/3A4, clobazam sedation, valproate liver & warfarin INR",
+    subFr: "CYP2C19/3A4, clobazam, transaminases valproate et warfarine",
+    keywords:
+      "cbd cannabidiol epidiolex cannabis cyp2c19 cyp3a4 clobazam valproate warfarin tacrolimus",
+  },
+  {
+    slug: "herbs-and-ppi-acid-reducers",
+    titleEn: "Herbs & PPI acid reducers (omeprazole, pantoprazole)",
+    titleFr: "Plantes et antiacides IPP (oméprazole, pantoprazole)",
+    subEn: "Enteric peppermint heartburn, St. John's wort & mucilage spacing",
+    subFr: "Menthe poivrée gastro-résistante, millepertuis, mucilages et DGL",
+    keywords:
+      "ppi ipp omeprazole pantoprazole esomeprazole rabeprazole acid reflux peppermint slippery elm dgl",
+  },
+  {
+    slug: "herbs-and-antibiotics",
+    titleEn: "Herbs & antibiotics (ciprofloxacin, doxycycline, linezolid)",
+    titleFr: "Plantes et antibiotiques (ciprofloxacine, doxycycline)",
+    subEn: "Chelation spacing, phototoxicity, linezolid MAOI & probiotics",
+    subFr: "Espacement, phototoxicité, linézolide IMAO et probiotiques",
+    keywords:
+      "antibiotic antibiotique ciprofloxacin doxycycline clarithromycin metronidazole linezolid rifampin amoxicillin probiotics",
+  },
+  {
+    slug: "liver-detox-herbs-myths-and-safety",
+    titleEn: "Liver detox herbs: myths, cleanses & clinical evidence",
+    titleFr: "Détox du foie : mythes, plantes à risque et preuves",
+    subEn: "Milk thistle, artichoke, boldo, LiverTox DILI & NPN checks",
+    subFr: "Chardon-Marie, artichaut, boldo, risques LiverTox, NPN et CAPQ",
+    keywords:
+      "liver detox cleanse foie cure milk thistle chardon-marie artichoke boldo livertox npn capq quebec",
+  },
 ];

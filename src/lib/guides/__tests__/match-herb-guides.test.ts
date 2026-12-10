@@ -1,7 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { GUIDES, publishedGuides } from "../guides";
 import { HERB_SAFETY_GUIDES } from "../herb-safety-guides";
-import { matchGuidesForHerb } from "../match-herb-guides";
+import { CLINICAL_SAFETY_GUIDES } from "../clinical-safety-guides";
+import {
+  matchGuidesForHerb,
+  matchGuidesForMedication,
+} from "../match-herb-guides";
 
 describe("matchGuidesForHerb", () => {
   it("matches blood thinners, surgery, and LiverTox guides for warfarin/LiverTox herbs", () => {
@@ -70,6 +74,89 @@ describe("matchGuidesForHerb", () => {
     ).toContain("breastfeeding-and-herbal-supplements");
   });
 
+  it("matches the 8 new clinical safety guides for herbs and medications", () => {
+    expect(
+      matchGuidesForHerb({
+        slug: "citrus-paradisi",
+        interactions: [{ drug_name: "Simvastatin (Zocor)" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("grapefruit-cyp3a4-drug-interactions");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "cbd-analgesic",
+        interactions: [{ drug_name: "Clobazam (Onfi)" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("cbd-cannabidiol-drug-interactions-safety");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "milk-thistle",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("liver-detox-herbs-myths-and-safety");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "bitter-orange",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("herbs-and-adhd-stimulants");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "peppermint",
+        interactions: [{ drug_name: "Omeprazole (Prilosec)" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("herbs-and-ppi-acid-reducers");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "meadowsweet",
+        interactions: [{ drug_name: "NSAIDs (Ibuprofen, Naproxen, Aspirin)" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("herbs-and-nsaids-acetaminophen");
+
+    expect(
+      matchGuidesForMedication("Semaglutide (Ozempic)").map((g) => g.slug)
+    ).toContain("herbs-and-glp1-ozempic-medications");
+
+    expect(
+      matchGuidesForMedication("Methylphenidate (Ritalin)").map((g) => g.slug)
+    ).toContain("herbs-and-adhd-stimulants");
+
+    expect(
+      matchGuidesForMedication("Acetaminophen (Tylenol)").map((g) => g.slug)
+    ).toEqual(
+      expect.arrayContaining([
+        "herbs-and-nsaids-acetaminophen",
+        "liver-safety-and-herbal-supplements",
+      ])
+    );
+
+    expect(
+      matchGuidesForMedication("Omeprazole (Prilosec)").map((g) => g.slug)
+    ).toContain("herbs-and-ppi-acid-reducers");
+
+    expect(
+      matchGuidesForMedication("Ciprofloxacin").map((g) => g.slug)
+    ).toContain("herbs-and-antibiotics");
+
+    expect(
+      matchGuidesForMedication("Fexofenadine (Allegra)").map((g) => g.slug)
+    ).toContain("grapefruit-cyp3a4-drug-interactions");
+
+    expect(
+      matchGuidesForMedication("Clobazam (Onfi)").map((g) => g.slug)
+    ).toContain("cbd-cannabidiol-drug-interactions-safety");
+  });
+
   it("falls back to core interaction/evidence guides when no specialized trigger hits", () => {
     const guides = matchGuidesForHerb({
       slug: "chamomile",
@@ -84,10 +171,10 @@ describe("matchGuidesForHerb", () => {
 });
 
 describe("published guides registry", () => {
-  it("exposes 24 published bilingual guides with complete metadata, sources, and links", () => {
+  it("exposes 32 published bilingual guides with complete metadata, sources, and links", () => {
     const published = publishedGuides();
-    expect(published.length).toBe(24);
-    expect(GUIDES.length).toBe(24);
+    expect(published.length).toBe(32);
+    expect(GUIDES.length).toBe(32);
 
     for (const guide of published) {
       for (const locale of ["en", "fr"] as const) {
@@ -110,6 +197,23 @@ describe("published guides registry", () => {
         );
         expect(guide[locale].sections.length).toBeGreaterThanOrEqual(4);
         expect(guide[locale].sources.length).toBeGreaterThanOrEqual(4);
+      }
+    }
+
+    expect(CLINICAL_SAFETY_GUIDES).toHaveLength(8);
+    for (const guide of CLINICAL_SAFETY_GUIDES) {
+      expect(guide.status).toBe("published");
+      expect(guide.updated).toBe("2026-12-09");
+      expect(guide.reviewedBy).toBe("yasser-bheekun");
+      expect(guide.reviewedOn).toBe("2026-12-09");
+      expect(guide.related.length).toBeGreaterThanOrEqual(2);
+      for (const locale of ["en", "fr"] as const) {
+        const copy = guide[locale];
+        expect(copy.metaTitle.trim().length).toBeLessThanOrEqual(60);
+        expect(copy.metaDescription.trim().length).toBeGreaterThanOrEqual(110);
+        expect(copy.metaDescription.trim().length).toBeLessThanOrEqual(155);
+        expect(copy.sections.length).toBeGreaterThanOrEqual(4);
+        expect(copy.sources.length).toBeGreaterThanOrEqual(4);
       }
     }
   });

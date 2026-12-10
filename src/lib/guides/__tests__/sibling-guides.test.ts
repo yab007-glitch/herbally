@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LIVER_DETOX_SAFETY_GUIDES } from "../clinical-safety-guides";
 import { CONDITION_GUIDES } from "../condition-guides";
 import { GUIDES, selectSiblingGuides } from "../guides";
 
@@ -42,7 +43,9 @@ describe("selectSiblingGuides", () => {
     const siblings = selectSiblingGuides(firstCondition.slug, new Set(), 3);
     expect(siblings).toHaveLength(3);
 
-    const conditionSlugs = new Set(CONDITION_GUIDES.map((g) => g.slug));
+    const conditionSlugs = new Set(
+      [...CONDITION_GUIDES, ...LIVER_DETOX_SAFETY_GUIDES].map((g) => g.slug)
+    );
     for (const s of siblings) {
       expect(conditionSlugs.has(s.slug)).toBe(true);
     }
