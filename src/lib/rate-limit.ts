@@ -1,12 +1,17 @@
 /**
- * Rate limiting with configurable backend.
+ * Rate limiting with a pluggable store interface.
  *
- * Backends:
- * - memory: Default, works locally and on single-container deployments (per-instance, 0 Redis commands)
- * - upstash: Multi-instance distributed limiter, requires UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN
+ * Built-in stores:
+ * - memory (default): Per-process sliding window in RAM, 0 external Redis commands.
+ *   Safe and exact on HerbAlly's single-container Docker production deployment.
+ * - upstash: Multi-instance distributed limiter over Upstash REST, requires
+ *   UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.
  *
- * Use `rateLimitLocal()` for telemetry, read-only, and low-risk endpoints (always in-memory, 0 Upstash commands).
- * Use `rateLimit()` for abuse-sensitive or cost-bearing endpoints (distributed when RATE_LIMIT_BACKEND=upstash).
+ * Future Redis-compatible stores (e.g. Valkey/ioredis) can register via
+ * `registerRateLimitStore()` without changing route callers.
+ *
+ * Use `rateLimitLocal()` for telemetry, read-only, and low-risk endpoints (always in-memory).
+ * Use `rateLimit()` for abuse-sensitive or cost-bearing endpoints (delegates to resolved store).
  */
 
 import { createHmac } from "crypto";
@@ -17,6 +22,12 @@ export type RateLimitResult = {
   remaining: number;
   resetAt?: number;
 };
+
+export interface RateLimitStore {
+  readonly name: string;
+  check(key: string, limit: number, windowMs: number): Promise<RateLimitResult>;
+  reset?(): void;
+}
 
 export type UpstashCircuitState = {
   open: boolean;
@@ -76,7 +87,7 @@ const blockedUntil = new Map<string, number>();
 
 const CLEANUP_INTERVAL = 60_000;
 let lastCleanup = Date.now();
-let memoryBackendWarned = false;
+let unknownBackendWarned = false;
 
 // Upstash circuit breaker state
 let circuitOpenUntil = 0;
@@ -398,6 +409,88 @@ async function upstashRateLimit(
   };
 }
 
+export const memoryRateLimitStore: RateLimitStore = {
+  name: "memory",
+  async check(key: string, limit: number, windowMs: number) {
+    return memoryRateLimit(key, limit, windowMs);
+  },
+  reset() {
+    requestLog.clear();
+    blockedUntil.clear();
+    lastCleanup = Date.now();
+  },
+};
+
+export const upstashRateLimitStore: RateLimitStore = {
+  name: "upstash",
+  async check(key: string, limit: number, windowMs: number) {
+    return upstashRateLimit(key, limit, windowMs);
+  },
+  reset() {
+    circuitOpenUntil = 0;
+    circuitReason = null;
+    consecutiveUpstashErrors = 0;
+  },
+};
+
+const storeRegistry = new Map<string, RateLimitStore>();
+
+function resetBuiltInStores(): void {
+  storeRegistry.clear();
+  storeRegistry.set(memoryRateLimitStore.name, memoryRateLimitStore);
+  storeRegistry.set(upstashRateLimitStore.name, upstashRateLimitStore);
+}
+
+resetBuiltInStores();
+
+/** Normalized active backend name from `RATE_LIMIT_BACKEND` (defaults to `"memory"`). */
+export function getRateLimitBackend(): string {
+  const raw = (process.env.RATE_LIMIT_BACKEND || "memory").trim().toLowerCase();
+  return raw.length > 0 ? raw : "memory";
+}
+
+/** Register a pluggable rate-limit store (e.g. a future Redis/Valkey backend). */
+export function registerRateLimitStore(store: RateLimitStore): void {
+  const name = store.name.trim().toLowerCase();
+  if (!name) {
+    throw new Error("RateLimitStore name must be non-empty");
+  }
+  storeRegistry.set(name, store);
+}
+
+/** Unregister a non-default rate-limit store by name. */
+export function unregisterRateLimitStore(name: string): void {
+  const normalized = name.trim().toLowerCase();
+  if (normalized === "memory") {
+    throw new Error("Cannot unregister built-in 'memory' rate-limit store");
+  }
+  storeRegistry.delete(normalized);
+}
+
+/**
+ * Resolve the active `RateLimitStore` by normalized name, falling back to
+ * `memoryRateLimitStore` (logging a single warning on unknown backend names).
+ */
+export function resolveRateLimitStore(backendName?: string): RateLimitStore {
+  const normalized = (backendName ?? getRateLimitBackend())
+    .trim()
+    .toLowerCase();
+  const name = normalized.length > 0 ? normalized : "memory";
+  const store = storeRegistry.get(name);
+  if (store) {
+    return store;
+  }
+
+  if (!unknownBackendWarned) {
+    unknownBackendWarned = true;
+    logger.warn("rate_limit_unknown_backend_fallback", {
+      requestedBackend: name,
+      fallbackBackend: "memory",
+    });
+  }
+  return memoryRateLimitStore;
+}
+
 /**
  * In-memory-only rate limiter (0 external Redis commands).
  * Use for telemetry, read-only lookups, and low-risk endpoints where
@@ -408,37 +501,19 @@ export async function rateLimitLocal(
   limit: number = 20,
   windowMs: number = 60_000
 ): Promise<RateLimitResult> {
-  return memoryRateLimit(key, limit, windowMs);
+  return memoryRateLimitStore.check(key, limit, windowMs);
 }
 
 /**
- * Distributed-capable rate limit by key (IP, user ID, etc.).
- * Uses Upstash Redis when `RATE_LIMIT_BACKEND=upstash`, otherwise in-memory.
+ * Pluggable rate limit by key (IP, user ID, etc.).
+ * Delegates to the configured `RATE_LIMIT_BACKEND` store (`memory` by default).
  */
 export async function rateLimit(
   key: string,
   limit: number = 20,
   windowMs: number = 60_000
 ): Promise<RateLimitResult> {
-  const backend = process.env.RATE_LIMIT_BACKEND || "memory";
-
-  if (backend === "upstash") {
-    return upstashRateLimit(key, limit, windowMs);
-  }
-
-  if (
-    process.env.NODE_ENV === "production" &&
-    backend === "memory" &&
-    !memoryBackendWarned
-  ) {
-    memoryBackendWarned = true;
-    logger.warn("rate_limit_memory_in_production", {
-      message:
-        "Memory rate limiter is active in production. Single-container deployments run cleanly on memory; multi-instance deployments can set RATE_LIMIT_BACKEND=upstash with UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.",
-    });
-  }
-
-  return memoryRateLimit(key, limit, windowMs);
+  return resolveRateLimitStore().check(key, limit, windowMs);
 }
 
 export function rateLimitSync(
@@ -461,13 +536,10 @@ export function getUpstashCircuitState(): UpstashCircuitState {
   };
 }
 
-/** Test seam: reset all in-memory counters, blocked cache, and circuit state. */
+/** Test seam: reset all in-memory counters, blocked cache, circuit state, and registered stores. */
 export function __resetRateLimitForTests(): void {
-  requestLog.clear();
-  blockedUntil.clear();
-  lastCleanup = Date.now();
-  memoryBackendWarned = false;
-  circuitOpenUntil = 0;
-  circuitReason = null;
-  consecutiveUpstashErrors = 0;
+  memoryRateLimitStore.reset?.();
+  upstashRateLimitStore.reset?.();
+  unknownBackendWarned = false;
+  resetBuiltInStores();
 }

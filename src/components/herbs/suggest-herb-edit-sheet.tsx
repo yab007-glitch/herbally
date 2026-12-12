@@ -457,6 +457,7 @@ export function SuggestHerbEditSheet({
                 {linkedinConfigured ? (
                   <a
                     href={linkedinStartHref}
+                    rel="nofollow"
                     className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#0A66C2] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#004182] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]/50"
                   >
                     <ShieldCheck className="size-4" aria-hidden="true" />

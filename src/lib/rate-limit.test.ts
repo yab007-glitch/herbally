@@ -5,8 +5,15 @@ import {
   rateLimitLocal,
   rateLimitKey,
   hashRateLimitKey,
+  getRateLimitBackend,
+  registerRateLimitStore,
+  unregisterRateLimitStore,
+  resolveRateLimitStore,
+  memoryRateLimitStore,
+  upstashRateLimitStore,
   getUpstashCircuitState,
   __resetRateLimitForTests,
+  type RateLimitStore,
 } from "./rate-limit";
 
 beforeEach(() => {
@@ -424,5 +431,82 @@ describe("memory limiter hardening & mixed-window cleanup", () => {
     expect((await rateLimitLocal(dayLockoutKey, 1, 86_400_000)).success).toBe(
       false
     );
+  });
+});
+
+describe("pluggable RateLimitStore interface & backend selection", () => {
+  it("defaults to memoryRateLimitStore without emitting production warning noise", async () => {
+    const warnSpy = vi.spyOn(logger, "warn");
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      expect(getRateLimitBackend()).toBe("memory");
+      expect(resolveRateLimitStore().name).toBe("memory");
+      expect(resolveRateLimitStore()).toBe(memoryRateLimitStore);
+
+      const res = await rateLimit("health:198.51.100.1", 5, 60_000);
+      expect(res).toEqual({ success: true, remaining: 4 });
+      expect(warnSpy).not.toHaveBeenCalledWith(
+        "rate_limit_memory_in_production",
+        expect.anything()
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("normalizes RATE_LIMIT_BACKEND case and whitespace", () => {
+    process.env.RATE_LIMIT_BACKEND = "  UpStash ";
+    expect(getRateLimitBackend()).toBe("upstash");
+    expect(resolveRateLimitStore()).toBe(upstashRateLimitStore);
+  });
+
+  it("routes rateLimit() through a registered custom store while keeping rateLimitLocal() in-memory", async () => {
+    const customCheck = vi.fn(async () => ({
+      success: false,
+      remaining: 0,
+      resetAt: 9_999_999,
+    }));
+    const customStore: RateLimitStore = {
+      name: "custom-redis",
+      check: customCheck,
+    };
+
+    registerRateLimitStore(customStore);
+    process.env.RATE_LIMIT_BACKEND = "custom-redis";
+
+    const distributed = await rateLimit("chat:203.0.113.5", 10, 60_000);
+    expect(distributed).toEqual({
+      success: false,
+      remaining: 0,
+      resetAt: 9_999_999,
+    });
+    expect(customCheck).toHaveBeenCalledWith("chat:203.0.113.5", 10, 60_000);
+
+    // rateLimitLocal() must always stay strictly in-memory even when custom store is active
+    const local = await rateLimitLocal("herbs-view:203.0.113.5", 5, 60_000);
+    expect(local.success).toBe(true);
+    expect(customCheck).toHaveBeenCalledTimes(1);
+
+    unregisterRateLimitStore("custom-redis");
+  });
+
+  it("falls back safely to memoryRateLimitStore and warns once on unknown backend", async () => {
+    const warnSpy = vi.spyOn(logger, "warn");
+    process.env.RATE_LIMIT_BACKEND = "valkey-unregistered";
+
+    expect(resolveRateLimitStore()).toBe(memoryRateLimitStore);
+    const r1 = await rateLimit("auth:203.0.113.9", 3, 60_000);
+    const r2 = await rateLimit("auth:203.0.113.9", 3, 60_000);
+    expect(r1).toEqual({ success: true, remaining: 2 });
+    expect(r2).toEqual({ success: true, remaining: 1 });
+
+    const warnings = warnSpy.mock.calls.filter(
+      ([event]) => event === "rate_limit_unknown_backend_fallback"
+    );
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0][1]).toMatchObject({
+      requestedBackend: "valkey-unregistered",
+      fallbackBackend: "memory",
+    });
   });
 });
