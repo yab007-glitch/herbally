@@ -40,7 +40,11 @@ import {
 } from "@/lib/data/monographs";
 import { getHerbSeoOverride } from "@/lib/herbs/herb-seo-overrides";
 import { parseProvenance, getReviewState } from "@/lib/types/provenance";
-import { herbUnavailable, resolveHerbOr404 } from "@/lib/herbs/resolve-herb";
+import {
+  HerbDataUnavailableError,
+  herbUnavailable,
+  resolveHerbOr404,
+} from "@/lib/herbs/resolve-herb";
 import {
   localizeHerb,
   localizeInteraction,
@@ -148,30 +152,50 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       metaLocale
     );
   } else {
-    const getHerbMetaCached = unstable_cache(
-      async (herbSlug: string, locale: Locale) => {
-        return loadHerb(herbSlug, locale);
-      },
-      ["herb-v10-" + slug],
-      { revalidate: HERB_PAGE_TTL, tags: ["herb-" + slug] }
-    );
-
-    const result = await getHerbMetaCached(slug, metaLocale as Locale);
-    if (!result.success || !result.data) {
-      if (!result.success && result.reason === "unavailable") {
-        herbUnavailable(result.error);
-      }
-      return {
-        title: {
-          absolute:
-            metaLocale === "fr"
-              ? "Plante introuvable | HerbAlly"
-              : "Herb Not Found | HerbAlly",
+    try {
+      const getHerbMetaCached = unstable_cache(
+        async (herbSlug: string, locale: Locale) => {
+          return loadHerb(herbSlug, locale);
         },
-        robots: { index: false },
-      };
+        ["herb-v10-" + slug],
+        { revalidate: HERB_PAGE_TTL, tags: ["herb-" + slug] }
+      );
+
+      const result = await getHerbMetaCached(slug, metaLocale as Locale);
+      if (!result.success || !result.data) {
+        if (!result.success && result.reason === "unavailable") {
+          herbUnavailable(result.error);
+        }
+        return {
+          title: {
+            absolute:
+              metaLocale === "fr"
+                ? "Plante introuvable | HerbAlly"
+                : "Herb Not Found | HerbAlly",
+          },
+          robots: { index: false },
+        };
+      }
+      herb = result.data;
+    } catch (err) {
+      if (err instanceof HerbDataUnavailableError) {
+        logger.warn("herbs.detail_metadata_degraded", {
+          slug,
+          locale: metaLocale,
+          error: err.message,
+        });
+        return {
+          title: {
+            absolute:
+              metaLocale === "fr"
+                ? "Fiche plante | HerbAlly"
+                : "Herb Profile | HerbAlly",
+          },
+          robots: { index: false, follow: false },
+        };
+      }
+      throw err;
     }
-    herb = result.data;
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app";

@@ -30,7 +30,12 @@ import {
 import { parseProvenance, isVerified } from "@/lib/types/provenance";
 import { truncateDescription } from "@/lib/seo/truncate-description";
 import { fitTitle } from "@/lib/seo/fit-title";
-import { herbUnavailable, resolveHerbOr404 } from "@/lib/herbs/resolve-herb";
+import {
+  HerbDataUnavailableError,
+  herbUnavailable,
+  resolveHerbOr404,
+} from "@/lib/herbs/resolve-herb";
+import { logger } from "@/lib/utils/logger";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
@@ -124,16 +129,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // Use the request locale (not hardcoded "en") so the title/description
   // show localized herb names on /fr pages.
-  const [resultA, resultB] = await Promise.all([
-    loadCompareHerb(slug1, metaLocale),
-    loadCompareHerb(slug2, metaLocale),
-  ]);
+  let resultA: Awaited<ReturnType<typeof loadCompareHerb>>;
+  let resultB: Awaited<ReturnType<typeof loadCompareHerb>>;
+  try {
+    [resultA, resultB] = await Promise.all([
+      loadCompareHerb(slug1, metaLocale),
+      loadCompareHerb(slug2, metaLocale),
+    ]);
 
-  if (!resultA.success && resultA.reason === "unavailable") {
-    herbUnavailable(resultA.error);
-  }
-  if (!resultB.success && resultB.reason === "unavailable") {
-    herbUnavailable(resultB.error);
+    if (!resultA.success && resultA.reason === "unavailable") {
+      herbUnavailable(resultA.error);
+    }
+    if (!resultB.success && resultB.reason === "unavailable") {
+      herbUnavailable(resultB.error);
+    }
+  } catch (err) {
+    if (err instanceof HerbDataUnavailableError) {
+      logger.warn("compare.metadata_degraded", {
+        slug1,
+        slug2,
+        locale: metaLocale,
+        error: err.message,
+      });
+      return {
+        title: {
+          absolute:
+            metaLocale === "fr"
+              ? "Comparaison de plantes | HerbAlly"
+              : "Herb Comparison | HerbAlly",
+        },
+        robots: { index: false, follow: false },
+      };
+    }
+    throw err;
   }
 
   const herbA = resultA.success ? resultA.data : null;
