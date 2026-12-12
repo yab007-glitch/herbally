@@ -243,6 +243,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
+      RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-memory}
       # Cap V8 heap at 2 GB so Sharp/native buffers keep ~1 GB headroom below
       # the container's 3 GB cap, and prefer IPv4 first because WSL2 IPv6
       # routes time out against Wikimedia image hosts.

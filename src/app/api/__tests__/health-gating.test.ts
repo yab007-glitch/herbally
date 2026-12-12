@@ -27,6 +27,9 @@ vi.mock("@/lib/rate-limit", () => ({
   rateLimit: async () => rateLimitResult,
   rateLimitLocal: async () => rateLimitResult,
   rateLimitKey: (route: string, ip: string) => route + ":" + ip,
+  getRateLimitBackend: () =>
+    (process.env.RATE_LIMIT_BACKEND || "memory").trim().toLowerCase() ||
+    "memory",
 }));
 
 vi.mock("@/lib/utils/client-ip", () => ({

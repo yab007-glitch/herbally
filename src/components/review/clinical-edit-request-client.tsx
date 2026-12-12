@@ -637,6 +637,7 @@ export function ClinicalEditRequestClient({
             {/* Anchor avoids CSP form-action 'self' blocking cross-origin OAuth redirect */}
             <a
               href={linkedinStartHref}
+              rel="nofollow"
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0A66C2] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#004182] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]/50"
             >
               <ShieldCheck className="size-4" aria-hidden="true" />

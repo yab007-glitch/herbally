@@ -8,6 +8,9 @@ vi.mock("@/lib/rate-limit", () => ({
   rateLimit: vi.fn().mockResolvedValue({ success: true }),
   rateLimitLocal: vi.fn().mockResolvedValue({ success: true }),
   rateLimitKey: vi.fn((prefix: string, ip: string) => `${prefix}:${ip}`),
+  getRateLimitBackend: () =>
+    (process.env.RATE_LIMIT_BACKEND || "memory").trim().toLowerCase() ||
+    "memory",
 }));
 
 vi.mock("@/lib/supabase/server", () => ({

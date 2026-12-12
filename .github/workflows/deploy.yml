@@ -148,13 +148,14 @@ jobs:
         if: steps.changes.outputs.deploy_needed == 'true'
         working-directory: /srv/herbally/deploy
         env:
+          RATE_LIMIT_BACKEND: ${{ vars.RATE_LIMIT_BACKEND || 'memory' }}
           LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
           LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
           LINKEDIN_SESSION_SECRET: ${{ secrets.LINKEDIN_SESSION_SECRET }}
         run: |
           set -euo pipefail
           docker exec -u 0 herbally-app sh -c 'rm -rf /app/.next/cache/fetch-cache/*' 2>/dev/null || true
-          OVERRIDE_FILE=""
+          OVERRIDE_FILE="${RUNNER_TEMP}/app-runtime.override.yml"
           cleanup_override() {
             if [ -n "$OVERRIDE_FILE" ]; then
               rm -f "$OVERRIDE_FILE"
@@ -162,28 +163,23 @@ jobs:
           }
           trap cleanup_override EXIT
 
-          KEYS=()
+          KEYS=(RATE_LIMIT_BACKEND)
           for k in LINKEDIN_CLIENT_ID LINKEDIN_CLIENT_SECRET LINKEDIN_SESSION_SECRET; do
             if [ -n "${!k:-}" ]; then
               KEYS+=("$k")
             fi
           done
 
-          if [ "${#KEYS[@]}" -gt 0 ]; then
-            OVERRIDE_FILE="${RUNNER_TEMP}/linkedin-oauth.override.yml"
-            {
-              echo "services:"
-              echo "  app:"
-              echo "    environment:"
-              for k in "${KEYS[@]}"; do
-                echo "      - ${k}"
-              done
-            } > "$OVERRIDE_FILE"
-            echo "Injecting optional LinkedIn OAuth env keys via compose override: ${KEYS[*]}"
-            docker compose --project-directory /srv/herbally/deploy -f docker-compose.yml -f "$OVERRIDE_FILE" up -d --force-recreate --no-deps app
-          else
-            docker compose up -d --force-recreate --no-deps app
-          fi
+          {
+            echo "services:"
+            echo "  app:"
+            echo "    environment:"
+            for k in "${KEYS[@]}"; do
+              echo "      - ${k}"
+            done
+          } > "$OVERRIDE_FILE"
+          echo "Injecting runtime compose env overrides (backend=${RATE_LIMIT_BACKEND}): ${KEYS[*]}"
+          docker compose --project-directory /srv/herbally/deploy -f docker-compose.yml -f "$OVERRIDE_FILE" up -d --force-recreate --no-deps app
 
       - name: Wait for health
         if: steps.changes.outputs.deploy_needed == 'true'
@@ -192,6 +188,8 @@ jobs:
           for i in $(seq 1 60); do
             status=$(docker inspect -f '{{.State.Health.Status}}' herbally-app 2>/dev/null || echo missing)
             if [ "$status" = "healthy" ]; then
+              active_rl="$(docker exec herbally-app node -e 'console.log(process.env.RATE_LIMIT_BACKEND || "memory")')"
+              echo "active_rate_limit_backend=${active_rl}"
               echo "healthy after $((i * 10))s"
               exit 0
             fi
@@ -316,6 +314,7 @@ jobs:
       - name: Roll back on failure
         if: failure() && steps.changes.outputs.deploy_needed == 'true'
         env:
+          RATE_LIMIT_BACKEND: ${{ vars.RATE_LIMIT_BACKEND || 'memory' }}
           LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
           LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
           LINKEDIN_SESSION_SECRET: ${{ secrets.LINKEDIN_SESSION_SECRET }}
@@ -339,33 +338,28 @@ jobs:
           if docker image inspect herbally-app:rollback >/dev/null 2>&1; then
             echo "Restoring herbally-app:rollback image..."
             docker tag herbally-app:rollback herbally-app:local
-            OVERRIDE_FILE=""
+            OVERRIDE_FILE="${RUNNER_TEMP}/app-runtime-rollback.override.yml"
             cleanup_rollback_override() {
               if [ -n "$OVERRIDE_FILE" ]; then
                 rm -f "$OVERRIDE_FILE"
               fi
             }
             trap cleanup_rollback_override EXIT
-            KEYS=()
+            KEYS=(RATE_LIMIT_BACKEND)
             for k in LINKEDIN_CLIENT_ID LINKEDIN_CLIENT_SECRET LINKEDIN_SESSION_SECRET; do
               if [ -n "${!k:-}" ]; then
                 KEYS+=("$k")
               fi
             done
-            if [ "${#KEYS[@]}" -gt 0 ]; then
-              OVERRIDE_FILE="${RUNNER_TEMP}/linkedin-oauth-rollback.override.yml"
-              {
-                echo "services:"
-                echo "  app:"
-                echo "    environment:"
-                for k in "${KEYS[@]}"; do
-                  echo "      - ${k}"
-                done
-              } > "$OVERRIDE_FILE"
-              (cd /srv/herbally/deploy && docker compose --project-directory /srv/herbally/deploy -f docker-compose.yml -f "$OVERRIDE_FILE" up -d --force-recreate --no-deps app)
-            else
-              (cd /srv/herbally/deploy && docker compose up -d --force-recreate --no-deps app)
-            fi
+            {
+              echo "services:"
+              echo "  app:"
+              echo "    environment:"
+              for k in "${KEYS[@]}"; do
+                echo "      - ${k}"
+              done
+            } > "$OVERRIDE_FILE"
+            (cd /srv/herbally/deploy && docker compose --project-directory /srv/herbally/deploy -f docker-compose.yml -f "$OVERRIDE_FILE" up -d --force-recreate --no-deps app)
           else
             echo "ERROR: herbally-app:rollback image missing; manual container recovery required." >&2
             exit 1

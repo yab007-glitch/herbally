@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import { logger } from "@/lib/utils/logger";
-import { rateLimitLocal, rateLimitKey } from "@/lib/rate-limit";
+import {
+  getRateLimitBackend,
+  rateLimitLocal,
+  rateLimitKey,
+} from "@/lib/rate-limit";
 import { getClientIP } from "@/lib/utils/client-ip";
 
 // The health check is consumed by uptime monitors and must never be cached:
@@ -186,7 +190,7 @@ export async function GET(request: NextRequest) {
   };
 
   // Check rate limiting backend (generic status only)
-  const rateLimitBackend = process.env.RATE_LIMIT_BACKEND || "memory";
+  const rateLimitBackend = getRateLimitBackend();
   const rateLimitConfigured =
     rateLimitBackend === "upstash"
       ? !!(
