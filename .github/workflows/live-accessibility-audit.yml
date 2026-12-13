@@ -53,6 +53,7 @@ jobs:
         env:
           PLAYWRIGHT_BASE_URL: https://herbally.app
           E2E_INCLUDE_CLINICAL_ROUTES: "1"
+          PLAYWRIGHT_AUDIT_TOKEN: ${{ secrets.LIVE_A11Y_AUDIT_TOKEN }}
         run: npx playwright test e2e/ux-accessibility-audit.spec.ts --project=chromium --reporter=list
       - name: Upload live production WCAG 2.2 AA report
         if: always()

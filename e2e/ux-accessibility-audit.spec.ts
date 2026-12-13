@@ -20,6 +20,15 @@ import { expect, test } from "@playwright/test";
  */
 
 const INCLUDE_CLINICAL_ROUTES = process.env.E2E_INCLUDE_CLINICAL_ROUTES === "1";
+const AUDIT_TOKEN = process.env.PLAYWRIGHT_AUDIT_TOKEN?.trim() || "";
+const AUDIT_ORIGIN = (() => {
+  if (!AUDIT_TOKEN || !process.env.PLAYWRIGHT_BASE_URL) return null;
+  try {
+    return new URL(process.env.PLAYWRIGHT_BASE_URL).origin;
+  } catch {
+    return null;
+  }
+})();
 
 const CORE_MATRIX_ROUTES = [
   "/",
@@ -156,6 +165,24 @@ const liveContentVerifications: LiveContentVerificationReport[] = [];
 
 test.describe("UX & Comprehensive WCAG 2.2 AA Accessibility Verification", () => {
   test.describe.configure({ mode: "serial" });
+  test.use({
+    ...(AUDIT_ORIGIN ? { serviceWorkers: "block" as const } : {}),
+  });
+
+  test.beforeEach(async ({ context }) => {
+    if (!AUDIT_ORIGIN) return;
+    await context.route(
+      (url) => url.origin === AUDIT_ORIGIN,
+      async (route) => {
+        await route.continue({
+          headers: {
+            ...route.request().headers(),
+            "x-herbally-audit-token": AUDIT_TOKEN,
+          },
+        });
+      }
+    );
+  });
 
   test.afterAll(() => {
     fs.mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
