@@ -187,6 +187,8 @@ function isMissingSchemaColumnError(
 const TRANSIENT_DB_ERROR_RE =
   /timeout|canceling statement|connection|reset|econnreset|fetch failed|abort/i;
 
+const PAIR_QUERY_RETRY_DELAYS_MS = [250, 600] as const;
+
 async function runWithGovernanceFallback(
   runQuery: (selectClause: string) => Promise<{
     data: unknown;
@@ -205,19 +207,32 @@ async function runWithGovernanceFallback(
     return primary;
   };
 
-  try {
-    const first = await exec();
-    if (first.error && TRANSIENT_DB_ERROR_RE.test(first.error.message ?? "")) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      return await exec();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await exec();
+      if (
+        res.error &&
+        TRANSIENT_DB_ERROR_RE.test(res.error.message ?? "") &&
+        attempt < PAIR_QUERY_RETRY_DELAYS_MS.length
+      ) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, PAIR_QUERY_RETRY_DELAYS_MS[attempt])
+        );
+        continue;
+      }
+      return res;
+    } catch (err) {
+      if (
+        TRANSIENT_DB_ERROR_RE.test(String(err)) &&
+        attempt < PAIR_QUERY_RETRY_DELAYS_MS.length
+      ) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, PAIR_QUERY_RETRY_DELAYS_MS[attempt])
+        );
+        continue;
+      }
+      throw err;
     }
-    return first;
-  } catch (err) {
-    if (TRANSIENT_DB_ERROR_RE.test(String(err))) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      return await exec();
-    }
-    throw err;
   }
 }
 
@@ -316,49 +331,10 @@ export async function getInteractionPair(
   drug: string,
   locale: string = "en"
 ): Promise<InteractionPair | null> {
-  const supabase = getAnonClient();
-  if (!supabase) {
-    throw new InteractionDataUnavailableError("Supabase client unavailable");
-  }
-  let data: unknown;
-  let error: { message?: string } | null = null;
-  try {
-    const res = await runWithGovernanceFallback((selectClause) =>
-      Promise.resolve(
-        supabase
-          .from("drug_interactions")
-          .select(selectClause)
-          .eq("herbs.slug", herbSlug)
-          .eq("herbs.is_published", true)
-          .order("drug_name", { ascending: true })
-          .order("id", { ascending: true })
-          .limit(100)
-          .abortSignal(querySignal())
-      )
-    );
-    data = res.data;
-    error = res.error;
-  } catch (err) {
-    logger.error("interactions.getPair_failed", {
-      herbSlug,
-      error: String(err),
-    });
-    throw new InteractionDataUnavailableError(
-      err instanceof Error ? err.message : "Failed to load interaction pair"
-    );
-  }
-  if (error || !Array.isArray(data)) {
-    logger.error("interactions.getPair_query_error", {
-      herbSlug,
-      error: error?.message ?? "No data returned",
-    });
-    throw new InteractionDataUnavailableError(
-      error?.message ?? "Failed to load interaction pair"
-    );
-  }
+  const rows = await loadHerbPairRows(herbSlug);
 
   const matches: InteractionPair[] = [];
-  for (const row of data as unknown as PairRow[]) {
+  for (const row of rows) {
     const pair = toPair(row, locale);
     if (pair && pair.drugSlug === drug) matches.push(pair);
   }
@@ -434,6 +410,17 @@ const getCachedHerbPairRows = unstable_cache(
   { revalidate: 21600, tags: ["interaction-pairs"] }
 );
 
+async function loadHerbPairRows(herbSlug: string): Promise<PairRow[]> {
+  try {
+    return await getCachedHerbPairRows(herbSlug);
+  } catch (error) {
+    if (error instanceof InteractionDataUnavailableError) {
+      throw error;
+    }
+    return await fetchHerbPairRowsStrict(herbSlug);
+  }
+}
+
 /**
  * All curated pairs for one herb, for the homepage checker.
  * The checker matches the user's free-text medication against these
@@ -446,15 +433,7 @@ export async function getHerbPairs(
   herbSlug: string,
   locale: string = "en"
 ): Promise<InteractionPair[]> {
-  let rows: PairRow[];
-  try {
-    rows = await getCachedHerbPairRows(herbSlug);
-  } catch (error) {
-    if (error instanceof InteractionDataUnavailableError) {
-      throw error;
-    }
-    rows = await fetchHerbPairRowsStrict(herbSlug);
-  }
+  const rows = await loadHerbPairRows(herbSlug);
   const pairs: InteractionPair[] = [];
   for (const row of rows) {
     const pair = toPair(row, locale);

@@ -106,4 +106,66 @@ describe("herb lookup failure handling", () => {
     expect(herb.slug).toBe("ginger");
     expect(mockedNotFound).not.toHaveBeenCalled();
   });
+
+  it("retries transient statement timeouts up to 3 attempts and recovers cleanly", async () => {
+    let calls = 0;
+    fromMock.mockImplementation(() => ({
+      select: () => ({
+        eq: () => ({
+          eq: () => ({
+            single: () => {
+              calls += 1;
+              if (calls <= 2) {
+                return Promise.resolve({
+                  data: null,
+                  error: {
+                    message: "canceling statement due to statement timeout",
+                  },
+                });
+              }
+              return Promise.resolve({
+                data: {
+                  id: "h1",
+                  name: "Turmeric",
+                  name_fr: "Curcuma",
+                  slug: "turmeric",
+                  herb_categories: null,
+                  drug_interactions: [],
+                },
+                error: null,
+              });
+            },
+          }),
+        }),
+      }),
+    }));
+
+    const result = await getHerbBySlug("turmeric");
+    expect(result.success).toBe(true);
+    expect(calls).toBe(3);
+  });
+
+  it("does not retry non-transient DB errors in runtime", async () => {
+    let calls = 0;
+    fromMock.mockImplementation(() => ({
+      select: () => ({
+        eq: () => ({
+          eq: () => ({
+            single: () => {
+              calls += 1;
+              return Promise.resolve({
+                data: null,
+                error: { message: 'permission denied for relation "herbs"' },
+              });
+            },
+          }),
+        }),
+      }),
+    }));
+
+    const result = await getHerbBySlug("turmeric");
+    expect(result.success).toBe(false);
+    expect(!result.success && result.reason).toBe("unavailable");
+    expect(calls).toBe(1);
+  });
 });

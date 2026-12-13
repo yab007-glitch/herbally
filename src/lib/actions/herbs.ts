@@ -46,9 +46,14 @@ const IS_PRODUCTION_BUILD = process.env.NEXT_PHASE === "phase-production-build";
 
 /**
  * How many times a build-time herb lookup may retry a database failure.
- * Runtime lookups get exactly one attempt — see the comment in getHerbBySlug.
+ * Runtime lookups only retry transient timeout/connection errors with bounded backoff.
  */
 const BUILD_LOOKUP_ATTEMPTS = 3;
+
+const TRANSIENT_DB_ERROR_RE =
+  /timeout|canceling statement|connection|reset|econnreset|fetch failed|abort/i;
+
+const RUNTIME_RETRY_DELAYS_MS = [250, 600] as const;
 
 export async function getHerbs(
   params: {
@@ -351,39 +356,72 @@ export async function getHerbBySlug(
     }
 
     // At build time a single slow minute on the database used to fail the
-    // whole deploy. Retry there — nobody is waiting, and a blip deserves a
-    // second look. At runtime the first failure still surfaces immediately:
-    // a user is waiting and the breaker exists precisely to fail fast.
-    const attempts = IS_PRODUCTION_BUILD ? BUILD_LOOKUP_ATTEMPTS : 2;
+    // whole deploy. At runtime only transient timeout/connection failures retry
+    // with bounded backoff ([250, 600] ms); non-transient errors fail fast.
+    const maxAttempts = IS_PRODUCTION_BUILD
+      ? BUILD_LOOKUP_ATTEMPTS
+      : 1 + RUNTIME_RETRY_DELAYS_MS.length;
 
     for (let attempt = 1; ; attempt++) {
-      const { data, error } = await supabase
-        .from("herbs_public" as never)
-        .select(
-          `${PUBLIC_HERB_COLUMNS}, herb_categories(*), drug_interactions(*)`
-        )
-        .eq("slug", slug)
-        .eq("is_published", true)
-        .single();
+      let data: unknown = null;
+      let error: { code?: string; message?: string } | null = null;
+      try {
+        const res = await supabase
+          .from("herbs_public" as never)
+          .select(
+            `${PUBLIC_HERB_COLUMNS}, herb_categories(*), drug_interactions(*)`
+          )
+          .eq("slug", slug)
+          .eq("is_published", true)
+          .single();
+        data = res.data;
+        error = res.error;
+      } catch (attemptErr) {
+        const errMsg =
+          attemptErr instanceof Error ? attemptErr.message : String(attemptErr);
+        const canRetryCaught =
+          attempt < maxAttempts &&
+          (IS_PRODUCTION_BUILD || TRANSIENT_DB_ERROR_RE.test(errMsg));
+        if (canRetryCaught) {
+          logger.warn("herbs_get_herb_by_slug_retry", {
+            slug,
+            attempt,
+            error: errMsg,
+          });
+          const delayMs = IS_PRODUCTION_BUILD
+            ? 1_000 * attempt
+            : RUNTIME_RETRY_DELAYS_MS[attempt - 1];
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+          continue;
+        }
+        throw attemptErr;
+      }
 
       if (error) {
         // PGRST116 (0 rows) means the slug simply doesn't exist (or isn't
         // published). That's an expected "not found" -> the caller renders a
         // 404 via notFound(). Only log genuine server/DB errors, not misses,
         // so build-time prerendering of a stale slug doesn't spam error logs.
-        const code = (error as { code?: string }).code;
+        const code = error.code;
+        const msg = error.message ?? "";
         const isNotFound =
-          code === "PGRST116" || /0 rows|contains 0 rows/i.test(error.message);
+          code === "PGRST116" || /0 rows|contains 0 rows/i.test(msg);
 
-        if (!isNotFound && attempt < attempts) {
+        const canRetryError =
+          !isNotFound &&
+          attempt < maxAttempts &&
+          (IS_PRODUCTION_BUILD || TRANSIENT_DB_ERROR_RE.test(msg));
+
+        if (canRetryError) {
           logger.warn("herbs_get_herb_by_slug_retry", {
             slug,
             attempt,
-            error: error.message,
+            error: msg,
           });
-          await new Promise((resolve) =>
-            setTimeout(resolve, IS_PRODUCTION_BUILD ? 1_000 * attempt : 200)
-          );
+          const delayMs = IS_PRODUCTION_BUILD
+            ? 1_000 * attempt
+            : RUNTIME_RETRY_DELAYS_MS[attempt - 1];
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
           continue;
         }
 

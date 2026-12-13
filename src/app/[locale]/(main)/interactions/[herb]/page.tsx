@@ -22,7 +22,11 @@ import { UserInteractionAlert } from "@/components/herbs/user-interaction-alert"
 import { PrintPageButton } from "@/components/shared/print-page-button";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 import { getHerbBySlug } from "@/lib/actions/herbs";
-import { resolveHerbOr404 } from "@/lib/herbs/resolve-herb";
+import {
+  HerbDataUnavailableError,
+  resolveHerbOr404,
+} from "@/lib/herbs/resolve-herb";
+import { logger } from "@/lib/utils/logger";
 import {
   getHerbPairs,
   type InteractionPair,
@@ -101,8 +105,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { herb: herbSlug } = await params;
   const locale = await getLocale();
   const fr = locale === "fr";
-  const { herbResult, pairs } = await loadHerbAndPairs(herbSlug, locale);
-  const herb = resolveHerbOr404(herbResult);
+  let herbResult: Awaited<ReturnType<typeof loadHerbAndPairs>>["herbResult"];
+  let pairs: InteractionPair[];
+  let herb: ReturnType<typeof resolveHerbOr404>;
+  try {
+    ({ herbResult, pairs } = await loadHerbAndPairs(herbSlug, locale));
+    herb = resolveHerbOr404(herbResult);
+  } catch (err) {
+    if (
+      err instanceof InteractionDataUnavailableError ||
+      err instanceof HerbDataUnavailableError
+    ) {
+      logger.warn("interactions.herb_hub_metadata_degraded", {
+        herbSlug,
+        locale,
+        error: err.message,
+      });
+      return {
+        title: {
+          absolute: fr
+            ? "Interactions médicamenteuses | HerbAlly"
+            : "Herb Drug Interactions | HerbAlly",
+        },
+        robots: { index: false, follow: false },
+      };
+    }
+    throw err;
+  }
 
   const baseUrl = siteUrl();
   const path = `/interactions/${herb.slug}`;
