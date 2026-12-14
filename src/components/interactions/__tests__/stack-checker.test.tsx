@@ -22,6 +22,7 @@ vi.mock("@/components/i18n/localized-link", () => ({
   ),
 }));
 
+import { writeSessionStack } from "@/lib/garden/regimen-sync";
 import { StackChecker } from "../stack-checker";
 
 const KEY = "herbally-my-stack-v1";
@@ -1377,6 +1378,127 @@ describe("StackChecker in-flight request generation & ordering", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Quebec CAPQ 1-800-463-5060/i)).toBeInTheDocument();
 
+    vi.unstubAllGlobals();
+  });
+
+  it("provides debounced ARIA herb combobox while preserving immediate Enter add when no suggestion is highlighted", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          id: "h-1",
+          slug: "st-johns-wort",
+          name: "St. John's Wort",
+          scientific_name: "Hypericum perforatum",
+          isDangerous: false,
+        },
+      ],
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    const herbInput = screen.getByPlaceholderText("herbPlaceholder");
+    expect(herbInput).toHaveAttribute("role", "combobox");
+
+    // 1. Immediate Enter without waiting adds typed herb directly without consuming debounce fetch
+    fireEvent.focus(herbInput);
+    fireEvent.change(herbInput, { target: { value: "Basil" } });
+    fireEvent.keyDown(herbInput, { key: "Enter" });
+    expect(screen.getByText("Basil")).toBeInTheDocument();
+
+    // 2. Typing >=2 chars and letting 200ms debounce fire opens listbox and supports ArrowDown + Enter
+    fireEvent.focus(herbInput);
+    fireEvent.change(herbInput, { target: { value: "St. John" } });
+    await act(async () => {
+      vi.advanceTimersByTime(220);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.getByRole("listbox", { name: "Herb suggestions" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: /St\. John's Wort/i })
+    ).toBeInTheDocument();
+    fireEvent.keyDown(herbInput, { key: "ArrowDown" });
+    fireEvent.keyDown(herbInput, { key: "Enter" });
+    expect(screen.getByText("St. John's Wort")).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
+
+  it("parses plural ?herbs=&drugs= query params, reacts to SESSION_STACK_EVENT, and hides 0-count single-bucket filter pills", async () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/herb-drug-interactions?herbs=Turmeric,Ginger&drugs=Warfarin,Aspirin"
+    );
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          ...makeStackResponse("Warfarin", "May increase bleeding risk."),
+          matches: [
+            {
+              herbInput: "Turmeric",
+              herbSlug: "turmeric",
+              herbName: "Turmeric",
+              drugInput: "Warfarin",
+              drugName: "Warfarin",
+              drugSlug: "warfarin",
+              severity: "severe",
+              description: "May increase bleeding risk.",
+              mechanism: null,
+              evidenceLevel: "moderate-evidence",
+              source: "Legacy",
+              sourceUrl: null,
+              pairUrl: "/interactions/turmeric/warfarin",
+              publicationStatus: "legacy_unreviewed",
+            },
+          ],
+        }),
+      })
+    );
+
+    render(<StackChecker />);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(screen.getByText("Turmeric")).toBeInTheDocument();
+    expect(screen.getByText("Ginger")).toBeInTheDocument();
+    expect(screen.getByText("Warfarin")).toBeInTheDocument();
+    expect(screen.getByText("Aspirin")).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText("May increase bleeding risk.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Clinician-reviewed \(0\)/i })
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /Unreviewed legacy \(1\)/i })
+    ).toBeNull();
+
+    // Verify same-page SESSION_STACK_EVENT updates StackChecker immediately
+    act(() => {
+      writeSessionStack(["Valerian"], ["Alprazolam"]);
+    });
+    expect(screen.getByText("Valerian")).toBeInTheDocument();
+    expect(screen.getByText("Alprazolam")).toBeInTheDocument();
+
+    window.history.replaceState(null, "", "/");
     vi.unstubAllGlobals();
   });
 });

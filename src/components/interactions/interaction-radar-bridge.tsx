@@ -321,8 +321,13 @@ export function HerbInteractionsRadarHub({
               </Button>
             )}
             <Link
-              href="/herb-drug-interactions#stack-checker"
+              href={
+                dangerous
+                  ? "/herb-drug-interactions#stack-checker"
+                  : `/herb-drug-interactions?herb=${encodeURIComponent(herbName)}#stack-checker`
+              }
               prefetch={false}
+              rel="nofollow"
               onClick={handleLoadIntoStack}
               className={buttonVariants({
                 variant: "outline",
@@ -749,8 +754,13 @@ export function InteractionPairRadarBridge({
             </span>
           </Button>
           <Link
-            href="/herb-drug-interactions#stack-checker"
+            href={
+              dangerous
+                ? `/herb-drug-interactions?drug=${encodeURIComponent(drugName)}#stack-checker`
+                : `/herb-drug-interactions?herb=${encodeURIComponent(herbName)}&drug=${encodeURIComponent(drugName)}#stack-checker`
+            }
             prefetch={false}
+            rel="nofollow"
             onClick={handlePreloadPairInStack}
             className={buttonVariants({
               variant: "outline",

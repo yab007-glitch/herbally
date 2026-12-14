@@ -27,9 +27,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  MEDICATION_SUGGESTIONS,
-  type MedicationSuggestionEntry,
+  matchMedicationSuggestions,
+  type MedicationSuggestionMatch,
 } from "@/lib/interactions/medication-suggestions";
+import {
+  readSessionStack,
+  subscribeSessionStack,
+} from "@/lib/garden/regimen-sync";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
@@ -64,6 +68,36 @@ const SeverityMatrix = dynamic(() =>
 
 const STORAGE_KEY = "herbally-my-stack-v1";
 const MAX_ITEMS = 10;
+
+interface HerbSuggestion {
+  id: string;
+  slug: string;
+  name: string;
+  scientific_name: string;
+  isDangerous?: boolean;
+}
+
+function parseQueryTerms(
+  qs: URLSearchParams,
+  keys: ReadonlyArray<string>
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const key of keys) {
+    for (const raw of qs.getAll(key)) {
+      for (const piece of raw.split(",")) {
+        const clean = piece.trim();
+        if (clean.length < 2) continue;
+        const lower = clean.toLowerCase();
+        if (seen.has(lower)) continue;
+        seen.add(lower);
+        out.push(clean);
+        if (out.length >= MAX_ITEMS) return out;
+      }
+    }
+  }
+  return out;
+}
 
 interface StackApiResponse {
   checkedAt: string;
@@ -120,6 +154,9 @@ export function StackChecker() {
     "all" | "published" | "quarantined" | "unreviewed"
   >("all");
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const [herbSuggestions, setHerbSuggestions] = useState<HerbSuggestion[]>([]);
+  const [herbFocused, setHerbFocused] = useState(false);
+  const [activeHerbIndex, setActiveHerbIndex] = useState(-1);
   const [drugFocused, setDrugFocused] = useState(false);
   const [activeDrugIndex, setActiveDrugIndex] = useState(-1);
   const [copiedBrief, setCopiedBrief] = useState(false);
@@ -128,6 +165,9 @@ export function StackChecker() {
   const [importingProfileMeds, setImportingProfileMeds] = useState(false);
   const [resultFocusNonce, setResultFocusNonce] = useState(0);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const herbSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const herbSearchAbortRef = useRef<AbortController | null>(null);
+  const herbSearchGenRef = useRef(0);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const hasHydratedRef = useRef(false);
   const requestGenRef = useRef(0);
@@ -155,6 +195,8 @@ export function StackChecker() {
     return () => {
       abortControllerRef.current?.abort();
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (herbSearchTimerRef.current) clearTimeout(herbSearchTimerRef.current);
+      herbSearchAbortRef.current?.abort();
     };
   }, []);
 
@@ -212,14 +254,8 @@ export function StackChecker() {
                 .slice(0, MAX_ITEMS)
             : [];
           const qs = new URLSearchParams(window.location.search);
-          const queryHerbs = (qs.get("herb") ?? "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter((s) => s.length >= 2);
-          const queryDrugs = (qs.get("drug") ?? "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter((s) => s.length >= 2);
+          const queryHerbs = parseQueryTerms(qs, ["herb", "herbs"]);
+          const queryDrugs = parseQueryTerms(qs, ["drug", "drugs"]);
 
           const mergeTerms = (base: string[], extras: string[]) => {
             const seen = new Set(base.map((x) => x.toLowerCase()));
@@ -240,16 +276,8 @@ export function StackChecker() {
           if (mergedDrugs.length > 0) setDrugs(mergedDrugs);
         } else {
           const qs = new URLSearchParams(window.location.search);
-          const queryHerbs = (qs.get("herb") ?? "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter((s) => s.length >= 2)
-            .slice(0, MAX_ITEMS);
-          const queryDrugs = (qs.get("drug") ?? "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter((s) => s.length >= 2)
-            .slice(0, MAX_ITEMS);
+          const queryHerbs = parseQueryTerms(qs, ["herb", "herbs"]);
+          const queryDrugs = parseQueryTerms(qs, ["drug", "drugs"]);
           if (queryHerbs.length > 0) setHerbs(queryHerbs);
           if (queryDrugs.length > 0) setDrugs(queryDrugs);
         }
@@ -270,6 +298,64 @@ export function StackChecker() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    return subscribeSessionStack(() => {
+      const next = readSessionStack();
+      if (next.herbs.length === 0 && next.drugs.length === 0) return;
+      if (next.herbs.length > 0) setHerbs(next.herbs.slice(0, MAX_ITEMS));
+      if (next.drugs.length > 0) setDrugs(next.drugs.slice(0, MAX_ITEMS));
+      invalidateResult();
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!herbFocused || herbs.length >= MAX_ITEMS) return;
+    const q = herbDraft.trim();
+    if (q.length < 2) {
+      return;
+    }
+    const gen = ++herbSearchGenRef.current;
+    if (herbSearchTimerRef.current) clearTimeout(herbSearchTimerRef.current);
+    herbSearchAbortRef.current?.abort();
+    const controller = new AbortController();
+    herbSearchAbortRef.current = controller;
+
+    herbSearchTimerRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/herbs/search?q=${encodeURIComponent(q)}&limit=6&locale=${locale}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok || gen !== herbSearchGenRef.current) return;
+        const rows = (await res.json()) as unknown;
+        if (!Array.isArray(rows) || gen !== herbSearchGenRef.current) return;
+        const existingLower = new Set(herbs.map((h) => h.toLowerCase()));
+        const filtered = rows
+          .filter(
+            (r): r is HerbSuggestion =>
+              Boolean(r) &&
+              typeof r === "object" &&
+              typeof (r as HerbSuggestion).name === "string" &&
+              typeof (r as HerbSuggestion).slug === "string" &&
+              !existingLower.has((r as HerbSuggestion).name.toLowerCase())
+          )
+          .slice(0, 6);
+        setHerbSuggestions(filtered);
+        setActiveHerbIndex(-1);
+      } catch {
+        // Ignore aborted or failed autocomplete lookups
+      }
+    }, 200);
+
+    return () => {
+      if (herbSearchTimerRef.current) {
+        clearTimeout(herbSearchTimerRef.current);
+        herbSearchTimerRef.current = null;
+      }
+      controller.abort();
+    };
+  }, [herbDraft, herbFocused, herbs, locale]);
 
   useEffect(() => {
     if (!hasHydratedRef.current) return;
@@ -450,27 +536,41 @@ export function StackChecker() {
     tea: locale === "fr" ? "Tisane / infusion" : "Herbal tea / infusion",
   } as const;
 
-  const drugQuery = drugDraft.trim().toLowerCase();
   const filteredDrugSuggestions =
-    drugQuery.length >= 2 && drugs.length < MAX_ITEMS
-      ? MEDICATION_SUGGESTIONS.filter((entry) => {
-          const canonical =
-            locale === "fr" ? entry.canonicalFr : entry.canonicalEn;
-          if (drugs.some((d) => d.toLowerCase() === canonical.toLowerCase())) {
-            return false;
-          }
-          return (
-            entry.canonicalEn.toLowerCase().includes(drugQuery) ||
-            entry.canonicalFr.toLowerCase().includes(drugQuery) ||
-            entry.aliases.some((a) => a.toLowerCase().includes(drugQuery))
-          );
-        }).slice(0, 6)
+    drugDraft.trim().length >= 2 && drugs.length < MAX_ITEMS
+      ? matchMedicationSuggestions(drugDraft, locale === "fr", {
+          exclude: drugs,
+          limit: 6,
+        })
       : [];
   const showDrugSuggestions = drugFocused && filteredDrugSuggestions.length > 0;
+  const showHerbSuggestions =
+    herbFocused && herbSuggestions.length > 0 && herbDraft.trim().length >= 2;
+  const activeHerbOptionId =
+    showHerbSuggestions && activeHerbIndex >= 0
+      ? `stack-herb-option-${activeHerbIndex}`
+      : undefined;
 
-  function selectDrugSuggestion(entry: MedicationSuggestionEntry) {
-    const canonical = locale === "fr" ? entry.canonicalFr : entry.canonicalEn;
-    addTerm(canonical, drugs, setDrugs, () => setDrugDraft(""), "drug");
+  function closeHerbSuggestions() {
+    herbSearchGenRef.current += 1;
+    if (herbSearchTimerRef.current) {
+      clearTimeout(herbSearchTimerRef.current);
+      herbSearchTimerRef.current = null;
+    }
+    herbSearchAbortRef.current?.abort();
+    herbSearchAbortRef.current = null;
+    setHerbSuggestions([]);
+    setActiveHerbIndex(-1);
+    setHerbFocused(false);
+  }
+
+  function selectHerbSuggestion(entry: HerbSuggestion) {
+    addTerm(entry.name, herbs, setHerbs, () => setHerbDraft(""), "herb");
+    closeHerbSuggestions();
+  }
+
+  function selectDrugSuggestion(entry: MedicationSuggestionMatch) {
+    addTerm(entry.label, drugs, setDrugs, () => setDrugDraft(""), "drug");
     setDrugFocused(false);
     setActiveDrugIndex(-1);
   }
@@ -673,42 +773,144 @@ export function StackChecker() {
             )}
           </div>
           <div className="mt-2 flex gap-2">
-            <Input
-              id="stack-herb-input"
-              className="h-11"
-              aria-describedby="stack-keyboard-help"
-              value={herbDraft}
-              onChange={(e) => {
-                setHerbDraft(e.target.value);
-                invalidateResult();
-              }}
-              placeholder={t("herbPlaceholder")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addTerm(
-                    herbDraft,
-                    herbs,
-                    setHerbs,
-                    () => setHerbDraft(""),
-                    "herb"
-                  );
+            <div className="relative flex-1">
+              <Input
+                id="stack-herb-input"
+                className="h-11"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={showHerbSuggestions}
+                aria-controls={
+                  showHerbSuggestions ? "stack-herb-listbox" : undefined
                 }
-              }}
-            />
+                aria-activedescendant={activeHerbOptionId}
+                aria-describedby="stack-keyboard-help"
+                value={herbDraft}
+                onFocus={() => setHerbFocused(true)}
+                onBlur={() => {
+                  setHerbFocused(false);
+                  setActiveHerbIndex(-1);
+                }}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setHerbDraft(val);
+                  setHerbFocused(true);
+                  setActiveHerbIndex(-1);
+                  if (val.trim().length < 2) {
+                    setHerbSuggestions([]);
+                  }
+                  invalidateResult();
+                }}
+                placeholder={t("herbPlaceholder")}
+                onKeyDown={(e) => {
+                  if (showHerbSuggestions) {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setActiveHerbIndex((prev) =>
+                        prev + 1 < herbSuggestions.length ? prev + 1 : 0
+                      );
+                      return;
+                    }
+                    if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setActiveHerbIndex((prev) =>
+                        prev > 0 ? prev - 1 : herbSuggestions.length - 1
+                      );
+                      return;
+                    }
+                    if (e.key === "Escape") {
+                      e.preventDefault();
+                      closeHerbSuggestions();
+                      return;
+                    }
+                    if (
+                      e.key === "Enter" &&
+                      activeHerbIndex >= 0 &&
+                      herbSuggestions[activeHerbIndex]
+                    ) {
+                      e.preventDefault();
+                      selectHerbSuggestion(herbSuggestions[activeHerbIndex]);
+                      return;
+                    }
+                  }
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addTerm(
+                      herbDraft,
+                      herbs,
+                      setHerbs,
+                      () => setHerbDraft(""),
+                      "herb"
+                    );
+                    closeHerbSuggestions();
+                  }
+                }}
+              />
+              {showHerbSuggestions && (
+                <ul
+                  id="stack-herb-listbox"
+                  role="listbox"
+                  aria-label={
+                    locale === "fr"
+                      ? "Suggestions de plantes"
+                      : "Herb suggestions"
+                  }
+                  className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
+                >
+                  {herbSuggestions.map((entry, idx) => {
+                    const active = idx === activeHerbIndex;
+                    return (
+                      <li
+                        key={entry.slug}
+                        id={`stack-herb-option-${idx}`}
+                        role="option"
+                        aria-selected={active}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          selectHerbSuggestion(entry);
+                        }}
+                        className={cn(
+                          "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
+                          active
+                            ? "bg-accent font-medium text-accent-foreground"
+                            : "hover:bg-accent/70"
+                        )}
+                      >
+                        <span className="min-w-0 truncate">
+                          <span className="font-medium text-foreground">
+                            {entry.name}
+                          </span>
+                          {entry.scientific_name && (
+                            <span className="ml-1.5 italic text-muted-foreground">
+                              {entry.scientific_name}
+                            </span>
+                          )}
+                        </span>
+                        {entry.isDangerous && (
+                          <span className="shrink-0 rounded bg-destructive/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-destructive">
+                            {locale === "fr" ? "Toxique" : "Toxic"}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
             <Button
               type="button"
               variant="secondary"
               className="h-11 min-w-11"
-              onClick={() =>
+              onClick={() => {
                 addTerm(
                   herbDraft,
                   herbs,
                   setHerbs,
                   () => setHerbDraft(""),
                   "herb"
-                )
-              }
+                );
+                closeHerbSuggestions();
+              }}
               disabled={
                 herbDraft.trim().length < 2 || herbs.length >= MAX_ITEMS
               }
@@ -936,8 +1138,6 @@ export function StackChecker() {
                   className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
                 >
                   {filteredDrugSuggestions.map((entry, idx) => {
-                    const canonical =
-                      locale === "fr" ? entry.canonicalFr : entry.canonicalEn;
                     const active = idx === activeDrugIndex;
                     return (
                       <li
@@ -957,11 +1157,13 @@ export function StackChecker() {
                         )}
                       >
                         <span className="font-medium text-foreground">
-                          {canonical}
+                          {entry.label}
                         </span>
-                        <span className="text-[11px] text-muted-foreground">
-                          {entry.aliases.join(" / ")}
-                        </span>
+                        {entry.matchedAlias && (
+                          <span className="text-[11px] text-muted-foreground">
+                            {entry.matchedAlias}
+                          </span>
+                        )}
                       </li>
                     );
                   })}
@@ -1681,71 +1883,94 @@ export function StackChecker() {
                 r.publicationStatus !== "published" &&
                 r.publicationStatus !== "quarantined_collision"
             ).length;
+            const nonEmptyBuckets = [
+              publishedCount > 0,
+              quarantinedCount > 0,
+              unreviewedCount > 0,
+            ].filter(Boolean).length;
             return (
               <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-3">
                 <p className="text-xs text-muted-foreground">
                   {pubSummary.banner}
                 </p>
-                <div className="no-print flex flex-wrap gap-1.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("all")}
-                    className={cn(
-                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
-                      statusFilter === "all"
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
-                    )}
+                {nonEmptyBuckets >= 2 && (
+                  <div
+                    role="group"
+                    aria-label={
+                      locale === "fr"
+                        ? "Filtrer par statut de révision"
+                        : "Filter by review status"
+                    }
+                    className="no-print flex flex-wrap gap-1.5 text-xs"
                   >
-                    {locale === "fr"
-                      ? `Toutes (${allRecords.length})`
-                      : `All (${allRecords.length})`}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("published")}
-                    className={cn(
-                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
-                      statusFilter === "published"
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {locale === "fr"
-                      ? `Révisées par clinicien (${publishedCount})`
-                      : `Clinician-reviewed (${publishedCount})`}
-                  </button>
-                  {quarantinedCount > 0 && (
                     <button
                       type="button"
-                      onClick={() => setStatusFilter("quarantined")}
+                      aria-pressed={statusFilter === "all"}
+                      onClick={() => setStatusFilter("all")}
                       className={cn(
                         "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
-                        statusFilter === "quarantined"
+                        statusFilter === "all"
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-background text-muted-foreground hover:text-foreground"
                       )}
                     >
                       {locale === "fr"
-                        ? `Conflits en quarantaine (${quarantinedCount})`
-                        : `Quarantined collision (${quarantinedCount})`}
+                        ? `Toutes (${allRecords.length})`
+                        : `All (${allRecords.length})`}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setStatusFilter("unreviewed")}
-                    className={cn(
-                      "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
-                      statusFilter === "unreviewed"
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    {publishedCount > 0 && (
+                      <button
+                        type="button"
+                        aria-pressed={statusFilter === "published"}
+                        onClick={() => setStatusFilter("published")}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
+                          statusFilter === "published"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {locale === "fr"
+                          ? `Révisées par clinicien (${publishedCount})`
+                          : `Clinician-reviewed (${publishedCount})`}
+                      </button>
                     )}
-                  >
-                    {locale === "fr"
-                      ? `Héritées non révisées (${unreviewedCount})`
-                      : `Unreviewed legacy (${unreviewedCount})`}
-                  </button>
-                </div>
+                    {quarantinedCount > 0 && (
+                      <button
+                        type="button"
+                        aria-pressed={statusFilter === "quarantined"}
+                        onClick={() => setStatusFilter("quarantined")}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
+                          statusFilter === "quarantined"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {locale === "fr"
+                          ? `Conflits en quarantaine (${quarantinedCount})`
+                          : `Quarantined collision (${quarantinedCount})`}
+                      </button>
+                    )}
+                    {unreviewedCount > 0 && (
+                      <button
+                        type="button"
+                        aria-pressed={statusFilter === "unreviewed"}
+                        onClick={() => setStatusFilter("unreviewed")}
+                        className={cn(
+                          "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors",
+                          statusFilter === "unreviewed"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {locale === "fr"
+                          ? `Héritées non révisées (${unreviewedCount})`
+                          : `Unreviewed legacy (${unreviewedCount})`}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })()}

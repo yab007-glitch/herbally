@@ -217,10 +217,11 @@ export function MedicationGardenBridge({
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <Link
           href={addLocalePrefix(
-            "/herb-drug-interactions#stack-checker",
+            `/herb-drug-interactions?drug=${encodeURIComponent(enDrugName)}#stack-checker`,
             resolvedLocale
           )}
           prefetch={false}
+          rel="nofollow"
           onClick={handlePreloadStackChecker}
           className={cn(
             buttonVariants({ size: "sm" }),

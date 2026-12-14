@@ -549,4 +549,178 @@ describe("NpnCheckerClient stale-state and race-condition protection", () => {
     expect(screen.getByText(/1-800-463-5060/)).toBeInTheDocument();
     expect(screen.queryByText("medCheckNoMatches")).not.toBeInTheDocument();
   });
+
+  it("aligns dangerous-first 10-herb check order with uncheckedExtraHerbs, renders doses + unavailable notice, and supports medication combobox", async () => {
+    const safeNames = Array.from(
+      { length: 10 },
+      (_, idx) => `SafeHerb${idx + 1}`
+    );
+    const ingredients = [
+      ...safeNames.map((name) => ({
+        name,
+        cleanedName: name,
+        quantity: 100,
+        unit: "mg",
+        potencyAmount: null,
+        potencyConstituent: null,
+        potencyUnit: null,
+        dhe: null,
+        dheUnit: null,
+        extractType: null,
+        sourceMaterial: null,
+        matchedHerb: {
+          slug: name.toLowerCase(),
+          name,
+          scientificName: name,
+          interactionCount: 0,
+          isDangerous: false,
+        },
+      })),
+      {
+        name: "Aconitum napellus",
+        cleanedName: "Aconitum",
+        quantity: 5,
+        unit: "mg",
+        potencyAmount: null,
+        potencyConstituent: null,
+        potencyUnit: null,
+        dhe: null,
+        dheUnit: null,
+        extractType: null,
+        sourceMaterial: null,
+        matchedHerb: {
+          slug: "aconite-processed",
+          name: "Processed Aconite",
+          scientificName: "Aconitum napellus",
+          interactionCount: 0,
+          isDangerous: true,
+        },
+      },
+    ];
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          npn: "80099991",
+          lnhpdId: 991,
+          locale: "en",
+          productName: "Complex Blend",
+          companyName: "Lab",
+          dosageForm: "Capsule",
+          submissionType: null,
+          licenceDate: null,
+          revisedDate: null,
+          status: { active: true, label: "Active" },
+          ingredients,
+          purposes: [],
+          risks: [],
+          doses: [
+            {
+              population: "Adults 18+",
+              quantity: 1,
+              unit: "capsule",
+              frequency: 2,
+              frequencyUnit: "times daily",
+            },
+          ],
+          sourceUrl:
+            "https://health-products.canada.ca/lnhpd-bdpsnh/info?licence=80099991",
+          partial: false,
+          unavailableSections: [],
+          sectionStatus: {
+            ingredients: "ok",
+            purposes: "ok",
+            risks: "ok",
+            doses: "ok",
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          matches: [],
+          unrecorded: [],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          npn: "80099992",
+          lnhpdId: 992,
+          locale: "en",
+          productName: "No Doses Blend",
+          companyName: "Lab",
+          dosageForm: "Capsule",
+          submissionType: null,
+          licenceDate: null,
+          revisedDate: null,
+          status: { active: true, label: "Active" },
+          ingredients: [],
+          purposes: [],
+          risks: [],
+          doses: [],
+          sourceUrl:
+            "https://health-products.canada.ca/lnhpd-bdpsnh/info?licence=80099992",
+          partial: true,
+          unavailableSections: ["doses"],
+          sectionStatus: {
+            ingredients: "ok",
+            purposes: "ok",
+            risks: "ok",
+            doses: "unavailable",
+          },
+        }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<NpnCheckerClient />);
+    fireEvent.click(screen.getByRole("button", { name: /80010538/ }));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    // Rendered adult dose + overflow banner drops SafeHerb10, NOT Processed Aconite
+    expect(
+      screen.getByText(/Adults 18\+ · 1 capsule · 2 times daily/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Unchecked botanicals in this bottle \(SafeHerb10\)/i)
+    ).toBeInTheDocument();
+
+    const medInput = screen.getByLabelText("medCheckPlaceholder");
+    expect(medInput).toHaveAttribute("role", "combobox");
+    fireEvent.focus(medInput);
+    fireEvent.change(medInput, { target: { value: "Eliquis" } });
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.keyDown(medInput, { key: "ArrowDown" });
+    fireEvent.keyDown(medInput, { key: "Enter" });
+    expect(medInput).toHaveValue("Apixaban");
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkMedButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    const postBody = JSON.parse(
+      String((fetchMock.mock.calls[1]?.[1] as RequestInit | undefined)?.body)
+    ) as { herbs: string[]; drugs: string[] };
+    expect(postBody.herbs[0]).toBe("Processed Aconite");
+    expect(postBody.herbs).not.toContain("SafeHerb10");
+    expect(postBody.drugs).toEqual(["Apixaban"]);
+
+    // Verify doses unavailable alert renders cleanly
+    fireEvent.click(screen.getByRole("button", { name: /80035032/ }));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(
+      screen.getByText(
+        /Health Canada labelled dosage directions could not be loaded/i
+      )
+    ).toBeInTheDocument();
+  });
 });

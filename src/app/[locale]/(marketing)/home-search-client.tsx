@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import { matchMedicationSuggestions } from "@/lib/interactions/medication-suggestions";
+import { readSessionStack, writeSessionStack } from "@/lib/garden/regimen-sync";
 import {
   getInteractionStatusBadge,
   summarizeInteractionPublicationStatus,
@@ -198,6 +199,10 @@ export function HomeSearchClient({
   const [herbInput, setHerbInput] = useState("");
   const [medInput, setMedInput] = useState("");
   const [checkError, setCheckError] = useState<string | null>(null);
+  const [singleFieldPrompt, setSingleFieldPrompt] = useState<{
+    missing: "med" | "herb";
+    entered: string;
+  } | null>(null);
   const [herbResults, setHerbResults] = useState<HerbResult[]>([]);
   const [showHerbResults, setShowHerbResults] = useState(false);
   const [activeHerbIndex, setActiveHerbIndex] = useState(-1);
@@ -366,6 +371,15 @@ export function HomeSearchClient({
     setShowCopyPreview(false);
     setStatusFilter("all");
     setCheckError(null);
+    setSingleFieldPrompt(null);
+  }
+
+  function handlePreloadPairInStack(herbName: string, drugName: string) {
+    const current = readSessionStack();
+    writeSessionStack(
+      [...current.herbs, herbName],
+      [...current.drugs, drugName]
+    );
   }
 
   useEffect(() => {
@@ -406,14 +420,13 @@ export function HomeSearchClient({
     }
 
     if (!herbName || !medName) {
-      const query = herbName
-        ? fr
-          ? `Parle-moi de ${herbName}`
-          : `Tell me about ${herbName}`
-        : fr
-          ? `Parle-moi de ${medName}`
-          : `Tell me about ${medName}`;
-      router.push(`/herbalist?q=${encodeURIComponent(query)}`);
+      if (!herbName) {
+        setSingleFieldPrompt({ missing: "herb", entered: medName });
+        herbRef.current?.focus();
+      } else {
+        setSingleFieldPrompt({ missing: "med", entered: herbName });
+        medRef.current?.focus();
+      }
       return;
     }
 
@@ -896,6 +909,61 @@ export function HomeSearchClient({
               {checkError}
             </p>
           )}
+          {singleFieldPrompt && (
+            <div
+              role="alert"
+              className="space-y-2 rounded-xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-left text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+            >
+              <p className="font-medium">
+                {singleFieldPrompt.missing === "med"
+                  ? fr
+                    ? `Ajoutez aussi un médicament (ex. : warfarine, sertraline, ibuprofène) pour vérifier les interactions avec ${singleFieldPrompt.entered}.`
+                    : `Enter a medication as well (e.g. warfarin, sertraline, ibuprofen) to check interactions for ${singleFieldPrompt.entered}.`
+                  : fr
+                    ? `Ajoutez aussi une plante ou un supplément (ex. : curcuma, ginkgo, millepertuis) pour vérifier les interactions avec ${singleFieldPrompt.entered}.`
+                    : `Enter an herb or supplement as well (e.g. turmeric, ginkgo, St. John's wort) to check interactions with ${singleFieldPrompt.entered}.`}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <Link
+                  href={
+                    singleFieldPrompt.missing === "med"
+                      ? `/herbs?q=${encodeURIComponent(singleFieldPrompt.entered)}`
+                      : "/medications"
+                  }
+                  rel="nofollow"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "min-h-11",
+                  })}
+                >
+                  {singleFieldPrompt.missing === "med"
+                    ? fr
+                      ? `Rechercher ${singleFieldPrompt.entered}`
+                      : `Browse herbs matching "${singleFieldPrompt.entered}"`
+                    : fr
+                      ? "Parcourir les médicaments A–Z"
+                      : "Browse Medications A–Z"}
+                </Link>
+                <Link
+                  href={`/herbalist?q=${encodeURIComponent(
+                    fr
+                      ? `Parle-moi de ${singleFieldPrompt.entered}`
+                      : `Tell me about ${singleFieldPrompt.entered}`
+                  )}`}
+                  rel="nofollow"
+                  className={buttonVariants({
+                    variant: "ghost",
+                    size: "sm",
+                    className: "min-h-11",
+                  })}
+                >
+                  <MessageCircle className="mr-1 size-3.5" aria-hidden="true" />
+                  {labels.checkerAskHerbalist}
+                </Link>
+              </div>
+            </div>
+          )}
 
           {checkResult &&
             checkResult.found &&
@@ -1158,17 +1226,6 @@ export function HomeSearchClient({
                 [pair],
                 locale
               );
-              const isPublished = pair.publicationStatus === "published";
-              const isQuarantined =
-                pair.publicationStatus === "quarantined_collision";
-              const isUnreviewed = !isPublished && !isQuarantined;
-              const matchesFilter =
-                statusFilter === "all" ||
-                (statusFilter === "published"
-                  ? isPublished
-                  : statusFilter === "quarantined"
-                    ? isQuarantined
-                    : isUnreviewed);
               const drugDisplay = formatMatchedDrugDisplay(
                 pair.drugName,
                 displayMed
@@ -1302,162 +1359,103 @@ export function HomeSearchClient({
                     )}
                   </div>
 
-                  {/* 3. Unreviewed / status caveats & filter */}
+                  {/* 3. Unreviewed / status caveats & pair details */}
                   <p className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                     {pubSummary.banner}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("all")}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
-                        statusFilter === "all"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {fr ? "Toutes (1)" : "All (1)"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("published")}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
-                        statusFilter === "published"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {fr
-                        ? `Révisées par clinicien (${isPublished ? 1 : 0})`
-                        : `Clinician-reviewed (${isPublished ? 1 : 0})`}
-                    </button>
-                    {isQuarantined && (
-                      <button
-                        type="button"
-                        onClick={() => setStatusFilter("quarantined")}
-                        className={cn(
-                          "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
-                          statusFilter === "quarantined"
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-background text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        {fr
-                          ? "Conflits en quarantaine (1)"
-                          : "Quarantined collision (1)"}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("unreviewed")}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3 py-1.5 font-medium transition-colors sm:min-h-9",
-                        statusFilter === "unreviewed"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {fr
-                        ? `Héritées non révisées (${isUnreviewed ? 1 : 0})`
-                        : `Unreviewed legacy (${isUnreviewed ? 1 : 0})`}
-                    </button>
-                  </div>
 
                   {/* 4. Pair details & collapsed technical sources/mechanism */}
-                  {!matchesFilter ? (
-                    <p className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                      {fr
-                        ? "Aucune fiche ne correspond au filtre sélectionné."
-                        : "No matches for the selected status filter."}
+                  <div className="space-y-3">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {pair.description}
                     </p>
-                  ) : (
-                    <>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {pair.description}
-                      </p>
-                      {(pair.mechanism || formattedSource) && (
-                        <details className="rounded-lg border border-border/80 bg-muted/20 px-3 py-2 text-xs">
-                          <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground sm:min-h-9">
-                            {fr
-                              ? "Mécanisme et source primaire"
-                              : "Mechanism & primary source"}
-                          </summary>
-                          <div className="mt-2 space-y-2 pb-1">
-                            {pair.mechanism && (
-                              <p className="text-sm leading-relaxed text-muted-foreground">
-                                <span className="font-medium text-foreground">
-                                  {labels.checkerMechanism}:{" "}
-                                </span>
-                                {pair.mechanism}
-                              </p>
-                            )}
-                            {formattedSource && (
-                              <p className="break-words text-xs text-muted-foreground">
-                                <span>
-                                  {labels.checkerSource}:{" "}
-                                  {pair.sourceUrl ? (
-                                    <a
-                                      href={pair.sourceUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="break-words text-primary hover:underline"
-                                    >
-                                      {formattedSource}
-                                    </a>
-                                  ) : (
-                                    formattedSource
-                                  )}
-                                </span>
-                              </p>
-                            )}
-                          </div>
-                        </details>
-                      )}
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <Link
-                          href={`/herbs/${checkResult.herb.slug}`}
-                          className={buttonVariants({
-                            variant: "outline",
-                            className: "min-h-11",
-                          })}
-                        >
-                          {labels.checkerViewHerb}
-                        </Link>
-                        <Link
-                          href={`/herbalist?q=${encodeURIComponent(
-                            labels.checkerAskPrompt
-                              .replace("{herb}", checkResult.herb.name)
-                              .replace("{drug}", pair.drugName)
-                          )}`}
-                          rel="nofollow"
-                          className={buttonVariants({
-                            variant: "ghost",
-                            className: "min-h-11",
-                          })}
-                        >
-                          <MessageCircle
-                            className="mr-1 size-4"
-                            aria-hidden="true"
-                          />
-                          {labels.checkerAskHerbalist}
-                        </Link>
-                        <Link
-                          href="/herb-drug-interactions#stack-checker"
-                          className={buttonVariants({
-                            variant: "outline",
-                            className: "min-h-11",
-                          })}
-                        >
-                          <Layers className="mr-1 size-4" aria-hidden="true" />
+                    {(pair.mechanism || formattedSource) && (
+                      <details className="rounded-lg border border-border/80 bg-muted/20 px-3 py-2 text-xs">
+                        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground sm:min-h-9">
                           {fr
-                            ? "Ouvrir le bilan multiple"
-                            : "Open in Full Stack Checker"}
-                        </Link>
-                      </div>
-                    </>
-                  )}
+                            ? "Mécanisme et source primaire"
+                            : "Mechanism & primary source"}
+                        </summary>
+                        <div className="mt-2 space-y-2 pb-1">
+                          {pair.mechanism && (
+                            <p className="text-sm leading-relaxed text-muted-foreground">
+                              <span className="font-medium text-foreground">
+                                {labels.checkerMechanism}:{" "}
+                              </span>
+                              {pair.mechanism}
+                            </p>
+                          )}
+                          {formattedSource && (
+                            <p className="break-words text-xs text-muted-foreground">
+                              <span>
+                                {labels.checkerSource}:{" "}
+                                {pair.sourceUrl ? (
+                                  <a
+                                    href={pair.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="break-words text-primary hover:underline"
+                                  >
+                                    {formattedSource}
+                                  </a>
+                                ) : (
+                                  formattedSource
+                                )}
+                              </span>
+                            </p>
+                          )}
+                        </div>
+                      </details>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <Link
+                        href={`/herbs/${checkResult.herb.slug}`}
+                        className={buttonVariants({
+                          variant: "outline",
+                          className: "min-h-11",
+                        })}
+                      >
+                        {labels.checkerViewHerb}
+                      </Link>
+                      <Link
+                        href={`/herbalist?q=${encodeURIComponent(
+                          labels.checkerAskPrompt
+                            .replace("{herb}", checkResult.herb.name)
+                            .replace("{drug}", pair.drugName)
+                        )}`}
+                        rel="nofollow"
+                        className={buttonVariants({
+                          variant: "ghost",
+                          className: "min-h-11",
+                        })}
+                      >
+                        <MessageCircle
+                          className="mr-1 size-4"
+                          aria-hidden="true"
+                        />
+                        {labels.checkerAskHerbalist}
+                      </Link>
+                      <Link
+                        href={`/herb-drug-interactions?herb=${encodeURIComponent(checkResult.herb.name)}&drug=${encodeURIComponent(pair.drugName)}#stack-checker`}
+                        rel="nofollow"
+                        onClick={() =>
+                          handlePreloadPairInStack(
+                            checkResult.herb.name,
+                            pair.drugName
+                          )
+                        }
+                        className={buttonVariants({
+                          variant: "outline",
+                          className: "min-h-11",
+                        })}
+                      >
+                        <Layers className="mr-1 size-4" aria-hidden="true" />
+                        {fr
+                          ? "Ouvrir le bilan multiple"
+                          : "Open in Full Stack Checker"}
+                      </Link>
+                    </div>
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     {labels.checkerDisclaimer}
                   </p>
@@ -1743,7 +1741,11 @@ export function HomeSearchClient({
                         {labels.checkerAskHerbalist}
                       </Link>
                       <Link
-                        href="/herb-drug-interactions#stack-checker"
+                        href={`/herb-drug-interactions?herb=${encodeURIComponent(displayHerb)}&drug=${encodeURIComponent(displayMed)}#stack-checker`}
+                        rel="nofollow"
+                        onClick={() =>
+                          handlePreloadPairInStack(displayHerb, displayMed)
+                        }
                         className={buttonVariants({
                           variant: "outline",
                           className: "min-h-11",
