@@ -104,8 +104,29 @@ afterEach(() => {
 });
 
 describe("chat persistence acknowledgements", () => {
-  it("shows 'Saved' only after every write succeeds", async () => {
+  it("keeps guest persistence OFF by default until the guest explicitly opts in", async () => {
     render(<ChatInterface locale="en" />);
+
+    const toggle = screen.getByRole("switch");
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+
+    send("Synthetic question about peppermint");
+    await flush();
+    expect(
+      screen.getByText("Synthetic answer about peppermint.")
+    ).toBeInTheDocument();
+
+    await advance(2000);
+    await flush();
+
+    // Default-OFF guest mode must never persist health queries to DB.
+    expect(createMock).not.toHaveBeenCalled();
+    expect(addMock).not.toHaveBeenCalled();
+  });
+
+  it("shows 'Saved' only after every write succeeds when opted in", async () => {
+    render(<ChatInterface locale="en" />);
+    fireEvent.click(screen.getByRole("switch"));
 
     send("Synthetic question about peppermint");
     await flush();
@@ -136,6 +157,7 @@ describe("chat persistence acknowledgements", () => {
       );
 
     render(<ChatInterface locale="en" />);
+    fireEvent.click(screen.getByRole("switch"));
 
     send("Synthetic question about ginger");
     await flush();
@@ -170,6 +192,7 @@ describe("chat persistence acknowledgements", () => {
       .mockResolvedValue({ ok: true, data: session });
 
     render(<ChatInterface locale="en" />);
+    fireEvent.click(screen.getByRole("switch"));
 
     send("Synthetic question about echinacea");
     await flush();
@@ -213,6 +236,7 @@ describe("clear conversation", () => {
     );
 
     render(<ChatInterface locale="en" />);
+    fireEvent.click(screen.getByRole("switch"));
 
     send("Synthetic question about turmeric");
     await flush();
@@ -289,11 +313,13 @@ describe("clear conversation", () => {
   it("does not unlink an older saved conversation when clearing an unsaved one", async () => {
     localStorage.setItem(STORAGE_KEY, "older-session");
 
-    // A quick-ask navigation starts a fresh conversation instead of restoring,
-    // so the stored pointer still addresses the previous conversation.
+    // A quick-ask navigation prefills the prompt without auto-sending or
+    // restoring the previous conversation.
     render(<ChatInterface locale="en" autoQuery="Synthetic quick ask" />);
     await flush();
 
+    fireEvent.click(screen.getByLabelText("common.sendMessageLabel"));
+    await flush();
     await confirmClear();
     await flush();
     await advance(4000);
@@ -307,6 +333,7 @@ describe("clear conversation", () => {
     deleteMock.mockResolvedValue({ ok: false, code: "unavailable" });
 
     render(<ChatInterface locale="en" />);
+    fireEvent.click(screen.getByRole("switch"));
 
     send("Synthetic question about sage");
     await flush();
@@ -399,15 +426,17 @@ describe("restoring a saved conversation", () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBe("s1");
   });
 
-  it("starts a fresh conversation for a quick-ask link instead of restoring old history", async () => {
+  it("prefills a quick-ask link without auto-sending and does not restore old history", async () => {
     localStorage.setItem(STORAGE_KEY, "s1");
 
     render(<ChatInterface locale="en" autoQuery="Synthetic quick ask" />);
     await flush();
 
     expect(getMock).not.toHaveBeenCalled();
-    expect(
-      screen.getByText("Synthetic answer about peppermint.")
-    ).toBeInTheDocument();
+    // Never auto-submits to /api/chat before user consent/submission.
+    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("common.chatInputlabel")).toHaveValue(
+      "Synthetic quick ask"
+    );
   });
 });

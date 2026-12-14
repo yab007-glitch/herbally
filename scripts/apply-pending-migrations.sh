@@ -106,6 +106,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00124_backfill_missing_citation_sources.sql"
   "supabase/migrations/00125_interactions_pairs_composite_index.sql"
   "supabase/migrations/00126_p0_clinical_interaction_grading_and_citations.sql"
+  "supabase/migrations/00127_chat_privacy_purge_cron.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -967,6 +968,24 @@ BEGIN
        OR COALESCE(source_url, '') ~ '/(22091645|41686841|34062109|34513965|32768638|27327872|15807986)/?$'
   ) THEN
     RAISE EXCEPTION 'Bare DailyMed root URL or superseded vet/animal/wrong-species PMID still present post-00126';
+  END IF;
+
+  -- Post-00127 automated chat privacy purge function & pg_cron schedule assertions
+  IF to_regprocedure('public.purge_expired_chat_privacy_data()') IS NULL THEN
+    RAISE EXCEPTION 'Missing function public.purge_expired_chat_privacy_data() post-00127';
+  END IF;
+
+  IF has_function_privilege('anon', 'public.purge_expired_chat_privacy_data()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.purge_expired_chat_privacy_data()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'anon/authenticated must NOT hold EXECUTE on purge_expired_chat_privacy_data() post-00127';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM cron.job WHERE jobname = 'purge_expired_chat_privacy_data'
+    ) THEN
+      RAISE EXCEPTION 'Missing pg_cron job purge_expired_chat_privacy_data post-00127';
+    END IF;
   END IF;
 END
 $$;

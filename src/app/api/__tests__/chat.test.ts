@@ -1177,4 +1177,145 @@ describe("POST /api/chat — pediatric & privacy containment", () => {
     expect(benignRes.status).toBe(503);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("fails closed on clinical queries when DB lookup fails or finds 0 grounded records, and injects omitted severe interaction warnings", async () => {
+    getAnonClientMock.mockReturnValue({
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            or: () => ({
+              order: () => ({
+                limit: () => ({
+                  data: null,
+                  error: { message: "DB error" },
+                }),
+              }),
+            }),
+          }),
+          or: () => ({
+            limit: () => ({
+              data: null,
+              error: { message: "DB error" },
+            }),
+          }),
+        }),
+      }),
+    });
+
+    const { POST } = await loadRoute();
+    const dbErrRes = await POST(
+      makeRequest({
+        messages: [
+          { role: "user", content: "Which herbs interact with warfarin?" },
+        ],
+        locale: "en",
+      })
+    );
+    expect(dbErrRes.status).toBe(200);
+    expect(dbErrRes.headers.get("X-HerbAlly-Answer-Status")).toBe("blocked");
+    expect(dbErrRes.headers.get("X-HerbAlly-Answer-Reason")).toBe(
+      "db_unavailable"
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Now return empty database (0 matches) for an ungrounded clinical query
+    getAnonClientMock.mockReturnValue({
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            or: () => ({
+              order: () => ({ limit: () => ({ data: [], error: null }) }),
+            }),
+          }),
+          or: () => ({ limit: () => ({ data: [], error: null }) }),
+        }),
+      }),
+    });
+    const emptyRes = await POST(
+      makeRequest({
+        messages: [
+          {
+            role: "user",
+            content: "What dose of ZzzUnknownPlant should I take?",
+          },
+        ],
+        locale: "en",
+      })
+    );
+    expect(emptyRes.status).toBe(200);
+    expect(emptyRes.headers.get("X-HerbAlly-Answer-Status")).toBe("blocked");
+    expect(emptyRes.headers.get("X-HerbAlly-Answer-Reason")).toBe(
+      "ungrounded_clinical_query"
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Now ground a contraindicated interaction and verify omission guard appends it
+    getAnonClientMock.mockReturnValue({
+      from: () => ({
+        select: (cols: string) => {
+          if (cols.includes("herbs!inner(name,slug)")) {
+            return {
+              or: () => ({
+                limit: () => ({
+                  data: [
+                    {
+                      drug_name: "Warfarin (Coumadin)",
+                      severity: "contraindicated",
+                      mechanism: "Strong CYP2C9 induction",
+                      source: "PubMed — Br J Clin Pharmacol 2004",
+                      source_url: "https://pubmed.ncbi.nlm.nih.gov/15089812/",
+                      description: "Avoid combining with warfarin.",
+                      publication_status: "legacy_unreviewed",
+                      herbs: {
+                        name: "St. John's Wort",
+                        slug: "st-johns-wort",
+                      },
+                    },
+                  ],
+                  error: null,
+                }),
+              }),
+            };
+          }
+          return {
+            eq: () => ({
+              or: () => ({
+                order: () => ({ limit: () => ({ data: [], error: null }) }),
+              }),
+            }),
+          };
+        },
+      }),
+    });
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        `data: ${JSON.stringify({
+          choices: [
+            {
+              delta: {
+                content:
+                  "St. John's Wort affects several liver pathways in herbal literature.",
+              },
+            },
+          ],
+        })}\n\ndata: [DONE]\n\n`,
+        { status: 200, headers: { "content-type": "text/event-stream" } }
+      )
+    );
+    const ixRes = await POST(
+      makeRequest({
+        messages: [
+          {
+            role: "user",
+            content: "Which herbs interact with warfarin?",
+          },
+        ],
+        locale: "en",
+      })
+    );
+    expect(ixRes.status).toBe(200);
+    const ixBody = await ixRes.text();
+    expect(ixBody).toContain("CONTRAINDICATED");
+    expect(ixBody).toContain("/interactions/st-johns-wort/warfarin");
+  });
 });

@@ -588,5 +588,103 @@ describe("context-fetcher", () => {
       ).toBe(false);
       expect(prompt).toMatch(/legacy_unreviewed|Unreviewed legacy record/i);
     });
+
+    it("carries over herb context from priorUserHistory on follow-up turns", async () => {
+      let lookupConditions = "";
+      mockSelect.mockImplementation((columns: string) => {
+        if (columns.includes("drug_interactions(")) {
+          return {
+            or: (conditions: string) => {
+              lookupConditions = conditions;
+              return {
+                eq: () => ({
+                  limit: () => ({
+                    data: [{ ...herbRow, name: "Turmeric", slug: "turmeric" }],
+                    error: null,
+                  }),
+                }),
+              };
+            },
+          };
+        }
+        return {
+          eq: () => ({
+            or: () => ({ order: () => ({ limit: () => ({ data: [] }) }) }),
+          }),
+          or: () => ({ limit: () => ({ data: [] }) }),
+          in: () => ({ data: [] }),
+        };
+      });
+
+      const ctx = await fetchVerifiedContext(
+        "What about with Eliquis?",
+        null,
+        [],
+        "en",
+        ["Tell me about turmeric benefits"]
+      );
+
+      expect(lookupConditions).toContain("turmeric");
+      expect(ctx.herbs.map((h) => h.slug)).toContain("turmeric");
+      expect(ctx.medicationsMentioned.map((m) => m.toLowerCase())).toContain(
+        "eliquis"
+      );
+    });
+
+    it("runs medication-first interaction lookup when only a medication is named and surfaces dbLookupFailed on DB error", async () => {
+      mockSelect.mockImplementation((columns: string) => {
+        if (columns.includes("herbs!inner(name,slug)")) {
+          return {
+            or: () => ({
+              limit: () => ({
+                data: [
+                  {
+                    drug_name: "Warfarin (Coumadin)",
+                    severity: "contraindicated",
+                    mechanism: "Strong CYP2C9 induction",
+                    source: "PubMed — Br J Clin Pharmacol 2004",
+                    source_url: "https://pubmed.ncbi.nlm.nih.gov/15089812/",
+                    description: "Avoid concurrent use.",
+                    publication_status: "legacy_unreviewed",
+                    herbs: {
+                      name: "St. John's Wort",
+                      slug: "st-johns-wort",
+                    },
+                  },
+                ],
+                error: null,
+              }),
+            }),
+          };
+        }
+        return {
+          eq: () => ({
+            or: () => ({
+              order: () => ({ limit: () => ({ data: [], error: null }) }),
+            }),
+          }),
+        };
+      });
+
+      const medFirst = await fetchVerifiedContext(
+        "Which herbs interact dangerously with warfarin?"
+      );
+      expect(medFirst.source).toBe("database");
+      expect(medFirst.interactions).toHaveLength(1);
+      expect(medFirst.interactions[0]).toMatchObject({
+        herb_slug: "st-johns-wort",
+        drug_name: "Warfarin (Coumadin)",
+        severity: "contraindicated",
+        source_url: "https://pubmed.ncbi.nlm.nih.gov/15089812/",
+      });
+
+      mockSelect.mockImplementation(() => {
+        throw new Error("DB connection refused");
+      });
+      const failed = await fetchVerifiedContext(
+        "Which herbs interact with warfarin?"
+      );
+      expect(failed.dbLookupFailed).toBe(true);
+    });
   });
 });

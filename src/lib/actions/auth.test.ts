@@ -159,15 +159,10 @@ describe("auth actions", () => {
       expect(redirectMock).toHaveBeenCalledWith("/?welcome=register");
     });
 
-    it("returns success when email confirmation is required", async () => {
+    it("returns uniform success without password probing or reset-email bombing when session is pending", async () => {
       signUpMock.mockResolvedValueOnce({
         data: { session: null, user: { id: "u1" } },
         error: null,
-      });
-      // signInWithPassword fails with "not confirmed" for a new unconfirmed user
-      signInMock.mockResolvedValueOnce({
-        data: { session: null, user: null },
-        error: { message: "Email not confirmed" },
       });
       const formData = new FormData();
       formData.set("email", "new@example.com");
@@ -176,16 +171,14 @@ describe("auth actions", () => {
 
       const result = await register(formData);
       expect(result.success).toBe(true);
+      expect(signInMock).not.toHaveBeenCalled();
+      expect(resetPasswordMock).not.toHaveBeenCalled();
+      expect(redirectMock).not.toHaveBeenCalled();
     });
 
-    it("auto-logins when email already exists with correct password", async () => {
+    it("does not auto-login or enumerate existing accounts on duplicate sign-up", async () => {
       signUpMock.mockResolvedValueOnce({
         data: { session: null, user: { id: "u1" } },
-        error: null,
-      });
-      // signInWithPassword succeeds — the user already existed
-      signInMock.mockResolvedValueOnce({
-        data: { session: { access_token: "x" }, user: { id: "u1" } },
         error: null,
       });
       const formData = new FormData();
@@ -193,40 +186,17 @@ describe("auth actions", () => {
       formData.set("password", "securepass");
       formData.set("full_name", "Jane Doe");
 
-      await expect(register(formData)).rejects.toThrow("NEXT_REDIRECT");
-      expect(redirectMock).toHaveBeenCalledWith("/?welcome=login");
-    });
-
-    it("answers a duplicate email like a new sign-up and sends a reset mail", async () => {
-      signUpMock.mockResolvedValueOnce({
-        data: { session: null, user: { id: "u1" } },
-        error: null,
-      });
-      // signInWithPassword fails with invalid credentials
-      signInMock.mockResolvedValueOnce({
-        data: { session: null, user: null },
-        error: { message: "Invalid login credentials" },
-      });
-      resetPasswordMock.mockResolvedValueOnce({ error: null });
-      const formData = new FormData();
-      formData.set("email", "existing@example.com");
-      formData.set("password", "wrongpass");
-      formData.set("full_name", "Jane Doe");
-
-      // The response must be indistinguishable from a fresh sign-up — no
-      // "account exists" hint (M-1: account-existence oracle).
       const result = await register(formData);
       expect(result.success).toBe(true);
-      expect(resetPasswordMock).toHaveBeenCalledWith("existing@example.com", {
-        redirectTo: "https://herbally.app/auth/callback?next=/reset-password",
-      });
+      expect(signInMock).not.toHaveBeenCalled();
+      expect(resetPasswordMock).not.toHaveBeenCalled();
+      expect(redirectMock).not.toHaveBeenCalled();
     });
 
-    it("answers GoTrue's duplicate-email error the same way", async () => {
+    it("answers GoTrue's duplicate-email error uniformly without sending an unsolicited reset email", async () => {
       signUpMock.mockResolvedValueOnce({
         error: { message: "Email already registered" },
       });
-      resetPasswordMock.mockResolvedValueOnce({ error: null });
       const formData = new FormData();
       formData.set("email", "taken@example.com");
       formData.set("password", "x");
@@ -234,7 +204,8 @@ describe("auth actions", () => {
 
       const result = await register(formData);
       expect(result.success).toBe(true);
-      expect(resetPasswordMock).toHaveBeenCalled();
+      expect(signInMock).not.toHaveBeenCalled();
+      expect(resetPasswordMock).not.toHaveBeenCalled();
     });
 
     it("returns error when registration fails", async () => {
