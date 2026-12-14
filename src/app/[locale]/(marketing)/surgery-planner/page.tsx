@@ -84,17 +84,20 @@ export default async function SurgeryPlannerPage() {
         </h1>
         <p className="text-base text-muted-foreground sm:text-lg">{intro}</p>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="glass-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 font-medium whitespace-normal leading-snug text-foreground/85">
+          <Link
+            href="/editorial-policy"
+            className="glass-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 font-medium whitespace-normal leading-snug text-foreground/85 hover:underline"
+          >
             <ShieldCheck
               className="size-3.5 text-slate-600 dark:text-slate-400"
               aria-hidden="true"
             />
             <span>
               {fr
-                ? "Compilation éditoriale : Yasser Bheekun — MLT, OPTMQ · CSMLS (non une validation clinique)"
+                ? "Compilation éditoriale : Yasser Bheekun — T.M., OPTMQ · SCSLM (non une validation clinique)"
                 : "Editorial compilation: Yasser Bheekun — MLT, OPTMQ · CSMLS (not clinical sign-off)"}
             </span>
-          </span>
+          </Link>
         </div>
       </header>
 

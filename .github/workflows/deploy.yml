@@ -260,7 +260,7 @@ jobs:
           SQL
 
           # Re-run full public smoke post-00104 (including all Open Data exports)
-          for path in "/" "/herbs" "/herbs/aloe-vera" "/calculator?herb=ginger" "/trust" "/embed.js" "/rss-fr.xml" "/guides/herbs-and-statins-cholesterol-medications" "/open-data/catalog.json" "/open-data/medications.json" "/open-data/interactions.json" "/open-data/quarantine.json" "/open-data/schema.json" "/open-data/manifest.json" "/open-data/privacy-manifest.json" "/open-data/review-queue.json" "/open-data/v3-15-0.json"; do
+          for path in "/" "/herbs" "/herbs/aloe-vera" "/calculator?herb=ginger" "/trust" "/embed.js" "/rss-fr.xml" "/guides/herbs-and-statins-cholesterol-medications" "/open-data/catalog.json" "/open-data/medications.json" "/open-data/interactions.json" "/open-data/quarantine.json" "/open-data/schema.json" "/open-data/manifest.json" "/open-data/privacy-manifest.json" "/open-data/review-queue.json" "/open-data/v3-15-0.json" "/open-data/v3-16-0.json"; do
             code=$(curl -fsS -o /dev/null -w '%{http_code}' "https://herbally.app${path}")
             echo "post-contract ${path} -> ${code}"
             [ "$code" = "200" ]

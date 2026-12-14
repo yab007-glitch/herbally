@@ -4,6 +4,7 @@ import { getLocale } from "@/lib/i18n/page-locale";
 import { siteUrl } from "@/lib/seo/site-url";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
@@ -295,7 +296,12 @@ export default async function TrustCenterPage() {
 
   return (
     <div className="mx-auto max-w-4xl overflow-x-clip px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <WebPageSchema title={title} description={description} url={pageUrl} />
+      <WebPageSchema
+        title={title}
+        description={description}
+        url={pageUrl}
+        editor={buildEditorPersonSchema(fr ? "fr" : "en")}
+      />
       <BreadcrumbListSchema
         items={[
           { name: fr ? "Accueil" : "Home", url: "/" },
@@ -795,8 +801,8 @@ export default async function TrustCenterPage() {
                   : "Independent Licensed Clinical Sign-Off (Group B):"}
               </strong>{" "}
               {fr
-                ? `${stats.clinicianApprovedInteractions} / ${displayedInteractions || 655} paires d'interactions et 0 / 3 sièges du comité consultatif sont actuellement pourvus. HerbAlly ne prétend à aucune validation clinique tant que des signatures licenciées ne sont pas enregistrées.`
-                : `${stats.clinicianApprovedInteractions} / ${displayedInteractions || 655} interaction pairs and 0 / 3 Clinical Advisory Board seats are currently filled. HerbAlly never claims clinical sign-off before verified licensed review.`}
+                ? `${stats.clinicianApprovedInteractions} / ${displayedInteractions || 655} paires d'interactions et 0 / 3 sièges du comité consultatif sont actuellement pourvus. HerbAlly ne prétend à aucune validation clinique tant que des signatures licenciées ne sont pas enregistrées. La curation éditoriale et l'audit technique sont assurés par Yasser Bheekun, T.M. (OPTMQ · SCSLM), qui n'agit pas à titre de pharmacien ou médecin clinicien réviseur.`
+                : `${stats.clinicianApprovedInteractions} / ${displayedInteractions || 655} interaction pairs and 0 / 3 Clinical Advisory Board seats are currently filled. HerbAlly never claims clinical sign-off before verified licensed review. Editorial stewardship and automated source audits are maintained by Yasser Bheekun, MLT (OPTMQ · CSMLS), not a licensed pharmacist or physician clinical reviewer.`}
             </li>
             <li>
               <strong className="text-foreground">

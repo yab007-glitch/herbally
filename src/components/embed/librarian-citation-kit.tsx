@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ArrowRight, BookOpen, Check, Copy, Link2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
 import { Button } from "@/components/ui/button";
 
 const RESOURCE_LINKS = [
@@ -19,7 +20,9 @@ export function LibrarianCitationKit() {
   const initialLocale = useLocale() === "fr" ? "fr" : "en";
 
   const [kitLocale, setKitLocale] = useState<"en" | "fr">(initialLocale);
-  const [copiedKey, setCopiedKey] = useState<"blurb" | "html" | null>(null);
+  const [copiedKey, setCopiedKey] = useState<
+    "blurb" | "html" | "bibtex" | null
+  >(null);
 
   const appUrl = (
     process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app"
@@ -38,7 +41,9 @@ export function LibrarianCitationKit() {
       ? `<a href="${checkerUrl}" rel="noopener">HerbAlly — Vérificateur d'interactions plantes–médicaments</a> : outil de référence éducatif gratuit et bilingue appuyé par Santé Canada, l'EMA (HMPC), le NIH NCCIH et LiverTox.`
       : `<a href="${checkerUrl}" rel="noopener">HerbAlly Herb–Drug Interaction Checker</a> — Free, ad-free educational reference tool and herbal monograph directory citing Health Canada LNHPD, EU EMA HMPC, NIH NCCIH, and NIH LiverTox.`;
 
-  async function copyText(key: "blurb" | "html", value: string) {
+  const bibtexSnippet = `@dataset{bheekun_2026_herbally,\n  author       = {Bheekun, Yasser},\n  title        = {{HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Reference}},\n  year         = {2026},\n  version      = {${OPEN_DATA_DATASET_VERSION}},\n  publisher    = {HerbAlly},\n  url          = {${appUrl}${prefix}/open-data},\n  note         = {CC BY 4.0 compilation metadata; editorial curation by Yasser Bheekun, MLT (OPTMQ / CSMLS) — not independent clinical sign-off}\n}`;
+
+  async function copyText(key: "blurb" | "html" | "bibtex", value: string) {
     try {
       await navigator.clipboard.writeText(value);
     } catch {
@@ -150,6 +155,83 @@ export function LibrarianCitationKit() {
           >
             <code>{htmlSnippet}</code>
           </pre>
+        </div>
+
+        <div className="rounded-xl border border-border bg-background p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold text-foreground">
+              {kitLocale === "fr"
+                ? `Citation BibTeX (Open Data v${OPEN_DATA_DATASET_VERSION} · CC BY 4.0)`
+                : `BibTeX dataset citation (Open Data v${OPEN_DATA_DATASET_VERSION} · CC BY 4.0)`}
+            </h3>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => copyText("bibtex", bibtexSnippet)}
+            >
+              {copiedKey === "bibtex" ? (
+                <Check
+                  className="mr-1.5 size-4 text-emerald-600"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Copy className="mr-1.5 size-4" aria-hidden="true" />
+              )}
+              {copiedKey === "bibtex"
+                ? t("copied")
+                : kitLocale === "fr"
+                  ? "Copier BibTeX"
+                  : "Copy BibTeX"}
+            </Button>
+          </div>
+          <pre
+            tabIndex={0}
+            className="mt-2.5 overflow-x-auto rounded-lg border border-border bg-muted/30 p-3 font-mono text-xs text-muted-foreground"
+          >
+            <code>{bibtexSnippet}</code>
+          </pre>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {kitLocale === "fr" ? (
+              <>
+                Curation éditoriale par Yasser Bheekun, T.M. (OPTMQ · SCSLM —
+                non une validation clinique). Voir{" "}
+                <Link
+                  href="/open-data"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  /fr/open-data
+                </Link>{" "}
+                et{" "}
+                <Link
+                  href="/editorial-policy"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  /fr/editorial-policy
+                </Link>
+                .
+              </>
+            ) : (
+              <>
+                Editorial curation by Yasser Bheekun, MLT (OPTMQ · CSMLS — not
+                licensed clinical sign-off). See{" "}
+                <Link
+                  href="/open-data"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  /open-data
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/editorial-policy"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  /editorial-policy
+                </Link>
+                .
+              </>
+            )}
+          </p>
         </div>
       </div>
 

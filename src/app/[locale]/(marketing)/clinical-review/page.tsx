@@ -18,6 +18,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import {
@@ -257,6 +258,7 @@ export default async function ClinicalReviewPage({
             : "Submit evidence-backed clinical edit requests validated through LinkedIn SSO."
         }
         url={pageUrl}
+        editor={buildEditorPersonSchema(fr ? "fr" : "en")}
       />
       <BreadcrumbListSchema
         items={[
@@ -309,6 +311,17 @@ export default async function ClinicalReviewPage({
             : fr
               ? "Les cliniciens licenciés peuvent valider nos fiches en ~2 minutes via LinkedIn OpenID Connect, et tout lecteur ou chercheur peut suggérer des corrections ou ajouter des sources primaires sur n'importe quelle plante ou interaction médicamenteuse."
               : "Licensed clinicians can sign off herb monographs and drug interaction pairs in ~2 minutes via LinkedIn OpenID Connect, and any reader or researcher can suggest cited edits or flag inaccuracies across HerbAlly."}
+        </p>
+        <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
+          {fr
+            ? "Transparence du maintien éditorial : la curation des données et l'indexation des sources sont assurées par Yasser Bheekun, T.M. (OPTMQ · SCSLM), technologiste médical et non clinicien prescripteur — d'où l'ouverture de ce portail aux pharmaciens et médecins réviseurs. "
+            : "Editorial stewardship disclosure: dataset curation and primary-source indexing are maintained by Yasser Bheekun, MLT (OPTMQ · CSMLS), a medical laboratory technologist rather than a prescribing clinician — which is why independent pharmacist and physician review seats remain open here. "}
+          <Link
+            href="/editorial-policy"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            {fr ? "Politique éditoriale" : "Editorial policy"}
+          </Link>
         </p>
 
         <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">

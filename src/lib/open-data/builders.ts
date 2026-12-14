@@ -49,6 +49,15 @@ export function buildCatalogPayload(
     editorialContact: "info@herbally.app",
     license:
       "CC BY 4.0 for HerbAlly compilation metadata; cited regulatory excerpts retain publisher licences (see /methodology)",
+    citation: {
+      cffUrl:
+        "https://github.com/yab007-glitch/herbally/blob/main/CITATION.cff",
+      zenodoMetadataUrl:
+        "https://github.com/yab007-glitch/herbally/blob/main/.zenodo.json",
+      licenseUrl: "https://github.com/yab007-glitch/herbally/blob/main/LICENSE",
+      curator: "Yasser Bheekun, MLT (OPTMQ · CSMLS)",
+      zenodoDoiStatus: "pending_owner_archival_release",
+    },
     countsAvailable: stats.available,
     counts: {
       publishedHerbs: stats.totalHerbs,
@@ -131,6 +140,7 @@ export function buildCatalogPayload(
       reviewQueueJson: `${baseUrl}/open-data/review-queue.json`,
       manifestJson: `${baseUrl}/open-data/manifest.json`,
       openApiSchemaJson: `${baseUrl}/open-data/schema.json`,
+      releaseBundleJson: `${baseUrl}/open-data/v3-16-0.json`,
       sourceMonitorLatestJson: `${baseUrl}/open-data/source-monitor-latest.json`,
       securityTxt: `${baseUrl}/.well-known/security.txt`,
       trustCenter: `${baseUrl}/trust`,
@@ -260,9 +270,12 @@ export function buildQuarantinePayload(
     generatedAt: snapshot.generatedAt,
     policy:
       "Permanent toxic botanical quarantine: no therapeutic use, dosing, FAQ, supplement claims, or ads.",
+    license:
+      "CC BY 4.0 for HerbAlly compilation metadata; primary sources retain publisher licences (see /methodology)",
     emergencyContacts: {
       usPoisonControl: "1-800-222-1222",
       canadaPoisonControl: "1-844-764-7669",
+      quebecPoisonControl: "1-800-463-5060",
       emergency: "911",
     },
     totalQuarantinedBotanicals: records.length,
@@ -325,7 +338,7 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
       "/open-data/medications.json": {
         get: {
           operationId: "getOpenDataMedications",
-          summary: "All documented medications and drug classes (183 entries)",
+          summary: "All documented medications and drug classes",
           responses: {
             "200": {
               description: "CORS-enabled reverse medication lookup dataset",
@@ -342,7 +355,7 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
         get: {
           operationId: "getOpenDataInteractions",
           summary:
-            "All active curated herb–drug interaction pairs with citations and review flags (655 entries)",
+            "All active curated herb–drug interaction pairs with citations and review flags",
           responses: {
             "200": {
               description: "CORS-enabled curated interaction pair dataset",
@@ -359,7 +372,7 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
         get: {
           operationId: "getOpenDataQuarantine",
           summary:
-            "Permanently quarantined toxic botanicals and Poison Control emergency numbers (116 entries)",
+            "Permanently quarantined toxic botanicals and Poison Control emergency numbers",
           responses: {
             "200": {
               description: "CORS-enabled toxic botanical quarantine registry",
@@ -452,6 +465,23 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
           responses: {
             "200": {
               description: "Verified source monitor JSON report",
+              content: {
+                "application/json": {
+                  schema: { type: "object" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/open-data/v3-16-0.json": {
+        get: {
+          operationId: "getOpenDataReleaseV316",
+          summary:
+            "Unified Open Data Release v3.16.0 verification bundle with SHA-256 digests and citation metadata",
+          responses: {
+            "200": {
+              description: "CORS-enabled unified v3.16.0 Open Data bundle",
               content: {
                 "application/json": {
                   schema: { type: "object" },
@@ -930,6 +960,8 @@ export function buildPrivacyManifestPayload(
     datasetVersion: OPEN_DATA_DATASET_VERSION,
     snapshotId: snapshot.snapshotId,
     generatedAt: snapshot.generatedAt,
+    license:
+      "CC BY 4.0 for HerbAlly compilation metadata; cited regulatory policies apply where noted",
     jurisdictions: [
       "Quebec Law 25 (Act respecting the protection of personal information in the private sector)",
       "Canada PIPEDA",
@@ -1136,6 +1168,8 @@ export function buildReviewQueuePayload(
     datasetVersion: OPEN_DATA_DATASET_VERSION,
     snapshotId: snapshot.snapshotId,
     generatedAt: snapshot.generatedAt,
+    license:
+      "CC BY 4.0 for HerbAlly compilation metadata; primary sources retain publisher licences (see /methodology)",
     onboardingPortalUrl: `${baseUrl}/clinical-review`,
     onboardingPortalUrlFr: `${baseUrl}/fr/clinical-review`,
     governanceProtocolUrl: `${baseUrl}/editorial-policy#clinical-governance-protocol`,
@@ -1214,6 +1248,8 @@ export function buildIntegrityManifestPayload(
     datasetVersion: OPEN_DATA_DATASET_VERSION,
     snapshotId: snapshot.snapshotId,
     generatedAt: snapshot.generatedAt,
+    license:
+      "CC BY 4.0 for HerbAlly compilation metadata; primary sources retain publisher licences (see /methodology)",
     httpCachePolicy: OPEN_DATA_HTTP_CACHE_POLICY,
     algorithm: "sha256" as const,
     files: {

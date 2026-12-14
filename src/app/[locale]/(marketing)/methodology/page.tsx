@@ -16,7 +16,7 @@ import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
 import { siteUrl } from "@/lib/seo/site-url";
-import { getReviewer } from "@/lib/data/reviewers";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { getGovernanceCoverageStats } from "@/lib/governance/coverage-stats";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
 
@@ -56,7 +56,6 @@ export default async function MethodologyPage() {
     locale === "fr"
       ? `${siteUrl()}/fr/methodology`
       : `${siteUrl()}/methodology`;
-  const reviewer = getReviewer("yasser-bheekun");
 
   return (
     <HerbsMessagesProvider locale={locale}>
@@ -80,35 +79,7 @@ export default async function MethodologyPage() {
               inLanguage: locale === "fr" ? "fr" : "en",
               isPartOf: { "@id": `${siteUrl()}/#website` },
               publishingPrinciples: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
-              ...(reviewer && {
-                author: {
-                  "@id": `${siteUrl()}/#editor-yasser-bheekun`,
-                  "@type": "Person",
-                  name: reviewer.name,
-                  jobTitle:
-                    locale === "fr"
-                      ? "Technologiste médical (TM, OPTMQ · SCSLM)"
-                      : reviewer.credentials,
-                  url: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
-                },
-                editor: {
-                  "@id": `${siteUrl()}/#editor-yasser-bheekun`,
-                  "@type": "Person",
-                  name: reviewer.name,
-                  jobTitle:
-                    locale === "fr"
-                      ? "TM, OPTMQ · SCSLM (Responsable éditorial — ne remplace pas un avis médical clinique d'un médecin)"
-                      : `${reviewer.credentials} (Editorial maintainer — not a licensed physician clinical reviewer)`,
-                  url: `${siteUrl()}${locale === "fr" ? "/fr" : ""}/editorial-policy`,
-                  affiliation: {
-                    "@type": "Organization",
-                    name:
-                      locale === "fr"
-                        ? "Laboratoire hospitalier, Centre universitaire de santé McGill, Montréal"
-                        : reviewer.affiliation,
-                  },
-                },
-              }),
+              author: buildEditorPersonSchema(locale === "fr" ? "fr" : "en"),
               mainEntity: {
                 "@id": `${siteUrl()}/#organization`,
                 "@type": "Organization",
@@ -645,6 +616,19 @@ export default async function MethodologyPage() {
                 : "Live governance metrics are temporarily unavailable in this environment."}
             </div>
           )}
+
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {locale === "fr"
+              ? "La compilation éditoriale et la vérification automatisée des sources sont assurées par Yasser Bheekun, T.M. (OPTMQ · SCSLM). Les compteurs de validation clinique (actuellement 0) exigent une révision indépendante signée par un(e) pharmacien(ne) ou médecin licencié(e) selon la "
+              : "Editorial compilation and automated source verification are maintained by Yasser Bheekun, MLT (OPTMQ · CSMLS). Clinician sign-off counters (currently 0) require an independent licensed pharmacist or physician review under our "}
+            <Link
+              href="/editorial-policy"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              {locale === "fr" ? "politique éditoriale" : "editorial policy"}
+            </Link>
+            .
+          </p>
 
           <Card className="herbarium-card">
             <CardHeader>

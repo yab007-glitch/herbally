@@ -13,6 +13,7 @@ import {
   OPEN_DATA_HTTP_CACHE_POLICY,
 } from "@/lib/open-data/builders";
 import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 
 export const revalidate = 3600;
 
@@ -151,6 +152,10 @@ export default async function OpenDataPortalPage() {
     : "Public JSON feeds synchronized to a single atomic snapshotId, independently verifiable via SHA-256 digests and an OpenAPI 3.1 schema.";
 
   const cliVerifySnippet = `curl -fsSL ${baseUrl}/open-data/manifest.json | jq .files\ncurl -fsSL ${baseUrl}/open-data/interactions.json | shasum -a 256`;
+  const bibtexSnippet = `@dataset{bheekun_2026_herbally_3_16_0,\n  author       = {Bheekun, Yasser},\n  title        = {{HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Reference}},\n  year         = {2026},\n  month        = dec,\n  version      = {${OPEN_DATA_DATASET_VERSION}},\n  publisher    = {HerbAlly},\n  url          = {${baseUrl}/open-data},\n  note         = {CC BY 4.0 compilation; editorial curation by Yasser Bheekun, MLT (OPTMQ / CSMLS); ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} pairs clinician-signed}\n}`;
+  const textCitation = fr
+    ? `Bheekun, Y. (T.M., OPTMQ · SCSLM). (2026). HerbAlly : Référence ouverte bilingue sur l'innocuité des plantes et les interactions plante–médicament (version ${OPEN_DATA_DATASET_VERSION}, instantané ${snapshot.snapshotId}). HerbAlly. CC BY 4.0. ${baseUrl}/open-data`
+    : `Bheekun, Y. (MLT, OPTMQ · CSMLS). (2026). HerbAlly: Bilingual Open Botanical Safety & Herb–Drug Interaction Reference (version ${OPEN_DATA_DATASET_VERSION}, snapshot ${snapshot.snapshotId}). HerbAlly. CC BY 4.0. ${baseUrl}/open-data`;
 
   const dataCatalogSchema = {
     "@context": "https://schema.org",
@@ -161,8 +166,10 @@ export default async function OpenDataPortalPage() {
     description,
     url: pageUrl,
     inLanguage: fr ? "fr" : "en",
+    isAccessibleForFree: true,
     isPartOf: { "@id": `${baseUrl}/#website` },
     license: "https://creativecommons.org/licenses/by/4.0/",
+    editor: buildEditorPersonSchema(locale, baseUrl),
     publisher: {
       "@id": `${baseUrl}/#organization`,
       "@type": "Organization",
@@ -391,6 +398,18 @@ export default async function OpenDataPortalPage() {
               </li>
               <li>
                 <a
+                  href="/open-data/v3-16-0.json"
+                  className="font-mono text-primary underline underline-offset-4"
+                >
+                  /open-data/v3-16-0.json
+                </a>{" "}
+                —{" "}
+                {fr
+                  ? "instantané complet de publication v3.16.0"
+                  : "unified v3.16.0 release verification bundle"}
+              </li>
+              <li>
+                <a
                   href="/open-data/source-monitor-latest.json"
                   className="font-mono text-primary underline underline-offset-4"
                 >
@@ -471,9 +490,97 @@ export default async function OpenDataPortalPage() {
               >
                 {fr ? "Méthodologie des preuves" : "Evidence Methodology"} →
               </Link>
+              <Link
+                href="/editorial-policy"
+                className="text-primary hover:underline"
+              >
+                {fr ? "Politique éditoriale" : "Editorial Policy"} →
+              </Link>
             </div>
           </div>
         </div>
+
+        <section
+          id="cite-open-data"
+          aria-labelledby="cite-open-data-heading"
+          className="herbarium-card space-y-4 p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                CITATION.cff · .zenodo.json · CC BY 4.0
+              </p>
+              <h2
+                id="cite-open-data-heading"
+                className="text-lg font-semibold text-foreground sm:text-xl"
+              >
+                {fr
+                  ? "Comment citer ce jeu de données (BibTeX · CFF · Zenodo)"
+                  : "How to Cite This Dataset (BibTeX · CFF · Zenodo)"}
+              </h2>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {fr
+                  ? `Curation éditoriale et maintenance : Yasser Bheekun, T.M. (OPTMQ · SCSLM, rôle éditorial — non une validation clinique ; ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} paires signées par un clinicien agréé). ORCID de l'auteur et DOI d'archivage Zenodo : en attente de publication d'archive par le propriétaire.`
+                  : `Editorial curation and maintenance: Yasser Bheekun, MLT (OPTMQ · CSMLS, non-clinical editorial stewardship; ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} pairs signed by a licensed clinician). Author ORCID and Zenodo archival DOI: pending owner archival release.`}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs font-medium">
+              <a
+                href="https://github.com/yab007-glitch/herbally/blob/main/CITATION.cff"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-pill rounded-full px-3 py-1 font-mono text-primary hover:underline"
+              >
+                CITATION.cff
+              </a>
+              <a
+                href="https://github.com/yab007-glitch/herbally/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-pill rounded-full px-3 py-1 font-mono text-primary hover:underline"
+              >
+                LICENSE (MIT / CC BY 4.0)
+              </a>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                BibTeX
+              </h3>
+              <CopyTextButton
+                text={bibtexSnippet}
+                label={fr ? "Copier BibTeX" : "Copy BibTeX"}
+                copiedLabel={fr ? "Copié" : "Copied"}
+              />
+            </div>
+            <pre
+              tabIndex={0}
+              role="region"
+              aria-label={fr ? "Citation BibTeX" : "BibTeX citation"}
+              className="overflow-x-auto rounded-lg border border-border/70 bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {bibtexSnippet}
+            </pre>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {fr ? "Référence bibliographique" : "Plain-Text Citation"}
+              </h3>
+              <CopyTextButton
+                text={textCitation}
+                label={fr ? "Copier la citation" : "Copy Citation"}
+                copiedLabel={fr ? "Copié" : "Copied"}
+              />
+            </div>
+            <p className="rounded-lg border border-border/70 bg-muted/40 p-3 text-xs leading-relaxed text-foreground">
+              {textCitation}
+            </p>
+          </div>
+        </section>
       </section>
     </div>
   );

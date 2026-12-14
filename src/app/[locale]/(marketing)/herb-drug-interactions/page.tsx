@@ -23,6 +23,7 @@ import { EmbedSnippet } from "@/components/embed/embed-snippet";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { InteractionChecker } from "../interaction-checker";
 
@@ -178,10 +179,12 @@ export default async function HerbDrugInteractionsPage() {
                 },
               ],
               creator: {
+                "@id": `${baseUrl}/#organization`,
                 "@type": "Organization",
                 name: "HerbAlly",
                 url: baseUrl,
               },
+              editor: buildEditorPersonSchema(fr ? "fr" : "en", baseUrl),
               variableMeasured: fr
                 ? [
                     "Nom de la plante",
@@ -239,6 +242,16 @@ export default async function HerbDrugInteractionsPage() {
               {fr
                 ? "Référence éducative issue de monographies publiques — fiches héritées non révisées par un clinicien"
                 : "Educational reference compiled from public monographs — legacy interaction rows lack clinician sign-off"}
+            </Link>
+          </p>
+          <p className="text-xs text-muted-foreground">
+            <Link
+              href="/editorial-policy"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              {fr
+                ? "Compilation éditoriale : Yasser Bheekun, T.M. (OPTMQ · SCSLM) · Ne remplace pas l'avis d'un pharmacien ou médecin"
+                : "Editorial compilation: Yasser Bheekun, MLT (OPTMQ · CSMLS) · Distinct from pharmacist or physician review"}
             </Link>
           </p>
         </header>

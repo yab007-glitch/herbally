@@ -15,6 +15,7 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
 import { siteUrl } from "@/lib/seo/site-url";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 
@@ -55,9 +56,11 @@ export default async function AboutPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <WebPageSchema
+        type="AboutPage"
         title={t("aboutContent.header")}
         description={t("aboutContent.subtitle")}
         url={url}
+        editor={buildEditorPersonSchema(locale === "fr" ? "fr" : "en")}
       />
       <BreadcrumbListSchema
         items={[
@@ -273,8 +276,8 @@ export default async function AboutPage() {
               </li>
               <li>
                 {locale === "fr"
-                  ? "Pas une validation clinique définitive tant qu'un clinicien agréé n'a pas signé la fiche."
-                  : "Not licensed clinical clearance where a monograph or legacy interaction explicitly awaits clinician sign-off."}
+                  ? "Pas une validation clinique définitive tant qu'un clinicien agréé n'a pas signé la fiche ; la compilation éditoriale est assurée par un technologiste médical (T.M.), non par un médecin ou un pharmacien."
+                  : "Not licensed clinical clearance where a monograph or legacy interaction awaits clinician sign-off; editorial compilation is by a Medical Laboratory Technologist (MLT), distinct from licensed physician or pharmacist care."}
               </li>
             </ul>
           </div>

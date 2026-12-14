@@ -240,10 +240,17 @@ export default async function GuidePage({ params }: Props) {
             {ui.eyebrow}
           </span>
           {guide.status !== "draft" && reviewer && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/80 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
-              <CheckCircle2 className="size-3" aria-hidden="true" />
-              {reviewer.name}
-            </span>
+            <>
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/80 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
+                <CheckCircle2 className="size-3" aria-hidden="true" />
+                {reviewer.name}
+              </span>
+              <span className="inline-flex items-center rounded-full border border-amber-300/80 bg-amber-50/90 px-2.5 py-0.5 text-[11px] font-medium text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+                {locale === "fr"
+                  ? "Sans validation clinique"
+                  : "Not clinician-signed"}
+              </span>
+            </>
           )}
           <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
             <Clock className="size-3" aria-hidden="true" />

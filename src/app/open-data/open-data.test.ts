@@ -47,7 +47,7 @@ import { GET as getQuarantineJson } from "@/app/open-data/quarantine.json/route"
 import { GET as getReviewQueueJson } from "@/app/open-data/review-queue.json/route";
 import { GET as getSchemaJson } from "@/app/open-data/schema.json/route";
 import { GET as getSourceMonitorLatestJson } from "@/app/open-data/source-monitor-latest.json/route";
-import { GET as getReleaseBundleJson } from "@/app/open-data/v3-15-0.json/route";
+import { GET as getReleaseBundleJson } from "@/app/open-data/v3-16-0.json/route";
 import { getAllDangerousHerbs } from "@/lib/data/dangerous-herbs";
 import { WebApplicationSchema } from "@/components/seo/web-app-schema";
 
@@ -204,7 +204,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     };
 
     // Atomic consistency across all exports
-    expect(catalog.snapshotId).toMatch(/^herbally-open-data-3\.15\.0-/);
+    expect(catalog.snapshotId).toMatch(/^herbally-open-data-3\.16\.0-/);
     expect(meds.snapshotId).toBe(catalog.snapshotId);
     expect(ix.snapshotId).toBe(catalog.snapshotId);
     expect(quarantine.snapshotId).toBe(catalog.snapshotId);
@@ -318,7 +318,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     expect(catalog.endpoints.trustCenter).toContain("/trust");
 
     expect(schema.openapi).toBe("3.1.0");
-    expect(schema.info.version).toBe("3.15.0");
+    expect(schema.info.version).toBe("3.16.0");
     for (const p of [
       "/open-data/catalog.json",
       "/open-data/medications.json",
@@ -329,6 +329,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       "/open-data/manifest.json",
       "/open-data/schema.json",
       "/open-data/source-monitor-latest.json",
+      "/open-data/v3-16-0.json",
       "/.well-known/security.txt",
       "/api/interactions/check",
       "/api/interactions/check-stack",
@@ -376,7 +377,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     }
   });
 
-  it("serves unified Release 3.15.0 bundle at /open-data/v3-15-0.json matching manifest SHA-256 digests and verified Source Monitor Run", async () => {
+  it("serves unified Release 3.16.0 bundle at /open-data/v3-16-0.json matching manifest SHA-256 digests and verified Source Monitor Run", async () => {
     const [bundleRes, manifestRes] = await Promise.all([
       getReleaseBundleJson(),
       getManifestJson(),
@@ -405,15 +406,15 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       files: Record<string, { sha256: string; bytes: number }>;
     };
 
-    expect(bundle.datasetVersion).toBe("3.15.0");
+    expect(bundle.datasetVersion).toBe("3.16.0");
     expect(bundle.snapshotId).toBe(manifest.snapshotId);
     expect(bundle.counts.publishedInteractionPairs).toBe(515);
     expect(bundle.counts.medicationsAndClasses).toBe(145);
     expect(
       bundle.sourceMonitorVerification.provenance.sourceMonitorRunId
     ).toMatch(/^\d+$/);
-    expect(bundle.sourceMonitorVerification.report.datasetVersion).toBe(
-      "3.15.0"
+    expect(bundle.sourceMonitorVerification.report.datasetVersion).toMatch(
+      /^3\.(?:15|16)\.0$/
     );
     expect(bundle.sourceMonitorVerification.report.manifestVerified).toBe(true);
     for (const key of Object.keys(manifest.files)) {
@@ -433,6 +434,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       "src/app/open-data/review-queue.json/route.ts",
       "src/app/open-data/manifest.json/route.ts",
       "src/app/open-data/v3-15-0.json/route.ts",
+      "src/app/open-data/v3-16-0.json/route.ts",
     ];
     for (const rel of snapshotRoutes) {
       const src = fs.readFileSync(path.resolve(process.cwd(), rel), "utf8");

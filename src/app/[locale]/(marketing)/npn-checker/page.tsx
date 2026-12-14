@@ -81,7 +81,7 @@ export default async function NpnCheckerPage() {
           </p>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <Link
-              href="/methodology"
+              href="/editorial-policy"
               className="glass-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 font-medium whitespace-normal leading-snug text-foreground/85 hover:underline"
             >
               <ShieldCheck
@@ -90,7 +90,7 @@ export default async function NpnCheckerPage() {
               />
               <span>
                 {fr
-                  ? "Compilation éditoriale : Yasser Bheekun — MLT, OPTMQ · CSMLS (non une validation clinique)"
+                  ? "Compilation éditoriale : Yasser Bheekun — T.M., OPTMQ · SCSLM (non une validation clinique)"
                   : "Editorial compilation: Yasser Bheekun — MLT, OPTMQ · CSMLS (not clinical sign-off)"}
               </span>
             </Link>

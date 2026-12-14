@@ -1,4 +1,5 @@
 import { siteUrl } from "@/lib/seo/site-url";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 
 interface GuideArticleSchemaProps {
   headline: string;
@@ -25,7 +26,6 @@ export function GuideArticleSchema({
   citationUrls,
 }: GuideArticleSchemaProps) {
   const base = siteUrl();
-  const prefix = locale === "fr" ? "/fr" : "";
   const cleanCitations = citationUrls.filter((u) => u.trim().length > 0);
 
   const schema = {
@@ -48,28 +48,7 @@ export function GuideArticleSchema({
     },
     datePublished,
     dateModified,
-    author: {
-      "@id": `${base}/#editor-yasser-bheekun`,
-      "@type": "Person",
-      name: "Yasser Bheekun",
-      jobTitle:
-        locale === "fr"
-          ? "Technologiste médical"
-          : "Medical Laboratory Technologist",
-      url: `${base}${prefix}/editorial-policy`,
-      hasCredential: [
-        {
-          "@type": "EducationalOccupationalCredential",
-          credentialCategory: "certification",
-          name: "OPTMQ — Ordre professionnel des technologistes médicaux du Québec",
-        },
-        {
-          "@type": "EducationalOccupationalCredential",
-          credentialCategory: "certification",
-          name: "CSMLS — Canadian Society for Medical Laboratory Science",
-        },
-      ],
-    },
+    author: buildEditorPersonSchema(locale, base),
     publisher: {
       "@id": `${base}/#organization`,
       "@type": "Organization",

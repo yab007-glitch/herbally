@@ -1,6 +1,7 @@
 import { siteUrl } from "@/lib/seo/site-url";
 import { inferLanguageFromUrl } from "@/components/seo/webpage-schema";
 import { getReviewer, type Reviewer } from "@/lib/data/reviewers";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { normalizeDosage } from "@/lib/herbs/normalize-dosage";
 import { stripPediatricDosageSentences } from "@/lib/herbs/regulatory-evidence";
 import { stripFieldLabels } from "@/lib/herbs/clean-faq";
@@ -278,27 +279,7 @@ export function HerbSchema({
     // The accountable author. This is a real, credentialed person and the
     // single strongest honest trust signal the page can carry; "HerbAlly
     // Editorial Team" told a rater nothing.
-    author: {
-      "@id": `${siteUrl()}/#editor-yasser-bheekun`,
-      "@type": "Person",
-      name: "Yasser Bheekun",
-      jobTitle: fr
-        ? "Technologiste médical"
-        : "Medical Laboratory Technologist",
-      hasCredential: [
-        {
-          "@type": "EducationalOccupationalCredential",
-          credentialCategory: "certification",
-          name: "OPTMQ — Ordre professionnel des technologistes médicaux du Québec",
-        },
-        {
-          "@type": "EducationalOccupationalCredential",
-          credentialCategory: "certification",
-          name: "CSMLS — Canadian Society for Medical Laboratory Science",
-        },
-      ],
-      url: `${siteUrl()}${fr ? "/fr" : ""}/editorial-policy`,
-    },
+    author: buildEditorPersonSchema(fr ? "fr" : "en", siteUrl()),
     // datePublished must be stable. Emitting new Date() on every regeneration
     // makes every herb look freshly published daily — a classic thin-content /
     // freshness-spam signal that erodes trust for the 335 crawled-not-indexed

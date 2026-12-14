@@ -67,7 +67,11 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | HerbAlly`,
     },
     description,
-    authors: [{ name: "Yasser Bheekun, MLT" }],
+    authors: [
+      {
+        name: locale === "fr" ? "Yasser Bheekun, T.M." : "Yasser Bheekun, MLT",
+      },
+    ],
     creator: "HerbAlly",
     publisher: "HerbAlly",
     alternates: {
