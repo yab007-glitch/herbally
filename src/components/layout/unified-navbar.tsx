@@ -250,6 +250,7 @@ export function UnifiedNavbar() {
                   key={link.href}
                   href={link.href}
                   prefetch={false}
+                  rel={link.href === "/garden" ? "nofollow" : undefined}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "relative inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-all",
@@ -306,83 +307,88 @@ export function UnifiedNavbar() {
                   aria-hidden="true"
                 />
               </button>
-              {toolsOpen && (
-                <div
-                  ref={toolsMenuRef}
-                  id="nav-tools-menu"
-                  role="menu"
-                  onKeyDown={(e) => {
-                    const items = Array.from(
-                      toolsMenuRef.current?.querySelectorAll<HTMLElement>(
-                        '[role="menuitem"]'
-                      ) ?? []
-                    );
-                    if (items.length === 0) return;
-                    const idx = items.indexOf(
-                      document.activeElement as HTMLElement
-                    );
-                    if (e.key === "ArrowDown") {
-                      e.preventDefault();
-                      items[(idx + 1) % items.length].focus();
-                    } else if (e.key === "ArrowUp") {
-                      e.preventDefault();
-                      items[(idx - 1 + items.length) % items.length].focus();
-                    } else if (e.key === "Home") {
-                      e.preventDefault();
-                      items[0].focus();
-                    } else if (e.key === "End") {
-                      e.preventDefault();
-                      items[items.length - 1].focus();
-                    } else if (e.key === "Escape") {
-                      e.preventDefault();
-                      setToolsOpenPath(null);
-                      toolsTriggerRef.current?.focus();
-                    }
-                  }}
-                  className="glass-popover absolute right-0 top-full z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-2xl p-1.5 text-popover-foreground lg:left-0 lg:right-auto"
-                >
-                  {toolGroups.map((group, idx) => (
-                    <div key={group.id}>
-                      {idx > 0 && (
-                        <div className="mx-2 my-1.5 h-px bg-border/70" />
-                      )}
-                      <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {locale === "fr" ? group.titleFr : group.titleEn}
-                      </div>
-                      {group.items.map((tool) => {
-                        const Icon = tool.icon;
-                        const active = isActivePath(pathname, tool.href, false);
-                        return (
-                          <Link
-                            key={tool.href}
-                            href={tool.href}
-                            prefetch={false}
-                            role="menuitem"
-                            onClick={() => setToolsOpenPath(null)}
-                            className={cn(
-                              "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors hover:bg-accent/80 hover:text-accent-foreground",
-                              active &&
-                                "bg-accent font-medium text-accent-foreground"
-                            )}
-                          >
-                            <Icon
-                              className="size-4 shrink-0 text-primary"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              {tool.labelKey
-                                ? t(tool.labelKey)
-                                : locale === "fr"
-                                  ? tool.labelFr
-                                  : tool.labelEn}
-                            </span>
-                          </Link>
-                        );
-                      })}
+              <div
+                ref={toolsMenuRef}
+                id="nav-tools-menu"
+                role={toolsOpen ? "menu" : undefined}
+                hidden={!toolsOpen}
+                aria-hidden={!toolsOpen}
+                onKeyDown={(e) => {
+                  if (!toolsOpen) return;
+                  const items = Array.from(
+                    toolsMenuRef.current?.querySelectorAll<HTMLElement>(
+                      '[role="menuitem"]'
+                    ) ?? []
+                  );
+                  if (items.length === 0) return;
+                  const idx = items.indexOf(
+                    document.activeElement as HTMLElement
+                  );
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    items[(idx + 1) % items.length].focus();
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    items[(idx - 1 + items.length) % items.length].focus();
+                  } else if (e.key === "Home") {
+                    e.preventDefault();
+                    items[0].focus();
+                  } else if (e.key === "End") {
+                    e.preventDefault();
+                    items[items.length - 1].focus();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setToolsOpenPath(null);
+                    toolsTriggerRef.current?.focus();
+                  }
+                }}
+                className={cn(
+                  "glass-popover absolute right-0 top-full z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-2xl p-1.5 text-popover-foreground lg:left-0 lg:right-auto",
+                  !toolsOpen && "hidden"
+                )}
+              >
+                {toolGroups.map((group, idx) => (
+                  <div key={group.id}>
+                    {idx > 0 && (
+                      <div className="mx-2 my-1.5 h-px bg-border/70" />
+                    )}
+                    <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      {locale === "fr" ? group.titleFr : group.titleEn}
                     </div>
-                  ))}
-                </div>
-              )}
+                    {group.items.map((tool) => {
+                      const Icon = tool.icon;
+                      const active = isActivePath(pathname, tool.href, false);
+                      return (
+                        <Link
+                          key={tool.href}
+                          href={tool.href}
+                          prefetch={false}
+                          role={toolsOpen ? "menuitem" : undefined}
+                          tabIndex={toolsOpen ? 0 : -1}
+                          onClick={() => setToolsOpenPath(null)}
+                          className={cn(
+                            "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors hover:bg-accent/80 hover:text-accent-foreground",
+                            active &&
+                              "bg-accent font-medium text-accent-foreground"
+                          )}
+                        >
+                          <Icon
+                            className="size-4 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {tool.labelKey
+                              ? t(tool.labelKey)
+                              : locale === "fr"
+                                ? tool.labelFr
+                                : tool.labelEn}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
           </nav>
 

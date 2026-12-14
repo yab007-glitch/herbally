@@ -569,4 +569,47 @@ describe("sitemap", () => {
       `${BASE_URL}/fr/interactions/valerian/benzodiazepines`
     );
   });
+
+  it("prunes non-GSC toxic and zero-citation stubs while keeping GSC-active stubs in the sitemap", async () => {
+    herbsRangeMock.mockResolvedValue({
+      data: [
+        {
+          id: "h-abrus",
+          slug: "abrus-precatorius",
+          updated_at: null,
+          name_fr: "Liane réglisse",
+        },
+        {
+          id: "h-escallonia",
+          slug: "escallonia-resinosa",
+          updated_at: null,
+          name_fr: "Escallonia resinosa",
+        },
+        {
+          id: "h-ephedra",
+          slug: "ephedra-sinica",
+          updated_at: null,
+          name_fr: "Éphédra",
+        },
+        {
+          id: "h-prodigiosa",
+          slug: "prodigiosa-mex",
+          updated_at: null,
+          name_fr: null,
+        },
+      ],
+      error: null,
+    });
+    getEmptySymptomHubsMock.mockResolvedValue([]);
+    getInteractionPairsMock.mockResolvedValue([]);
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+    expect(urls).not.toContain(`${BASE_URL}/herbs/abrus-precatorius`);
+    expect(urls).not.toContain(`${BASE_URL}/fr/herbs/abrus-precatorius`);
+    expect(urls).not.toContain(`${BASE_URL}/herbs/escallonia-resinosa`);
+    expect(urls).not.toContain(`${BASE_URL}/fr/herbs/escallonia-resinosa`);
+    expect(urls).toContain(`${BASE_URL}/herbs/ephedra-sinica`);
+    expect(urls).toContain(`${BASE_URL}/fr/herbs/ephedra-sinica`);
+    expect(urls).toContain(`${BASE_URL}/herbs/prodigiosa-mex`);
+  });
 });

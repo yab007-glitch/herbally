@@ -16,6 +16,7 @@ import {
 } from "@/lib/interactions/pair-url";
 import { isIndexableInteractionRecord } from "@/lib/interactions/evidence";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import { isHerbIndexable } from "@/lib/seo/indexable";
 import { withTimeout } from "@/lib/utils/with-timeout";
 import { publishedGuides } from "@/lib/guides/guides";
 
@@ -236,7 +237,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.9,
     },
-    // Hub for the 22 herb-vs-herb comparisons. It was missing entirely while
+    // Hub for the curated herb-vs-herb comparisons. It was missing entirely while
     // the /compare/a/vs/b pages sat in this sitemap as orphans — a 404 at the
     // parent meant the cluster had no crawl entry point.
     {
@@ -698,7 +699,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const herbPages: MetadataRoute.Sitemap = [];
     for (const herb of candidateHerbs) {
-      // Owner policy 2026-11-23: advertise every published herb page.
+      if (!isHerbIndexable(herb.slug)) continue;
       const lastModified = herb.updatedAt
         ? new Date(herb.updatedAt)
         : STATIC_PAGE_MODIFIED;

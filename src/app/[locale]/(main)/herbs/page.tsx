@@ -454,6 +454,7 @@ export default async function HerbsPage({
                     review,
                     anchor: null,
                   })}
+                  rel="nofollow"
                   aria-current="true"
                   className="inline-flex min-h-11 items-center"
                 >

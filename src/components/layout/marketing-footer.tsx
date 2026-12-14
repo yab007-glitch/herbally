@@ -115,6 +115,7 @@ export function MarketingFooter() {
                 <Link
                   href="/garden"
                   prefetch={false}
+                  rel="nofollow"
                   className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-0"
                 >
                   {t("nav.garden")}

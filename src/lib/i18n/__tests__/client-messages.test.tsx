@@ -337,6 +337,7 @@ describe("client-messages cacheable i18n slices", () => {
           "mobileTabs.explore",
           "mobileTabs.herbalist",
           "mobileTabs.calc",
+          "mobileTabs.npn",
           "mobileTabs.garden",
           "nav.interactions",
           "nav.explore",

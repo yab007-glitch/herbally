@@ -281,8 +281,8 @@ describe("Navigation IA, deduplication, canonical naming, and pluralization", ()
     );
   });
 
-  it("uses canonical Adult Dose Reference / Référence posologique adulte across mobile bar accessible names, safety guides, and EN/FR dictionaries", () => {
-    // 1. UnifiedMobileBar exposes full canonical accessible name on /calculator link in EN and FR
+  it("replaces mobile bottom bar Dose Ref with NPN Checker while keeping Adult Dose Reference in guides and avoiding legacy phrasing", () => {
+    // 1. UnifiedMobileBar exposes full canonical accessible name on /npn-checker link in EN and FR
     const { unmount: unmountBarEn } = render(
       <NextIntlClientProvider
         locale="en"
@@ -292,10 +292,10 @@ describe("Navigation IA, deduplication, canonical naming, and pluralization", ()
         <UnifiedMobileBar />
       </NextIntlClientProvider>
     );
-    const calcTabEn = screen.getByRole("link", {
-      name: "Adult Dose Reference",
+    const npnTabEn = screen.getByRole("link", {
+      name: en.nav.npnChecker,
     });
-    expect(calcTabEn).toHaveAttribute("href", "/calculator");
+    expect(npnTabEn).toHaveAttribute("href", "/npn-checker");
     unmountBarEn();
 
     const { unmount: unmountBarFr } = render(
@@ -307,10 +307,10 @@ describe("Navigation IA, deduplication, canonical naming, and pluralization", ()
         <UnifiedMobileBar />
       </NextIntlClientProvider>
     );
-    const calcTabFr = screen.getByRole("link", {
-      name: "Référence posologique adulte",
+    const npnTabFr = screen.getByRole("link", {
+      name: fr.nav.npnChecker,
     });
-    expect(calcTabFr).toHaveAttribute("href", "/calculator");
+    expect(npnTabFr).toHaveAttribute("href", "/npn-checker");
     unmountBarFr();
 
     // 2. Safety guide links to /calculator use canonical naming

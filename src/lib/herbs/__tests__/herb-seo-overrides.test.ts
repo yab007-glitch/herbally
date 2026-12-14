@@ -15,10 +15,14 @@ const EXPECTED_SLUGS = [
   "sanguinaria-canadensis-herb",
   "melilot",
   "jamaican-bissy",
+  "fagara-root",
+  "koseret-ethiopian",
+  "acapulco",
+  "mondia-whitei",
 ] as const;
 
 describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
-  it("defines bilingual overrides for all 7 target GSC breakout slugs", () => {
+  it("defines bilingual overrides for all 11 target GSC breakout slugs", () => {
     expect(Object.keys(HERB_SEO_OVERRIDES).sort()).toEqual(
       [...EXPECTED_SLUGS].sort()
     );

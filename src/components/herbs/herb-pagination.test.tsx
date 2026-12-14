@@ -33,6 +33,7 @@ describe("HerbPagination navigation feedback", () => {
     );
     const next = screen.getByRole("link", { name: "herbs.pagination.next" });
     expect(next).toHaveAttribute("href", "/herbs?page=2#herb-results");
+    expect(next).toHaveAttribute("rel", "nofollow");
   });
 
   it("reports aria-busy on the nav region", () => {
