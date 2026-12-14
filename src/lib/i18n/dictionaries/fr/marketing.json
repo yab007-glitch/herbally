@@ -33,7 +33,7 @@
       },
       "herbCount": {
         "q": "Combien de plantes HerbAlly couvre-t-il ?",
-        "a": "HerbAlly publie 3 122 fiches de référence sur les plantes médicinales, incluant les composés actifs, les usages traditionnels, les niveaux de preuve, les interactions médicamenteuses et les repères posologiques pour adultes lorsqu'une dose établie existe — de nouvelles fiches s'ajoutent à mesure que les sources sont vérifiées."
+        "a": "HerbAlly publie 3 118 fiches de référence sur les plantes médicinales, incluant les composés actifs, les usages traditionnels, les niveaux de preuve, les interactions médicamenteuses et les repères posologiques pour adultes lorsqu'une dose établie existe — de nouvelles fiches s'ajoutent à mesure que les sources sont vérifiées."
       },
       "reviewed": {
         "q": "Les informations sur HerbAlly sont-elles revues médicalement ?",
@@ -136,7 +136,7 @@
         },
         "medications": {
           "title": "Répertoire inverse par médicament",
-          "desc": "Consultez plus de 145 médicaments d'ordonnance et classes thérapeutiques reliés à NIH RxNorm."
+          "desc": "Consultez 183 médicaments d'ordonnance et classes thérapeutiques reliés à NIH RxNorm."
         },
         "surgery": {
           "title": "Liste de révision préopératoire des suppléments",

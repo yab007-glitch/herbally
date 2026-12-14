@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
 
     // Daily cap enforced right before calling Ollama Cloud so validation
     // failures, emergency red-flag refusals, and <=2-word local queries do not
-    // consume distributed Upstash commands or daily AI quota.
+    // exhaust rate-limit quotas or daily AI budget.
     const perDay = await rateLimit(`${ip}:interpret:day`, 200, 86_400_000);
     if (!perDay.success) {
       return jsonNoStore(

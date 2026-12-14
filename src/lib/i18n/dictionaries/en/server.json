@@ -97,7 +97,7 @@
     },
     "useOfService": {
       "title": "2. Use of Service",
-      "text": "HerbAlly provides educational information about medicinal herbs, dosage calculations, and AI-powered herbalist guidance. No account or registration is required — the service is freely available to everyone. You agree to use the service only for lawful purposes and in accordance with these Terms.",
+      "text": "HerbAlly provides educational information about medicinal herbs, an 18+ adult monograph reference dose lookup (presenting published adult monograph ranges for adults 18 and older without pediatric scaling), and AI-powered educational guidance. No account or registration is required — the service is freely available to everyone. You agree to use the service only for lawful purposes and in accordance with these Terms.",
       "items": [
         "You must be at least 18 years old to use this service",
         "You must not misuse or attempt to exploit the platform",
@@ -122,7 +122,7 @@
     },
     "intellectualProperty": {
       "title": "5. Intellectual Property",
-      "text": "All content on HerbAlly, including text, graphics, logos, and software, is the property of HerbAlly or its content suppliers and is protected by intellectual property laws. You may not reproduce, distribute, or create derivative works without our express written permission."
+      "text": "Unless otherwise stated, website copy, graphics, logos, and editorial presentation on HerbAlly are protected by applicable intellectual property laws. As an explicit carve-out, HerbAlly's public Open Data compilation endpoints (/open-data/*.json) are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0) as documented at /open-data and /methodology, while cited primary regulatory monographs and literature excerpts (such as Health Canada LNHPD, EMA HMPC, NIH NCCIH/LiverTox, and PubMed metadata) retain their respective upstream publisher licences. Software code and additional site assets may not be misused or misrepresented as HerbAlly endorsement without permission."
     },
     "limitation": {
       "title": "6. Limitation of Liability",
@@ -142,7 +142,7 @@
     },
     "contact": {
       "title": "10. Contact Us",
-      "text": "If you have questions about these Terms, please contact us at legal@herbally.app."
+      "text": "If you have questions about these Terms, please contact us at privacy@herbally.app (or info@herbally.app for general editorial or sponsorship inquiries)."
     }
   },
   "disclaimer": {
@@ -748,7 +748,7 @@
     "checkerEvidence": "Evidence",
     "checkerMechanism": "How it works",
     "explainerTitle": "Your trusted guide to medicinal herbs",
-    "explainerBody": "HerbAlly is a free medicinal-herb reference publishing 3,122 herb profiles. Each profile covers uses, safety information, and evidence grades, and you can check herb–drug interactions, find herbs by symptom, and review an adult monograph dose where established data exists — all without an account. The Virtual Herbalist is there to explain, not to replace the database or your pharmacist.",
+    "explainerBody": "HerbAlly is a free medicinal-herb reference publishing 3,118 herb profiles. Each profile covers uses, safety information, and evidence grades, and you can check herb–drug interactions, find herbs by symptom, and review an adult monograph dose where established data exists — all without an account. The Virtual Herbalist is there to explain, not to replace the database or your pharmacist.",
     "explainerNote": "Educational purposes only. Not medical advice. Always confirm with your doctor or pharmacist before combining a herb with a medication.",
     "popularTitle": "Popular herbs",
     "herbLabel": "Herb",
@@ -767,7 +767,7 @@
     "infoWeCollect": {
       "title": "2. Information We Collect",
       "text": "Depending on how you use HerbAlly, we may collect:",
-      "chatMessages": "Questions sent to the Virtual Herbalist may be processed by Ollama Cloud to generate replies. Signed-in conversations can be saved to your account; guest conversations may be saved to a session linked to the herbally-guest-id cookie.",
+      "chatMessages": "Questions sent to the Virtual Herbalist may be processed by Ollama Cloud to generate replies. Guest conversations stay stateless by default and are saved to a 30-day session linked to the herbally-guest-id cookie only if you explicitly opt in; signed-in conversations can be saved to your account.",
       "analytics": "Cloudflare Web Analytics collects cookieless, privacy-first aggregate traffic counts and Core Web Vitals performance telemetry.",
       "cookies": "HerbAlly uses cookies for language preference, guest sessions and authentication. Your browser may also store garden entries and notes and recent searches. If advertising is enabled in the future, Google and its partners may use cookies or device identifiers.",
       "notCollect": "We do not ask for your name or email unless you create an account or make a donation. We do not sell personal information."
@@ -792,17 +792,17 @@
       "stripe": "Stripe — payment processing for donations. HerbAlly never sees or stores your card details. Stripe provides us the donor name, email and payment status so the donation can be recorded.",
       "ollamaCloud": "Ollama Cloud — AI processing. Chat messages and symptom descriptions submitted for AI-assisted search may be sent via POST request bodies (outside search URLs) to Ollama to generate responses or extract search keywords. Avoid entering sensitive personal health details in URL-based keyword search bars (/herbs?q=). Ollama's own retention practices are governed by its privacy policy.",
       "adsense": "Google AdSense is not active. If advertising is enabled in future, Google and its partners may receive information about the public page being viewed and may use cookies or device identifiers to serve and measure ads. Any future placement is restricted to standard public herb reference pages only — never on health-input tools, embedded widgets (/embed/*), or quarantined toxic botanical pages, which remain strictly ad-free and cookie-free.",
-      "upstash": "Upstash Redis — ephemeral rate-limiting counters (hashed request IP keys; US/cloud) to protect the site and AI endpoint against abuse.",
+      "upstash": "In-memory server rate limiter (Montreal KVM host) — ephemeral hashed counters kept strictly in application process memory with zero external Redis transfer.",
       "sentry": "Sentry — error monitoring and crash diagnostics with scrubbed request headers and cookies (US/cloud).",
       "zoho": "Zoho Mail (Canada) — transactional email delivery for safety-digest opt-in confirmation and privacy/editorial inquiries.",
       "linkedinSso": "LinkedIn OpenID Connect (optional, open edit contributors and clinical reviewers) — when any user, researcher, or clinician chooses to sign in on /clinical-review or via Suggest an edit on a herb page, LinkedIn supplies name and email address to validate identity and route edit suggestions.",
-      "crossBorder": "Cross-border transfers: While our core PostgreSQL database runs in Montreal, Quebec, Canada, services such as Cloudflare, Ollama Cloud, LinkedIn SSO (when used by contributors or reviewers), Upstash, Sentry, and Stripe may process limited request metadata or submitted text outside Quebec and Canada under their respective data-protection frameworks."
+      "crossBorder": "Cross-border transfers: While our core PostgreSQL database and in-memory API rate limiter run in Montreal, Quebec, Canada, services such as Cloudflare, Ollama Cloud, LinkedIn SSO (when used by contributors or reviewers), Sentry, and Stripe may process limited request metadata or submitted text outside Quebec and Canada under their respective data-protection frameworks."
     },
     "cookiesSection": {
       "title": "5. Cookies",
       "onlyOne": "HerbAlly uses the following cookies:",
       "localeCookie": "herbally-locale — set only when you switch languages, to remember en or fr for up to 1 year.",
-      "guestCookie": "herbally-guest-id — an HttpOnly cookie that links your browser to an anonymous guest chat session so you can return to it.",
+      "guestCookie": "herbally-guest-id — an HttpOnly cookie set only when you opt in to save a guest session or use server-saved tools, linking your browser to your anonymous session.",
       "authCookies": "Supabase authentication cookies — set only if you choose to sign in, so your session stays active.",
       "linkedinCookie": "herbally-linkedin-reviewer — an HttpOnly signed session cookie (8-hour expiry) set only if a contributor or clinician signs in with LinkedIn SSO on /clinical-review or via Suggest an edit.",
       "adCookies": "Advertising cookies — if ads are enabled, Google and its partners may set cookies or use identifiers to serve and measure ads. You can control these through your browser and Google's ad settings.",
@@ -810,7 +810,7 @@
     },
     "dataRetention": {
       "title": "6. Data Retention",
-      "text": "Account and saved data may be retained until deleted. Anonymous guest chat sessions carry an explicit 30-day server retention schedule (retention_expires_at) from creation, and expiry of the guest cookie ends browser linkage earlier. For performance and safety consistency, single-turn stateless public educational Virtual Herbalist replies may be cached in a shared, prompt-hash-keyed server table (ai_response_cache) for up to 7 days without user, guest, or session identifiers, while personalized queries (with saved medications or herb context) and multi-turn conversations bypass shared caching completely. Deleting a conversation removes the chat session and messages immediately while unlinked public cache entries expire automatically after 7 days. Donation records may be retained for accounting. Ollama's retention practices are governed by its own policy."
+      "text": "Account and saved data may be retained until deleted. Anonymous guest Virtual Herbalist chats are stateless by default (not persisted in PostgreSQL unless you explicitly opt in); opted-in guest chat sessions carry an explicit 30-day server retention schedule (retention_expires_at) automatically purged daily via pg_cron, and expiry of the guest cookie ends browser linkage earlier. For performance and safety consistency, single-turn stateless public educational Virtual Herbalist replies may be cached in a shared, prompt-hash-keyed server table (ai_response_cache) for up to 7 days without user, guest, or session identifiers (purged automatically daily), while personalized queries (with saved medications or herb context) and multi-turn conversations bypass shared caching completely. Deleting a conversation removes the chat session and messages immediately while unlinked public cache entries expire automatically after 7 days. Donation records may be retained for accounting. Ollama's retention practices are governed by its own policy."
     },
     "yourRights": {
       "title": "7. Your Rights",

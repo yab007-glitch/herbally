@@ -64,9 +64,10 @@ export function buildCatalogPayload(
       zeroThirdPartyAdTrackers: true,
       zeroMarketingCookiesOnClinicalRoutes: true,
       guestChatRetentionDays: 30,
+      guestChatPersistenceDefault: "opt_in",
       clientSideOnlyConsultationExport: true,
       adsLaunchGateEnabled: false,
-      privacyContact: "info@herbally.app",
+      privacyContact: "privacy@herbally.app",
       privacyPolicyUrl: `${baseUrl}/privacy`,
       privacyManifestUrl: `${baseUrl}/open-data/privacy-manifest.json`,
     },
@@ -324,7 +325,7 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
       "/open-data/medications.json": {
         get: {
           operationId: "getOpenDataMedications",
-          summary: "All documented medications and drug classes (145 entries)",
+          summary: "All documented medications and drug classes (183 entries)",
           responses: {
             "200": {
               description: "CORS-enabled reverse medication lookup dataset",
@@ -341,7 +342,7 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
         get: {
           operationId: "getOpenDataInteractions",
           summary:
-            "All active curated herb–drug interaction pairs with citations and review flags (515 entries)",
+            "All active curated herb–drug interaction pairs with citations and review flags (655 entries)",
           responses: {
             "200": {
               description: "CORS-enabled curated interaction pair dataset",
@@ -358,7 +359,7 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
         get: {
           operationId: "getOpenDataQuarantine",
           summary:
-            "Permanently quarantined toxic botanicals and Poison Control emergency numbers (115 entries)",
+            "Permanently quarantined toxic botanicals and Poison Control emergency numbers (116 entries)",
           responses: {
             "200": {
               description: "CORS-enabled toxic botanical quarantine registry",
@@ -947,6 +948,7 @@ export function buildPrivacyManifestPayload(
       zeroMarketingCookiesOnClinicalRoutes: true,
       clientSideOnlyConsultationExport: true,
       guestChatRetentionDays: 30,
+      guestChatPersistenceDefault: "opt_in",
       aiResponseCacheDays: 7,
       phiPermitted: false,
     },
@@ -961,7 +963,7 @@ export function buildPrivacyManifestPayload(
       {
         name: "herbally-guest-id",
         purpose:
-          "Pseudonymous UUID anchoring optional guest saved herbs and 30-day chat history.",
+          "Pseudonymous UUID anchoring optional guest saved herbs and explicitly opted-in 30-day chat history.",
         essential: true,
         httpOnly: true,
         maxAge: "1 year",
@@ -998,9 +1000,9 @@ export function buildPrivacyManifestPayload(
         crossBorder: false,
         status: "active",
         purpose:
-          "Reference catalog, optional user accounts, 30-day guest chat sessions, and LinkedIn SSO edit queue (no PHI permitted).",
+          "Reference catalog, optional user accounts, explicitly opted-in 30-day guest chat sessions (stateless by default), and LinkedIn SSO edit queue (no PHI permitted).",
         retention:
-          "30 days (guest chat_sessions.retention_expires_at); 7 days (public ai_response_cache); account deletion via privacy@herbally.app.",
+          "30 days (opted-in guest chat_sessions.retention_expires_at purged daily via pg_cron); 7 days (public ai_response_cache purged daily); account deletion via privacy@herbally.app.",
       },
       {
         name: "Cloudflare",
@@ -1013,12 +1015,13 @@ export function buildPrivacyManifestPayload(
       },
       {
         name: "Application Runtime Server (KVM)",
-        region: "Self-managed production host",
+        region: "Self-managed production host (Montreal, QC)",
         crossBorder: false,
         status: "active",
         purpose:
-          "Executes Next.js SSR and API handlers with scrubbed error logs.",
-        retention: "Rotating operational logs without personal query strings.",
+          "Executes Next.js SSR, API handlers, scrubbed error logs, and bounded in-memory sliding-window rate limiting with zero external Redis transfer.",
+        retention:
+          "Rotating operational logs without personal query strings; ephemeral in-memory rate counters.",
       },
       {
         name: "Ollama Cloud",
@@ -1028,15 +1031,7 @@ export function buildPrivacyManifestPayload(
         purpose:
           "Stateless LLM inference for Virtual Herbalist educational responses without user name, email, or account ID.",
         retention:
-          "No HerbAlly-retained user identity; session storage stays in Montreal PostgreSQL.",
-      },
-      {
-        name: "Upstash Redis",
-        region: "Cloud Redis",
-        crossBorder: true,
-        status: "active",
-        purpose: "Hashed sliding-window rate-limit counters on API routes.",
-        retention: "Ephemeral TTL windows (60 seconds to 24 hours).",
+          "No HerbAlly-retained user identity; opted-in session storage stays in Montreal PostgreSQL.",
       },
       {
         name: "Health Canada LNHPD API",

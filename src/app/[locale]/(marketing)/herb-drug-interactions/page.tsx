@@ -273,8 +273,8 @@ export default async function HerbDrugInteractionsPage() {
             </span>
             <span className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {fr
-                ? "Recherche structurée immédiate dans nos 515 paires sourcées."
-                : "Instant structured lookup across 515 cited pairs."}
+                ? "Recherche structurée immédiate dans nos 655 paires sourcées."
+                : "Instant structured lookup across 655 cited pairs."}
             </span>
           </a>
           <a

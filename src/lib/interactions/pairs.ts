@@ -280,7 +280,7 @@ async function fetchInteractionPairRowsStrict(): Promise<PairRow[]> {
 // Errors throw so unstable_cache never poisons the 24h entry with [].
 const getCachedInteractionPairRows = unstable_cache(
   async () => fetchInteractionPairRowsStrict(),
-  ["interaction-pairs-raw-v2"],
+  ["interaction-pairs-raw-v3"],
   { revalidate: 86400, tags: ["interaction-pairs"] }
 );
 
@@ -406,7 +406,7 @@ async function fetchHerbPairRowsStrict(herbSlug: string): Promise<PairRow[]> {
 // caches [] on an outage.
 const getCachedHerbPairRows = unstable_cache(
   async (herbSlug: string) => fetchHerbPairRowsStrict(herbSlug),
-  ["herb-interaction-pairs-raw-v1"],
+  ["herb-interaction-pairs-raw-v2"],
   { revalidate: 21600, tags: ["interaction-pairs"] }
 );
 

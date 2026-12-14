@@ -15,7 +15,37 @@
  */
 
 import { AD_PROVIDER_HOSTS, isAdEligiblePath } from "./policy";
-import { supabaseApiOrigin } from "../security/csp";
+
+/**
+ * The origin of the configured Supabase API.
+ *
+ * `*.supabase.co` covers Supabase Cloud, but a self-hosted or custom-domain
+ * backend (for example `https://api.herbally.app`) is a *different origin*
+ * from the site itself: `'self'` does not cover it, so every browser-side
+ * auth, session refresh and REST call would be blocked by CSP the moment the
+ * backend moves off `*.supabase.co`. Returns `""` when the variable is unset
+ * or unparseable, in which case the policy is unchanged.
+ */
+export function supabaseApiOrigin(): string {
+  try {
+    const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!raw) return "";
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    if (url.origin === "null") return "";
+    const isLoopback =
+      url.hostname === "localhost" ||
+      url.hostname === "127.0.0.1" ||
+      url.hostname === "::1" ||
+      url.hostname === "[::1]";
+    if (url.protocol === "http:" && !isLoopback) {
+      return `https://${url.host}`;
+    }
+    return url.origin;
+  } catch {
+    return "";
+  }
+}
 
 /** Ad origins for this request, or an empty list when ads are not allowed. */
 export function adsCspHosts(

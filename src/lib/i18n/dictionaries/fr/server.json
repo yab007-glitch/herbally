@@ -97,7 +97,7 @@
     },
     "useOfService": {
       "title": "2. Utilisation du Service",
-      "text": "HerbAlly fournit des informations éducatives sur les herbes médicinales, les calculs de posologie et les conseils d'herboriste alimentés par l'IA. Aucun compte ou inscription n'est requis — le service est librement accessible à tous. Vous acceptez d'utiliser le service uniquement à des fins légales et conformément à ces Conditions.",
+      "text": "HerbAlly fournit des informations éducatives sur les plantes médicinales, un outil de référence posologique adulte 18+ (présentant les plages monographiques publiées pour adultes de 18 ans et plus sans aucun ajustement pédiatrique) et des explications éducatives assistées par l'IA. Aucun compte ou inscription n'est requis — le service est librement accessible à tous. Vous acceptez d'utiliser le service uniquement à des fins légales et conformément à ces Conditions.",
       "items": [
         "Vous devez avoir au moins 18 ans pour utiliser ce service",
         "Vous ne devez pas utiliser abusivement ou tenter d'exploiter la plateforme",
@@ -122,7 +122,7 @@
     },
     "intellectualProperty": {
       "title": "5. Propriété Intellectuelle",
-      "text": "Tout le contenu sur HerbAlly, y compris les textes, graphiques, logos et logiciels, est la propriété d'HerbAlly ou de ses fournisseurs de contenu et est protégé par les lois sur la propriété intellectuelle. Vous ne pouvez pas reproduire, distribuer ou créer des œuvres dérivées sans notre autorisation écrite expresse."
+      "text": "Sauf mention contraire, les textes, graphiques, logos et la présentation éditoriale d'HerbAlly sont protégés par les lois sur la propriété intellectuelle. À titre d'exception explicite, nos points de terminaison Open Data publics (/open-data/*.json) sont publiés sous licence Creative Commons Attribution 4.0 International (CC BY 4.0) comme détaillé sur /fr/open-data et /fr/methodology, tandis que les monographies réglementaires et citations primaires citées (Santé Canada BDPSNH, EMA HMPC, NIH NCCIH/LiverTox, PubMed) demeurent régies par leurs licences d'origine respectives. Le logiciel et les autres ressources du site ne peuvent être reproduits commercialement ni présentés comme un appui d'HerbAlly sans autorisation."
     },
     "limitation": {
       "title": "6. Limitation de Responsabilité",
@@ -142,7 +142,7 @@
     },
     "contact": {
       "title": "10. Nous Contacter",
-      "text": "Si vous avez des questions concernant ces Conditions, veuillez nous contacter à legal@herbally.app."
+      "text": "Si vous avez des questions concernant ces Conditions, veuillez nous contacter à privacy@herbally.app (ou à info@herbally.app pour toute question éditoriale ou de parrainage)."
     }
   },
   "disclaimer": {
@@ -748,7 +748,7 @@
     "checkerEvidence": "Preuves",
     "checkerMechanism": "Fonctionnement",
     "explainerTitle": "Votre guide de référence des plantes médicinales",
-    "explainerBody": "HerbAlly est une référence gratuite sur les plantes médicinales regroupant 3 122 fiches publiées. Chaque fiche couvre les usages, les informations de sécurité et les niveaux de preuve, et vous pouvez vérifier les interactions plante-médicament, rechercher par symptôme et consulter une dose adulte de référence lorsqu'une monographie établie existe — sans compte. L'Herboriste Virtuel sert à expliquer, jamais à remplacer la base de données ni votre pharmacien.",
+    "explainerBody": "HerbAlly est une référence gratuite sur les plantes médicinales regroupant 3 118 fiches publiées. Chaque fiche couvre les usages, les informations de sécurité et les niveaux de preuve, et vous pouvez vérifier les interactions plante-médicament, rechercher par symptôme et consulter une dose adulte de référence lorsqu'une monographie établie existe — sans compte. L'Herboriste Virtuel sert à expliquer, jamais à remplacer la base de données ni votre pharmacien.",
     "explainerNote": "À des fins éducatives uniquement. Pas un avis médical. Confirmez toujours auprès de votre médecin ou pharmacien avant d'associer une plante à un médicament.",
     "popularTitle": "Plantes populaires",
     "herbLabel": "Plante",
@@ -767,7 +767,7 @@
     "infoWeCollect": {
       "title": "2. Informations que Nous Collectons",
       "text": "Selon votre utilisation d'HerbAlly, nous pouvons collecter :",
-      "chatMessages": "Les questions envoyées à l'Herboriste Virtuel peuvent être traitées par Ollama Cloud pour générer des réponses. Les conversations des utilisateurs connectés peuvent être enregistrées dans leur compte ; celles des invités peuvent être enregistrées dans une session liée au cookie herbally-guest-id.",
+      "chatMessages": "Les questions envoyées à l'Herboriste Virtuel peuvent être traitées par Ollama Cloud pour générer des réponses. Les échanges des invités restent sans conservation en base par défaut et ne sont enregistrés pour 30 jours dans une session liée au cookie herbally-guest-id que sur consentement explicite ; les conversations des utilisateurs connectés peuvent être sauvegardées dans leur compte.",
       "analytics": "Cloudflare Web Analytics recueille des statistiques agrégées sans témoins (cookies) ainsi que des mesures globales de performance Web Vitals.",
       "cookies": "HerbAlly utilise des cookies pour la langue, les sessions invitées et l'authentification. Votre navigateur peut aussi conserver des entrées et notes de jardin ainsi que les recherches récentes. Si la publicité est activée ultérieurement, Google et ses partenaires peuvent utiliser des cookies ou des identifiants d'appareil.",
       "notCollect": "Nous ne demandons ni nom ni adresse e-mail, sauf si vous créez un compte ou faites un don. Nous ne vendons pas de renseignements personnels."
@@ -792,17 +792,17 @@
       "stripe": "Stripe — traitement des paiements pour les dons. HerbAlly ne voit ni ne stocke jamais vos coordonnées bancaires. Stripe nous transmet le nom, l'e-mail et le statut de paiement du donateur afin d'enregistrer le don.",
       "ollamaCloud": "Ollama Cloud — traitement IA. Les messages de discussion et les descriptions de symptômes soumis à la recherche assistée par IA sont transmis via des corps de requête POST (hors URL) à Ollama pour générer des réponses ou extraire des mots-clés. Évitez d'inscrire des renseignements de santé personnels dans les barres de recherche utilisant l'URL (/herbs?q=). Les pratiques de conservation d'Ollama sont régies par sa propre politique de confidentialité.",
       "adsense": "Google AdSense n'est pas actif. Si la publicité est activée ultérieurement, Google et ses partenaires peuvent recevoir des renseignements sur la page publique consultée et utiliser des cookies ou des identifiants d'appareil pour diffuser et mesurer les annonces. Tout affichage futur est limité aux pages publiques standard de plantes — jamais dans les outils de santé, les widgets intégrables (/embed/*) ni les pages de plantes toxiques en quarantaine, qui demeurent sans publicité ni témoin publicitaire.",
-      "upstash": "Upstash Redis — compteurs temporaires de limitation de requêtes (clés IP hachées ; États-Unis/infonuagique) pour protéger le site et l'assistant IA.",
+      "upstash": "Limiteur de débit en mémoire serveur (hôte KVM à Montréal) — compteurs temporaires hachés conservés uniquement dans la mémoire vive du processus applicatif, sans transfert vers un service Redis externe.",
       "sentry": "Sentry — surveillance des erreurs techniques avec suppression des en-têtes sensibles et témoins (États-Unis/infonuagique).",
       "zoho": "Zoho Mail (Canada) — envoi des courriels de confirmation du bulletin de sécurité et traitement des messages adressés au soutien ou à la vie privée.",
       "linkedinSso": "LinkedIn OpenID Connect (facultatif, contributeurs et réviseurs cliniques) — lorsqu'un utilisateur, chercheur ou clinicien choisit de se connecter sur /fr/clinical-review ou via Suggérer une modification, LinkedIn fournit son nom et son adresse courriel pour valider son identité et acheminer sa suggestion.",
-      "crossBorder": "Transferts hors Québec : Bien que notre base de données PostgreSQL soit hébergée à Montréal (Québec, Canada), des fournisseurs comme Cloudflare, Ollama Cloud, LinkedIn SSO (lorsque utilisé par un contributeur ou un réviseur), Upstash, Sentry et Stripe peuvent traiter certaines métadonnées ou requêtes hors du Québec et du Canada."
+      "crossBorder": "Transferts hors Québec : Bien que notre base de données PostgreSQL et notre limiteur de débit en mémoire fonctionnent à Montréal (Québec, Canada), des fournisseurs comme Cloudflare, Ollama Cloud, LinkedIn SSO (lorsque utilisé par un contributeur ou un réviseur), Sentry et Stripe peuvent traiter certaines métadonnées ou requêtes hors du Québec et du Canada."
     },
     "cookiesSection": {
       "title": "5. Cookies",
       "onlyOne": "HerbAlly utilise les cookies suivants :",
       "localeCookie": "herbally-locale — enregistré uniquement lorsque vous changez de langue manuellement, pour mémoriser en ou fr pendant un an au maximum.",
-      "guestCookie": "herbally-guest-id — un cookie HttpOnly qui relie votre navigateur à une session de discussion invitée anonyme afin que vous puissiez y revenir.",
+      "guestCookie": "herbally-guest-id — un cookie HttpOnly déposé uniquement si vous choisissez d'enregistrer une session invitée ou des outils sauvegardés.",
       "authCookies": "Cookies d'authentification Supabase — déposés uniquement si vous choisissez de vous connecter, pour maintenir votre session active.",
       "linkedinCookie": "herbally-linkedin-reviewer — témoin de session signé HttpOnly (durée de 8 heures) déposé uniquement lorsqu'un contributeur ou clinicien s'authentifie via LinkedIn SSO sur /fr/clinical-review ou Suggérer une modification.",
       "adCookies": "Cookies publicitaires — si la publicité est activée, Google et ses partenaires peuvent déposer des cookies ou utiliser des identifiants pour diffuser et mesurer les annonces. Vous pouvez les contrôler via votre navigateur et les paramètres publicitaires de Google.",
@@ -810,7 +810,7 @@
     },
     "dataRetention": {
       "title": "6. Conservation des Données",
-      "text": "Les données de compte et les données enregistrées peuvent être conservées jusqu'à leur suppression. Les sessions de discussion invitées comportent une échéance explicite de conservation serveur de 30 jours (retention_expires_at) à compter de leur création, et l'expiration du cookie invité met fin au lien navigateur plus tôt. Pour la performance et la cohérence de sécurité, seules les réponses éducatives publiques sans état (question unique sans contexte ni médicaments) peuvent être mises en cache jusqu'à 7 jours dans ai_response_cache sans identifiant d'utilisateur, d'invité ni de session ; les requêtes personnalisées ou à tours multiples contournent totalement ce cache partagé. La suppression d'une discussion supprime immédiatement la session et ses messages, tandis que les entrées publiques non liées expirent automatiquement après 7 jours. Les dons peuvent être conservés pour la comptabilité. Les pratiques de conservation d'Ollama sont régies par sa propre politique."
+      "text": "Les données de compte et les données enregistrées peuvent être conservées jusqu'à leur suppression. Les échanges invités dans l'Herboriste Virtuel sont éphémères par défaut (aucun enregistrement en base sans consentement explicite) ; les sessions invitées consenties comportent une échéance explicite de 30 jours (retention_expires_at) purgée automatiquement chaque jour par pg_cron, et l'expiration du cookie invité met fin au lien navigateur plus tôt. Pour la performance et la cohérence de sécurité, seules les réponses éducatives publiques sans état (question unique sans contexte ni médicaments) peuvent être mises en cache jusqu'à 7 jours dans ai_response_cache sans identifiant d'utilisateur, d'invité ni de session (avec purge quotidienne automatique) ; les requêtes personnalisées ou à tours multiples contournent totalement ce cache partagé. La suppression d'une discussion supprime immédiatement la session et ses messages, tandis que les entrées publiques non liées expirent automatiquement après 7 jours. Les dons peuvent être conservés pour la comptabilité. Les pratiques de conservation d'Ollama sont régies par sa propre politique."
     },
     "yourRights": {
       "title": "7. Vos Droits",

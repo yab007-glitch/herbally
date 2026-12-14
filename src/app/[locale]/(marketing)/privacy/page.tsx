@@ -238,13 +238,13 @@ export default async function PrivacyPage() {
                     </td>
                     <td className="px-3 py-2">
                       {locale === "fr"
-                        ? "Base de référence (plantes/interactions), comptes optionnels, sessions invitées pseudonymes de chat, requêtes LinkedIn SSO et journal d'incidents (aucun dossier médical nominatif permis)."
-                        : "Reference DB, optional signed-in accounts, pseudonymous guest chat sessions, LinkedIn SSO edit requests, and incident logs (no patient PHI permitted)."}
+                        ? "Base de référence (plantes/interactions), comptes optionnels, sessions invitées pseudonymes de chat sur consentement explicite (sinon sans conservation), requêtes LinkedIn SSO et journal d'incidents (aucun dossier médical nominatif permis)."
+                        : "Reference DB, optional signed-in accounts, explicitly opted-in pseudonymous guest chat sessions (stateless by default), LinkedIn SSO edit requests, and incident logs (no patient PHI permitted)."}
                     </td>
                     <td className="px-3 py-2">
                       {locale === "fr"
-                        ? "Comptes conservés jusqu'à suppression (privacy@herbally.app) ; sessions invitées sur échéance explicite de 30 jours (retention_expires_at) ; cache public sans identifiant (ai_response_cache) expirant sous 7 jours."
-                        : "Account data retained until deletion request (privacy@herbally.app); guest chat sessions carry an explicit 30-day retention_expires_at schedule; unlinked single-turn public ai_response_cache expires in 7 days."}
+                        ? "Comptes conservés jusqu'à suppression (privacy@herbally.app) ; sessions invitées consenties purgées automatiquement chaque jour après 30 jours (retention_expires_at via pg_cron) ; cache public sans identifiant (ai_response_cache) purgé après 7 jours."
+                        : "Account data retained until deletion request (privacy@herbally.app); opted-in guest chat sessions carry a 30-day retention_expires_at auto-purged daily via pg_cron; unlinked single-turn public ai_response_cache purged after 7 days."}
                     </td>
                   </tr>
                   <tr>
@@ -270,13 +270,13 @@ export default async function PrivacyPage() {
                     </td>
                     <td className="px-3 py-2">
                       {locale === "fr"
-                        ? "Exécution des routes SSR et API ; les textes symptomatiques et questions de chat sont purgés des journaux applicatifs."
-                        : "Executes SSR & API routes; symptom search terms and chat messages are scrubbed from server error logs."}
+                        ? "Exécution des routes SSR/API et limitation de débit en mémoire locale ; les textes symptomatiques et questions de chat sont purgés des journaux applicatifs (aucun transfert vers un service Redis tiers)."
+                        : "Executes SSR & API routes plus bounded in-memory API rate limiting; symptom search terms and chat messages are scrubbed from server error logs (no external Redis transfer)."}
                     </td>
                     <td className="px-3 py-2">
                       {locale === "fr"
-                        ? "Journaux opérationnels sans données personnelles conservés en rotation limitée."
-                        : "Rotating operational logs without personal query strings."}
+                        ? "Journaux opérationnels en rotation limitée ; compteurs en mémoire vive à expiration glissante (secondes à 24 h)."
+                        : "Rotating operational logs without personal query strings; ephemeral sliding-window memory counters (seconds to 24h)."}
                     </td>
                   </tr>
                   <tr>
@@ -290,23 +290,8 @@ export default async function PrivacyPage() {
                     </td>
                     <td className="px-3 py-2">
                       {locale === "fr"
-                        ? "Sous-traitant d'inférence sans conservation par HerbAlly au-delà de l'appel API (session invitée stockée 30 jours dans Supabase ci-dessus ou supprimée immédiatement par l'utilisateur ; réglages locaux effaçables dans le navigateur)."
-                        : "Infers ephemerally per request (provider policy governs transit); saved guest sessions follow Supabase's 30-day schedule above and immediate Delete Chat removes them sooner."}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 font-medium text-foreground">
-                      Upstash Redis (Rate Limiting · Cross-border)
-                    </td>
-                    <td className="px-3 py-2">
-                      {locale === "fr"
-                        ? "Compteurs de limitation de débit (empreinte IP/route hachée à court terme) pour protéger les API."
-                        : "Short-lived hashed rate-limit counters preventing abuse on chat, search, and NPN endpoints."}
-                    </td>
-                    <td className="px-3 py-2">
-                      {locale === "fr"
-                        ? "Expiration automatique par fenêtre glissante (60 secondes à quelques heures)."
-                        : "Expires automatically on sliding TTL windows (seconds to hours)."}
+                        ? "Sous-traitant d'inférence sans conservation par HerbAlly au-delà de l'appel API (session invitée consentie stockée 30 jours dans Supabase ci-dessus ou supprimée immédiatement par l'utilisateur ; réglages locaux effaçables dans le navigateur)."
+                        : "Infers ephemerally per request (provider policy governs transit); opted-in guest sessions follow Supabase's 30-day auto-purge schedule above and immediate Delete Chat removes them sooner."}
                     </td>
                   </tr>
                   <tr>

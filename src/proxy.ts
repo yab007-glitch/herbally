@@ -197,7 +197,7 @@ export default async function proxy(request: NextRequest) {
   // ── API rate limiting (before session refresh) ────────────────────
   // Fast in-memory POST burst pre-filter for /api/chat BEFORE the Supabase
   // session refresh so an unauthenticated flood is rejected without doing
-  // DB/session work or burning Upstash Redis commands first.
+  // DB/session work first.
   // Capped at 25/min (> verified auth's 20/min inside /api/chat) with NO daily
   // proxy cap so authenticated users are never silently blocked before
   // /api/chat's 150/day verified tier applies. Authoritative minute + daily

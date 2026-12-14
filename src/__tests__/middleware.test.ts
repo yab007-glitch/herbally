@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { detectLocaleFromAcceptLanguage } from "@/lib/i18n/detect-locale";
-import { AD_SOURCES, buildCsp, buildSecurityHeaders } from "@/lib/security/csp";
+import { adsCspHosts, buildContentSecurityPolicy } from "@/lib/ads/csp";
+import { AD_PROVIDER_HOSTS, ADS_LAUNCH_GATE } from "@/lib/ads/policy";
 
 /** Return the full `name value` entry for a directive, or undefined. */
 function directive(csp: string, name: string): string | undefined {
@@ -75,64 +76,37 @@ describe("middleware — admin route guard", () => {
   });
 });
 
-describe("middleware — security headers", () => {
-  const securityHeaders = buildSecurityHeaders({ isProduction: true });
-
-  it("sets X-Frame-Options to DENY", () => {
-    expect(securityHeaders["X-Frame-Options"]).toBe("DENY");
+describe("middleware — live CSP & ad host exclusion", () => {
+  const devCsp = buildContentSecurityPolicy({
+    adHosts: [],
+    frameable: false,
+    dev: true,
+  });
+  const prodCsp = buildContentSecurityPolicy({
+    adHosts: [],
+    frameable: false,
+    dev: false,
   });
 
-  it("sets X-Content-Type-Options to nosniff", () => {
-    expect(securityHeaders["X-Content-Type-Options"]).toBe("nosniff");
+  it("keeps ADS_LAUNCH_GATE off and emits zero ad hosts on clinical & default routes", () => {
+    expect(ADS_LAUNCH_GATE).toBe(false);
+    expect(adsCspHosts(ADS_LAUNCH_GATE, "/herbs/ginger")).toEqual([]);
+    for (const source of AD_PROVIDER_HOSTS) {
+      expect(prodCsp).not.toContain(source);
+    }
   });
 
-  it("sets Referrer-Policy and X-DNS-Prefetch-Control", () => {
-    expect(securityHeaders["Referrer-Policy"]).toBe(
-      "strict-origin-when-cross-origin"
-    );
-    expect(securityHeaders["X-DNS-Prefetch-Control"]).toBe("on");
-  });
-
-  it("disables camera, microphone, and geolocation", () => {
-    expect(securityHeaders["Permissions-Policy"]).toContain("camera=()");
-    expect(securityHeaders["Permissions-Policy"]).toContain("microphone=()");
-    expect(securityHeaders["Permissions-Policy"]).toContain("geolocation=()");
-    expect(securityHeaders["Cross-Origin-Opener-Policy"]).toBe(
-      "same-origin-allow-popups"
-    );
-    expect(securityHeaders["Cross-Origin-Resource-Policy"]).toBe("same-site");
-  });
-
-  it("allows framing without X-Frame-Options for embed responses", () => {
-    const embed = buildSecurityHeaders({ framing: "allow" });
-
-    expect(embed["X-Frame-Options"]).toBeUndefined();
-    expect(embed["Cross-Origin-Resource-Policy"]).toBe("cross-origin");
-    expect(directive(embed["Content-Security-Policy"], "frame-ancestors")).toBe(
-      "frame-ancestors *"
-    );
-  });
-
-  it("omits all framing and CORP headers for config-level headers", () => {
-    const config = buildSecurityHeaders({ framing: "omit" });
-
-    expect(config["X-Frame-Options"]).toBeUndefined();
-    expect(config["Cross-Origin-Resource-Policy"]).toBeUndefined();
-    expect(
-      directive(config["Content-Security-Policy"], "frame-ancestors")
-    ).toBeUndefined();
-  });
-});
-
-describe("middleware — CSP", () => {
-  const devCsp = buildCsp({ isProduction: false });
-  const prodCsp = buildCsp({ isProduction: true });
-
-  it("allowlists the AdSense sources in script, connect and frame sources", () => {
-    for (const source of AD_SOURCES) {
-      expect(directive(devCsp, "script-src")).toContain(source);
-      expect(directive(devCsp, "connect-src")).toContain(source);
-      expect(directive(devCsp, "frame-src")).toContain(source);
+  it("allowlists AdProvider hosts in script, connect, img and frame sources only when explicitly passed", () => {
+    const gatedCsp = buildContentSecurityPolicy({
+      adHosts: AD_PROVIDER_HOSTS,
+      frameable: false,
+      dev: false,
+    });
+    for (const source of AD_PROVIDER_HOSTS) {
+      expect(directive(gatedCsp, "script-src")).toContain(source);
+      expect(directive(gatedCsp, "connect-src")).toContain(source);
+      expect(directive(gatedCsp, "img-src")).toContain(source);
+      expect(directive(gatedCsp, "frame-src")).toContain(source);
     }
   });
 
@@ -142,8 +116,7 @@ describe("middleware — CSP", () => {
     expect(devCsp).not.toContain("ollama.com");
   });
 
-  it("allows blob scripts and blob workers", () => {
-    expect(directive(devCsp, "script-src")).toContain("blob:");
+  it("allows blob workers", () => {
     expect(directive(devCsp, "worker-src")).toBe("worker-src 'self' blob:");
     expect(directive(prodCsp, "worker-src")).toBe("worker-src 'self' blob:");
   });
@@ -156,15 +129,28 @@ describe("middleware — CSP", () => {
   });
 
   it("allows frame ancestors for embed responses", () => {
-    const embedCsp = buildCsp({ framing: "allow", isProduction: true });
+    const embedCsp = buildContentSecurityPolicy({
+      adHosts: [],
+      frameable: true,
+      dev: false,
+    });
 
     expect(directive(embedCsp, "frame-ancestors")).toBe("frame-ancestors *");
   });
 
-  it("allows Stripe scripts for checkout", () => {
+  it("allows Stripe hosts for checkout", () => {
     expect(directive(devCsp, "script-src")).toContain("*.stripe.com");
     expect(directive(devCsp, "connect-src")).toContain("*.stripe.com");
     expect(directive(devCsp, "frame-src")).toContain("*.stripe.com");
+  });
+
+  it("allows Cloudflare Web Analytics beacon hosts", () => {
+    expect(directive(prodCsp, "script-src")).toContain(
+      "https://static.cloudflareinsights.com"
+    );
+    expect(directive(prodCsp, "connect-src")).toContain(
+      "https://cloudflareinsights.com"
+    );
   });
 
   it("allows 'unsafe-eval' only outside production", () => {

@@ -21,7 +21,7 @@ const TOOL_COPY = {
     progressLabel: "Reading progress",
     ctaTitle: "Check your medications",
     ctaBody:
-      "Screen any herb alongside prescription drugs across 515 documented pairs.",
+      "Screen any herb alongside prescription drugs across 655 documented pairs.",
     ctaButton: "Open checker",
     medsLink: "Browse medications A–Z",
   },
@@ -34,7 +34,7 @@ const TOOL_COPY = {
     progressLabel: "Progression de lecture",
     ctaTitle: "Vérifier vos médicaments",
     ctaBody:
-      "Analysez toute plante avec vos médicaments d'ordonnance sur 515 paires sourcées.",
+      "Analysez toute plante avec vos médicaments d'ordonnance sur 655 paires sourcées.",
     ctaButton: "Ouvrir le vérificateur",
     medsLink: "Médicaments A–Z",
   },

@@ -105,7 +105,7 @@ export default async function PharmacistPage({
     getCachedPublishedHerbCount(),
   ]);
   const fr = locale === "fr";
-  const formattedHerbCount = (publishedHerbCount ?? 3122).toLocaleString(
+  const formattedHerbCount = (publishedHerbCount ?? 3118).toLocaleString(
     fr ? "fr-CA" : "en-US"
   );
   const pageUrl = `${siteUrl()}${addLocalePrefix("/herbalist", locale)}`;

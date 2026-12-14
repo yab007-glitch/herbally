@@ -6,7 +6,9 @@ import {
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
 import { siteUrl } from "@/lib/seo/site-url";
 
-export const revalidate = 3600;
+// Snapshot caching is owned centrally by getOpenDataSnapshot() (unstable_cache, 3600s);
+// avoid per-route ISR drift across sibling /open-data/*.json exports.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const baseUrl = siteUrl();

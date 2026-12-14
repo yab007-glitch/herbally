@@ -50,9 +50,16 @@ describe("deploy.yml runtime path filter", () => {
     ).toBe(true);
     expect(shouldDeploy(["Dockerfile"], ignoreRe)).toBe(true);
     expect(shouldDeploy(["src/app/page.tsx"], ignoreRe)).toBe(true);
+    expect(shouldDeploy([".github/workflows/deploy.yml"], ignoreRe)).toBe(true);
+    expect(
+      shouldDeploy(["supabase/migrations/00112_example.sql"], ignoreRe)
+    ).toBe(true);
+    expect(
+      shouldDeploy(["src/app/open-data/catalog.json/route.ts"], ignoreRe)
+    ).toBe(true);
   });
 
-  it("skips deploy when only docs, artifacts, e2e tests, root markdown, or uptime-watch change", () => {
+  it("skips deploy when only docs, artifacts, tests, root markdown, or non-deploy workflows change", () => {
     const ignoreRe = loadDeployIgnoreRegex();
     expect(
       shouldDeploy(["docs/DEPLOYMENT_RUNBOOK.md", "README.md"], ignoreRe)
@@ -62,7 +69,17 @@ describe("deploy.yml runtime path filter", () => {
         [
           "artifacts/adsense-watch.json",
           "e2e/smoke.spec.ts",
+          ".github/dependabot.yml",
+          ".github/workflows/ci.yml",
+          ".github/workflows/db-dump.yml",
+          ".github/workflows/live-accessibility-audit.yml",
+          ".github/workflows/prod-restore-drill.yml",
+          ".github/workflows/security-pentest.yml",
+          ".github/workflows/source-monitor.yml",
           ".github/workflows/uptime-watch.yml",
+          "src/__tests__/deploy-workflow-filter.test.ts",
+          "src/app/open-data/open-data.test.ts",
+          "src/lib/safety/__tests__/audit-acceptance-invariants.test.ts",
         ],
         ignoreRe
       )

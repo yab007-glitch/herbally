@@ -148,10 +148,6 @@ export default async function RootLayout({
   // value instead of falling back to a request API.
   setRequestLocale(locale);
 
-  const VercelAnalytics = process.env.VERCEL
-    ? (await import("@vercel/analytics/next")).Analytics
-    : null;
-
   return (
     <html
       lang={locale}
@@ -178,9 +174,6 @@ export default async function RootLayout({
         </LocaleProvider>
         <SWRegistration />
         <WebVitals />
-        {/* Vercel-only: /_vercel/insights 404s on self-hosted builds and
-            logs a failed request on every page view. */}
-        {VercelAnalytics ? <VercelAnalytics /> : null}
       </body>
     </html>
   );

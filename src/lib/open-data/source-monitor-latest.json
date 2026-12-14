@@ -1,27 +1,64 @@
 {
   "verificationProvenance": {
-    "note": "Verified JSON output artifact captured from GitHub Actions Run 46086587828 against Release 3.15.0 commit 6dd8a4e2270a48049b520ad4d28ee15bc1f30972; liveGitHubWorkflowRuns on /open-data/source-monitor-latest.json appends the latest main workflow runs.",
-    "commitSha": "6dd8a4e2270a48049b520ad4d28ee15bc1f30972",
-    "ciRunId": "46085268094",
-    "deployRunId": "46086155664",
-    "deployRunUrl": "https://github.com/yab007-glitch/herbally/actions/runs/46086155664",
-    "deployApiUrl": "https://api.github.com/repos/yab007-glitch/herbally/actions/runs/46086155664",
-    "sourceMonitorRunId": "46086587828",
-    "sourceMonitorRunUrl": "https://github.com/yab007-glitch/herbally/actions/runs/46086587828",
-    "sourceMonitorApiUrl": "https://api.github.com/repos/yab007-glitch/herbally/actions/runs/46086587828"
+    "note": "Verified JSON output artifact captured from GitHub Actions Run 49215755758 against commit e40121b77aaa4a62768c82a4a2fa176949a44592 (post-00126); liveGitHubWorkflowRuns on /open-data/source-monitor-latest.json appends the latest main workflow runs.",
+    "commitSha": "e40121b77aaa4a62768c82a4a2fa176949a44592",
+    "ciRunId": "49209612889",
+    "deployRunId": "49211190227",
+    "deployRunUrl": "https://github.com/yab007-glitch/herbally/actions/runs/49211190227",
+    "deployApiUrl": "https://api.github.com/repos/yab007-glitch/herbally/actions/runs/49211190227",
+    "sourceMonitorRunId": "49215755758",
+    "sourceMonitorRunUrl": "https://github.com/yab007-glitch/herbally/actions/runs/49215755758",
+    "sourceMonitorApiUrl": "https://api.github.com/repos/yab007-glitch/herbally/actions/runs/49215755758"
   },
   "report": {
-    "checkedAt": "2026-11-28T00:14:28.835Z",
+    "checkedAt": "2026-12-14T04:59:34.434Z",
     "baseUrl": "https://herbally.app",
-    "snapshotId": "herbally-open-data-3.15.0-20261128T000000Z",
+    "snapshotId": "herbally-open-data-3.15.0-20261214T040000Z",
     "datasetVersion": "3.15.0",
     "counts": {
-      "medications": 145,
-      "interactions": 515,
-      "quarantinedBotanicals": 115,
+      "medications": 183,
+      "interactions": 655,
+      "quarantinedBotanicals": 116,
       "clinicianSignedInteractions": 0
     },
     "manifestVerified": true,
+    "manifestFiles": {
+      "/open-data/catalog.json": {
+        "sha256": "fb4cf828d4287c231776e9ff9e237872480f2a0600e9c6235e59d786e69d60f3",
+        "bytes": 4571,
+        "verified": true
+      },
+      "/open-data/medications.json": {
+        "sha256": "73417ff7a957d028100a7557f1cd0124488e9824ef9d1266ca44c035efc67615",
+        "bytes": 156043,
+        "verified": true
+      },
+      "/open-data/interactions.json": {
+        "sha256": "f855477bfb5d9967f4901a436063a93fe8cad6a6325b30636879f6a303d1205d",
+        "bytes": 868530,
+        "verified": true
+      },
+      "/open-data/quarantine.json": {
+        "sha256": "ca7f3246402a41cfd917cb1a071661af876f14f209e179ba86d6ef6b80a5a99a",
+        "bytes": 79274,
+        "verified": true
+      },
+      "/open-data/privacy-manifest.json": {
+        "sha256": "7b9c431b5685cadba14b7a9f36674469c312b6e863c46a7efcea6e87212397bf",
+        "bytes": 5814,
+        "verified": true
+      },
+      "/open-data/review-queue.json": {
+        "sha256": "1154a5cbae500d827b39ada6f5e3809508ca42c464f16c3b71e4c01e2fb2b8ea",
+        "bytes": 143789,
+        "verified": true
+      },
+      "/open-data/schema.json": {
+        "sha256": "9b73f846e8895433335b13dbbf4e7cc364e19e27b04109ed2f40604cede5b5ea",
+        "bytes": 26464,
+        "verified": true
+      }
+    },
     "apiContractChecks": {
       "badInputStatus": 400,
       "unknownHerbStatus": 200,
@@ -29,15 +66,211 @@
       "openApiVersion": "3.1.0"
     },
     "citations": {
-      "totalUniqueUrls": 248,
-      "uniquePmids": 79,
+      "totalUniqueUrls": 326,
+      "uniquePmids": 130,
       "retractedPmids": [],
-      "nonPubmedUrlsChecked": 169,
-      "nonPubmedOk": 168,
+      "nonPubmedUrlsChecked": 196,
+      "nonPubmedOk": 146,
       "nonPubmedBotBlockedOrRateLimited": [
         {
           "url": "https://ods.od.nih.gov/factsheets/ImmuneFunction-HealthProfessional/",
           "status": 403
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=5htp&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=alfalfa2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=aloe.oral.orale2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=angelica.angelique2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=angelica.sinensis2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+          "status": 403
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=arctostaphylos.uva.ursi2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=blackpepper.poivrenoir&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=blueberry.bleuet2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=boldo2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=bovine.colostrum.bovin2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=burdock.bardane.oral2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=calendula.buccal&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=california.poppy.pavot&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=cascara.sagrada2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=cassia.cinnamomum.aromaticum2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=chlorella.vulgaris2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=citrus.bioflav.agrumes2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://ods.od.nih.gov/factsheets/WeightLoss-HealthProfessional/",
+          "status": 403
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=coenzyme.q10&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=devil.claw.griffle.diable2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=echinacea.angustifolia2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=echinacea.pallida2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=elder.sureau2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=eleuthero2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=ephedra2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=feuille.olea.europaea.leaf2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=feverfew2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=garlic_ail&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=ginseng.american2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=ginseng.panax2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=hops.houblon&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=horseradish.raifort2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=irvingia.gabonensis&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=lemon.balm&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=maca.lepidium.meyenii2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=nigella.sativa&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=ocimum.tenuliflorum.leaf.feuille2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=rcie&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=rhodiol2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=saw.palmetto.sabal2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=senna.sene&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=serrapeptase2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=skullcap.scutellaire2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=stinging.nettle2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=tamar.malabar2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=thyme.buccal2&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=tongkat.ali&lang=eng",
+          "status": 503
+        },
+        {
+          "url": "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=white.wil.saule.bla&lang=eng",
+          "status": 503
         }
       ],
       "brokenUrls": []
