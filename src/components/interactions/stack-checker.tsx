@@ -1478,6 +1478,45 @@ export function StackChecker() {
                   {locale === "fr" ? "Imprimer la carte" : "Print card"}
                 </Button>
               </div>
+              {(result.quarantinedHerbs?.length ?? 0) > 0 && (
+                <div
+                  role="alert"
+                  className="mt-3 rounded-lg border border-destructive/60 bg-destructive/10 p-3 text-[11px] text-foreground"
+                >
+                  <p className="font-bold uppercase tracking-wide text-destructive">
+                    {locale === "fr"
+                      ? "ALERTE QUARANTAINE TOXIQUE — NE PAS CONSOMMER"
+                      : "TOXIC QUARANTINE ALERT — DO NOT CONSUME"}
+                  </p>
+                  <ul className="mt-1 space-y-1">
+                    {(result.quarantinedHerbs ?? []).map((q) => (
+                      <li key={`wallet-q-${q.herbSlug}`}>
+                        <span className="font-semibold">{q.herbName}</span>:{" "}
+                        {q.reason}{" "}
+                        <span className="font-medium text-destructive">
+                          (
+                          {locale === "fr"
+                            ? `Urgence ${q.emergencyContacts.emergency} · CAPQ 1-800-463-5060 · Canada ${q.emergencyContacts.canadaPoisonControl} · É.-U. ${q.emergencyContacts.usPoisonControl}`
+                            : `911 · Canada ${q.emergencyContacts.canadaPoisonControl} · Quebec CAPQ 1-800-463-5060 · US ${q.emergencyContacts.usPoisonControl}`}
+                          )
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {(result.withheld?.length ?? 0) > 0 && (
+                <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50/70 p-2.5 text-[11px] text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
+                  <span className="font-semibold">
+                    {locale === "fr"
+                      ? "Paires retenues (révision requise) : "
+                      : "Withheld pairs (not cleared as safe): "}
+                  </span>
+                  {(result.withheld ?? [])
+                    .map((w) => `${w.herbName} + ${w.drugInput}`)
+                    .join(" · ")}
+                </div>
+              )}
               <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                 <div>
                   <p className="font-semibold text-foreground">

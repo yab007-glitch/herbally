@@ -3,6 +3,7 @@ import type {
   StackConflictItem,
   StackHerbSummary,
   StackMatchItem,
+  StackQuarantinedHerbItem,
   StackUnrecordedItem,
   StackWithheldItem,
 } from "./stack";
@@ -261,12 +262,14 @@ export interface ConsultationBriefInput {
     matchedCount: number;
     conflictCount?: number;
     withheldCount?: number;
+    quarantinedCount?: number;
     unrecordedCount: number;
     highestSeverity: InteractionSeverity | null;
   };
   matches: StackMatchItem[];
   conflicts?: StackConflictItem[];
   withheld?: StackWithheldItem[];
+  quarantinedHerbs?: StackQuarantinedHerbItem[];
   unrecorded: StackUnrecordedItem[];
   stackAlerts: StackAlert[];
 }
@@ -275,6 +278,7 @@ export function buildConsultationBriefJson(
   result: ConsultationBriefInput,
   locale: "en" | "fr"
 ) {
+  const quarantinedHerbs = result.quarantinedHerbs ?? [];
   return {
     schema: "herbally.consultation_brief.v1",
     generatedClientSide: true,
@@ -287,11 +291,29 @@ export function buildConsultationBriefJson(
     herbsChecked: result.herbs.map((h) => ({
       input: h.input,
       found: h.found,
+      slug: h.slug,
       name: h.name,
       scientificName: h.scientificName,
+      isDangerous: Boolean(h.isDangerous),
+    })),
+    quarantinedBotanicalsCount: quarantinedHerbs.length,
+    quarantinedHerbs: quarantinedHerbs.map((q) => ({
+      herbInput: q.herbInput,
+      herbSlug: q.herbSlug,
+      herbName: q.herbName,
+      reason: q.reason,
+      parts: q.parts,
+      emergencyContacts: {
+        ...q.emergencyContacts,
+        quebecCapqPoisonControl: "1-800-463-5060",
+      },
     })),
     medicationsChecked: result.drugs,
-    summary: result.summary,
+    summary: {
+      ...result.summary,
+      quarantinedCount:
+        result.summary.quarantinedCount ?? quarantinedHerbs.length,
+    },
     cumulativeOverlapAlerts: result.stackAlerts,
     recordedInteractions: result.matches.map((m) => ({
       herbName: m.herbName,
@@ -326,6 +348,8 @@ export function formatConsultationBriefText(
   locale: "en" | "fr"
 ): string {
   const fr = locale === "fr";
+  const quarantinedHerbs = result.quarantinedHerbs ?? [];
+  const hasQuarantined = quarantinedHerbs.length > 0;
   const hasUnrecorded =
     result.summary.unrecordedCount > 0 || result.unrecorded.length > 0;
   const lines: string[] = [
@@ -334,6 +358,24 @@ export function formatConsultationBriefText(
       : "HERBALLY — EDUCATIONAL SCREENING SUMMARY (NOT CLINICIAN-VALIDATED)",
     "=".repeat(78),
   ];
+
+  if (hasQuarantined) {
+    lines.push(
+      fr
+        ? "ALERTE CRITIQUE DE SÉCURITÉ — QUARANTAINE TOXICOLOGIQUE (NE PAS CONSOMMER) :"
+        : "CRITICAL SAFETY ALERT — TOXICOLOGICAL QUARANTINE (DO NOT CONSUME):"
+    );
+    for (const q of quarantinedHerbs) {
+      lines.push(
+        `- ${q.herbName} [${fr ? "QUARANTAINE · NE PAS CONSOMMER" : "QUARANTINED · DO NOT CONSUME"}]: ${q.reason}`,
+        `  ${fr ? "Parties concernées" : "Hazardous parts"}: ${q.parts}`,
+        fr
+          ? `  Urgence : ${q.emergencyContacts.emergency} | Québec (CAPQ) : 1-800-463-5060 | Canada : ${q.emergencyContacts.canadaPoisonControl} | É.-U. : ${q.emergencyContacts.usPoisonControl}`
+          : `  Emergency: ${q.emergencyContacts.emergency} | Canada Poison Control: ${q.emergencyContacts.canadaPoisonControl} | Quebec CAPQ: 1-800-463-5060 | US Poison Control: ${q.emergencyContacts.usPoisonControl}`
+      );
+    }
+    lines.push("");
+  }
 
   if (hasUnrecorded) {
     lines.push(
@@ -363,20 +405,30 @@ export function formatConsultationBriefText(
     result.summary.conflictCount ?? result.conflicts?.length ?? 0;
   const withheldCount =
     result.summary.withheldCount ?? result.withheld?.length ?? 0;
+  const quarantinedCount =
+    result.summary.quarantinedCount ?? quarantinedHerbs.length;
 
   lines.push(
     "",
     `${fr ? "PLANTES VÉRIFIÉES" : "HERBS CHECKED"}: ${result.herbs
-      .map((h) =>
-        h.found && h.name
-          ? `${h.name} (${h.scientificName ?? h.slug})`
-          : `${h.input} [${fr ? "absent de la base" : "not in DB"}]`
-      )
+      .map((h) => {
+        const base =
+          h.found && h.name
+            ? `${h.name} (${h.scientificName ?? h.slug})`
+            : `${h.input} [${fr ? "absent de la base" : "not in DB"}]`;
+        return h.isDangerous
+          ? `${base} [${fr ? "QUARANTAINE TOXIQUE" : "QUARANTINED TOXIC"}]`
+          : base;
+      })
       .join(", ")}`,
     `${fr ? "MÉDICAMENTS / CLASSES" : "MEDICATIONS / CLASSES"}: ${result.drugs.join(", ")}`,
     `${fr ? "COMBINAISONS ÉVALUÉES" : "COMBINATIONS EVALUATED"}: ${result.summary.totalCombinations} | ${
       fr ? "Correspondances" : "Matches"
-    }: ${result.summary.matchedCount} | ${
+    }: ${result.summary.matchedCount}${
+      quarantinedCount > 0
+        ? ` | ${fr ? "Quarantaine toxique" : "Quarantined (toxic)"}: ${quarantinedCount}`
+        : ""
+    } | ${
       conflictCount > 0
         ? `${fr ? "Conflits" : "Conflicts"}: ${conflictCount} | `
         : ""

@@ -64,6 +64,7 @@ interface NpnIngredient {
     name: string;
     scientificName: string;
     interactionCount: number;
+    isDangerous?: boolean;
   } | null;
 }
 
@@ -79,14 +80,21 @@ interface NpnLookupResult {
   revisedDate: string | null;
   status: { active: boolean; label: string };
   partial?: boolean;
-  unavailableSections?: Array<"ingredients" | "purposes" | "risks" | "doses">;
+  unavailableSections?: Array<
+    "ingredients" | "purposes" | "risks" | "doses" | "nonMedicinal"
+  >;
   sectionStatus?: {
     ingredients: "ok" | "unavailable";
     purposes: "ok" | "unavailable";
     risks: "ok" | "unavailable";
     doses: "ok" | "unavailable";
+    nonMedicinal?: "ok" | "unavailable";
   };
   herbMatchingUnavailable?: boolean;
+  totalUniqueBotanicals?: number;
+  resolvedBotanicalsCount?: number;
+  herbMatchingTruncated?: boolean;
+  unscannedIngredients?: string[];
   ingredients: NpnIngredient[];
   nonMedicinalIngredients?: string[];
   purposes: string[];
@@ -135,6 +143,18 @@ interface StackMatchResult {
     drugInput: string;
     status: "withheld";
     reason: "retracted_hold";
+  }>;
+  quarantinedHerbs?: Array<{
+    herbInput: string;
+    herbSlug: string;
+    herbName: string;
+    reason: string;
+    parts?: string;
+    emergencyContacts?: {
+      usPoisonControl: string;
+      canadaPoisonControl: string;
+      emergency: string;
+    };
   }>;
   stackAlerts?: Array<{
     code: string;
@@ -342,13 +362,17 @@ export function NpnCheckerClient() {
   async function checkBottleAgainstMed(e: React.FormEvent) {
     e.preventDefault();
     if (!data) return;
-    const matchedNames = [
-      ...new Set(
-        data.ingredients
-          .filter((i) => i.matchedHerb !== null)
-          .map((i) => i.matchedHerb!.name)
-      ),
-    ];
+    // Prioritize any quarantined/dangerous matched herbs first so the 10-herb
+    // stack-check request cap can never clip a lethal botanical alert.
+    const matchedEntries = data.ingredients
+      .map((i) => i.matchedHerb)
+      .filter((h): h is NonNullable<NpnIngredient["matchedHerb"]> => h !== null)
+      .sort((a, b) => {
+        const aDanger = Boolean(a.isDangerous || isDangerousHerb(a.slug));
+        const bDanger = Boolean(b.isDangerous || isDangerousHerb(b.slug));
+        return Number(bDanger) - Number(aDanger);
+      });
+    const matchedNames = [...new Set(matchedEntries.map((h) => h.name))];
     const parsedDrugs = dedupeRegimenTerms(medInput.split(/[,;]+/));
     const drugsToCheck =
       parsedDrugs.length > 0
@@ -772,6 +796,17 @@ export function NpnCheckerClient() {
                 ))}
               </ul>
             )}
+            {data.herbMatchingTruncated &&
+              (data.unscannedIngredients?.length ?? 0) > 0 && (
+                <div
+                  role="alert"
+                  className="mt-2.5 rounded-lg border border-amber-300 bg-amber-50/80 p-3 text-xs text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100"
+                >
+                  {locale === "fr"
+                    ? `Plafond de correspondance atteint (${data.resolvedBotanicalsCount ?? 20} sur ${data.totalUniqueBotanicals ?? 20} ingrédients uniques analysés). Ingrédients non vérifiés automatiquement : ${(data.unscannedIngredients ?? []).join(", ")} — vérifiez-les dans le vérificateur multi-plantes ou avec votre pharmacien.`
+                    : `Botanical matching limit reached (${data.resolvedBotanicalsCount ?? 20} of ${data.totalUniqueBotanicals ?? 20} unique ingredients screened). Unscanned ingredients were not automatically checked: ${(data.unscannedIngredients ?? []).join(", ")} — screen them separately or review the full bottle label with a pharmacist.`}
+                </div>
+              )}
             {data.herbMatchingUnavailable && (
               <p className="mt-2 text-xs text-amber-800 dark:text-amber-300">
                 {locale === "fr"
@@ -866,6 +901,56 @@ export function NpnCheckerClient() {
               )}
               {medResult && (
                 <div className="mt-3 space-y-2">
+                  {medResult.quarantinedHerbs &&
+                    medResult.quarantinedHerbs.length > 0 && (
+                      <div
+                        role="alert"
+                        className="space-y-2 rounded-lg border border-destructive/60 bg-destructive/10 p-3 text-xs text-foreground"
+                      >
+                        <p className="flex items-center gap-1.5 font-bold uppercase tracking-wide text-destructive">
+                          <AlertTriangle
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {locale === "fr"
+                              ? "Quarantaine toxicologique — ne pas consommer"
+                              : "Toxicological quarantine — do not consume"}
+                          </span>
+                        </p>
+                        {medResult.quarantinedHerbs.map((q) => (
+                          <div
+                            key={`npn-q-${q.herbSlug}`}
+                            className="space-y-1 rounded border border-destructive/35 bg-background/95 p-2.5"
+                          >
+                            <div className="font-semibold text-foreground">
+                              {q.herbName}
+                            </div>
+                            <p className="text-muted-foreground">{q.reason}</p>
+                            {q.parts && (
+                              <p className="font-medium text-foreground">
+                                {locale === "fr"
+                                  ? `Parties concernées : ${q.parts}`
+                                  : `Hazardous parts: ${q.parts}`}
+                              </p>
+                            )}
+                            <p className="tabular-nums font-medium text-destructive">
+                              {locale === "fr"
+                                ? `Urgence : ${q.emergencyContacts?.emergency ?? "911"} · CAPQ (Québec) : 1-800-463-5060 · Canada : ${q.emergencyContacts?.canadaPoisonControl ?? "1-844-764-7669"} · É.-U. : ${q.emergencyContacts?.usPoisonControl ?? "1-800-222-1222"}`
+                                : `Emergency: ${q.emergencyContacts?.emergency ?? "911"} · Canada Poison Control: ${q.emergencyContacts?.canadaPoisonControl ?? "1-844-764-7669"} · Quebec CAPQ: 1-800-463-5060 · US: ${q.emergencyContacts?.usPoisonControl ?? "1-800-222-1222"}`}
+                            </p>
+                            <Link
+                              href={`/herbs/${q.herbSlug}`}
+                              className="inline-block font-semibold text-destructive hover:underline"
+                            >
+                              {locale === "fr"
+                                ? "Lire l'avis toxicologique →"
+                                : "Read toxicological safety notice →"}
+                            </Link>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   {medResult.stackAlerts &&
                     medResult.stackAlerts.length > 0 && (
                       <div role="alert" className="space-y-2">
@@ -980,7 +1065,8 @@ export function NpnCheckerClient() {
                         </Link>
                       </div>
                     ))
-                  ) : (medResult.conflicts?.length ?? 0) === 0 &&
+                  ) : (medResult.quarantinedHerbs?.length ?? 0) === 0 &&
+                    (medResult.conflicts?.length ?? 0) === 0 &&
                     (medResult.withheld?.length ?? 0) === 0 &&
                     (medResult.stackAlerts?.length ?? 0) === 0 ? (
                     <p className="text-xs text-muted-foreground">

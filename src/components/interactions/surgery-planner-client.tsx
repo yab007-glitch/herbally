@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { useLocale } from "next-intl";
 import {
   AlertTriangle,
   CalendarClock,
   Check,
-  CheckCircle2,
   Copy,
   Layers,
   Plus,
@@ -20,7 +19,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
-import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+import {
+  isDangerousHerb,
+  matchDangerousHerbInput,
+  type DangerousHerb,
+} from "@/lib/data/dangerous-herbs";
 import { getGarden } from "@/lib/garden/local-garden";
 import { readSessionStack } from "@/lib/garden/regimen-sync";
 import {
@@ -79,6 +82,17 @@ export function SurgeryPlannerClient() {
   const [items, setItems] = useState<SurgerySupplementItem[]>([]);
   const [isSampleMode, setIsSampleMode] = useState(false);
   const [draft, setDraft] = useState("");
+  const [herbSuggestions, setHerbSuggestions] = useState<
+    Array<{
+      slug: string;
+      name: string;
+      scientific_name: string;
+      isDangerous?: boolean;
+    }>
+  >([]);
+  const [herbFocused, setHerbFocused] = useState(false);
+  const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
+  const suggestionAbortRef = useRef<AbortController | null>(null);
   const [gardenHerbsAvailable, setGardenHerbsAvailable] = useState<string[]>(
     []
   );
@@ -155,6 +169,63 @@ export function SurgeryPlannerClient() {
     ]);
   };
 
+  useEffect(() => {
+    const query = draft.trim();
+    suggestionAbortRef.current?.abort();
+    if (query.length < 2 || items.length >= 12) {
+      return;
+    }
+    const controller = new AbortController();
+    suggestionAbortRef.current = controller;
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/herbs/search?q=${encodeURIComponent(query)}&locale=${fr ? "fr" : "en"}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) {
+          setHerbSuggestions([]);
+          return;
+        }
+        const rows = (await res.json()) as Array<{
+          slug?: string;
+          name?: string;
+          scientific_name?: string;
+          isDangerous?: boolean;
+        }>;
+        if (!Array.isArray(rows)) {
+          setHerbSuggestions([]);
+          return;
+        }
+        const existingLower = new Set(items.map((x) => x.name.toLowerCase()));
+        setHerbSuggestions(
+          rows
+            .filter(
+              (
+                r
+              ): r is {
+                slug: string;
+                name: string;
+                scientific_name: string;
+                isDangerous?: boolean;
+              } =>
+                typeof r.slug === "string" &&
+                typeof r.name === "string" &&
+                !existingLower.has(r.name.toLowerCase())
+            )
+            .slice(0, 6)
+        );
+        setActiveSuggestionIdx(-1);
+      } catch {
+        setHerbSuggestions([]);
+      }
+    }, 220);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [draft, fr, items]);
+
   const updateItemField = (
     name: string,
     field: "preparation" | "dose" | "lastUsed",
@@ -196,11 +267,39 @@ export function SurgeryPlannerClient() {
     setIsSampleMode(true);
   };
 
-  const herbNames = useMemo(() => items.map((i) => i.name), [items]);
+  const partitionedItems = useMemo(() => {
+    const safeItems: SurgerySupplementItem[] = [];
+    const quarantinedEntries: Array<{
+      item: SurgerySupplementItem;
+      slug: string;
+      entry: DangerousHerb;
+    }> = [];
+    for (const item of items) {
+      const hit = matchDangerousHerbInput(item.name);
+      if (hit) {
+        quarantinedEntries.push({
+          item,
+          slug: hit.slug,
+          entry: hit.entry,
+        });
+      } else {
+        safeItems.push(item);
+      }
+    }
+    return { safeItems, quarantinedEntries };
+  }, [items]);
+
+  const visibleHerbSuggestions =
+    draft.trim().length >= 2 && items.length < 12 ? herbSuggestions : [];
+
+  const herbNames = useMemo(
+    () => partitionedItems.safeItems.map((i) => i.name),
+    [partitionedItems.safeItems]
+  );
   const itemMeta = useMemo(() => {
     const bySlug = new Map<string, SurgerySupplementItem>();
     const byRaw = new Map<string, SurgerySupplementItem>();
-    for (const item of items) {
+    for (const item of partitionedItems.safeItems) {
       const clean = item.name.trim().toLowerCase();
       if (clean && !byRaw.has(clean)) {
         byRaw.set(clean, item);
@@ -211,7 +310,7 @@ export function SurgeryPlannerClient() {
       }
     }
     return { bySlug, byRaw };
-  }, [items]);
+  }, [partitionedItems.safeItems]);
   const plan = useMemo(
     () =>
       buildSurgeryWashoutPlan(
@@ -251,6 +350,22 @@ export function SurgeryPlannerClient() {
         : `HerbAlly Pre-Surgery Supplement Checklist — Surgery: ${surgeryDate} (generated ${generatedIso})`;
 
     const lines: string[] = [header, ""];
+    if (partitionedItems.quarantinedEntries.length > 0) {
+      lines.push(
+        fr
+          ? "ALERTE CRITIQUE — PLANTE EN QUARANTAINE TOXICOLOGIQUE (NE PAS CONSOMMER) :"
+          : "CRITICAL SAFETY ALERT — TOXICOLOGICAL QUARANTINE (DO NOT CONSUME):"
+      );
+      for (const q of partitionedItems.quarantinedEntries) {
+        lines.push(
+          `- ${q.item.name} (${q.slug}): ${fr ? q.entry.reasonFr : q.entry.reason}`,
+          fr
+            ? "  Urgence : 911 · CAPQ (Québec) : 1-800-463-5060 · Canada : 1-844-764-7669 · É.-U. : 1-800-222-1222"
+            : "  Emergency: 911 · Canada Poison Control: 1-844-764-7669 · Quebec CAPQ: 1-800-463-5060 · US: 1-800-222-1222"
+        );
+      }
+      lines.push("");
+    }
     for (const { rule, stopDateIso } of plan.matched) {
       const entry = itemMeta.bySlug.get(rule.slug);
       const details = formatItemDetails(entry);
@@ -334,25 +449,125 @@ export function SurgeryPlannerClient() {
                 ? "Vos plantes, thés ou suppléments actuels"
                 : "Your current herbs & supplements"}
             </label>
-            <div className="no-print mt-1.5 flex gap-2">
-              <Input
-                id="surgery-herb-input"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder={
-                  fr
-                    ? "ex. curcuma, ginkgo, ail, millepertuis..."
-                    : "e.g. turmeric, ginkgo, garlic, kava..."
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addHerb(draft);
-                    setDraft("");
+            <div className="no-print relative mt-1.5 flex gap-2">
+              <div className="relative flex-1">
+                <Input
+                  id="surgery-herb-input"
+                  role="combobox"
+                  aria-expanded={
+                    herbFocused && visibleHerbSuggestions.length > 0
                   }
-                }}
-                className="h-11"
-              />
+                  aria-autocomplete="list"
+                  aria-controls="surgery-herb-suggestions"
+                  value={draft}
+                  onFocus={() => setHerbFocused(true)}
+                  onBlur={() => {
+                    window.setTimeout(() => setHerbFocused(false), 150);
+                  }}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setDraft(nextVal);
+                    if (nextVal.trim().length < 2) {
+                      setHerbSuggestions([]);
+                      setActiveSuggestionIdx(-1);
+                    }
+                  }}
+                  placeholder={
+                    fr
+                      ? "ex. curcuma, ginkgo, ail, millepertuis..."
+                      : "e.g. turmeric, ginkgo, garlic, kava..."
+                  }
+                  onKeyDown={(e) => {
+                    if (
+                      herbFocused &&
+                      visibleHerbSuggestions.length > 0 &&
+                      e.key === "ArrowDown"
+                    ) {
+                      e.preventDefault();
+                      setActiveSuggestionIdx((prev) =>
+                        prev < visibleHerbSuggestions.length - 1 ? prev + 1 : 0
+                      );
+                      return;
+                    }
+                    if (
+                      herbFocused &&
+                      visibleHerbSuggestions.length > 0 &&
+                      e.key === "ArrowUp"
+                    ) {
+                      e.preventDefault();
+                      setActiveSuggestionIdx((prev) =>
+                        prev > 0 ? prev - 1 : visibleHerbSuggestions.length - 1
+                      );
+                      return;
+                    }
+                    if (e.key === "Escape") {
+                      setHerbSuggestions([]);
+                      setHerbFocused(false);
+                      return;
+                    }
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      if (
+                        herbFocused &&
+                        activeSuggestionIdx >= 0 &&
+                        visibleHerbSuggestions[activeSuggestionIdx]
+                      ) {
+                        addHerb(
+                          visibleHerbSuggestions[activeSuggestionIdx].name
+                        );
+                        setDraft("");
+                        setHerbSuggestions([]);
+                        return;
+                      }
+                      addHerb(draft);
+                      setDraft("");
+                      setHerbSuggestions([]);
+                    }
+                  }}
+                  className="h-11"
+                />
+                {herbFocused && visibleHerbSuggestions.length > 0 && (
+                  <ul
+                    id="surgery-herb-suggestions"
+                    role="listbox"
+                    className="absolute left-0 right-0 top-12 z-20 max-h-60 overflow-auto rounded-xl border border-border bg-popover p-1 shadow-md"
+                  >
+                    {visibleHerbSuggestions.map((s, idx) => (
+                      <li
+                        key={s.slug}
+                        role="option"
+                        aria-selected={idx === activeSuggestionIdx}
+                        onMouseDown={(ev) => {
+                          ev.preventDefault();
+                          addHerb(s.name);
+                          setDraft("");
+                          setHerbSuggestions([]);
+                          setHerbFocused(false);
+                        }}
+                        className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs ${
+                          idx === activeSuggestionIdx
+                            ? "bg-accent text-accent-foreground"
+                            : "hover:bg-accent/60"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-foreground">
+                            {s.name}
+                          </p>
+                          <p className="truncate text-[11px] italic text-muted-foreground">
+                            {s.scientific_name}
+                          </p>
+                        </div>
+                        {s.isDangerous && (
+                          <span className="shrink-0 rounded bg-destructive/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-destructive">
+                            {fr ? "Quarantaine" : "Toxic"}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
               <Button
                 type="button"
                 variant="secondary"
@@ -360,6 +575,7 @@ export function SurgeryPlannerClient() {
                 onClick={() => {
                   addHerb(draft);
                   setDraft("");
+                  setHerbSuggestions([]);
                 }}
                 aria-label={fr ? "Ajouter" : "Add herb"}
               >
@@ -541,6 +757,63 @@ export function SurgeryPlannerClient() {
         </div>
       )}
 
+      {partitionedItems.quarantinedEntries.length > 0 && (
+        <div
+          role="alert"
+          className="print-sheet space-y-3 rounded-xl border border-destructive/60 bg-destructive/10 p-4 text-xs text-foreground"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle
+              className="mt-0.5 size-5 shrink-0 text-destructive"
+              aria-hidden="true"
+            />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-destructive">
+                {fr
+                  ? "Quarantaine toxicologique — ne pas consommer"
+                  : "Toxicological quarantine — do not consume"}
+              </p>
+              <p className="text-muted-foreground">
+                {fr
+                  ? "Une plante saisie correspond à une plante toxique ou potentiellement mortelle placée en quarantaine permanente. Signalez toute prise immédiatement à votre équipe médicale ou au centre antipoison."
+                  : "One or more entered herbs match a permanently quarantined toxic or potentially fatal botanical. Report any exposure immediately to your medical team or Poison Control."}
+              </p>
+            </div>
+          </div>
+          <ul className="space-y-2">
+            {partitionedItems.quarantinedEntries.map((q) => (
+              <li
+                key={`surgery-q-${q.slug}-${q.item.name}`}
+                className="space-y-1 rounded-lg border border-destructive/40 bg-background/95 p-3"
+              >
+                <p className="font-semibold text-foreground">
+                  {q.item.name}{" "}
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    ({q.slug})
+                  </span>
+                </p>
+                <p className="text-muted-foreground">
+                  {fr ? q.entry.reasonFr : q.entry.reason}
+                </p>
+                <p className="tabular-nums font-medium text-destructive">
+                  {fr
+                    ? "Urgence : 911 · CAPQ (Québec) : 1-800-463-5060 · Canada : 1-844-764-7669 · É.-U. : 1-800-222-1222"
+                    : "Emergency: 911 · Canada Poison Control: 1-844-764-7669 · Quebec CAPQ: 1-800-463-5060 · US: 1-800-222-1222"}
+                </p>
+                <Link
+                  href={`/herbs/${q.slug}`}
+                  className="inline-block font-semibold text-destructive hover:underline"
+                >
+                  {fr
+                    ? "Lire l'avis toxicologique →"
+                    : "Read toxicological safety notice →"}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {!plan || items.length === 0 ? (
         <div className="herbarium-card border-dashed border-[var(--glass-border-outer)] p-6 text-center text-sm text-muted-foreground sm:p-8">
           <ApothecaryEmptyIllustration variant="surgery" className="mb-3" />
@@ -717,19 +990,22 @@ export function SurgeryPlannerClient() {
                 );
               })}
             </ul>
-          ) : (
-            <div className="glass-card flex items-center gap-2 rounded-xl p-4 text-sm text-muted-foreground">
-              <CheckCircle2
-                className="size-4 text-primary"
+          ) : plan.unmatched.length > 0 ? (
+            <div
+              role="status"
+              className="glass-card flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/50 p-4 text-sm text-foreground dark:border-amber-800/80 dark:bg-amber-950/20"
+            >
+              <AlertTriangle
+                className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
                 aria-hidden="true"
               />
               <span>
                 {fr
-                  ? "Aucune plante de cette liste ne figure dans les repères préopératoires de saignement, sédation ou CYP450 ci-dessus — déclarez-les tout de même en consultation préopératoire."
-                  : "None of your entered herbs trigger a specific pre-operative bleeding, sedation, or CYP rule here — still list every supplement at your pre-op clinic visit."}
+                  ? "Aucune de ces entrées ne figure dans la liste restreinte de 17 plantes périopératoires ci-dessus — l'absence de correspondance NE signifie PAS sans danger pour la chirurgie. Déclarez chaque plante et supplément à votre chirurgien et anesthésiste."
+                  : "Not on HerbAlly's 17-herb perioperative rule list — absence of a match does NOT mean safe for surgery. Disclose every herb and supplement to your surgeon and anesthesiologist."}
               </span>
             </div>
-          )}
+          ) : null}
 
           {plan.unmatched.length > 0 && (
             <div className="glass-card print-keep-together rounded-xl p-4 text-xs text-muted-foreground">

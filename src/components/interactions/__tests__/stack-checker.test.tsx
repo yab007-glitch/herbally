@@ -1368,6 +1368,15 @@ describe("StackChecker in-flight request generation & ordering", () => {
     expect(alert).toHaveTextContent("Processed Aconite");
     expect(screen.queryByText(/No record does not mean safe/i)).toBeNull();
 
+    // Open Foldable Wallet Card and verify quarantined warning renders directly inside it
+    fireEvent.click(
+      screen.getByRole("button", { name: /Foldable Wallet Card/i })
+    );
+    expect(
+      screen.getByText(/TOXIC QUARANTINE ALERT — DO NOT CONSUME/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Quebec CAPQ 1-800-463-5060/i)).toBeInTheDocument();
+
     vi.unstubAllGlobals();
   });
 });
