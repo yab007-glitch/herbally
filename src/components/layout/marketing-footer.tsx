@@ -329,6 +329,17 @@ export function MarketingFooter() {
             &copy;{" "}
             <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
             HerbAlly. {t("footer.copyright")}
+            <span className="mt-1 block">
+              <Link
+                href="/editorial-policy"
+                prefetch={false}
+                className="underline underline-offset-2 transition-colors hover:text-foreground"
+              >
+                {fr
+                  ? "Curation éditoriale : Yasser Bheekun, T.M. (OPTMQ · SCSLM) · Sans validation clinique"
+                  : "Editorial curation: Yasser Bheekun, MLT (OPTMQ · CSMLS) · Not clinical sign-off"}
+              </Link>
+            </span>
           </p>
         </div>
       </div>

@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+title: "HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Reference"
+message: "If you use HerbAlly's Open Data datasets or reference compilation, please cite it using the metadata below."
+type: dataset
+version: "3.16.0"
+date-released: "2026-12-14"
+url: "https://herbally.app/open-data"
+repository-code: "https://github.com/yab007-glitch/herbally"
+license: "CC-BY-4.0"
+authors:
+  - family-names: "Bheekun"
+    given-names: "Yasser"
+    affiliation: "HerbAlly (Independent Editorial Maintainer; MLT, OPTMQ / CSMLS, Montreal, QC, Canada)"
+    # orcid: "https://orcid.org/0000-0000-0000-0000" # Pending owner ORCID linking
+keywords:
+  - herbal medicine
+  - herb-drug interactions
+  - pharmacovigilance
+  - natural health products
+  - Health Canada LNHPD
+  - EMA HMPC
+  - phytotherapie
+  - interactions plantes-medicaments
+abstract: >-
+  Free, bilingual (English/French) open-data botanical safety reference and
+  interaction checker linking herbal monographs to regulatory and biomedical
+  sources (Health Canada LNHPD/NHPID, EMA HMPC, NIH NCCIH, NIH LiverTox, and
+  PubMed). Compilation metadata is published under CC BY 4.0 with SHA-256
+  integrity manifests and explicit disclosure of editorial vs. licensed
+  clinician review status (0/655 clinician-signed interactions at v3.16.0).
+references:
+  - type: url
+    title: "HerbAlly Evidence Methodology & Open Data Licences"
+    url: "https://herbally.app/methodology"
+  - type: url
+    title: "HerbAlly Editorial Policy"
+    url: "https://herbally.app/editorial-policy"

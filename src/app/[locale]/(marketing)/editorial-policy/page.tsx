@@ -7,6 +7,7 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 
 export const revalidate = 86400;
 
@@ -23,7 +24,7 @@ const COPY = {
         body: [
           "HerbAlly is written, maintained, and editorially reviewed by Yasser Bheekun, a medical laboratory technologist certified with the OPTMQ (Ordre professionnel des technologistes médicaux du Québec) and the CSMLS (Canadian Society for Medical Laboratory Science). He holds a DEC in Biomedical Laboratory Technology and works in a hospital laboratory at the McGill University Health Centre in Montreal.",
           "That is the accountability line: one named person, with a health-science education, answerable for what this site publishes. It is not an anonymous content team or hidden board.",
-          "As reviewer of record, Yasser progressively reviews and validates published herb profiles against primary regulatory and clinical monographs (Health Canada NHP, EMA HMPC, NIH NCCIH, NIH LiverTox, and PubMed). Each herb page carries a visible review badge showing whether it has been personally human-reviewed and signed off, flagged as needing re-review after edits, or compiled from cited sources awaiting personal review — educational oversight, explicitly distinct from licensed physician clinical care.",
+          "As reviewer of record, Yasser progressively checks published herb profiles against primary regulatory and clinical monographs (Health Canada NHP, EMA HMPC, NIH NCCIH, NIH LiverTox, and PubMed). Each herb page carries a visible provenance badge distinguishing licensed clinician verification from editorial source-checking, AI summaries, or unreviewed drafts — educational editorial oversight, explicitly distinct from licensed physician or pharmacist clinical care.",
         ],
       },
       {
@@ -36,11 +37,13 @@ const COPY = {
       {
         heading: "What the labels mean",
         body: [
-          "“Human-reviewed” — a named reviewer (with date) has personally read and signed off on the current entry against cited primary sources.",
+          "“Clinician-verified” — a licensed clinician with verified active regulatory standing (with date) has signed off on the current entry against cited primary sources.",
+          "“Editorial check · No clinical sign-off” — editorially compiled or checked against cited primary sources by HerbAlly's MLT maintainer, without independent licensed physician or pharmacist sign-off.",
+          "“Source-checked · Not clinician-reviewed” — matched against official regulatory/scientific source rows (e.g., Health Canada LNHPD, EMA HMPC, NCCIH, LiverTox), awaiting licensed clinician review.",
+          "“Taxonomy only · Not clinician-reviewed” — only taxonomic/nomenclature databases verified so far; not checked clinically.",
           "“Needs re-review” — the entry was updated after cross-checking or new evidence and is treated as unreviewed until signed off again.",
-          "“AI-summarized” — drafted with AI assistance from published material and edited, but not independently checked against a primary source.",
-          "“Not human-reviewed” / “Unverified” — no person has checked and signed off this page yet. Treat it carefully and verify against the listed primary sources.",
-          "“Not clinically reviewed” — no licensed clinician has reviewed this page. This label is shown honestly wherever it applies; it is not a failure of the page, it is a limit you should know about.",
+          "“AI-Generated” / “AI-summarized” — drafted with AI assistance from published material and unverified against a primary source.",
+          "“Not clinician-signed” — no licensed clinician has signed off on this entry yet; treat carefully and confirm against primary sources with your pharmacist.",
         ],
       },
       {
@@ -82,7 +85,7 @@ const COPY = {
         body: [
           "HerbAlly est rédigé, maintenu et révisé sur le plan éditorial par Yasser Bheekun, technologiste médical certifié par l'OPTMQ (Ordre professionnel des technologistes médicaux du Québec) et la SCSLM (Société canadienne de science de laboratoire médical). Il détient un DEC en technologie d'analyses biomédicales et travaille dans un laboratoire hospitalier du Centre universitaire de santé McGill, à Montréal.",
           "C'est la ligne de responsabilité : une personne nommée, formée en sciences de la santé, répond de ce que ce site publie. Ce n'est ni une équipe de contenu anonyme ni un comité éditorial caché.",
-          "À titre de réviseur de référence, Yasser relit et valide progressivement les fiches publiées par rapport aux monographies réglementaires et cliniques primaires (Santé Canada, EMA HMPC, NIH NCCIH, NIH LiverTox et PubMed). Chaque fiche affiche un badge explicite indiquant si elle a été personnellement validée par un humain, marquée « À réviser de nouveau » après mise à jour, ou compilée en attente de validation — une révision éditoriale, distincte d'un acte médical clinique.",
+          "À titre de réviseur éditorial de référence, Yasser relit progressivement les fiches publiées par rapport aux monographies réglementaires et cliniques primaires (Santé Canada, EMA HMPC, NIH NCCIH, NIH LiverTox et PubMed). Chaque fiche affiche un badge explicite distinguant la validation clinique par un professionnel agréé de la vérification éditoriale des sources, d'un résumé IA ou d'une fiche non révisée — une révision éditoriale, distincte des soins cliniques d'un médecin ou d'un pharmacien.",
         ],
       },
       {
@@ -95,11 +98,13 @@ const COPY = {
       {
         heading: "Ce que signifient les étiquettes",
         body: [
-          "« Révisé par un humain » — une personne nommée (avec date) a personnellement relu et validé la fiche actuelle par rapport aux sources primaires citées.",
-          "« À réviser de nouveau » — la fiche a été mise à jour après recoupement ou nouvelles données et doit être considérée comme non révisée jusqu'à nouvelle validation.",
-          "« Résumé par IA » — rédigé avec l'aide de l'IA à partir de documents publiés et révisé, mais sans vérification indépendante contre une source primaire.",
-          "« Non révisé par un humain » / « Non vérifié » — aucune personne n'a encore relu et validé cette page. Vérifiez toujours les sources primaires citées.",
-          "« Non révisé cliniquement » — aucun clinicien autorisé n'a révisé cette page. Cette étiquette est affichée honnêtement partout où elle s'applique ; ce n'est pas un échec de la page, c'est une limite que vous devez connaître.",
+          "« Validé par un clinicien » — un clinicien licencié dont le permis est vérifié (avec date) a validé la fiche actuelle par rapport aux sources primaires citées.",
+          "« Vérification éditoriale · Sans validation clinique » — compilé ou relu sur le plan éditorial par le technologiste médical responsable sans signature indépendante d'un médecin ou pharmacien.",
+          "« Sources vérifiées · Non révisé cliniquement » — recoupé avec des sources officielles (Santé Canada, EMA HMPC, NCCIH, LiverTox), en attente de validation clinique.",
+          "« Taxonomie seule · Non révisé cliniquement » — seuls les noms taxonomiques ont été recoupés jusqu'ici.",
+          "« À réviser de nouveau » — la fiche a été mise à jour après recoupement et est considérée non révisée jusqu'à nouvelle validation.",
+          "« Généré par IA » / « Résumé par IA » — rédigé avec l'aide de l'IA sans vérification contre une source primaire.",
+          "« Non révisé cliniquement » — aucun clinicien autorisé n'a validé cette page. Confirmez toujours auprès de votre pharmacien ou prescripteur.",
         ],
       },
       {
@@ -182,50 +187,18 @@ export default async function EditorialPolicyPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <WebPageSchema title={c.title} description={c.description} url={url} />
+      <WebPageSchema
+        title={c.title}
+        description={c.description}
+        url={url}
+        editor={buildEditorPersonSchema(locale)}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "Person",
-            "@id": `${siteUrl()}/#editor-yasser-bheekun`,
-            name: "Yasser Bheekun",
-            jobTitle:
-              locale === "fr"
-                ? "Technologiste médical (TM) — Éditeur et réviseur de référence"
-                : "Medical Laboratory Technologist (MLT) — Editor & Reviewer of Record",
-            hasCredential: [
-              {
-                "@type": "EducationalOccupationalCredential",
-                credentialCategory: "certification",
-                name: "OPTMQ — Ordre professionnel des technologistes médicaux du Québec",
-              },
-              {
-                "@type": "EducationalOccupationalCredential",
-                credentialCategory: "certification",
-                name:
-                  locale === "fr"
-                    ? "SCSLM — Société canadienne de science de laboratoire médical"
-                    : "CSMLS — Canadian Society for Medical Laboratory Science",
-              },
-              {
-                "@type": "EducationalOccupationalCredential",
-                credentialCategory: "degree",
-                name:
-                  locale === "fr"
-                    ? "DEC en technologie d'analyses biomédicales, Collège Dawson"
-                    : "DEC in Biomedical Laboratory Technology, Dawson College",
-              },
-            ],
-            affiliation: {
-              "@type": "Organization",
-              name:
-                locale === "fr"
-                  ? "Centre universitaire de santé McGill (laboratoire hospitalier)"
-                  : "McGill University Health Centre (hospital laboratory)",
-            },
-            url,
+            ...buildEditorPersonSchema(locale),
           }).replace(/</g, "\\u003c"),
         }}
       />
@@ -326,7 +299,7 @@ export default async function EditorialPolicyPage() {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {locale === "fr"
-              ? "HerbAlly sépare strictement la vérification éditoriale des sources (MLT) de la validation clinique par des professionnels titulaires d'un permis d'exercice, avec des déclencheurs automatiques en base de données qui réinitialisent la signature clinique dès qu'une fiche est modifiée."
+              ? "HerbAlly sépare strictement la vérification éditoriale des sources (T.M.) de la validation clinique par des professionnels titulaires d'un permis d'exercice, avec des déclencheurs automatiques en base de données qui réinitialisent la signature clinique dès qu'une fiche est modifiée."
               : "HerbAlly strictly separates editorial source verification (MLT) from licensed clinical sign-off, backed by database triggers that reset prior clinical approval whenever an herb or interaction record is revised."}
           </p>
         </div>

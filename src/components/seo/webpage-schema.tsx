@@ -8,7 +8,8 @@ interface WebPageSchemaProps {
   inLanguage?: string;
   datePublished?: string;
   dateModified?: string;
-  author?: string;
+  author?: string | Record<string, unknown>;
+  editor?: Record<string, unknown>;
   breadcrumbs?: { name: string; url: string }[];
 }
 
@@ -33,6 +34,7 @@ export function WebPageSchema({
   datePublished,
   dateModified,
   author,
+  editor,
   breadcrumbs,
 }: WebPageSchemaProps) {
   const base = siteUrl();
@@ -67,10 +69,16 @@ export function WebPageSchema({
     schema.dateModified = dateModified;
   }
   if (author) {
-    schema.author = {
-      "@type": "Organization",
-      name: author,
-    };
+    schema.author =
+      typeof author === "string"
+        ? {
+            "@type": "Organization",
+            name: author,
+          }
+        : author;
+  }
+  if (editor) {
+    schema.editor = editor;
   }
 
   if (breadcrumbs && breadcrumbs.length > 0) {

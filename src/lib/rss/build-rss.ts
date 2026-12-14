@@ -236,7 +236,7 @@ export function buildRssFeed(locale: "en" | "fr"): string {
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${new Date(ts).toUTCString()}</pubDate>
-      <author>info@herbally.app (Yasser Bheekun, MLT)</author>
+      <author>info@herbally.app (${locale === "fr" ? "Yasser Bheekun, T.M." : "Yasser Bheekun, MLT"})</author>
       <description>${escapeXml(copy.metaDescription)}</description>
     </item>`,
       };
@@ -252,7 +252,7 @@ export function buildRssFeed(locale: "en" | "fr"): string {
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${new Date(ts).toUTCString()}</pubDate>
-      <author>info@herbally.app (Yasser Bheekun, MLT)</author>
+      <author>info@herbally.app (${locale === "fr" ? "Yasser Bheekun, T.M." : "Yasser Bheekun, MLT"})</author>
       <description>${escapeXml(copy.description)}</description>
     </item>`,
       };

@@ -17,6 +17,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { getMedicationSummaries } from "@/lib/interactions/medications";
 import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { MedicationDirectoryClient } from "@/components/interactions/medication-directory-client";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
 
@@ -117,10 +118,12 @@ export default async function MedicationsIndexPage() {
               },
             ],
             creator: {
+              "@id": `${baseUrl}/#organization`,
               "@type": "Organization",
               name: "HerbAlly",
               url: baseUrl,
             },
+            editor: buildEditorPersonSchema(fr ? "fr" : "en", baseUrl),
             variableMeasured: fr
               ? [
                   "Portée par médicament ou classe thérapeutique",
@@ -201,14 +204,17 @@ export default async function MedicationsIndexPage() {
           {description}
         </p>
         <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-foreground">
+          <Link
+            href="/editorial-policy"
+            className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-foreground hover:underline"
+          >
             <StaticShieldCheckIcon className="size-3.5 text-primary" />
             <span>
               {fr
                 ? "Compilation éditoriale : Yasser Bheekun — T.M., OPTMQ · SCSLM (non une validation clinique)"
                 : "Editorial compilation: Yasser Bheekun — MLT, OPTMQ · CSMLS (not clinical sign-off)"}
             </span>
-          </span>
+          </Link>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 font-medium text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
             {fr
               ? "Validation par clinicien indépendant : en attente"

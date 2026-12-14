@@ -138,6 +138,19 @@ export function AuthorByline({
       </span>
       {!isDangerous && (
         <>
+          {!isReviewed && (
+            <>
+              <span aria-hidden="true">·</span>
+              <Link
+                href="/editorial-policy"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {locale === "fr"
+                  ? "Compilé par Yasser Bheekun, T.M. (OPTMQ · SCSLM) — curation éditoriale, sans validation clinique"
+                  : "Curated by Yasser Bheekun, MLT (OPTMQ · CSMLS) — editorial check, not clinical sign-off"}
+              </Link>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <Link
             href="/editorial-policy"

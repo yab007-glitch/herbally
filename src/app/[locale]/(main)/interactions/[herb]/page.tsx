@@ -10,6 +10,7 @@ import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { siteUrl } from "@/lib/seo/site-url";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { fitTitle } from "@/lib/seo/fit-title";
 import { truncateDescription } from "@/lib/seo/truncate-description";
 import { CopyInteractionSummaryButton } from "@/components/interactions/copy-interaction-summary-button";
@@ -329,6 +330,7 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
           title={title}
           description={description}
           url={pageUrl}
+          editor={buildEditorPersonSchema(fr ? "fr" : "en")}
         />
         <BreadcrumbListSchema
           items={[
@@ -414,6 +416,17 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
                 ).banner
               }
             </span>
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {fr
+              ? "Curation éditoriale et vérification des citations par Yasser Bheekun, T.M. (OPTMQ · SCSLM) — sans validation clinique d'un pharmacien ou médecin. "
+              : "Editorial curation and citation checks by Yasser Bheekun, MLT (OPTMQ · CSMLS) — not a licensed pharmacist or physician clinical sign-off. "}
+            <Link
+              href={addLocalePrefix("/editorial-policy", locale)}
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              {fr ? "Politique éditoriale" : "Editorial policy"}
+            </Link>
           </p>
           <div className="no-print flex flex-wrap items-center gap-2 pt-1">
             <CopyInteractionSummaryButton

@@ -101,7 +101,7 @@ export const REVIEWERS: Record<string, Reviewer> = {
     ],
     languages: ["English", "French"],
     profileUrl: "https://herbally.app/editorial-policy",
-    bio: "Yasser Bheekun is a medical laboratory technologist certified with the OPTMQ and the CSMLS, with a DEC in Biomedical Laboratory Technology from Dawson College. He writes and maintains HerbAlly and is its editor and reviewer of record: he is answerable for what the site publishes, decides what may be stated as sourced, and labels anything that has not been clinically reviewed. He is not a licensed physician or herbalist, and the site does not claim clinical review it has not had.",
+    bio: "Yasser Bheekun is a medical laboratory technologist certified with the OPTMQ and the CSMLS, with a DEC in Biomedical Laboratory Technology from Dawson College. He writes and maintains HerbAlly and is its editor and reviewer of record: he is answerable for what the site publishes, decides what may be stated as sourced, and labels anything that has not been clinically reviewed. He is not a licensed physician, pharmacist, or clinical herbalist, and the site does not claim clinical review it has not had.",
   },
   "dawn-wong": {
     id: "dawn-wong",

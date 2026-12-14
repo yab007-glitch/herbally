@@ -1,0 +1,37 @@
+{
+  "title": "HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Reference (v3.16.0)",
+  "upload_type": "dataset",
+  "version": "3.16.0",
+  "publication_date": "2026-12-14",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Bheekun, Yasser",
+      "affiliation": "HerbAlly (Independent Editorial Maintainer; MLT, OPTMQ / CSMLS, Montreal, QC, Canada)"
+    }
+  ],
+  "description": "HerbAlly Open Data (v3.16.0) provides bilingual (English/French) botanical safety feeds, structured herb-drug interaction pairs, a permanent toxic botanical quarantine registry, a privacy/subprocessor manifest, and an OpenAPI 3.1 contract synchronized to SHA-256 checksums. Sources cite Health Canada LNHPD/NHPID, EU EMA HMPC, NIH NCCIH/ODS/LiverTox, and PubMed PMIDs. Editorial curation is performed by a Medical Laboratory Technologist (Yasser Bheekun, MLT, OPTMQ / CSMLS); independent licensed clinician sign-off status is exposed per row (0/655 clinician-signed at v3.16.0) and unreviewed records carry blocked clinical-action notices.",
+  "keywords": [
+    "herb-drug interactions",
+    "medicinal plants",
+    "pharmacovigilance",
+    "Health Canada LNHPD",
+    "EMA HMPC",
+    "bilingual open data",
+    "phytotherapie"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://herbally.app/open-data",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/yab007-glitch/herbally",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    }
+  ]
+}

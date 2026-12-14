@@ -47,7 +47,7 @@ test("serves atomic CORS-enabled /open-data/* endpoints, SHA-256 manifest, OpenA
     request.get("/open-data/privacy-manifest.json"),
     request.get("/open-data/review-queue.json"),
     request.get("/open-data/manifest.json"),
-    request.get("/open-data/v3-15-0.json"),
+    request.get("/open-data/v3-16-0.json"),
     request.get("/open-data/schema.json"),
     request.get("/open-data/source-monitor-latest.json"),
     request.get("/.well-known/security.txt"),
@@ -121,8 +121,8 @@ test("serves atomic CORS-enabled /open-data/* endpoints, SHA-256 manifest, OpenA
   const schema = JSON.parse(schemaRaw);
   const mon = JSON.parse(monRaw);
 
-  expect(cat.datasetVersion).toBe("3.15.0");
-  expect(releaseBundle.datasetVersion).toBe("3.15.0");
+  expect(cat.datasetVersion).toBe("3.16.0");
+  expect(releaseBundle.datasetVersion).toBe("3.16.0");
   expect(releaseBundle.snapshotId).toBe(cat.snapshotId);
   expect(med.snapshotId).toBe(cat.snapshotId);
   expect(ix.snapshotId).toBe(cat.snapshotId);

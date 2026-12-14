@@ -17,7 +17,7 @@ import {
 } from "@/lib/interactions/pairs";
 import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
 
-export const OPEN_DATA_DATASET_VERSION = "3.15.0";
+export const OPEN_DATA_DATASET_VERSION = "3.16.0";
 
 export interface OpenDataAtomicSnapshot {
   datasetVersion: string;
@@ -99,7 +99,7 @@ export const getOpenDataSnapshot = unstable_cache(
     ]);
     return buildOpenDataSnapshot(stats, allPairs, getAllDangerousHerbs());
   },
-  ["open-data-atomic-snapshot-v1"],
+  ["open-data-atomic-snapshot-v2"],
   {
     revalidate: 3600,
     tags: ["governance-stats", "open-data"],

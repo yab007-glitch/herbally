@@ -14,6 +14,7 @@ import {
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { FAQSchema } from "@/components/seo/faq-schema";
 import {
@@ -732,6 +733,7 @@ export default async function InteractionPairPage({ params }: Props) {
         description={pair.description}
         url={url}
         dateModified={pair.updatedAt}
+        editor={buildEditorPersonSchema(fr ? "fr" : "en")}
       />
       <BreadcrumbListSchema
         items={[
@@ -865,6 +867,22 @@ export default async function InteractionPairPage({ params }: Props) {
               <p className="text-sm leading-relaxed">{clinicalAction.text}</p>
               <p className="text-xs leading-relaxed opacity-85">
                 {fr ? evidenceClass.explanationFr : evidenceClass.explanationEn}
+              </p>
+              <p className="pt-1 text-[11px] leading-relaxed opacity-80">
+                {fr
+                  ? "Curation éditoriale et indexation des sources : Yasser Bheekun, T.M. (OPTMQ · SCSLM). "
+                  : "Editorial curation and source indexing: Yasser Bheekun, MLT (OPTMQ · CSMLS). "}
+                {!isClinicianApproved &&
+                  (fr
+                    ? "Sans validation d'un clinicien licencié — "
+                    : "Not signed by a licensed clinician — ")}
+                <Link
+                  href="/editorial-policy"
+                  className="underline underline-offset-2 hover:opacity-100"
+                >
+                  {fr ? "politique éditoriale" : "editorial policy"}
+                </Link>
+                .
               </p>
             </div>
           </div>

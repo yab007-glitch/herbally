@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n/config";
 import { siteUrl } from "@/lib/seo/site-url";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { getTranslations } from "next-intl/server";
 
 export async function OrganizationSchema({ locale }: { locale: Locale }) {
@@ -48,29 +49,7 @@ export async function OrganizationSchema({ locale }: { locale: Locale }) {
           "https://github.com/yab007-glitch/herbally",
         ],
       },
-      {
-        "@type": "Person",
-        "@id": editorId,
-        name: "Yasser Bheekun",
-        jobTitle:
-          locale === "fr"
-            ? "Technologiste médical"
-            : "Medical Laboratory Technologist",
-        url: `${base}${prefix}/editorial-policy`,
-        worksFor: { "@id": organizationId },
-        hasCredential: [
-          {
-            "@type": "EducationalOccupationalCredential",
-            credentialCategory: "certification",
-            name: "OPTMQ — Ordre professionnel des technologistes médicaux du Québec",
-          },
-          {
-            "@type": "EducationalOccupationalCredential",
-            credentialCategory: "certification",
-            name: "CSMLS — Canadian Society for Medical Laboratory Science",
-          },
-        ],
-      },
+      buildEditorPersonSchema(locale, base),
       {
         "@type": "WebSite",
         "@id": websiteId,

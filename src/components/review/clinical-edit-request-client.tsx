@@ -88,8 +88,8 @@ const ROLE_LABELS: Record<ProfessionalRole, { en: string; fr: string }> = {
     fr: "Pharmacologue / toxicologue clinique",
   },
   medical_lab_technologist: {
-    en: "Medical Laboratory Technologist (MLT)",
-    fr: "Technologiste médical(e) (TM)",
+    en: "Medical Laboratory Technologist (MLT — editorial review, not clinical sign-off)",
+    fr: "Technologiste médical(e) (T.M. — révision éditoriale, sans validation clinique)",
   },
   registered_dietitian: {
     en: "Registered Dietitian (RD)",

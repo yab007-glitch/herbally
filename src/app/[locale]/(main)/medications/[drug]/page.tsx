@@ -19,6 +19,7 @@ import { fitTitle } from "@/lib/seo/fit-title";
 import { truncateDescription } from "@/lib/seo/truncate-description";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
+import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { FAQSchema } from "@/components/seo/faq-schema";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -307,6 +308,7 @@ export default async function MedicationDetailPage({ params }: Props) {
         url={pageUrl}
         inLanguage={fr ? "fr" : "en"}
         dateModified={med.updatedAt ?? undefined}
+        editor={buildEditorPersonSchema(fr ? "fr" : "en")}
       />
       <JsonLd
         data={{
@@ -405,6 +407,17 @@ export default async function MedicationDetailPage({ params }: Props) {
           {fr
             ? `Ces ${med.totalInteractions} fiches représentent les interactions actuellement répertoriées dans HerbAlly — l'absence d'une plante sur cette page ne prouve jamais son innocuité avec ${med.drugName}.`
             : `These ${med.totalInteractions} entries represent interactions currently documented in HerbAlly — absence of an herb here never proves it is safe with ${med.drugName}.`}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {fr
+            ? "Curation éditoriale et vérification des citations par Yasser Bheekun, T.M. (OPTMQ · SCSLM) — sans validation clinique d'un pharmacien ou médecin. "
+            : "Editorial curation and citation checks by Yasser Bheekun, MLT (OPTMQ · CSMLS) — not a licensed pharmacist or physician clinical sign-off. "}
+          <Link
+            href={addLocalePrefix("/editorial-policy", locale)}
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            {fr ? "Politique éditoriale" : "Editorial policy"}
+          </Link>
         </p>
         <MedicationGardenBridge
           locale={locale}

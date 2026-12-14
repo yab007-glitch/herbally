@@ -99,93 +99,58 @@ or replaces the response with a refusal (hard block). Guarded text is what
 gets streamed to the client and what gets cached — the client-side guard is
 defense-in-depth only, never the sole control.
 
-## Herb provenance
+## Editorial Governance & MLT Scope
 
-`herbs.provenance` and `herb_monographs.provenance` are jsonb columns
-introduced in migration `00024_add_provenance.sql`. The shape:
+- **Editorial Maintainer:** Yasser Bheekun, MLT (OPTMQ · CSMLS) — Medical Laboratory Technologist (DEC in Biomedical Laboratory Technology, Dawson College; hospital laboratory, McGill University Health Centre, Montreal).
+- **Editorial vs. Clinical Separation:** Editorial review verifies alignment against cited regulatory and biomedical sources, plain-language framing, and EN/FR parity. Yasser is **not** a licensed physician, pharmacist, or clinical herbalist: independent licensed clinician sign-off (`clinical_action_status = 'clinician_approved'`) is strictly tracked separately (`0 / 655` interactions clinician-signed at release `v3.16.0`), and unreviewed legacy rows carry blocked clinical-action notices. See [`/editorial-policy`](https://herbally.app/editorial-policy) and [`/clinical-review`](https://herbally.app/clinical-review).
+
+## Herb Provenance
+
+`herbs.provenance` is a structured `jsonb` column recording source traceability (`manual`, `primary_source`, `ai_summarized`, `unverified`, or `needs_re_review`). Only entries with explicit regulatory/human source alignment display source-checked badges, and clinical sign-off requires a separate consented licensed clinician in `public.reviewer_registry` with verified regulatory standing:
 
 ```jsonc
 {
-  "verification_method": "manual" | "ai_summarized" | "primary_source" | "unverified",
-  "sources": ["WHO", "NCCIH"],
-  "primary_url": "https://...",
-  "last_verified_at": "2026-06-09T12:00:00.000Z",
-  "verified_by": "Dr. Smith",
-  "notes": "optional reviewer note"
+  "verification_method": "primary_source" | "ai_summarized" | "unverified",
+  "review_status": "needs_re_review",
+  "sources": ["Health Canada LNHPD", "EMA HMPC", "NCCIH"],
+  "primary_url": "https://nccih.nih.gov/health/ginger"
 }
 ```
 
-Default is `{}` (interpreted as `unverified`); the badge only renders
-for entries reviewed by a human. To mark a herb:
+## Herb Coverage & Primary Sources
 
-```bash
-npx tsx scripts/mark-herb-provenance.ts ginger \
-  --method manual \
-  --sources "WHO,NCCIH" \
-  --primary-url https://nccih.nih.gov/health/ginger \
-  --verified-by "Dr. Smith" \
-  --notes "Cross-checked WHO monograph 2024"
+HerbAlly indexes **3,118 published botanical entries**, **655 curated herb–drug interaction pairs** across **183 medications and drug classes**, and **116 permanently quarantined toxic botanicals**, anchored against primary regulatory and peer-reviewed sources:
+
+- **Regulatory Monographs & Registries:** Health Canada LNHPD & NHPID monographs, European Medicines Agency (EMA) HMPC monographs
+- **Government Clinical References:** NIH NCCIH, NIH ODS, NIH/NLM LiverTox
+- **Peer-Reviewed Biomedical Literature & Identifiers:** PubMed / Europe PMC, ClinicalTrials.gov, PubChem, FDA Drug Labeling, MSKCC About Herbs
+- **Botanical Taxonomy Only (never clinical dosing/safety):** GBIF Backbone, ITIS, NCBI Taxonomy
+
+## Open Data & Citation (`v3.16.0`)
+
+Structured JSON feeds (synchronized to a shared `snapshotId` with SHA-256 verification and OpenAPI 3.1 schema) are published at [`https://herbally.app/open-data`](https://herbally.app/open-data) and bundled at `/open-data/v3-16-0.json`.
+
+- Machine-readable metadata: [`CITATION.cff`](CITATION.cff) · [`.zenodo.json`](.zenodo.json)
+- Author ORCID & Zenodo archival DOI: **pending owner archival release**
+
+```bibtex
+@dataset{bheekun_2026_herbally_3_16_0,
+  author       = {Bheekun, Yasser},
+  title        = {{HerbAlly: Bilingual Open Botanical Safety \& Herb-Drug Interaction Reference}},
+  year         = {2026},
+  month        = dec,
+  version      = {3.16.0},
+  publisher    = {HerbAlly},
+  url          = {https://herbally.app/open-data},
+  note         = {Open Data compilation (CC BY 4.0); editorial curation by Yasser Bheekun, MLT (OPTMQ / CSMLS); 0/655 interactions independently clinician-signed}
+}
 ```
 
-## Deployment
+## License
 
-### Provenance migration (one-time)
-
-Apply the migration to your Supabase project before any reviewer starts
-backfilling provenance. It's idempotent — safe to re-run.
-
-```bash
-# Option 1: Supabase CLI
-supabase db push
-
-# Option 2: paste the contents of
-#   supabase/migrations/00024_add_provenance.sql
-# into the Supabase SQL editor.
-```
-
-The migration:
-
-- adds `provenance jsonb NOT NULL DEFAULT '{}'::jsonb` to `herbs` and `herb_monographs`
-- adds a CHECK constraint allowing only the four known `verification_method` values
-- adds a GIN index for `provenance @> '{"verification_method":"manual"}'` queries
-- backfills existing AI-generated monographs with `verification_method = 'ai_summarized'`
-
-The 2,700+ existing herbs land in the soft-default `unverified` state
-(no badge rendered) — backfill with `npx tsx scripts/mark-herb-provenance.ts <slug> ...` as you review each.
-
-### Verifying deep-link redirects
-
-The 308 redirect in `next.config.ts` is load-bearing — `src/app/(main)/herbs/[slug]/page.tsx:764` links to `/?herb=${slug}` for the "Check Interactions" CTA. After deploy:
-
-```bash
-curl -I https://herbally.app/?herb=ginger
-# Expected: HTTP/2 308, location: /herbalist
-```
-
-### Smoke test the chat
-
-```bash
-# Confirm /api/chat handles the common error paths.
-curl -X POST http://localhost:3000/api/chat \
-  -H 'content-type: application/json' \
-  -d '{"messages":[{"role":"user","content":"hi"}]}'
-# Expected: streamed text/event-stream, 200 OK
-```
-
-## Herb Coverage
-
-HerbAlly's database covers **3,100+ published medicinal herbs** across therapeutic categories
-including adaptogens, anti-inflammatories, cognitive enhancers, digestive aids,
-cardiovascular support, women's and men's health, immune modulators, and more.
-Each herb is categorized by evidence level (A through C and traditional use)
-based on WHO monographs, EMA assessments, Commission E reports, and
-peer-reviewed systematic reviews.
-
-See `supabase/migrations/00028_seed_additional_herbs.sql` for the most recent
-batch of additions.
+- **Application source code:** [MIT License](LICENSE) (Copyright (c) 2026 Yasser Bheekun)
+- **Open Data compilations (`/open-data/*.json`):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (cited third-party regulatory texts retain upstream publisher licences)
 
 ## Disclaimer
 
-HerbAlly is for educational purposes only. It is not intended to diagnose, treat, cure, or prevent any disease. Always consult a qualified healthcare provider before using herbal supplements, especially if you are pregnant, nursing, taking medications, or have a medical condition.
-
-This application complies with FDA guidelines regarding dietary supplement information.
+HerbAlly is an educational reference tool only. It is not medical advice, diagnosis, treatment, or clinical clearance. Always consult a licensed pharmacist, physician, or prescriber before starting, stopping, or combining herbal supplements with prescription medications.
