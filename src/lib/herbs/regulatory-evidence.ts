@@ -517,6 +517,42 @@ export function isCrossContaminatedRisk(slug: string, risk: string): boolean {
   return false;
 }
 
+const FAQ_CAUTION_BOILERPLATE_RE =
+  /^(?:These cautions come from the product labels and monographs attached to this entry|Ces mises en garde proviennent des [eé]tiquettes et des monographies rattach[eé]es [àa] cette fiche)\.?$/i;
+
+/**
+ * Strips cross-monograph leaked sentences (e.g., systemic lupus warnings on
+ * collard greens or Apiaceae/Carrot allergies on unrelated herbs) from
+ * concatenated FAQ answer strings while deduplicating repeated clauses.
+ */
+export function stripCrossContaminatedSentences(
+  text: string | null | undefined,
+  herbSlug?: string | null
+): string {
+  if (!text) return "";
+  if (!herbSlug) return text;
+  const sentences = text
+    .trim()
+    .replace(/([.!?])\s+(?=[A-ZÀ-ÖØ-Þ"'(])/g, "$1\u0000")
+    .split(/\u0000|\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const kept = sentences.filter(
+    (s) =>
+      !isCrossContaminatedRisk(herbSlug, s) &&
+      !isCrossContaminatedPurpose(herbSlug, s)
+  );
+  const deduped = dedupeNormalizedStrings(kept);
+  if (
+    deduped.length === 0 ||
+    deduped.every((s) => FAQ_CAUTION_BOILERPLATE_RE.test(s.trim()))
+  ) {
+    return "";
+  }
+  return deduped.join(" ");
+}
+
 export function isHomeopathicEvidence(evidence: {
   purposes?: string[];
   doses?: Array<{ text?: string | null; population?: string | null }>;

@@ -13,6 +13,7 @@ import {
   filterAdultDoses,
   isPediatricOnlyOrTaggedDose,
   sanitizeFaqQuestionText,
+  stripCrossContaminatedSentences,
   stripPediatricDosageSentences,
 } from "@/lib/herbs/regulatory-evidence";
 import { redactPublicHerbFields } from "@/lib/utils/localize-herb";
@@ -469,7 +470,10 @@ export function sanitizeHerbPageBundle<
             : "";
         const cleanedAnswer =
           typeof f.answer === "string"
-            ? stripPediatricDosageSentences(f.answer)
+            ? stripCrossContaminatedSentences(
+                stripPediatricDosageSentences(f.answer),
+                herbSlug
+              )
             : "";
 
         let cleanedFrAnswer = "";
@@ -483,7 +487,10 @@ export function sanitizeHerbPageBundle<
                 : "";
             cleanedFrAnswer =
               typeof frObj.answer === "string"
-                ? stripPediatricDosageSentences(frObj.answer)
+                ? stripCrossContaminatedSentences(
+                    stripPediatricDosageSentences(frObj.answer),
+                    herbSlug
+                  )
                 : "";
             if (!cleanedFrAnswer) {
               frObj.question = "";
@@ -664,7 +671,8 @@ export type PublicFaqRow = {
 
 export function normalizePublicFaqs<T extends PublicFaqRow>(
   rows: T[],
-  faqLocale: string
+  faqLocale: string,
+  herbSlug?: string | null
 ): Array<T & { question: string; answer: string }> {
   const fallbackQuestion =
     faqLocale === "fr" ? FAQ_FALLBACK_QUESTION_FR : FAQ_FALLBACK_QUESTION_EN;
@@ -672,7 +680,11 @@ export function normalizePublicFaqs<T extends PublicFaqRow>(
     list
       .map((r) => {
         const rawQuestion = r.question;
-        const cleanedAnswer = cleanFaqText(r.answer);
+        const cleanedAnswer = cleanFaqText(
+          r.answer,
+          faqLocale === "fr" ? "fr" : "en",
+          herbSlug
+        );
         if (cleanedAnswer.length === 0) {
           return null;
         }
@@ -681,7 +693,11 @@ export function normalizePublicFaqs<T extends PublicFaqRow>(
         let sanitizedTranslations = r.translations;
         if (r.translations?.fr) {
           const rawFrQ = r.translations.fr.question ?? "";
-          const cleanedFrA = cleanFaqText(r.translations.fr.answer ?? "");
+          const cleanedFrA = cleanFaqText(
+            r.translations.fr.answer ?? "",
+            "fr",
+            herbSlug
+          );
           if (cleanedFrA.length === 0) {
             sanitizedTranslations = {
               ...r.translations,
@@ -745,7 +761,7 @@ export const loadFaqsCached = cache(async (slug: string, locale: string) => {
   const bundle = await loadHerbPageBundle(slug);
   const data = bundle?.faqs ?? [];
   const rows = (data || []) as unknown as PublicFaqRow[];
-  return normalizePublicFaqs(rows, locale);
+  return normalizePublicFaqs(rows, locale, slug);
 });
 
 export function loadRelatedHerbs(

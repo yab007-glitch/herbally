@@ -168,3 +168,33 @@ describe("cleanFaqQuestion", () => {
     ).toBe("What is the adult dose?");
   });
 });
+
+describe("cleanFaqText cross-monograph leakage & deduplication", () => {
+  it("strips systemic lupus warnings from brassica-oleracea-var-viridis while preserving GI and pregnancy cautions", () => {
+    const raw =
+      "When using this product you may experience gastrointestinal discomfort/disturbances. Do not use if you are pregnant or breastfeeding. Do not use if you have a history of systemic lupus erythematosus. Do not use this product if you are pregnant. These cautions come from the product labels and monographs attached to this entry.";
+    const cleaned = cleanFaqText(raw, "en", "brassica-oleracea-var-viridis");
+    expect(cleaned).not.toMatch(/lupus/i);
+    expect(cleaned).toContain("gastrointestinal discomfort");
+    expect(cleaned).toContain(
+      "Do not use if you are pregnant or breastfeeding."
+    );
+  });
+
+  it("strips Apiaceae/Carrot and anethole leakage from blainvillea-acmella while preserving (e.g. allergy) and deduplicating pregnancy sentences", () => {
+    const raw =
+      "Do not use if you are pregnant or breastfeeding. Do not use if you have liver or gallbladder disorders. Hypersensitivity (e.g. allergy) has been known to occur; in which case, discontinue use. Do not use if you are pregnant or breastfeeding. Do not use if you are allergic to anethole or plants of the Apiaceae/Carrot family. These cautions come from the product labels and monographs attached to this entry.";
+    const cleaned = cleanFaqText(raw, "en", "blainvillea-acmella");
+    expect(cleaned).not.toMatch(/apiaceae|anethole|carrot/i);
+    expect(cleaned).toContain("Hypersensitivity (e.g. allergy)");
+    expect(
+      cleaned.match(/Do not use if you are pregnant or breastfeeding\./g)
+    ).toHaveLength(1);
+  });
+
+  it("collapses boilerplate-only FAQ text to empty string after stripping contaminated sentences", () => {
+    const raw =
+      "Do not use if you have a history of systemic lupus erythematosus. These cautions come from the product labels and monographs attached to this entry.";
+    expect(cleanFaqText(raw, "en", "brassica-oleracea-var-viridis")).toBe("");
+  });
+});

@@ -1,5 +1,6 @@
 import {
   sanitizeFaqQuestionText,
+  stripCrossContaminatedSentences,
   stripPediatricDosageSentences,
 } from "@/lib/herbs/regulatory-evidence";
 
@@ -183,11 +184,20 @@ export function sanitizePreSurgeryProse(
   return raw.replace(INLINE_DIRECTIVE_PRESURGERY_PATTERN, replacement);
 }
 
-export function cleanFaqText(raw: string, locale: "en" | "fr" = "en"): string {
+export function cleanFaqText(
+  raw: string,
+  locale: "en" | "fr" = "en",
+  herbSlug?: string | null
+): string {
   if (!raw) return raw;
   const text = formatFaqProse(raw);
   if (!text) return text;
-  return sanitizePreSurgeryProse(stripPediatricDosageSentences(text), locale);
+  const cleaned = stripCrossContaminatedSentences(
+    stripPediatricDosageSentences(text),
+    herbSlug
+  );
+  if (!cleaned) return "";
+  return sanitizePreSurgeryProse(cleaned, locale);
 }
 
 export function cleanFaqQuestion(raw: string): string {
