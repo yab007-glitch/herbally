@@ -321,7 +321,7 @@ WITH upd AS (
 )
 INSERT INTO pg_temp.touched_herbs_00126 (slug) SELECT slug FROM upd ON CONFLICT DO NOTHING;
 
--- 10) Turmeric + Warfarin (Coumadin):
+-- 10) Turmeric & Curcumin + Warfarin (Coumadin):
 --     Replace Javanese turmeric (Curcuma xanthorrhiza) rat study (PMID 34062109) with
 --     systematic review of human warfarin-herb interactions (Br J Clin Pharmacol 2021, PMID 32478963).
 WITH upd AS (
@@ -343,7 +343,7 @@ WITH upd AS (
     updated_at = now()
   FROM public.herbs h
   WHERE di.herb_id = h.id
-    AND h.slug = 'turmeric'
+    AND h.slug IN ('turmeric', 'curcumin')
     AND lower(di.drug_name) = 'warfarin (coumadin)'
   RETURNING h.slug
 )

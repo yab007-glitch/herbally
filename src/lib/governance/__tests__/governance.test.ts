@@ -194,7 +194,7 @@ describe("Phase C scientific governance & fail-closed attribution", () => {
     expect(report.herbsMissingSideEffects).toBe(2);
     expect(report.herbsUnverifiedProvenance).toBe(1);
     expect(report.interactionsMissingPrimaryUrl).toBe(1);
-    expect(report.knownUnresolvedCollisions).toBe(6);
+    expect(report.knownUnresolvedCollisions).toBe(0);
   });
 
   it("uses atomic RPC when available and fails closed when fallback audit insert errors", async () => {
