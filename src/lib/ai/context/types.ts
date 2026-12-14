@@ -66,10 +66,12 @@ export interface VerifiedHerb {
 
 export interface VerifiedInteraction {
   herb_name: string;
+  herb_slug?: string;
   drug_name: string;
   severity: string;
   mechanism: string;
   evidence: string;
+  source_url?: string | null;
   recommendation: string;
   publication_status?: string;
 }
@@ -80,4 +82,6 @@ export interface VerifiedContext {
   medicationsMentioned: string[];
   source: "database" | "none";
   note: string;
+  dbConfigured?: boolean;
+  dbLookupFailed?: boolean;
 }

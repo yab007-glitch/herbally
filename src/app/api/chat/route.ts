@@ -29,9 +29,12 @@ import {
 } from "@/lib/ai/ollama-cloud-client";
 import {
   buildVerifiedSourcesFooter,
+  collectAllowedDois,
   collectAllowedPmids,
   sanitizeUnverifiedPmids,
 } from "@/lib/ai/ground-citations";
+import { pairPath } from "@/lib/interactions/pair-url";
+import type { VerifiedContext } from "@/lib/ai/context/types";
 
 const MAX_BODY_SIZE = 50 * 1024;
 
@@ -162,6 +165,97 @@ const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 30_000;
 function getStreamIdleTimeoutMs(): number {
   const raw = Number(process.env.CHAT_STREAM_IDLE_TIMEOUT_MS);
   return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_STREAM_IDLE_TIMEOUT_MS;
+}
+
+const CLINICAL_QUERY_RE =
+  /\b(herb|herbs|herbal|botanical|supplement|tea|tincture|extract|capsule|dosage|dose|doses|posologie|plante|plantes|tisane|extrait|interact|interaction|interactions|safe|safety|danger|dangerous|toxic|toxicity|pregnan|grossesse|breastfeed|nursing|allait|side\s+effect|effets?\s+secondaire|warfarin|blood\s+thinner|anticoagulant|med|medication|medicine|drug|médicament|take|taking|combine|combining|prendre|associer|sécuritaire)\b/i;
+
+function isClinicalHerbOrMedQuery(
+  message: string,
+  herbContext?: string | null,
+  medications?: string[],
+  priorHistory?: string[],
+  verifiedContext?: VerifiedContext | null
+): boolean {
+  if (medications && medications.length > 0) return true;
+  if (verifiedContext && verifiedContext.medicationsMentioned.length > 0) {
+    return true;
+  }
+  if (herbContext && herbContext.trim().length > 0) return true;
+  const combined = [...(priorHistory ?? []).slice(-3), message].join(" ");
+  return CLINICAL_QUERY_RE.test(combined);
+}
+
+function getFailClosedClinicalFallback(
+  reason: "db_unavailable" | "ungrounded_clinical_query",
+  locale: "en" | "fr"
+): string {
+  if (reason === "db_unavailable") {
+    return locale === "fr"
+      ? "⚠️ Le service de référence de la base de données HerbAlly est momentanément indisponible. Pour votre sécurité, l'Herboriste Virtuel ne génère pas de recommandation clinique sans vérification en base. Consultez le [vérificateur d'interactions](/fr/herb-drug-interactions) ou parlez à un pharmacien ou médecin avant toute prise ou association."
+      : "⚠️ HerbAlly's reference database is temporarily unavailable, so the Virtual Herbalist will not generate an ungrounded clinical answer. Please check the [Interaction Checker](/herb-drug-interactions) or confirm directly with a licensed pharmacist or physician before taking or combining herbs and medications.";
+  }
+  return locale === "fr"
+    ? "⚠️ Aucune fiche vérifiée correspondante (plante ou interaction) n'a été trouvée dans la base de données HerbAlly pour cette question clinique. L'absence d'enregistrement ne prouve jamais l'innocuité — vérifiez les noms exacts dans le [vérificateur d'interactions](/fr/herb-drug-interactions) ou consultez votre pharmacien ou médecin."
+    : "⚠️ No matching verified herb or drug-interaction record was found in the HerbAlly database for this clinical query. Absence of a record never proves safety — check the exact botanical or drug in our [Interaction Checker](/herb-drug-interactions) or consult your pharmacist or physician before combining.";
+}
+
+function ensureHighSeverityInteractionsMentioned(
+  text: string,
+  verifiedContext: VerifiedContext | null | undefined,
+  locale: "en" | "fr"
+): string {
+  if (!verifiedContext || verifiedContext.interactions.length === 0) {
+    return text;
+  }
+  const highRisk = verifiedContext.interactions.filter((ix) => {
+    const s = ix.severity.toLowerCase();
+    return s === "contraindicated" || s === "severe";
+  });
+  if (highRisk.length === 0) return text;
+
+  const lower = text.toLowerCase();
+  const missingWarnings: string[] = [];
+  const prefix = locale === "fr" ? "/fr" : "";
+
+  for (const ix of highRisk) {
+    const genericToken = ix.drug_name
+      .split("(")[0]
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)[0];
+    const severityMentioned =
+      ix.severity.toLowerCase() === "contraindicated"
+        ? /contraindicat|contre-?indiqu|do\s+not\s+combine|évitez|éviter|avoid\s+combining/i.test(
+            lower
+          )
+        : /severe|serious|grave|majeur|sévère|avoid|évit|warning|danger/i.test(
+            lower
+          );
+    const drugMentioned =
+      genericToken.length >= 3 && lower.includes(genericToken);
+    if (!drugMentioned || !severityMentioned) {
+      const sevLabel =
+        locale === "fr"
+          ? ix.severity.toLowerCase() === "contraindicated"
+            ? "CONTRE-INDIQUÉ"
+            : "GRAVE"
+          : ix.severity.toUpperCase();
+      const linkSuffix = ix.herb_slug
+        ? ` ([${locale === "fr" ? "Fiche" : "Pair"}](${prefix}${pairPath(ix.herb_slug, ix.drug_name)}))`
+        : "";
+      missingWarnings.push(
+        `- **${ix.herb_name} + ${ix.drug_name} — ${sevLabel}**: ${ix.mechanism}. ${ix.recommendation}${linkSuffix}`
+      );
+    }
+  }
+
+  if (missingWarnings.length === 0) return text;
+  const heading =
+    locale === "fr"
+      ? "⚠️ Avertissement prioritaire de la base HerbAlly (interactions majeures ou contre-indiquées détectées) :"
+      : "⚠️ Priority HerbAlly Database Safety Warning (severe or contraindicated interactions matched):";
+  return `${text}\n\n${heading}\n${missingWarnings.join("\n")}`;
 }
 
 /**
@@ -520,11 +614,20 @@ export async function POST(request: NextRequest) {
   try {
     // Bounded: a HUNG database would otherwise leave this await unsettled
     // forever — the catch below never fires for a hang, so the route blocked
-    // until Vercel's 60s cap (504) instead of answering without DB grounding.
+    // until Vercel's 60s cap (504) instead of failing closed safely.
     verifiedContext = await withTimeout(
-      fetchVerifiedContext(lastUserMessage, herbContext, medications, locale),
+      fetchVerifiedContext(
+        lastUserMessage,
+        herbContext,
+        medications,
+        locale,
+        priorUserHistory
+      ),
       "chat_context_fetch"
     );
+    if (verifiedContext?.dbLookupFailed) {
+      dbContextFailed = true;
+    }
   } catch (err) {
     dbContextFailed = true;
     logger.error("api_chat_context_fetch_failed", {
@@ -546,6 +649,50 @@ export async function POST(request: NextRequest) {
             : localQuarantineHit.entry.reason,
       }
     : null;
+
+  const clinicalQuery = isClinicalHerbOrMedQuery(
+    lastUserMessage,
+    herbContext,
+    medications,
+    priorUserHistory,
+    verifiedContext
+  );
+  if (dbContextFailed && !localQuarantine && clinicalQuery) {
+    return new NextResponse(
+      getFailClosedClinicalFallback("db_unavailable", answerLocale),
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-HerbAlly-Answer-Status": "blocked",
+          "X-HerbAlly-Answer-Reason": "db_unavailable",
+          "X-HerbAlly-Data-Source": "none",
+        },
+      }
+    );
+  }
+  if (
+    !dbContextFailed &&
+    verifiedContext?.dbConfigured === true &&
+    verifiedContext.source === "none" &&
+    !localQuarantine &&
+    clinicalQuery
+  ) {
+    return new NextResponse(
+      getFailClosedClinicalFallback("ungrounded_clinical_query", answerLocale),
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-HerbAlly-Answer-Status": "blocked",
+          "X-HerbAlly-Answer-Reason": "ungrounded_clinical_query",
+          "X-HerbAlly-Data-Source": "none",
+        },
+      }
+    );
+  }
 
   // ── Build system prompt with verified data ────────────────────────
   const systemPrompt = getSystemPrompt(
@@ -580,7 +727,7 @@ export async function POST(request: NextRequest) {
   // contradicts. They must never be served again; old rows simply expire.
   // v5: pediatric containment + privacy minimization (skip shared cache when
   // personalized or multi-turn).
-  const CACHE_KEY_VERSION = "herbally-chat-cache-v7-grounded-citations";
+  const CACHE_KEY_VERSION = "herbally-chat-cache-v8-grounded-fail-closed";
   const shouldBypassCache =
     dbContextFailed ||
     msgArray.length > 1 ||
@@ -783,10 +930,12 @@ export async function POST(request: NextRequest) {
   }
 
   const allowedPmids = collectAllowedPmids(verifiedContext);
+  const allowedDois = collectAllowedDois(verifiedContext);
   const sanitizedText = sanitizeUnverifiedPmids(
     collected.text,
     allowedPmids,
-    answerLocale
+    answerLocale,
+    allowedDois
   );
   const guarded = applyGuard(sanitizedText, answerLocale);
   const answerStatus: AnswerStatus =
@@ -796,6 +945,23 @@ export async function POST(request: NextRequest) {
         ? "complete"
         : "incomplete";
 
+  const enforcedText =
+    answerStatus !== "blocked"
+      ? ensureHighSeverityInteractionsMentioned(
+          guarded.text,
+          verifiedContext,
+          answerLocale
+        )
+      : guarded.text;
+  const cachedBase =
+    answerStatus !== "blocked"
+      ? ensureHighSeverityInteractionsMentioned(
+          sanitizedText,
+          verifiedContext,
+          answerLocale
+        )
+      : sanitizedText;
+
   const sourcesFooter =
     answerStatus !== "blocked" && verifiedContext?.source === "database"
       ? buildVerifiedSourcesFooter(verifiedContext, answerLocale)
@@ -804,15 +970,15 @@ export async function POST(request: NextRequest) {
   // text, and a fragment that stops mid-sentence otherwise reads as finished.
   const deliveredBase =
     answerStatus === "incomplete"
-      ? guarded.text + INCOMPLETE_NOTICE[answerLocale]
-      : guarded.text;
+      ? enforcedText + INCOMPLETE_NOTICE[answerLocale]
+      : enforcedText;
   const delivered = sourcesFooter
     ? `${deliveredBase}${sourcesFooter}`
     : deliveredBase;
   const rawForCache =
     guarded.verdict !== "block" && sourcesFooter
-      ? `${sanitizedText}${sourcesFooter}`
-      : sanitizedText;
+      ? `${cachedBase}${sourcesFooter}`
+      : cachedBase;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({

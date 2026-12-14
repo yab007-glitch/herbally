@@ -22,6 +22,7 @@ import { stripPediatricDosageSentences } from "@/lib/herbs/regulatory-evidence";
 import { getLocaleFromRequest } from "@/lib/i18n/server-locale";
 import { sanitizeFilterValue } from "@/lib/utils/ilike";
 import { matchDrugQueryUnified } from "@/lib/interactions/drug-matching-unified";
+import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
 import {
   COMMON_HERB_NAMES,
   NON_HERB_WORDS,
@@ -142,7 +143,11 @@ function rankCandidates(
  * Extract potential herb names from a user message.
  * Common-name matching first, then a ranked DB search for everything else.
  */
-async function extractHerbNames(message: string): Promise<string[]> {
+async function extractHerbNames(
+  message: string,
+  maxNames: number = 8,
+  dbErrors?: { failed: boolean }
+): Promise<string[]> {
   const lower = message.toLowerCase();
   const found = new Set<string>();
   const priority: string[] = [];
@@ -151,6 +156,7 @@ async function extractHerbNames(message: string): Promise<string[]> {
     if (containsWord(lower, name) && !found.has(name)) {
       found.add(name);
       priority.push(name);
+      if (priority.length >= maxNames) return priority;
     }
   }
 
@@ -160,7 +166,7 @@ async function extractHerbNames(message: string): Promise<string[]> {
   }
   const searchTerms = Array.from(messageWords)
     .sort((a, b) => b.length - a.length)
-    .slice(0, 8);
+    .slice(0, 16);
 
   const supabase = getAnonClient();
   if (supabase && searchTerms.length > 0) {
@@ -174,13 +180,17 @@ async function extractHerbNames(message: string): Promise<string[]> {
         )
         .join(",");
       if (!conditions) return priority;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("herbs_public" as never)
         .select("name, scientific_name, slug, name_fr")
         .eq("is_published", true)
         .or(conditions)
         .order("name")
         .limit(200);
+
+      if (error) {
+        if (dbErrors) dbErrors.failed = true;
+      }
 
       const candidates = (data ?? []).map((row) => {
         const record = row as Record<string, unknown>;
@@ -202,10 +212,10 @@ async function extractHerbNames(message: string): Promise<string[]> {
           found.add(key);
           priority.push(key);
         }
-        if (priority.length >= 5) break;
+        if (priority.length >= maxNames) break;
       }
     } catch {
-      // DB unavailable — rely on common-name matching only
+      if (dbErrors) dbErrors.failed = true;
     }
   }
 
@@ -339,23 +349,61 @@ async function lookupHerb(
 
 async function lookupInteractions(
   herbSlugs: string[],
-  medicationNames: string[]
+  medicationNames: string[],
+  dbErrors?: { failed: boolean }
 ): Promise<VerifiedInteraction[]> {
   const supabase = getAnonClient();
   const cleanSlugs = herbSlugs.map((s) => s.trim()).filter(Boolean);
   const cleanMeds = medicationNames
     .map((m) => m.trim())
     .filter((m) => sanitizeFilterValue(m).length > 0);
-  if (!supabase || cleanSlugs.length === 0 || cleanMeds.length === 0) return [];
+  if (!supabase || cleanMeds.length === 0) return [];
 
   try {
-    const { data } = await supabase
-      .from("drug_interactions")
-      .select(
-        "drug_name,severity,mechanism,description,source,publication_status,herbs!inner(name,slug)"
-      )
-      .in("herbs.slug", cleanSlugs);
+    let data: unknown[] | null = null;
+    let error: unknown = null;
 
+    if (cleanSlugs.length > 0) {
+      const res = await supabase
+        .from("drug_interactions")
+        .select(
+          "drug_name,severity,mechanism,description,source,source_url,publication_status,herbs!inner(name,slug)"
+        )
+        .in("herbs.slug", cleanSlugs);
+      data = (res?.data as unknown[] | null) ?? null;
+      error = res?.error ?? null;
+    } else {
+      // Medication-first lookup when the user names a drug without naming an herb
+      // (e.g. "Which herbs interact with warfarin?" or "Anything unsafe with Eliquis?").
+      const medTerms = Array.from(
+        new Set(
+          cleanMeds.flatMap((m) =>
+            m
+              .toLowerCase()
+              .split(/[^a-z0-9]+/)
+              .map((t) => sanitizeFilterValue(t))
+              .filter((t) => t.length >= 3)
+          )
+        )
+      ).slice(0, 8);
+      if (medTerms.length === 0) return [];
+      const conditions = medTerms
+        .map((t) => `drug_name.ilike.%${t}%`)
+        .join(",");
+      const res = await supabase
+        .from("drug_interactions")
+        .select(
+          "drug_name,severity,mechanism,description,source,source_url,publication_status,herbs!inner(name,slug)"
+        )
+        .or(conditions)
+        .limit(60);
+      data = (res?.data as unknown[] | null) ?? null;
+      error = res?.error ?? null;
+    }
+
+    if (error) {
+      if (dbErrors) dbErrors.failed = true;
+    }
     if (!data) return [];
 
     const result: VerifiedInteraction[] = [];
@@ -368,12 +416,15 @@ async function lookupInteractions(
         continue;
       }
       const drugName = String(row.drug_name ?? "");
-      const herbName = String(
-        (row.herbs as Record<string, unknown> | undefined)?.name ?? ""
-      );
+      const herbMeta = row.herbs as Record<string, unknown> | undefined;
+      const herbName = String(herbMeta?.name ?? "");
+      const herbSlug =
+        typeof herbMeta?.slug === "string" ? herbMeta.slug : undefined;
       const severity = String(row.severity ?? "unknown");
       const mechanism = String(row.mechanism ?? row.description ?? "Unknown");
       const evidence = String(row.source ?? "Not specified");
+      const sourceUrl =
+        typeof row.source_url === "string" ? row.source_url : null;
       const recommendation = String(
         row.description ?? "Consult healthcare provider"
       );
@@ -385,18 +436,28 @@ async function lookupInteractions(
       if (drugMatch) {
         result.push({
           herb_name: herbName,
+          herb_slug: herbSlug,
           drug_name: drugName,
           severity,
           mechanism,
           evidence,
+          source_url: sourceUrl,
           recommendation,
           publication_status: publicationStatus,
         });
       }
     }
 
-    return result;
+    const weights = SEVERITY_WEIGHT as Record<string, number>;
+    result.sort(
+      (a, b) =>
+        (weights[b.severity.toLowerCase()] ?? 0) -
+          (weights[a.severity.toLowerCase()] ?? 0) ||
+        a.herb_name.localeCompare(b.herb_name)
+    );
+    return result.slice(0, 15);
   } catch {
+    if (dbErrors) dbErrors.failed = true;
     return [];
   }
 }
@@ -407,7 +468,8 @@ async function lookupInteractions(
  */
 async function batchLookupHerbs(
   names: string[],
-  locale: string
+  locale: string,
+  dbErrors?: { failed: boolean }
 ): Promise<VerifiedHerb[]> {
   if (names.length === 0) return [];
 
@@ -443,7 +505,11 @@ async function batchLookupHerbs(
         )
         .or(conditions)
         .eq("is_published", true)
-        .limit(5);
+        .limit(10);
+
+      if (error && dbErrors) {
+        dbErrors.failed = true;
+      }
 
       if (!error && data && data.length > 0) {
         return data.map((row) =>
@@ -456,6 +522,7 @@ async function batchLookupHerbs(
         );
       }
     } catch {
+      if (dbErrors) dbErrors.failed = true;
       // Fall through to individual lookups
     }
   }
@@ -472,31 +539,74 @@ export async function fetchVerifiedContext(
   userMessage: string,
   herbContext?: string | null,
   medications?: string[],
-  locale?: "en" | "fr"
+  locale?: "en" | "fr",
+  priorUserHistory?: string[]
 ): Promise<VerifiedContext> {
-  const herbNames = await extractHerbNames(userMessage);
-  const medNames = [
-    ...extractMedicationNames(userMessage),
-    ...(medications ?? []),
-  ];
+  const dbErrors = { failed: false };
+  const dbConfigured = Boolean(getAnonClient());
 
-  if (herbContext && herbNames.length === 0) {
-    const ctxLower = herbContext.toLowerCase();
-    for (const name of COMMON_HERB_NAMES) {
-      if (ctxLower.includes(name)) {
-        herbNames.push(name);
-        break;
-      }
+  const mergedHerbs: string[] = [];
+  const seenHerbs = new Set<string>();
+  const addHerbNames = (names: string[]) => {
+    for (const raw of names) {
+      const clean = raw.trim();
+      const key = clean.toLowerCase();
+      if (!clean || seenHerbs.has(key)) continue;
+      seenHerbs.add(key);
+      mergedHerbs.push(clean);
+      if (mergedHerbs.length >= 10) break;
+    }
+  };
+
+  addHerbNames(await extractHerbNames(userMessage, 8, dbErrors));
+
+  // Extract ALL herbs from herbContext (including multi-herb My Garden opt-ins)
+  // rather than stopping after the first match.
+  if (herbContext && herbContext.trim().length > 0 && mergedHerbs.length < 10) {
+    addHerbNames(await extractHerbNames(herbContext, 10, dbErrors));
+  }
+
+  // Multi-turn carry-over: when the user asks a follow-up ("What about with Eliquis?")
+  // or omits an herb named in the recent turns, carry forward herbs from the last 3 user turns.
+  const recentHistory = (priorUserHistory ?? []).slice(-3);
+  if (mergedHerbs.length === 0 && recentHistory.length > 0) {
+    for (const prevTurn of [...recentHistory].reverse()) {
+      addHerbNames(await extractHerbNames(prevTurn, 5, dbErrors));
+      if (mergedHerbs.length >= 5) break;
+    }
+  }
+
+  const medSeen = new Set<string>();
+  const medNames: string[] = [];
+  const addMeds = (list: string[]) => {
+    for (const raw of list) {
+      const clean = raw.trim();
+      const key = clean.toLowerCase();
+      if (!clean || medSeen.has(key)) continue;
+      medSeen.add(key);
+      medNames.push(clean);
+    }
+  };
+  addMeds(extractMedicationNames(userMessage));
+  addMeds(medications ?? []);
+  if (recentHistory.length > 0) {
+    for (const prevTurn of [...recentHistory].reverse()) {
+      addMeds(extractMedicationNames(prevTurn));
     }
   }
 
   const resolvedLocale =
     locale ?? (await getLocaleFromRequest().catch(() => "en"));
-  const herbs = await batchLookupHerbs(herbNames.slice(0, 5), resolvedLocale);
+  const herbs = await batchLookupHerbs(
+    mergedHerbs.slice(0, 8),
+    resolvedLocale,
+    dbErrors
+  );
 
   const interactionsPromise = lookupInteractions(
     herbs.map((h) => h.slug).filter(Boolean),
-    medNames
+    medNames,
+    dbErrors
   );
   await attachRegulatorRecords(herbs);
   const interactions = await interactionsPromise;
@@ -511,6 +621,8 @@ export async function fetchVerifiedContext(
     interactions,
     medicationsMentioned: medNames,
     source: hasData ? "database" : "none",
+    dbConfigured,
+    dbLookupFailed: dbErrors.failed,
     note: hasData
       ? `Retrieved ${herbs.length} herb ${herbs.length === 1 ? "profile" : "profiles"}, ${interactions.length} known ${interactions.length === 1 ? "interaction" : "interactions"}${
           regulatorCount > 0

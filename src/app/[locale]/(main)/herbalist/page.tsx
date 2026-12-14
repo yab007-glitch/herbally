@@ -1,6 +1,7 @@
 import { buildPageMetadata } from "@/lib/i18n/metadata";
 import { ChatInterface } from "@/components/pharmacist/chat-interface";
 import { getHerbBySlug } from "@/lib/actions/herbs";
+import { createClient } from "@/lib/supabase/server";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
@@ -93,6 +94,12 @@ export default async function PharmacistPage({
     }
   }
 
+  const supabase = await createClient().catch(() => null);
+  const authResult = supabase
+    ? await supabase.auth.getUser().catch(() => null)
+    : null;
+  const isAuthenticated = Boolean(authResult?.data?.user);
+
   const [tMeta, publishedHerbCount] = await Promise.all([
     getTranslations({ locale, namespace: "meta" }),
     getCachedPublishedHerbCount(),
@@ -182,6 +189,7 @@ export default async function PharmacistPage({
           initialHerbLabel={initialHerbLabel}
           initialHerbDangerous={initialHerbDangerous}
           initialMedications={initialMedications}
+          isAuthenticated={isAuthenticated}
           locale={locale}
         />
         <div className="mt-8">

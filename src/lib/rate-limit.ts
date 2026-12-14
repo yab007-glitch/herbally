@@ -38,10 +38,15 @@ export type UpstashCircuitState = {
 
 const DEFAULT_UPSTASH_TIMEOUT_MS = 2500;
 const MAX_MEMORY_KEYS = 10_000;
+const MAX_AUTH_MEMORY_KEYS = 5_000;
 const MAX_BLOCKED_CACHE_KEYS = 10_000;
+const OVERFLOW_SWEEP_COOLDOWN_MS = 5_000;
+const MAX_EVICTION_PROBE = 64;
 const QUOTA_BREAKER_MS = 15 * 60_000; // 15 minutes
 const ERROR_BREAKER_MS = 60_000; // 60 seconds
 const ERROR_BREAKER_THRESHOLD = 3;
+
+const AUTH_LOCKOUT_KEY_RE = /^(?:auth|admin)[-:]/i;
 
 const QUOTA_ERROR_RE =
   /quota|max\s+requests|limit\s+exceeded|rate\s+limit|daily\s+request\s+limit/i;
@@ -81,12 +86,16 @@ interface MemoryEntry {
 }
 
 const requestLog = new Map<string, MemoryEntry>();
+// Separate bucket for authentication & admin brute-force lockouts so general
+// traffic / 24h chat sprays cannot displace credential-protection counters.
+const authRequestLog = new Map<string, MemoryEntry>();
 // Short-circuit cache for keys already denied by Upstash until the active
 // fixed window resets — turns repeat 429 floods into 0 Redis commands.
 const blockedUntil = new Map<string, number>();
 
 const CLEANUP_INTERVAL = 60_000;
 let lastCleanup = Date.now();
+let lastOverflowSweep = 0;
 let unknownBackendWarned = false;
 
 // Upstash circuit breaker state
@@ -94,15 +103,20 @@ let circuitOpenUntil = 0;
 let circuitReason: "quota" | "error" | null = null;
 let consecutiveUpstashErrors = 0;
 
-function sweepExpiredEntries(now: number): void {
-  for (const [key, entry] of requestLog) {
+function pruneMapExpired(map: Map<string, MemoryEntry>, now: number): void {
+  for (const [key, entry] of map) {
     const valid = entry.timestamps.filter((t) => now - t < entry.windowMs);
     if (valid.length === 0) {
-      requestLog.delete(key);
+      map.delete(key);
     } else if (valid.length !== entry.timestamps.length) {
-      requestLog.set(key, { timestamps: valid, windowMs: entry.windowMs });
+      map.set(key, { timestamps: valid, windowMs: entry.windowMs });
     }
   }
+}
+
+function sweepExpiredEntries(now: number): void {
+  pruneMapExpired(requestLog, now);
+  pruneMapExpired(authRequestLog, now);
   for (const [cacheKey, expiresAt] of blockedUntil) {
     if (now >= expiresAt) {
       blockedUntil.delete(cacheKey);
@@ -121,20 +135,28 @@ function cleanup(now: number): void {
   sweepExpiredEntries(now);
 }
 
-function evictOneMemoryEntry(incomingWindowMs: number): void {
-  // Prefer evicting the oldest entry whose window is <= the incoming window
-  // (e.g., short 60s bot-spray keys) before touching active long-window
-  // lockouts (15m auth / 24h chat caps).
+function evictOneMemoryEntry(
+  map: Map<string, MemoryEntry>,
+  incomingWindowMs: number,
+  now: number
+): void {
+  // Scan at most MAX_EVICTION_PROBE oldest entries in O(1) bounded work:
+  // prefer dropping an expired entry or a short-window spray key (<= incoming
+  // window) before touching long-window lockouts (15m auth / 24h chat caps).
   let fallbackKey: string | undefined;
-  for (const [existingKey, entry] of requestLog) {
+  let inspected = 0;
+  for (const [existingKey, entry] of map) {
     if (fallbackKey === undefined) fallbackKey = existingKey;
-    if (entry.windowMs <= incomingWindowMs) {
-      requestLog.delete(existingKey);
+    const hasActive = entry.timestamps.some((t) => now - t < entry.windowMs);
+    if (!hasActive || entry.windowMs <= incomingWindowMs) {
+      map.delete(existingKey);
       return;
     }
+    inspected += 1;
+    if (inspected >= MAX_EVICTION_PROBE) break;
   }
   if (fallbackKey !== undefined) {
-    requestLog.delete(fallbackKey);
+    map.delete(fallbackKey);
   }
 }
 
@@ -147,10 +169,13 @@ function recordBlockedKey(
     !blockedUntil.has(cacheKey) &&
     blockedUntil.size >= MAX_BLOCKED_CACHE_KEYS
   ) {
+    let inspected = 0;
     for (const [existingKey, expiresAt] of blockedUntil) {
       if (now >= expiresAt) {
         blockedUntil.delete(existingKey);
       }
+      inspected += 1;
+      if (inspected >= MAX_EVICTION_PROBE) break;
     }
     if (blockedUntil.size >= MAX_BLOCKED_CACHE_KEYS) {
       const oldestKey = blockedUntil.keys().next().value;
@@ -167,7 +192,10 @@ function memoryRateLimit(
 ): RateLimitResult {
   const now = Date.now();
   cleanup(now);
-  const entry = requestLog.get(key);
+  const isAuthKey = AUTH_LOCKOUT_KEY_RE.test(key);
+  const logMap = isAuthKey ? authRequestLog : requestLog;
+  const maxKeys = isAuthKey ? MAX_AUTH_MEMORY_KEYS : MAX_MEMORY_KEYS;
+  const entry = logMap.get(key);
   const valid = (entry?.timestamps ?? []).filter((t) => now - t < windowMs);
 
   if (valid.length >= limit) {
@@ -179,18 +207,26 @@ function memoryRateLimit(
     };
   }
 
-  if (!requestLog.has(key) && requestLog.size >= MAX_MEMORY_KEYS) {
-    // Always sweep expired entries before evicting active keys so short-lived
-    // bot sprays cannot flush active 15m/24h lockouts from memory.
-    lastCleanup = now;
-    sweepExpiredEntries(now);
-    if (requestLog.size >= MAX_MEMORY_KEYS) {
-      evictOneMemoryEntry(windowMs);
+  if (!logMap.has(key) && logMap.size >= maxKeys) {
+    // Throttle full overflow sweeps so sustained floods never degrade into O(N^2)
+    // map scans per request; fallback eviction probes at most 64 oldest keys.
+    if (isAuthKey) {
+      pruneMapExpired(authRequestLog, now);
+    } else if (
+      now < lastOverflowSweep ||
+      now - lastOverflowSweep >= OVERFLOW_SWEEP_COOLDOWN_MS
+    ) {
+      lastCleanup = now;
+      lastOverflowSweep = now;
+      sweepExpiredEntries(now);
+    }
+    if (logMap.size >= maxKeys) {
+      evictOneMemoryEntry(logMap, windowMs, now);
     }
   }
 
   valid.push(now);
-  requestLog.set(key, {
+  logMap.set(key, {
     timestamps: valid,
     windowMs: Math.max(entry?.windowMs ?? 0, windowMs),
   });
@@ -416,8 +452,10 @@ export const memoryRateLimitStore: RateLimitStore = {
   },
   reset() {
     requestLog.clear();
+    authRequestLog.clear();
     blockedUntil.clear();
     lastCleanup = Date.now();
+    lastOverflowSweep = 0;
   },
 };
 

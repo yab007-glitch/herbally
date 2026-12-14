@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildVerifiedSourcesFooter,
+  collectAllowedDois,
   collectAllowedPmids,
   sanitizeUnverifiedPmids,
 } from "../ground-citations";
@@ -10,7 +11,19 @@ const SAMPLE_CONTEXT: VerifiedContext = {
   source: "database",
   note: "HerbAlly DB",
   medicationsMentioned: ["Warfarin"],
-  interactions: [],
+  interactions: [
+    {
+      herb_name: "St. John's Wort",
+      herb_slug: "st-johns-wort",
+      drug_name: "Warfarin (Coumadin)",
+      severity: "contraindicated",
+      mechanism: "Strong CYP2C9/CYP3A4 induction",
+      evidence: "PubMed — Br J Clin Pharmacol 2004",
+      source_url: "https://pubmed.ncbi.nlm.nih.gov/15089812/",
+      recommendation: "Avoid concurrent use.",
+      publication_status: "legacy_unreviewed",
+    },
+  ],
   herbs: [
     {
       slug: "ginger",
@@ -64,25 +77,37 @@ const SAMPLE_CONTEXT: VerifiedContext = {
 };
 
 describe("ground-citations", () => {
-  it("strips unverified hallucinated PMIDs and preserves database-backed PMIDs", () => {
+  it("strips unverified PMIDs, PMC IDs, and DOIs while preserving database-backed citations", () => {
     const allowed = collectAllowedPmids(SAMPLE_CONTEXT);
+    const allowedDois = collectAllowedDois(SAMPLE_CONTEXT);
+    expect(allowed.has("15089812")).toBe(true);
+
     const input =
-      "See PMID:16097960 and https://pubmed.ncbi.nlm.nih.gov/99999999/ plus PMID 88888888.";
-    const out = sanitizeUnverifiedPmids(input, allowed, "en");
+      "See PMID:16097960, PMID:15089812, https://pubmed.ncbi.nlm.nih.gov/99999999/, PMID #88888888, PMC9876543, and doi:10.1000/hallucinated.";
+    const out = sanitizeUnverifiedPmids(input, allowed, "en", allowedDois);
     expect(out).toContain("PMID:16097960");
+    expect(out).toContain("PMID:15089812");
     expect(out).not.toContain("99999999");
     expect(out).not.toContain("88888888");
+    expect(out).not.toContain("PMC9876543");
+    expect(out).not.toContain("10.1000/hallucinated");
     expect(out).toContain("[unverified PubMed reference — confirm on PubMed]");
   });
 
-  it("builds a deterministic HerbAlly database sources footer", () => {
+  it("builds a deterministic HerbAlly database sources footer including interactions", () => {
     const footer = buildVerifiedSourcesFooter(SAMPLE_CONTEXT, "en");
     expect(footer).toContain("### HerbAlly Database Records Referenced");
     expect(footer).toContain("[HerbAlly: Ginger](/herbs/ginger)");
     expect(footer).toContain("[Health Canada LNHPD]");
     expect(footer).toContain("[EMA HMPC]");
     expect(footer).toContain(
+      "[St. John's Wort + Warfarin (Coumadin) (contraindicated)](/interactions/st-johns-wort/warfarin)"
+    );
+    expect(footer).toContain(
       "[PMID 16097960](https://pubmed.ncbi.nlm.nih.gov/16097960/)"
+    );
+    expect(footer).toContain(
+      "[PMID 32478963](https://pubmed.ncbi.nlm.nih.gov/32478963/)"
     );
   });
 });

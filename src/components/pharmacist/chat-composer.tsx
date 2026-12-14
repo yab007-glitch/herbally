@@ -15,6 +15,9 @@ interface ChatComposerProps {
   messageCount: number;
   saveStatus: "idle" | "saving" | "saved" | "failed";
   deleteError: boolean;
+  isAuthenticated?: boolean;
+  saveChatOptIn?: boolean;
+  onToggleSaveChat?: () => void;
   onInputChange: (value: string) => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -33,6 +36,9 @@ export function ChatComposer({
   messageCount,
   saveStatus,
   deleteError,
+  isAuthenticated = false,
+  saveChatOptIn = false,
+  onToggleSaveChat,
   onInputChange,
   onKeyDown,
   onSubmit,
@@ -163,6 +169,40 @@ export function ChatComposer({
                 {t("common.deleteFailed")}
               </p>
             )}
+          </div>
+        )}
+        {!isAuthenticated && onToggleSaveChat && (
+          <div className="mx-auto mt-2 flex max-w-2xl flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={saveChatOptIn}
+              onClick={onToggleSaveChat}
+              className={
+                saveChatOptIn
+                  ? "inline-flex min-h-8 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-medium text-foreground transition-colors hover:bg-primary/15"
+                  : "glass-pill inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-muted-foreground transition-colors hover:text-foreground"
+              }
+            >
+              <span>
+                {fr
+                  ? saveChatOptIn
+                    ? "Enregistrer la discussion (30 j) : Activé"
+                    : "Enregistrer la discussion (30 j) : Désactivé"
+                  : saveChatOptIn
+                    ? "Save chat history (30d): On"
+                    : "Save chat history (30d): Off"}
+              </span>
+            </button>
+            <span>
+              {saveChatOptIn
+                ? fr
+                  ? "Historique invité purgé après 30 jours."
+                  : "Guest history auto-purged after 30 days."
+                : fr
+                  ? "Mode éphémère par défaut (rien n'est conservé en base)."
+                  : "Private by default (not saved to database)."}
+            </span>
           </div>
         )}
         <p className="mt-1.5 text-center text-[10px] text-muted-foreground">

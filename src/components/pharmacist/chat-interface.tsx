@@ -90,6 +90,7 @@ export function ChatInterface({
   initialHerbLabel,
   initialHerbDangerous = false,
   initialMedications = EMPTY_STRINGS,
+  isAuthenticated = false,
   locale: localeProp = "en",
   sessionId,
 }: {
@@ -98,6 +99,7 @@ export function ChatInterface({
   initialHerbLabel?: string | null;
   initialHerbDangerous?: boolean;
   initialMedications?: string[];
+  isAuthenticated?: boolean;
   locale?: string;
   sessionId?: string | null;
 }) {
@@ -124,7 +126,10 @@ export function ChatInterface({
 
   const [messages, setMessages] = useState<Message[]>([]);
   const deferredMessages = useDeferredValue(messages);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(autoQuery ?? "");
+  const [saveChatOptIn, setSaveChatOptIn] = useState(
+    Boolean(isAuthenticated || sessionId)
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [streamingContent, setStreamingContent] = useState("");
   const [sessionHerbContext, setSessionHerbContext] = useState<string | null>(
@@ -153,6 +158,7 @@ export function ChatInterface({
   const saveChainRef = useRef<Promise<void>>(Promise.resolve());
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedFlashRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveChatOptInRef = useRef(saveChatOptIn);
   const deletingRef = useRef(false);
   const restoringRef = useRef(false);
   const restoreRetryIdRef = useRef<string | null>(null);
@@ -166,6 +172,10 @@ export function ChatInterface({
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+
+  useEffect(() => {
+    saveChatOptInRef.current = saveChatOptIn;
+  }, [saveChatOptIn]);
 
   const activeHerbContext = herbContext ?? sessionHerbContext;
 
@@ -263,6 +273,7 @@ export function ChatInterface({
   }, []);
 
   const persistMessages = useCallback(async () => {
+    if (!saveChatOptInRef.current) return;
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
@@ -333,7 +344,7 @@ export function ChatInterface({
   }, []);
 
   useEffect(() => {
-    if (isRestoring || messages.length === 0) return;
+    if (!saveChatOptIn || isRestoring || messages.length === 0) return;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
       saveTimerRef.current = null;
@@ -345,7 +356,20 @@ export function ChatInterface({
         saveTimerRef.current = null;
       }
     };
-  }, [messages.length, isRestoring, persistMessages]);
+  }, [saveChatOptIn, messages.length, isRestoring, persistMessages]);
+
+  const handleToggleSaveChat = useCallback(() => {
+    const next = !saveChatOptInRef.current;
+    saveChatOptInRef.current = next;
+    setSaveChatOptIn(next);
+    if (!next && saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    if (next && messagesRef.current.length > 0 && !restoringRef.current) {
+      void persistMessages();
+    }
+  }, [persistMessages]);
 
   const restoreSession = useCallback(async (id: string) => {
     restoreRetryIdRef.current = id;
@@ -370,6 +394,8 @@ export function ChatInterface({
           }));
         persistedIdsRef.current = new Set(restored.map((m) => m.id));
         sessionIdRef.current = id;
+        saveChatOptInRef.current = true;
+        setSaveChatOptIn(true);
         setSessionHerbContext(result.data.herbContext ?? null);
         setMessages(restored);
         setHasSentMessage(restored.length > 0);
@@ -401,15 +427,14 @@ export function ChatInterface({
     void restoreSession(stored);
   }, [autoQuery, sessionId, restoreSession]);
 
-  const autoSentFor = useRef<string | null>(null);
+  // Prefill-only for ?q= / autoQuery: never auto-send user queries to the
+  // external AI provider before the visitor sees the privacy notice and submits.
+  const focusedAutoQueryRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!autoQuery || autoSentFor.current === autoQuery) return;
-    if (messages.length === 0 && !isLoading && !isRestoring) {
-      autoSentFor.current = autoQuery;
-      sendMessage(autoQuery);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoQuery, isRestoring]);
+    if (!autoQuery || focusedAutoQueryRef.current === autoQuery) return;
+    focusedAutoQueryRef.current = autoQuery;
+    inputRef.current?.focus({ preventScroll: true });
+  }, [autoQuery]);
 
   async function sendMessage(
     text?: string,
@@ -852,6 +877,9 @@ export function ChatInterface({
         messageCount={messages.length}
         saveStatus={saveStatus}
         deleteError={deleteError}
+        isAuthenticated={isAuthenticated}
+        saveChatOptIn={saveChatOptIn}
+        onToggleSaveChat={handleToggleSaveChat}
         onInputChange={setInput}
         onKeyDown={handleKeyDown}
         onSubmit={handleSubmit}

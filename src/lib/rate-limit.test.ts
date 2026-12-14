@@ -432,6 +432,25 @@ describe("memory limiter hardening & mixed-window cleanup", () => {
       false
     );
   });
+
+  it("isolates auth lockout buckets so a >10,000-key general flood can never evict auth limits", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T12:00:00.000Z"));
+
+    const authKey = "auth-login:203.0.113.55";
+    for (let i = 0; i < 10; i++) {
+      expect((await rateLimitLocal(authKey, 10, 60_000)).success).toBe(true);
+    }
+    expect((await rateLimitLocal(authKey, 10, 60_000)).success).toBe(false);
+
+    // Spray 10,200 general chat/lookup keys to saturate and evict the general map
+    for (let i = 0; i < 10_200; i++) {
+      await rateLimitLocal(`chat:203.0.113.${i}`, 10, 86_400_000);
+    }
+
+    // Brute-force auth lockout must remain completely intact!
+    expect((await rateLimitLocal(authKey, 10, 60_000)).success).toBe(false);
+  });
 });
 
 describe("pluggable RateLimitStore interface & backend selection", () => {

@@ -195,7 +195,6 @@ export async function register(formData: FormData): Promise<ActionResponse> {
   const password = parsedPassword.data;
   const fullName = parsedName.data;
   const localizedHome = addLocalePrefix("/", locale);
-  const localizedReset = addLocalePrefix("/reset-password", locale);
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -209,13 +208,11 @@ export async function register(formData: FormData): Promise<ActionResponse> {
   if (error) {
     // GoTrue says "Email already registered" / "User already registered" in
     // some configurations. Echoing that confirms whether an address has an
-    // account (M-1 in the 2026-11-15 audit), so answer like a fresh sign-up
-    // and let the owner recover through the reset mail instead.
+    // account (M-1), and triggering an unsolicited reset email turns /register
+    // into an inbox reset-bombing vector. Return a neutral response instructing
+    // the user to check their email or sign in / request a reset manually.
     const msg = error.message.toLowerCase();
     if (msg.includes("already registered") || msg.includes("already exists")) {
-      await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${siteUrl()}/auth/callback?next=${localizedReset}`,
-      });
       return { success: true };
     }
     return {
@@ -231,51 +228,9 @@ export async function register(formData: FormData): Promise<ActionResponse> {
     redirect(appendWelcomeParam(localizedHome, "register"));
   }
 
-  // Scenario 2: Email confirmation ENABLED — no session, user needs to
-  // confirm via email. Show the "check email" message.
-  // BUT: Supabase also returns { user, session: null, error: null } when
-  // the email ALREADY EXISTS (for security reasons it doesn't reveal this).
-  // In that case, no confirmation email is sent either. We detect this by
-  // trying to sign in with the provided credentials — if it succeeds, the
-  // user already had an account and is now logged in.
-  if (data.user && !data.session) {
-    // Try signing in — this distinguishes between:
-    // - New user with email confirmation enabled (sign-in fails with "not confirmed")
-    // - Existing user with correct password (sign-in succeeds → auto-login)
-    // - Existing user with wrong password (sign-in fails with "invalid credentials")
-    const { data: signInData, error: signInError } =
-      await supabase.auth.signInWithPassword({ email, password });
-
-    if (!signInError && signInData.session) {
-      // The user already had an account with this email + password.
-      // They're now logged in — redirect to home.
-      await migrateGuestData();
-      redirect(appendWelcomeParam(localizedHome, "login"));
-    }
-
-    if (signInError) {
-      const errMsg = signInError.message.toLowerCase();
-      // If the error is about email not being confirmed, this is a genuinely
-      // new user who needs to confirm their email — show the "check email" message.
-      if (
-        errMsg.includes("not confirmed") ||
-        errMsg.includes("email not verified")
-      ) {
-        return { success: true };
-      }
-      // Any other sign-in error means the address is already registered
-      // with a different password. Saying so would make this form an
-      // account-existence oracle (M-1), so answer exactly like a new sign-up
-      // and send a password-reset mail: the real owner can get back in, and an
-      // attacker learns nothing from the response.
-      await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${siteUrl()}/auth/callback?next=${localizedReset}`,
-      });
-      return { success: true };
-    }
-  }
-
-  // Email confirmation required — tell the user to check their inbox.
+  // Scenario 2: Email confirmation ENABLED — no session. Return the same
+  // uniform "check email" result without probing signInWithPassword or
+  // triggering unsolicited password-reset emails for existing addresses.
   return { success: true };
 }
 
