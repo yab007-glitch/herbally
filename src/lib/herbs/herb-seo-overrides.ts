@@ -108,6 +108,58 @@ export const HERB_SEO_OVERRIDES: Record<
         "Jamaican Bissy (noix de kola, Cola acuminata) : stimulant naturel riche en caféine, fatigue passagère, précautions cardiaques, grossesse et interactions.",
     },
   },
+
+  "fagara-root": {
+    en: {
+      metaTitle: "Fagara Root (Zanthoxylum zanthoxyloides): Uses and Safety",
+      metaDescription:
+        "Fagara root (Zanthoxylum zanthoxyloides, Senegal prickly ash): traditional uses, alkaloid & sickle-cell research, pregnancy safety, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Fagara (Zanthoxylum zanthoxyloides) : bienfaits et risques",
+      metaDescription:
+        "Racine de fagara (Zanthoxylum zanthoxyloides) : usages traditionnels, alcaloïdes, données de recherche, précautions de sécurité et sources PubMed.",
+    },
+  },
+
+  "koseret-ethiopian": {
+    en: {
+      metaTitle: "Koseret (Lippia adoensis) in English: Uses and Safety",
+      metaDescription:
+        "Koseret in English (Lippia adoensis, Ethiopian oregano): culinary and traditional herbal uses, essential oil antimicrobial data, cautions, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Koseret Éthiopien (Lippia adoensis) : usages et sécurité",
+      metaDescription:
+        "Koseret éthiopien (Lippia adoensis) : usages culinaires et traditionnels, données sur son huile essentielle, précautions d'emploi et sources PubMed.",
+    },
+  },
+
+  acapulco: {
+    en: {
+      metaTitle: "Acapulco (Senna alata / Cassia alata): Uses and Safety",
+      metaDescription:
+        "Acapulco (Senna alata, Cassia alata, candle bush): topical antifungal uses, stimulant-laxative anthraquinone risks, pregnancy warnings, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Séné dartrier (Senna alata, Cassia alata) : usages, risques",
+      metaDescription:
+        "Séné dartrier (Senna alata / Cassia alata, Acapulco) : usages cutanés traditionnels, risques liés aux anthraquinones, grossesse et sources PubMed.",
+    },
+  },
+
+  "mondia-whitei": {
+    en: {
+      metaTitle: "Mondia whitei (Mulondo Root): Benefits, Uses and Safety",
+      metaDescription:
+        "Mondia whitei (Mulondo, White's ginger): traditional vitality uses, preclinical spermatogenic and aphrodisiac studies, toxicity cautions, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Mondia whitei (Mulondo) : bienfaits, usages et sécurité",
+      metaDescription:
+        "Mondia whitei (Mulondo, gingembre blanc africain) : usages traditionnels, données précliniques, précautions de sécurité et références PubMed vérifiées.",
+    },
+  },
 };
 
 export function getHerbSeoOverride(

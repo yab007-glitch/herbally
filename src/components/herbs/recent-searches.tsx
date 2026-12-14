@@ -84,6 +84,7 @@ export function RecentSearches() {
           >
             <Link
               href={`/herbs?q=${encodeURIComponent(term)}`}
+              rel="nofollow"
               className="inline-flex min-h-11 items-center pl-3.5 pr-1.5 text-foreground hover:text-primary sm:min-h-8"
             >
               {term}

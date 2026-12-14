@@ -1431,6 +1431,7 @@ export function HomeSearchClient({
                               .replace("{herb}", checkResult.herb.name)
                               .replace("{drug}", pair.drugName)
                           )}`}
+                          rel="nofollow"
                           className={buttonVariants({
                             variant: "ghost",
                             className: "min-h-11",
@@ -1615,6 +1616,7 @@ export function HomeSearchClient({
                           .replace("{herb}", displayHerb)
                           .replace("{drug}", displayMed)
                       )}`}
+                      rel="nofollow"
                       className={buttonVariants({
                         variant: "outline",
                         className: "mt-2 min-h-11",
@@ -1728,6 +1730,7 @@ export function HomeSearchClient({
                             .replace("{herb}", displayHerb)
                             .replace("{drug}", displayMed)
                         )}`}
+                        rel="nofollow"
                         className={buttonVariants({
                           variant: "outline",
                           className: "min-h-11",

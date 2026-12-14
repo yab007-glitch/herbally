@@ -6,8 +6,8 @@ import {
 import { DANGEROUS_HERB_SLUGS } from "@/lib/data/dangerous-herb-slugs";
 
 describe("POPULAR_COMPARISONS curated set", () => {
-  it("contains at least 115 unique, non-self, non-dangerous pairs", () => {
-    expect(POPULAR_COMPARISONS.length).toBeGreaterThanOrEqual(115);
+  it("contains at least 119 unique, non-self, non-dangerous pairs including GSC compare winners", () => {
+    expect(POPULAR_COMPARISONS.length).toBeGreaterThanOrEqual(119);
 
     const seen = new Set<string>();
     for (const { slug1, slug2 } of POPULAR_COMPARISONS) {
@@ -21,6 +21,14 @@ describe("POPULAR_COMPARISONS curated set", () => {
       ).toBe(false);
       seen.add(canonical);
     }
+
+    expect(seen.has(["white-willow", "devils-claw"].sort().join("|"))).toBe(
+      true
+    );
+    expect(seen.has(["rosemary", "moroccan-rosemary"].sort().join("|"))).toBe(
+      true
+    );
+    expect(seen.has(["blue-vervain", "valerian"].sort().join("|"))).toBe(true);
   });
 
   it("returns contextual comparison links for participating herbs", () => {

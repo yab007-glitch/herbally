@@ -904,6 +904,7 @@ export default async function ComparePage({ params }: Props) {
             canShowDoseCalculator(slug1, herbA.dosage_adult) && (
               <Link
                 href={`/calculator?herb=${slug1}`}
+                rel="nofollow"
                 className={buttonVariants({
                   variant: "outline",
                   className: "min-h-11",
@@ -916,6 +917,7 @@ export default async function ComparePage({ params }: Props) {
             canShowDoseCalculator(slug2, herbB.dosage_adult) && (
               <Link
                 href={`/calculator?herb=${slug2}`}
+                rel="nofollow"
                 className={buttonVariants({
                   variant: "outline",
                   className: "min-h-11",

@@ -29,6 +29,7 @@ import { CitationsList, SourceAttribution } from "@/components/herbs/citations";
 import { generateMonograph } from "@/lib/data/generate-monograph";
 import { siteUrl } from "@/lib/seo/site-url";
 import { truncateDescription } from "@/lib/seo/truncate-description";
+import { isHerbIndexable } from "@/lib/seo/indexable";
 import { fitTitle } from "@/lib/seo/fit-title";
 import { hasDistinctCommonName } from "@/lib/seo/herb-naming";
 import { addLocalePrefix } from "@/lib/i18n/routing";
@@ -308,6 +309,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${baseUrl}/fr/herbs/${slug}`
       : `${baseUrl}/herbs/${slug}`;
   const isUntranslatedFrFallback = metaLocale === "fr" && !hasFr;
+  const shouldNoindex = isUntranslatedFrFallback || !isHerbIndexable(slug);
   const ogTitle =
     typeof titleMeta === "string"
       ? titleMeta
@@ -369,7 +371,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: [ogImageUrl],
     },
-    robots: isUntranslatedFrFallback
+    robots: shouldNoindex
       ? { index: false, follow: true }
       : {
           index: true,

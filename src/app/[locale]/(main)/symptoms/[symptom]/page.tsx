@@ -426,6 +426,7 @@ export default async function SymptomDetailPage({ params }: Props) {
             locale
           )}
           prefetch={false}
+          rel="nofollow"
           className="glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-foreground hover:bg-muted"
         >
           <StaticStethoscopeIcon className="size-4" />

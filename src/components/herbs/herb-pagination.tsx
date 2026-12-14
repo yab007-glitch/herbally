@@ -123,7 +123,12 @@ export function HerbPagination({
       );
     }
     return (
-      <Link href={urlFor(target)} scroll={false} className={className}>
+      <Link
+        href={urlFor(target)}
+        scroll={false}
+        rel="nofollow"
+        className={className}
+      >
         {label}
       </Link>
     );

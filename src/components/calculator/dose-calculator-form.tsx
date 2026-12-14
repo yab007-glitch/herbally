@@ -552,6 +552,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                         <Link
                           key={item.id}
                           href={`/calculator?herb=${encodeURIComponent(item.slug)}`}
+                          rel="nofollow"
                           onClick={() => {
                             suppressSearchRef.current = true;
                             setHerbName(item.name);
@@ -594,6 +595,7 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                         <Link
                           key={herb.slug}
                           href={`/calculator?herb=${encodeURIComponent(herb.slug)}`}
+                          rel="nofollow"
                           aria-current={isSelected ? "page" : undefined}
                           className={cn(
                             "glass-pill inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors sm:min-h-8",
@@ -960,6 +962,11 @@ export function DoseCalculatorForm({ prefill }: { prefill?: PrefillData }) {
                       : snapshot.herbName
                         ? `/herb-drug-interactions?herb=${encodeURIComponent(snapshot.herbName)}`
                         : "/herb-drug-interactions#stack-checker"
+                  }
+                  rel={
+                    !activeHerbSlug && snapshot.herbName
+                      ? "nofollow"
+                      : undefined
                   }
                   className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-foreground hover:text-primary"
                 >

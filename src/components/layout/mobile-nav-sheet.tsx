@@ -136,6 +136,7 @@ export function MobileNavSheet({
                   key={link.href}
                   href={link.href}
                   prefetch={false}
+                  rel={link.href === "/garden" ? "nofollow" : undefined}
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onOpenChange(false)}
                   className={cn(

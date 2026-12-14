@@ -411,6 +411,7 @@ export function SymptomSearchClient() {
               <div className="mt-6 text-center">
                 <Link
                   href={`/herbalist?q=${encodeURIComponent(query)}`}
+                  rel="nofollow"
                   className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium text-primary hover:text-primary"
                 >
                   <Sparkles className="size-3.5" aria-hidden="true" />
@@ -451,6 +452,7 @@ export function SymptomSearchClient() {
                 </button>
                 <Link
                   href={`/herbalist?q=${encodeURIComponent(query)}`}
+                  rel="nofollow"
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90"
                 >
                   <Sparkles className="size-3.5" aria-hidden="true" />

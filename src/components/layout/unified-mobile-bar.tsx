@@ -10,7 +10,7 @@ import {
   ShieldAlert,
   Compass,
   MessageCircle,
-  Calculator,
+  ShieldCheck,
   Sprout,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -53,10 +53,10 @@ const tabs: ReadonlyArray<{
     exact: false,
   },
   {
-    labelKey: "mobileTabs.calc",
-    ariaLabelKey: "nav.calculator",
-    href: "/calculator",
-    icon: Calculator,
+    labelKey: "mobileTabs.npn",
+    ariaLabelKey: "nav.npnChecker",
+    href: "/npn-checker",
+    icon: ShieldCheck,
     exact: false,
   },
   {
@@ -77,7 +77,6 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
       canonical === "/herb-drug-interactions" ||
       canonical.startsWith("/interactions") ||
       canonical.startsWith("/medications") ||
-      canonical.startsWith("/npn-checker") ||
       canonical.startsWith("/surgery-planner")
     );
   }
@@ -133,6 +132,7 @@ export function UnifiedMobileBar() {
               key={tab.labelKey}
               href={tab.href}
               prefetch={false}
+              rel={isGarden ? "nofollow" : undefined}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex h-full min-h-12 flex-1 flex-col items-center justify-center gap-0.5 px-0.5",

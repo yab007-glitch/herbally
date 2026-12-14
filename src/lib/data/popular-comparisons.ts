@@ -79,7 +79,7 @@ export const POPULAR_COMPARISONS: readonly PopularComparisonPair[] = [
   { slug1: "passionflower", slug2: "chamomile" },
   { slug1: "lemon-balm", slug2: "passionflower" },
   { slug1: "black-cohosh", slug2: "ashwagandha" },
-  // 45 additional verified live, non-dangerous high-intent pairs (total: 115)
+  // 48 additional verified live, non-dangerous high-intent pairs (total: 119)
   { slug1: "ashwagandha", slug2: "bacopa" },
   { slug1: "ashwagandha", slug2: "saffron" },
   { slug1: "ashwagandha", slug2: "lemon-balm" },
@@ -125,6 +125,9 @@ export const POPULAR_COMPARISONS: readonly PopularComparisonPair[] = [
   { slug1: "moringa", slug2: "spirulina" },
   { slug1: "spirulina", slug2: "chlorella" },
   { slug1: "bilberry", slug2: "ginkgo-biloba" },
+  { slug1: "white-willow", slug2: "devils-claw" },
+  { slug1: "rosemary", slug2: "moroccan-rosemary" },
+  { slug1: "blue-vervain", slug2: "valerian" },
 ];
 
 export interface HerbComparisonLink {
@@ -216,6 +219,10 @@ const FR_PARTNER_LABELS: Readonly<Record<string, string>> = {
   spirulina: "Spiruline",
   chlorella: "Chlorella",
   bilberry: "Myrtille",
+  "white-willow": "Saule blanc",
+  rosemary: "Romarin",
+  "moroccan-rosemary": "Romarin du Maroc",
+  "blue-vervain": "Verveine bleue",
 };
 
 function formatPartnerSlug(slug: string, locale: "en" | "fr" = "en"): string {
