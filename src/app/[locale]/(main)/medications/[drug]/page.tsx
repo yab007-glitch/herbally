@@ -499,10 +499,11 @@ export default async function MedicationDetailPage({ params }: Props) {
         <div className="flex flex-wrap gap-2">
           <Link
             href={addLocalePrefix(
-              "/herb-drug-interactions#stack-checker",
+              `/herb-drug-interactions?drug=${encodeURIComponent(med.drugName)}#stack-checker`,
               locale
             )}
             prefetch={false}
+            rel="nofollow"
             className={buttonVariants({ className: "min-h-11" })}
           >
             {fr ? "Vérificateur multiple" : "Check Full Stack"}

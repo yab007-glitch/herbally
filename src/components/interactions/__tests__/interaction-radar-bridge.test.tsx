@@ -157,6 +157,11 @@ describe("InteractionPairRadarBridge", () => {
     });
     expect(stackLink.className).toContain("whitespace-normal");
     expect(stackLink.className).toContain("max-w-full");
+    expect(stackLink).toHaveAttribute(
+      "href",
+      "/herb-drug-interactions?herb=Ginger&drug=Warfarin#stack-checker"
+    );
+    expect(stackLink).toHaveAttribute("rel", "nofollow");
 
     fireEvent.click(sessionBtn);
     expect(
@@ -177,5 +182,11 @@ describe("InteractionPairRadarBridge", () => {
     expect(
       screen.queryByRole("button", { name: /Save Monkshood/i })
     ).toBeNull();
+    expect(
+      screen.getByRole("link", { name: /Screen in Full-Stack Checker/i })
+    ).toHaveAttribute(
+      "href",
+      "/herb-drug-interactions?drug=Digoxin#stack-checker"
+    );
   });
 });

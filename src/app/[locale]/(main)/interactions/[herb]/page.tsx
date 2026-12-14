@@ -471,10 +471,11 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
           </Link>
           <Link
             href={addLocalePrefix(
-              "/herb-drug-interactions#stack-checker",
+              `/herb-drug-interactions?herb=${encodeURIComponent(herb.name)}#stack-checker`,
               locale
             )}
             prefetch={false}
+            rel="nofollow"
             className={buttonVariants({
               variant: "outline",
               className:

@@ -462,7 +462,7 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
     ).toBeEnabled();
   });
 
-  it("preserves single-field router navigation and aborts any prior in-flight check", async () => {
+  it("shows inline missing-field guidance on single-field submit and aborts any prior in-flight check", async () => {
     const signals: AbortSignal[] = [];
     const req = deferred<{ ok: boolean; json: () => Promise<unknown> }>();
 
@@ -479,13 +479,21 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
     const herbInput = screen.getByLabelText("Herb");
     const medInput = screen.getByLabelText("Medication");
 
-    // 1. Single-field submit navigates to /herbalist without calling /api/interactions/check
+    // 1. Single-field submit shows inline guidance without silently navigating or calling /api/interactions/check
     fireEvent.change(herbInput, { target: { value: "Turmeric" } });
     fireEvent.click(screen.getByRole("button", { name: "Check interactions" }));
-    expect(pushMock).toHaveBeenCalledWith(
-      "/herbalist?q=Tell%20me%20about%20Turmeric"
-    );
+    expect(pushMock).not.toHaveBeenCalled();
     expect(signals).toHaveLength(0);
+    expect(document.activeElement).toBe(medInput);
+    expect(
+      screen.getByText(/Enter a medication as well.*Turmeric/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Browse herbs matching "Turmeric"/i })
+    ).toHaveAttribute("rel", "nofollow");
+    expect(
+      screen.getByRole("link", { name: /Ask herbalist/i })
+    ).toHaveAttribute("rel", "nofollow");
 
     // 2. Pending two-field check aborted when clearing medication and submitting one field
     fireEvent.change(medInput, { target: { value: "Warfarin" } });
@@ -496,7 +504,8 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
     fireEvent.change(medInput, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Check interactions" }));
     expect(signals[0]?.aborted).toBe(true);
-    expect(pushMock).toHaveBeenCalledTimes(2);
+    expect(pushMock).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(medInput);
   });
 
   it("renders truthful publication-status badges and filters for single and conflicting pairs", async () => {
@@ -604,16 +613,10 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
         /Unreviewed legacy interaction records without clinician/i
       )
     ).toBeInTheDocument();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Clinician-reviewed \(0\)/i })
-    );
+    expect(screen.getByText("May increase bleeding.")).toBeInTheDocument();
     expect(
-      screen.queryByText("May increase bleeding.")
+      screen.queryByRole("button", { name: /Clinician-reviewed \(0\)/i })
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByText(/No matches for the selected status filter/i)
-    ).toBeInTheDocument();
   });
 
   it("distinguishes quarantined_collision from unreviewed legacy filters and renders withheld alert for retracted_hold", async () => {
@@ -1533,6 +1536,89 @@ describe("HomeSearchClient stale-result & race-condition protection", () => {
     ).toHaveAttribute("href", "/herbs/aconite-processed");
     expect(screen.queryByText(/No record does not mean safe/i)).toBeNull();
     expect(screen.queryByText(/Ask herbalist/i)).toBeNull();
+
+    vi.unstubAllGlobals();
+  });
+
+  it("passes ?herb=&drug=#stack-checker and rel=nofollow on Open in Full Stack Checker links", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            found: true,
+            ambiguous: false,
+            herb: { slug: "turmeric", name: "Turmeric" },
+            pair: {
+              drugName: "Warfarin",
+              severity: "severe",
+              description: "Increases bleeding risk.",
+              mechanism: null,
+              evidenceLevel: "moderate-evidence",
+              source: "NIH",
+              sourceUrl: "https://nccih.nih.gov",
+              pairUrl: "/interactions/turmeric/warfarin",
+              publicationStatus: "published",
+            },
+          }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            found: false,
+            herb: null,
+          }),
+        })
+    );
+
+    render(<HomeSearchClient labels={LABELS} />);
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Turmeric" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "Warfarin" },
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check interactions" })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const foundLink = screen.getByRole("link", {
+      name: /Open in Full Stack Checker/i,
+    });
+    expect(foundLink).toHaveAttribute(
+      "href",
+      "/herb-drug-interactions?herb=Turmeric&drug=Warfarin#stack-checker"
+    );
+    expect(foundLink).toHaveAttribute("rel", "nofollow");
+
+    fireEvent.change(screen.getByLabelText("Herb"), {
+      target: { value: "Chamomile" },
+    });
+    fireEvent.change(screen.getByLabelText("Medication"), {
+      target: { value: "Metformin" },
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check interactions" })
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const notFoundLink = screen.getByRole("link", {
+      name: /Open in Full Stack Checker/i,
+    });
+    expect(notFoundLink).toHaveAttribute(
+      "href",
+      "/herb-drug-interactions?herb=Chamomile&drug=Metformin#stack-checker"
+    );
+    expect(notFoundLink).toHaveAttribute("rel", "nofollow");
 
     vi.unstubAllGlobals();
   });

@@ -44,6 +44,10 @@ import {
   writeSessionStack,
 } from "@/lib/garden/regimen-sync";
 import { formatInteractionSeverity } from "@/lib/interactions/format-display";
+import {
+  matchMedicationSuggestions,
+  type MedicationSuggestionMatch,
+} from "@/lib/interactions/medication-suggestions";
 import type { InteractionSeverity } from "@/lib/interactions/pairs";
 import { cn } from "@/lib/utils";
 
@@ -259,6 +263,8 @@ export function NpnCheckerClient() {
   const [data, setData] = useState<NpnLookupResult | null>(null);
 
   const [medInput, setMedInput] = useState("");
+  const [medFocused, setMedFocused] = useState(false);
+  const [activeMedIndex, setActiveMedIndex] = useState(-1);
   const [checkingMed, setCheckingMed] = useState(false);
   const [medError, setMedError] = useState<string | null>(null);
   const [medResult, setMedResult] = useState<StackMatchResult | null>(null);
@@ -359,12 +365,10 @@ export function NpnCheckerClient() {
     }
   }
 
-  async function checkBottleAgainstMed(e: React.FormEvent) {
-    e.preventDefault();
-    if (!data) return;
-    // Prioritize any quarantined/dangerous matched herbs first so the 10-herb
-    // stack-check request cap can never clip a lethal botanical alert.
-    const matchedEntries = data.ingredients
+  // Prioritize quarantined/dangerous matched herbs first across both the
+  // 10-herb quick-check request cap and the overflow banner so neither diverges.
+  function prioritizeMatchedHerbs(ingredients: NpnIngredient[]): string[] {
+    const sorted = ingredients
       .map((i) => i.matchedHerb)
       .filter((h): h is NonNullable<NpnIngredient["matchedHerb"]> => h !== null)
       .sort((a, b) => {
@@ -372,7 +376,13 @@ export function NpnCheckerClient() {
         const bDanger = Boolean(b.isDangerous || isDangerousHerb(b.slug));
         return Number(bDanger) - Number(aDanger);
       });
-    const matchedNames = [...new Set(matchedEntries.map((h) => h.name))];
+    return [...new Set(sorted.map((h) => h.name))];
+  }
+
+  async function checkBottleAgainstMed(e: React.FormEvent) {
+    e.preventDefault();
+    if (!data) return;
+    const matchedNames = prioritizeMatchedHerbs(data.ingredients);
     const parsedDrugs = dedupeRegimenTerms(medInput.split(/[,;]+/));
     const drugsToCheck =
       parsedDrugs.length > 0
@@ -430,17 +440,36 @@ export function NpnCheckerClient() {
     }
   }
 
-  const matchedHerbNames = data
-    ? [
-        ...new Set(
-          data.ingredients
-            .filter((i) => i.matchedHerb !== null)
-            .map((i) => i.matchedHerb!.name)
-        ),
-      ]
-    : [];
+  const matchedHerbNames = data ? prioritizeMatchedHerbs(data.ingredients) : [];
   const matchedHerbsCount = matchedHerbNames.length;
   const uncheckedExtraHerbs = matchedHerbNames.slice(10);
+
+  const medTokenParts = medInput.split(/[,;]+/);
+  const activeMedQuery = (medTokenParts[medTokenParts.length - 1] ?? "").trim();
+  const committedMedTokens = medTokenParts
+    .slice(0, -1)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const medSuggestions =
+    activeMedQuery.length >= 2
+      ? matchMedicationSuggestions(activeMedQuery, fr, {
+          exclude: committedMedTokens,
+          limit: 6,
+        })
+      : [];
+  const showMedSuggestions = medFocused && medSuggestions.length > 0;
+  const activeMedOptionId =
+    showMedSuggestions && activeMedIndex >= 0
+      ? `npn-med-option-${activeMedIndex}`
+      : undefined;
+
+  function selectMedSuggestion(entry: MedicationSuggestionMatch) {
+    const nextTokens = dedupeRegimenTerms([...committedMedTokens, entry.label]);
+    setMedInput(nextTokens.join(", "));
+    setMedFocused(false);
+    setActiveMedIndex(-1);
+    invalidateMedCheck();
+  }
 
   const matchedSafeHerbNames = data
     ? [
@@ -861,20 +890,105 @@ export function NpnCheckerClient() {
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <div className="relative flex-1">
                   <Input
+                    id="npn-med-input"
+                    role="combobox"
                     aria-label={t("medCheckPlaceholder")}
+                    aria-autocomplete="list"
+                    aria-expanded={showMedSuggestions}
+                    aria-controls={
+                      showMedSuggestions ? "npn-med-listbox" : undefined
+                    }
+                    aria-activedescendant={activeMedOptionId}
                     value={medInput}
+                    onFocus={() => setMedFocused(true)}
+                    onBlur={() => {
+                      setMedFocused(false);
+                      setActiveMedIndex(-1);
+                    }}
                     onChange={(e) => {
                       setMedInput(e.target.value);
+                      setMedFocused(true);
+                      setActiveMedIndex(-1);
                       invalidateMedCheck();
+                    }}
+                    onKeyDown={(e) => {
+                      if (!showMedSuggestions) return;
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        setActiveMedIndex((prev) =>
+                          prev + 1 < medSuggestions.length ? prev + 1 : 0
+                        );
+                      } else if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        setActiveMedIndex((prev) =>
+                          prev > 0 ? prev - 1 : medSuggestions.length - 1
+                        );
+                      } else if (e.key === "Escape") {
+                        e.preventDefault();
+                        setMedFocused(false);
+                        setActiveMedIndex(-1);
+                      } else if (
+                        e.key === "Enter" &&
+                        activeMedIndex >= 0 &&
+                        medSuggestions[activeMedIndex]
+                      ) {
+                        e.preventDefault();
+                        selectMedSuggestion(medSuggestions[activeMedIndex]);
+                      }
                     }}
                     placeholder={t("medCheckPlaceholder")}
                     className="h-11 bg-background pr-10"
                   />
+                  {showMedSuggestions && (
+                    <ul
+                      id="npn-med-listbox"
+                      role="listbox"
+                      aria-label={
+                        fr
+                          ? "Suggestions de médicaments"
+                          : "Medication suggestions"
+                      }
+                      className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
+                    >
+                      {medSuggestions.map((entry, idx) => {
+                        const active = idx === activeMedIndex;
+                        return (
+                          <li
+                            key={entry.canonicalEn}
+                            id={`npn-med-option-${idx}`}
+                            role="option"
+                            aria-selected={active}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              selectMedSuggestion(entry);
+                            }}
+                            className={cn(
+                              "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
+                              active
+                                ? "bg-accent font-medium text-accent-foreground"
+                                : "hover:bg-accent/70"
+                            )}
+                          >
+                            <span className="font-medium text-foreground">
+                              {entry.label}
+                            </span>
+                            {entry.matchedAlias && (
+                              <span className="text-[11px] text-muted-foreground">
+                                {entry.matchedAlias}
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                   {medInput && (
                     <button
                       type="button"
                       onClick={() => {
                         setMedInput("");
+                        setMedFocused(false);
+                        setActiveMedIndex(-1);
                         invalidateMedCheck();
                       }}
                       aria-label={
@@ -1195,6 +1309,62 @@ export function NpnCheckerClient() {
               )}
             </div>
           )}
+          {((data.doses && data.doses.length > 0) ||
+            data.sectionStatus?.doses === "unavailable") && (
+            <div>
+              <h3 className="text-base font-semibold text-foreground">
+                {locale === "fr"
+                  ? "Posologie adulte autorisée (Santé Canada)"
+                  : "Authorised Adult Labelled Dosage (Health Canada)"}
+              </h3>
+              {data.sectionStatus?.doses === "unavailable" ? (
+                <p
+                  role="alert"
+                  className="mt-2 rounded-lg border border-amber-300 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+                >
+                  {locale === "fr"
+                    ? "Les directives posologiques de Santé Canada n'ont pas pu être chargées pour le moment."
+                    : "Health Canada labelled dosage directions could not be loaded right now."}
+                </p>
+              ) : (
+                <div className="mt-2 space-y-1.5">
+                  <ul className="space-y-1.5">
+                    {data.doses.map((d, i) => {
+                      const amount =
+                        d.quantity != null
+                          ? `${d.quantity}${d.unit ? ` ${d.unit}` : ""}`
+                          : d.unit || null;
+                      const freq =
+                        d.frequency != null
+                          ? `${d.frequency}${d.frequencyUnit ? ` ${d.frequencyUnit}` : ""}`
+                          : d.frequencyUnit || null;
+                      const line = [
+                        d.population || (fr ? "Adultes (18+)" : "Adults (18+)"),
+                        amount,
+                        freq,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ");
+                      return (
+                        <li
+                          key={`${line}-${i}`}
+                          className="rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+                        >
+                          {line}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="text-[11px] text-muted-foreground">
+                    {locale === "fr"
+                      ? "Posologie issue de la licence BDPSNH pour adultes — vérifiez toujours l'étiquette physique du flacon."
+                      : "Official LNHPD product licence adult directions — always verify your physical bottle label."}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="no-print flex justify-end border-t border-border/60 pt-4">
             <PrintPageButton locale={fr ? "fr" : "en"} />
           </div>
