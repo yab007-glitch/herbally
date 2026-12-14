@@ -667,7 +667,7 @@ test.describe("Live UX Critique Regression Suite (Desktop 1200x700 & Mobile 390x
     await expect(
       page
         .locator("nav[aria-label='Quick navigation']")
-        .getByRole("link", { name: "Health Canada NPN Decoder" })
+        .getByRole("link", { name: "NPN Checker" })
     ).toHaveAttribute("href", "/npn-checker");
 
     await page.getByRole("button", { name: /Ginkgo \+ aspirin/i }).click();
