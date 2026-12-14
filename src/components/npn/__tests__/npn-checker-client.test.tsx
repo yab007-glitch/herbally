@@ -485,4 +485,68 @@ describe("NpnCheckerClient stale-state and race-condition protection", () => {
     expect(synced.herbs).toContain("Turmeric");
     expect(synced.drugs).toEqual(["Warfarin", "Sertraline"]);
   });
+
+  it("renders toxicological quarantine alert for quarantinedHerbs and unscanned-ingredient banner when truncated", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ...makeNpnPayload("80010538", "Toxic Blend", "Processed Aconite"),
+          totalUniqueBotanicals: 21,
+          resolvedBotanicalsCount: 20,
+          herbMatchingTruncated: true,
+          unscannedIngredients: ["Yarrow"],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          matches: [],
+          quarantinedHerbs: [
+            {
+              herbInput: "Processed Aconite",
+              herbSlug: "aconite-processed",
+              herbName: "Processed Aconite",
+              reason: "Contains lethal aconitine cardiotoxin.",
+              parts: "root",
+              emergencyContacts: {
+                usPoisonControl: "1-800-222-1222",
+                canadaPoisonControl: "1-844-764-7669",
+                emergency: "911",
+              },
+            },
+          ],
+          unrecorded: [],
+        }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<NpnCheckerClient />);
+    fireEvent.click(screen.getByRole("button", { name: /80010538/ }));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.getByText(
+        /Unscanned ingredients were not automatically checked: Yarrow/i
+      )
+    ).toBeInTheDocument();
+
+    const medInput = screen.getByLabelText("medCheckPlaceholder");
+    fireEvent.change(medInput, { target: { value: "warfarin" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "checkMedButton" }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.getByText(/Toxicological quarantine — do not consume/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/1-800-463-5060/)).toBeInTheDocument();
+    expect(screen.queryByText("medCheckNoMatches")).not.toBeInTheDocument();
+  });
 });

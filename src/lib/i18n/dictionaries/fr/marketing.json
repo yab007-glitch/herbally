@@ -89,7 +89,7 @@
       },
       "notAsk": {
         "q": "Que ne dois-je PAS demander à l'Herboriste Virtuel ?",
-        "a": "Ne l'utilisez pas pour un diagnostic médical, des recommandations de prescription ou des situations d'urgence. L'IA ne peut pas remplacer un avis médical professionnel. En cas d'urgence médicale, appelez le 911 ou votre numéro d'urgence local. Pour le centre antipoison, appelez le 1-800-222-1222."
+        "a": "Ne l'utilisez pas pour un diagnostic médical, des recommandations de prescription ou des situations d'urgence. L'IA ne peut pas remplacer un avis médical professionnel. En cas d'urgence médicale, appelez le 911 ou votre numéro d'urgence local. Pour le centre antipoison : au Québec, appelez le Centre antipoison du Québec (CAPQ) au 1-800-463-5060 ; au Canada, 1-844-764-7669 ; aux États-Unis, 1-800-222-1222."
       }
     },
     "sources": {
@@ -139,7 +139,7 @@
           "desc": "Consultez plus de 145 médicaments d'ordonnance et classes thérapeutiques reliés à NIH RxNorm."
         },
         "surgery": {
-          "title": "Planificateur d'arrêt avant chirurgie",
+          "title": "Liste de révision préopératoire des suppléments",
           "desc": "Calendrier imprimable basé sur les recommandations préopératoires de l'ASA et de Santé Canada."
         },
         "npn": {

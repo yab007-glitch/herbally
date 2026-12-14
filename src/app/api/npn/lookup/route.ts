@@ -194,9 +194,12 @@ export async function GET(request: NextRequest) {
       )
     );
 
-    // Resolve distinct botanical names against HerbAlly herbs (cap 12 lookups)
+    // Resolve distinct botanical names against HerbAlly herbs (bounded to 20
+    // DB lookups and explicitly flag any remaining unscanned botanicals so
+    // complex blends like multis/greens never drop ingredients silently).
+    const MAX_HERB_MATCH_LOOKUPS = 20;
     const uniqueCleaned = new Map<string, string>();
-    for (const row of rawIngredients.slice(0, 20)) {
+    for (const row of rawIngredients) {
       const orig = (row.ingredient_name ?? "").trim();
       if (!orig) continue;
       const cleaned = cleanBotanicalIngredientName(orig);
@@ -204,6 +207,12 @@ export async function GET(request: NextRequest) {
         uniqueCleaned.set(cleaned.toLowerCase(), cleaned);
       }
     }
+
+    const uniqueEntries = [...uniqueCleaned.entries()];
+    const scannedEntries = uniqueEntries.slice(0, MAX_HERB_MATCH_LOOKUPS);
+    const unscannedIngredients = uniqueEntries
+      .slice(MAX_HERB_MATCH_LOOKUPS)
+      .map(([, cleaned]) => cleaned);
 
     const herbMatchMap = new Map<
       string,
@@ -218,7 +227,7 @@ export async function GET(request: NextRequest) {
 
     let herbMatchingUnavailable = false;
     await Promise.all(
-      [...uniqueCleaned.entries()].slice(0, 12).map(async ([key, cleaned]) => {
+      scannedEntries.map(async ([key, cleaned]) => {
         try {
           const matched = await resolveHerb(cleaned);
           if (!matched) {
@@ -306,7 +315,8 @@ export async function GET(request: NextRequest) {
       }));
 
     const statusInfo = formatLnhpdStatus(licence.flag_product_status, locale);
-    const partial = unavailableSections.length > 0 || herbMatchingUnavailable;
+    // Optional nonmedicinalingredient failures must not trigger core partial-record alarms.
+    const partial = coreUnavailableCount > 0 || herbMatchingUnavailable;
 
     return NextResponse.json(
       {
@@ -324,6 +334,10 @@ export async function GET(request: NextRequest) {
         unavailableSections,
         sectionStatus,
         herbMatchingUnavailable,
+        totalUniqueBotanicals: uniqueCleaned.size,
+        resolvedBotanicalsCount: scannedEntries.length,
+        herbMatchingTruncated: unscannedIngredients.length > 0,
+        unscannedIngredients,
         ingredients,
         nonMedicinalIngredients,
         purposes,

@@ -270,4 +270,54 @@ describe("GET /api/npn/lookup partial upstream failure handling", () => {
     expect(res.status).toBe(502);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
+
+  it("does NOT flag partial:true when only optional nonmedicinalingredient fails, and surfaces herbMatchingTruncated above 20 unique ingredients", async () => {
+    const twentyTwoIngredients = Array.from({ length: 22 }, (_, i) => ({
+      ingredient_name: `BotanicalIngredient${i + 1}`,
+    }));
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.includes("productlicence")) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [
+                {
+                  lnhpd_id: 123,
+                  licence_number: "80000001",
+                  product_name: "Large Multi Blend",
+                  flag_product_status: 1,
+                },
+              ],
+            }),
+          };
+        }
+        if (url.includes("nonmedicinalingredient")) {
+          return { ok: false, status: 503 };
+        }
+        if (url.includes("medicinalingredient")) {
+          return {
+            ok: true,
+            json: async () => ({ data: twentyTwoIngredients }),
+          };
+        }
+        return { ok: true, json: async () => ({ data: [] }) };
+      })
+    );
+
+    const res = await GET(makeReq());
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.partial).toBe(false);
+    expect(body.sectionStatus.nonMedicinal).toBe("unavailable");
+    expect(body.totalUniqueBotanicals).toBe(22);
+    expect(body.resolvedBotanicalsCount).toBe(20);
+    expect(body.herbMatchingTruncated).toBe(true);
+    expect(body.unscannedIngredients).toEqual([
+      "BotanicalIngredient21",
+      "BotanicalIngredient22",
+    ]);
+  });
 });

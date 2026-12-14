@@ -117,6 +117,32 @@ describe("Wave 1 graphics, motion, and P0 clinical fixes", () => {
     expect(screen.getByLabelText("Printed safety notice")).toBeInTheDocument();
   });
 
+  it("flags quarantined toxic herbs like Monkshood and renders non-green notice on unmatched safe herbs in SurgeryPlannerClient", () => {
+    render(<SurgeryPlannerClient />);
+
+    const input = screen.getByLabelText(/Your current herbs & supplements/i);
+    fireEvent.change(input, { target: { value: "Monkshood" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    // Quarantine warning must appear immediately even before setting a surgery date
+    expect(
+      screen.getByText(/Toxicological quarantine — do not consume/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/\(monkshood\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/1-800-463-5060/)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Not on HerbAlly's 17-herb perioperative rule list/i)
+    ).not.toBeInTheDocument();
+
+    // Even after toggling "Unknown date / urgent", unmatched safe herbs show amber notice, never green CheckCircle2
+    fireEvent.click(screen.getByLabelText(/Unknown date \/ urgent surgery/i));
+    fireEvent.change(input, { target: { value: "Astragalus" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(
+      screen.getByText(/Not on HerbAlly's 17-herb perioperative rule list/i)
+    ).toBeInTheDocument();
+  });
+
   it("renders RouteErrorBoundary with alert role, h1 heading, and no nested button inside link", () => {
     const { container } = render(
       <RouteErrorBoundary error={new Error("Boom")} reset={vi.fn()} />

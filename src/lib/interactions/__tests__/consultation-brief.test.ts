@@ -538,4 +538,76 @@ describe("formatConsultationBriefText", () => {
       },
     ]);
   });
+
+  it("surfaced quarantined toxic herbs and preserved isDangerous in TXT and JSON briefs even when matches=0 (EN & FR)", () => {
+    const quarantinedInput = {
+      checkedAt: "2026-12-14T00:00:00.000Z",
+      locale: "en" as const,
+      herbs: [
+        {
+          input: "Monkshood",
+          found: true,
+          slug: "aconite-processed",
+          name: "Processed Aconite",
+          scientificName: "Aconitum carmichaelii",
+          pairCount: 0,
+          isDangerous: true,
+        },
+      ],
+      drugs: ["Warfarin"],
+      summary: {
+        totalCombinations: 1,
+        matchedCount: 0,
+        quarantinedCount: 1,
+        unrecordedCount: 0,
+        highestSeverity: null,
+      },
+      matches: [],
+      quarantinedHerbs: [
+        {
+          herbInput: "Monkshood",
+          herbSlug: "aconite-processed",
+          herbName: "Processed Aconite",
+          reason: "Aconite contains aconitine, a deadly cardiotoxin.",
+          parts: "root (all forms)",
+          emergencyContacts: {
+            usPoisonControl: "1-800-222-1222",
+            canadaPoisonControl: "1-844-764-7669",
+            emergency: "911",
+          },
+        },
+      ],
+      unrecorded: [],
+      stackAlerts: [],
+    };
+
+    const enText = formatConsultationBriefText(quarantinedInput, "en");
+    expect(enText).toContain(
+      "CRITICAL SAFETY ALERT — TOXICOLOGICAL QUARANTINE (DO NOT CONSUME):"
+    );
+    expect(enText).toContain(
+      "Processed Aconite [QUARANTINED · DO NOT CONSUME]"
+    );
+    expect(enText).toContain("1-800-463-5060");
+    expect(enText).toContain("1-844-764-7669");
+    expect(enText).toContain("Quarantined (toxic): 1");
+    expect(enText.indexOf("CRITICAL SAFETY ALERT")).toBeLessThan(
+      enText.indexOf("COMBINATIONS EVALUATED:")
+    );
+
+    const frText = formatConsultationBriefText(quarantinedInput, "fr");
+    expect(frText).toContain(
+      "ALERTE CRITIQUE DE SÉCURITÉ — QUARANTAINE TOXICOLOGIQUE (NE PAS CONSOMMER)"
+    );
+    expect(frText).toContain("CAPQ) : 1-800-463-5060");
+
+    const json = buildConsultationBriefJson(quarantinedInput, "en");
+    expect(json.herbsChecked[0].isDangerous).toBe(true);
+    expect(json.quarantinedBotanicalsCount).toBe(1);
+    expect(json.quarantinedHerbs).toHaveLength(1);
+    expect(json.quarantinedHerbs[0].herbSlug).toBe("aconite-processed");
+    expect(
+      json.quarantinedHerbs[0].emergencyContacts.quebecCapqPoisonControl
+    ).toBe("1-800-463-5060");
+  });
 });
