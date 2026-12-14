@@ -1,3 +1,5 @@
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
+
 /**
  * Curated herb comparisons — only suggest pairings that are genuinely useful.
  *
@@ -101,7 +103,9 @@ export function getComparisonHerbs(
           (h) => normalizeSlug(h.slug) === normalizeSlug(partnerSlug)
         )
       )
-      .filter(Boolean) as Array<{
+      .filter((h): h is NonNullable<typeof h> =>
+        Boolean(h && !isDangerousHerb(h.slug))
+      ) as Array<{
       name: string;
       slug: string;
       scientific_name: string;
@@ -127,7 +131,7 @@ export function getComparisonHerbs(
 
   // Score each herb by keyword overlap
   const scored = allHerbs
-    .filter((h) => h.slug !== slug)
+    .filter((h) => h.slug !== slug && !isDangerousHerb(h.slug))
     .map((herb) => {
       const herbKeywords = [
         ...(herb.symptom_keywords || []),

@@ -8,6 +8,7 @@ import { getComparisonHerbs } from "@/lib/data/comparisons";
 import type { LinkHerb } from "@/lib/data/internal-links";
 import type { RegulatoryEvidence } from "@/lib/herbs/regulatory-evidence";
 import { shouldSuppressPublicAdultDose } from "@/lib/data/dangerous-herbs";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import {
   filterAdultDoses,
   isPediatricOnlyOrTaggedDose,
@@ -305,15 +306,23 @@ export function sanitizeHerbPageBundle<
     ? shouldSuppressPublicAdultDose(herbSlug)
     : false;
 
+  const isSafeRelatedItem = (item: unknown): boolean => {
+    if (!item || typeof item !== "object") return true;
+    const slug = (item as { slug?: unknown }).slug;
+    return typeof slug !== "string" || !isDangerousHerb(slug);
+  };
+
   const sanitizeRelatedArray = (items: unknown) =>
     Array.isArray(items)
-      ? items.map((item) =>
-          item && typeof item === "object"
-            ? "dosage_adult" in item || "dosage_child" in item
-              ? redactPublicHerbFields(item as Herb)
+      ? items
+          .filter(isSafeRelatedItem)
+          .map((item) =>
+            item && typeof item === "object"
+              ? "dosage_adult" in item || "dosage_child" in item
+                ? redactPublicHerbFields(item as Herb)
+                : item
               : item
-            : item
-        )
+          )
       : items;
 
   const sanitizeSourcesArray = (sources: unknown) =>
@@ -411,6 +420,21 @@ export function sanitizeHerbPageBundle<
   if ("related" in record) out.related = sanitizeRelatedArray(record.related);
   if ("relatedHerbs" in record)
     out.relatedHerbs = sanitizeRelatedArray(record.relatedHerbs);
+  if ("symptom_peers" in record && Array.isArray(record.symptom_peers)) {
+    out.symptom_peers = record.symptom_peers.filter(isSafeRelatedItem);
+  }
+  if (
+    "neighbours" in record &&
+    record.neighbours &&
+    typeof record.neighbours === "object"
+  ) {
+    const nb = record.neighbours as Record<string, unknown>;
+    out.neighbours = {
+      ...nb,
+      ...(nb.prev && !isSafeRelatedItem(nb.prev) ? { prev: null } : {}),
+      ...(nb.next && !isSafeRelatedItem(nb.next) ? { next: null } : {}),
+    };
+  }
 
   if (record.regulatory && typeof record.regulatory === "object") {
     out.regulatory = sanitizeRegulatoryBlock(
@@ -733,8 +757,9 @@ export function loadRelatedHerbs(
     async (herbSlug: string, catId: string | null, curated: string[]) => {
       const b = await loadHerbPageBundle(herbSlug);
       if (b?.related?.length) {
+        const safeRelated = b.related.filter((r) => !isDangerousHerb(r.slug));
         if (curated.length) {
-          const bySlug = new Map(b.related.map((r) => [r.slug, r]));
+          const bySlug = new Map(safeRelated.map((r) => [r.slug, r]));
           const ordered = curated
             .map((s) => bySlug.get(s))
             .filter(
@@ -745,7 +770,7 @@ export function loadRelatedHerbs(
             );
           if (ordered.length) return ordered;
         }
-        return b.related.slice(0, 3);
+        return safeRelated.slice(0, 3);
       }
       if (b && b.neighbours !== undefined) {
         return [];
@@ -758,7 +783,7 @@ export function loadRelatedHerbs(
           "name, slug, scientific_name, symptom_keywords, traditional_uses"
         )
         .eq("is_published", true)
-        .limit(24);
+        .limit(36);
       if (catId) {
         relatedQuery = relatedQuery.eq("category_id", catId);
       }
@@ -766,7 +791,7 @@ export function loadRelatedHerbs(
       if (!categoryHerbs) return [];
       return getComparisonHerbs(herbSlug, categoryHerbs, 3);
     },
-    [`related-herbs-v5-${slug}`],
+    [`related-herbs-v6-${slug}`],
     { revalidate: HERB_PAGE_TTL, tags: [`related-herbs-${slug}`] }
   )(slug, categoryId, curatedSlugs);
 }

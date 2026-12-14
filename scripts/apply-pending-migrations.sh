@@ -107,6 +107,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00125_interactions_pairs_composite_index.sql"
   "supabase/migrations/00126_p0_clinical_interaction_grading_and_citations.sql"
   "supabase/migrations/00127_chat_privacy_purge_cron.sql"
+  "supabase/migrations/00128_p2a_lnhpd_leakage_dedupe_and_related_safety.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -986,6 +987,60 @@ BEGIN
     ) THEN
       RAISE EXCEPTION 'Missing pg_cron job purge_expired_chat_privacy_data post-00127';
     END IF;
+  END IF;
+
+  -- Post-00128 LNHPD leakage cleanup, duplicate consolidation & toxic related_slugs removal
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'dulse' AND is_published = true
+      AND COALESCE(description, '') ~* '\y(benign prostatic|enlarged prostate|prostate cancer|bph)\y'
+  ) THEN
+    RAISE EXCEPTION 'dulse still contains BPH/prostate description leak post-00128';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'brassica-oleracea-var-viridis' AND is_published = true
+      AND array_to_string(COALESCE(contraindications, ARRAY[]::text[]), ' ') ~* '\ylupus\y'
+  ) THEN
+    RAISE EXCEPTION 'brassica-oleracea-var-viridis still contains systemic lupus leak post-00128';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.herbs
+    WHERE slug = 'blainvillea-acmella' AND is_published = true
+      AND (
+        array_to_string(COALESCE(contraindications, ARRAY[]::text[]), ' ') ~* '\y(apiaceae|carrot|anethole)\y'
+        OR 'abrus-precatorius' = ANY(COALESCE(related_slugs, ARRAY[]::text[]))
+      )
+  ) THEN
+    RAISE EXCEPTION 'blainvillea-acmella still contains Apiaceae leak or abrus-precatorius link post-00128';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM (
+      VALUES
+        ('aloe-vera-l-burm-f', 'aloe-vera'),
+        ('arthrospira-platensis-gomont', 'spirulina'),
+        ('camellia-sinensis-l-kuntze', 'green-tea'),
+        ('crataegus-laevigata-poir-dc', 'hawthorn'),
+        ('linum-usitatissimum-l-subsp-sativa', 'flaxseed-oil-herb'),
+        ('nardostachys-grandiflora-dc', 'jatamansi-root'),
+        ('rosmarinus-officinalis-l', 'rosemary'),
+        ('silybum-marianum-l-gaertn', 'milk-thistle'),
+        ('tanacetum-parthenium-l-sch-bip', 'feverfew'),
+        ('vaccinium-macrocarpon-aiton', 'cranberry'),
+        ('poria-cocos-herb', 'poria-cocos'),
+        ('prunus-amygdalus-herb', 'prunus-amygdalus'),
+        ('thai-basil-herb', 'thai-basil'),
+        ('sinapis-nigra', 'brassica-nigra-herb'),
+        ('rhodymenia-palmata', 'dulse')
+    ) AS p(src, dst)
+    JOIN public.herbs src_h ON src_h.slug = p.src AND src_h.is_published = true
+    JOIN public.herbs dst_h ON dst_h.slug = p.dst
+  ) THEN
+    RAISE EXCEPTION 'Consolidated duplicate herb slug still published post-00128';
   END IF;
 END
 $$;

@@ -3,7 +3,9 @@ import { render, screen } from "@testing-library/react";
 import { compactRegulatoryEvidence } from "@/lib/herbs/regulatory-evidence";
 import {
   RegulatoryEvidenceSection,
+  dedupeNormalizedStrings,
   formatDoseText,
+  isCrossContaminatedPurpose,
   isCrossContaminatedRisk,
   isGarbageOrHomeopathicDose,
   isPediatricOnlyOrTaggedDose,
@@ -763,5 +765,45 @@ describe("RegulatoryEvidenceSection", () => {
       const src = fs.readFileSync(file, "utf8");
       expect(src, `Lookbehind regex found in ${file}`).not.toMatch(/\(\?<[=!]/);
     }
+  });
+
+  it("blocks pooled LNHPD Apiaceae, BPH/prostate, and seaweed lupus leaks and deduplicates repeated bullets", () => {
+    expect(
+      isCrossContaminatedPurpose(
+        "dulse",
+        "Used in Herbal Medicine to help relieve urological symptoms of benign prostatic hyperplasia."
+      )
+    ).toBe(true);
+    expect(
+      isCrossContaminatedPurpose(
+        "saw-palmetto",
+        "Helps relieve urological symptoms of benign prostatic hyperplasia."
+      )
+    ).toBe(false);
+    expect(
+      isCrossContaminatedRisk(
+        "blainvillea-acmella",
+        "Do not use if you are allergic to anethole or plants of the Apiaceae/Carrot family."
+      )
+    ).toBe(true);
+    expect(
+      isCrossContaminatedRisk(
+        "fennel",
+        "Do not use if you are allergic to anethole or plants of the Apiaceae/Carrot family."
+      )
+    ).toBe(false);
+    expect(
+      isCrossContaminatedRisk(
+        "brassica-oleracea-var-viridis",
+        "Do not use if you have a history of systemic lupus erythematosus."
+      )
+    ).toBe(true);
+    expect(
+      dedupeNormalizedStrings([
+        "Hypersensitivity (e.g. allergy) has been known to occur; in which case, discontinue use.",
+        "Hypersensitivity (e.g. allergy) has been known to occur, in which case discontinue use.",
+        "Unique warning.",
+      ])
+    ).toHaveLength(2);
   });
 });

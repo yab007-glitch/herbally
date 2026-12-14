@@ -120,6 +120,14 @@ describe("Phase A.6 pediatric content & print containment", () => {
           dosage_adult: "100 mg daily",
           dosage_child: "10 mg",
         } as unknown as Herb,
+        {
+          id: "h-chamomile",
+          slug: "chamomile",
+          name: "Chamomile",
+          scientific_name: "Matricaria chamomilla",
+          dosage_adult: "300 mg before bed. Children 6-12: 50 mg.",
+          dosage_child: "50 mg",
+        } as unknown as Herb,
       ],
       interactions: [],
       regulatoryEvidence: [
@@ -176,8 +184,14 @@ describe("Phase A.6 pediatric content & print containment", () => {
     expect(sanitized.herb.dosage_adult).toContain("15-30 mg at bedtime");
     expect(sanitized.herb.dosage_adult).toContain("Never give to infants");
     expect(sanitized.herb.dosage_adult).not.toContain("7.5 mg");
+    expect(sanitized.relatedHerbs.map((item) => item.slug)).toEqual([
+      "chamomile",
+    ]);
     expect(sanitized.relatedHerbs[0]?.dosage_child).toBeNull();
-    expect(sanitized.relatedHerbs[0]?.dosage_adult).toBeNull();
+    expect(sanitized.relatedHerbs[0]?.dosage_adult).toContain(
+      "300 mg before bed"
+    );
+    expect(sanitized.relatedHerbs[0]?.dosage_adult).not.toContain("50 mg");
     expect(sanitized.regulatoryEvidence?.[0]?.doses).toHaveLength(1);
     expect(sanitized.monographSources?.[0]?.doses).toEqual([
       "Adults: 15-30 mg daily",
@@ -1137,5 +1151,64 @@ describe("Phase A.6 pediatric content & print containment", () => {
     expect(dangerousBundle.sources[0]!.translations.fr.safety).toEqual([
       "Contient des alcaloïdes cardiotoxiques.",
     ]);
+  });
+
+  it("strips quarantined dangerous botanicals from related, symptom_peers, and neighbours in sanitizeHerbPageBundle", () => {
+    const sanitized = sanitizeHerbPageBundle({
+      herb: {
+        id: "h-blainvillea",
+        slug: "blainvillea-acmella",
+        name: "Blainvillea acmella",
+        scientific_name: "Blainvillea acmella",
+      },
+      related: [
+        {
+          name: "Chamomile",
+          slug: "chamomile",
+          scientific_name: "Matricaria chamomilla",
+        },
+        {
+          name: "Rosary Pea",
+          slug: "abrus-precatorius",
+          scientific_name: "Abrus precatorius",
+        },
+      ],
+      symptom_peers: [
+        {
+          name: "Monkshood",
+          slug: "monkshood",
+          scientific_name: "Aconitum napellus",
+        },
+        {
+          name: "Ginger",
+          slug: "ginger",
+          scientific_name: "Zingiber officinale",
+        },
+      ],
+      neighbours: {
+        prev: {
+          name: "Abrus",
+          slug: "abrus-precatorius",
+          scientific_name: "Abrus precatorius",
+        },
+        next: {
+          name: "Acacia",
+          slug: "acacia-nilotica",
+          scientific_name: "Vachellia nilotica",
+        },
+      },
+    } as Record<string, unknown>) as {
+      related: Array<{ slug: string }>;
+      symptom_peers: Array<{ slug: string }>;
+      neighbours: {
+        prev: { slug: string } | null;
+        next: { slug: string } | null;
+      };
+    };
+
+    expect(sanitized.related.map((r) => r.slug)).toEqual(["chamomile"]);
+    expect(sanitized.symptom_peers.map((p) => p.slug)).toEqual(["ginger"]);
+    expect(sanitized.neighbours.prev).toBeNull();
+    expect(sanitized.neighbours.next?.slug).toBe("acacia-nilotica");
   });
 });
