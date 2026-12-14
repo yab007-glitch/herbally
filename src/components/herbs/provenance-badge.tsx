@@ -4,10 +4,12 @@ import {
   Sparkles,
   AlertCircle,
   AlertTriangle,
+  FileCheck2,
   Layers,
   FlaskConical,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { partitionSources } from "@/lib/herbs/partition-sources";
 import { localizeSourceName } from "@/lib/i18n/localize-source";
 import {
   type Provenance,
@@ -111,55 +113,9 @@ export function ProvenanceBadge({ provenance }: { provenance: Provenance }) {
     );
   }
 
-  // Cross-checked against two or more independent sources. Deliberately checked
-  // before verification_method: "how the prose was produced" is a different
-  // question from "do two registries agree on this plant", and 3,251 of the
-  // library's entries clear the second bar.
-  if (
-    provenance.verification_status === "verified" &&
-    provenance.verified_source_count >= 2
-  ) {
-    const count = provenance.verified_source_count;
-    // 409 entries are confirmed only by taxonomic registries (GBIF, ITIS, NCBI):
-    // the plant's name is agreed on, but no regulator ever wrote a monograph for
-    // it. Claiming "and its regulator record" there would be a lie, so the badge
-    // and tooltip switch wording.
-    const regulator =
-      /health canada|european medicines|\bema\b|\btga\b|\bmhra\b|\bfda\b|\bwho\b/i.test(
-        provenance.verified_sources.join(" ")
-      );
-    return (
-      <Badge
-        variant="secondary"
-        className="border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-300"
-        title={t(
-          regulator ? "sourceVerifiedTooltip" : "identityVerifiedTooltip",
-          {
-            count,
-            sources: provenance.verified_sources
-              .map((s) => localizeSourceName(s, locale))
-              .join(", "),
-          }
-        )}
-      >
-        <CheckCircle2 className="mr-1 size-3" aria-hidden="true" />
-        {t(regulator ? "sourceVerified" : "identityVerified", { count })}
-      </Badge>
-    );
-  }
-
-  if (method === "unverified") {
-    return (
-      <Badge
-        variant="outline"
-        className="border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-300"
-        title={t("unverifiedTooltip")}
-      >
-        <AlertTriangle className="mr-1 size-3" aria-hidden="true" />
-        {t("unverified")}
-      </Badge>
-    );
-  }
+  const { referenceSources, taxonomySources } = partitionSources(
+    provenance.verified_sources
+  );
 
   if (isVerified(provenance)) {
     const who = provenance.verified_by;
@@ -189,6 +145,90 @@ export function ProvenanceBadge({ provenance }: { provenance: Provenance }) {
     );
   }
 
+  if (method === "ai_summarized") {
+    const count = referenceSources.length;
+    return (
+      <Badge
+        variant="outline"
+        className="border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+        title={t("aiSummarizedTooltip")}
+      >
+        <Sparkles className="mr-1 size-3" aria-hidden="true" />
+        {count > 0
+          ? t("aiSummarizedWithSources", { count })
+          : t("aiSummarized")}
+      </Badge>
+    );
+  }
+
+  // Cross-checked against regulatory/reference sources or taxonomic registries.
+  // Deliberately checked after `ai_summarized` and before `method === "unverified"`,
+  // because automated cross-checking populates verification_status="verified" and
+  // verified_sources on entries whose editorial verification_method defaults to
+  // "unverified". Never renders green CheckCircle2: only genuine human/clinical
+  // reviews earn green checkmarks, and reference count uses partitionSources()
+  // so hero, byline, and bibliography counts stay identical.
+  if (
+    provenance.verification_status === "verified" &&
+    (referenceSources.length >= 1 ||
+      taxonomySources.length >= 1 ||
+      provenance.verified_sources.length >= 1 ||
+      provenance.verified_source_count >= 1)
+  ) {
+    if (referenceSources.length >= 1) {
+      const count = referenceSources.length;
+      return (
+        <Badge
+          variant="outline"
+          className="border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300"
+          title={t("sourceVerifiedTooltip", {
+            count,
+            sources: referenceSources
+              .map((s) => localizeSourceName(s, locale))
+              .join(", "),
+          })}
+        >
+          <FileCheck2 className="mr-1 size-3" aria-hidden="true" />
+          {t("sourceVerified", { count })}
+        </Badge>
+      );
+    }
+
+    const taxSources =
+      taxonomySources.length > 0
+        ? taxonomySources
+        : provenance.verified_sources;
+    const taxCount = taxSources.length || provenance.verified_source_count;
+    return (
+      <Badge
+        variant="outline"
+        className="border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+        title={t("identityVerifiedTooltip", {
+          count: taxCount,
+          sources: taxSources
+            .map((s) => localizeSourceName(s, locale))
+            .join(", "),
+        })}
+      >
+        <AlertCircle className="mr-1 size-3" aria-hidden="true" />
+        {t("taxonomyOnly")}
+      </Badge>
+    );
+  }
+
+  if (method === "unverified") {
+    return (
+      <Badge
+        variant="outline"
+        className="border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-300"
+        title={t("unverifiedTooltip")}
+      >
+        <AlertTriangle className="mr-1 size-3" aria-hidden="true" />
+        {t("unverified")}
+      </Badge>
+    );
+  }
+
   // Manual / primary-source records that fail isVerified() (no reviewer,
   // or an automated reviewer name) must never render "Verified". Label them
   // plainly instead of falling back to a "Source-backed" pill that could
@@ -202,19 +242,6 @@ export function ProvenanceBadge({ provenance }: { provenance: Provenance }) {
       >
         <AlertTriangle className="mr-1 size-3" aria-hidden="true" />
         {t("notHumanReviewed")}
-      </Badge>
-    );
-  }
-
-  if (method === "ai_summarized") {
-    return (
-      <Badge
-        variant="outline"
-        className="border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-        title={t("aiSummarizedTooltip")}
-      >
-        <Sparkles className="mr-1 size-3" aria-hidden="true" />
-        {t("aiSummarized")}
       </Badge>
     );
   }

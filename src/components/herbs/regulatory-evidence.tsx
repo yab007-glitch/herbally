@@ -1,8 +1,10 @@
 import { cn } from "@/lib/utils";
 import { cleanQuotedText } from "@/lib/herbs/clean-quote";
 import {
+  dedupeNormalizedStrings,
   filterAdultDoses,
   formatDoseText,
+  isCrossContaminatedPurpose,
   isCrossContaminatedRisk,
   isGarbageOrHomeopathicDose,
   isHomeopathicEvidence,
@@ -15,8 +17,10 @@ import {
 import { localizeSourceUrl } from "@/lib/i18n/localize-source";
 
 export {
+  dedupeNormalizedStrings,
   filterAdultDoses,
   formatDoseText,
+  isCrossContaminatedPurpose,
   isCrossContaminatedRisk,
   isGarbageOrHomeopathicDose,
   isPediatricOnlyOrTaggedDose,
@@ -149,10 +153,16 @@ export function RegulatoryEvidenceSection({
   }
 
   const isHomeopathic = isHomeopathicProp ?? isHomeopathicEvidence(evidence);
-  const frPurposes = frTranslation?.purposes ?? [];
+  const frPurposes = dedupeNormalizedStrings(
+    (frTranslation?.purposes ?? []).filter(
+      (p) => !isCrossContaminatedPurpose(evidence.herb_slug, p)
+    )
+  );
   const frAdultDoses = filterAdultDoses(frTranslation?.doses, isHomeopathic);
-  const frFilteredRisks = (frTranslation?.risks ?? []).filter(
-    (r) => !isCrossContaminatedRisk(evidence.herb_slug, r)
+  const frFilteredRisks = dedupeNormalizedStrings(
+    (frTranslation?.risks ?? []).filter(
+      (r) => !isCrossContaminatedRisk(evidence.herb_slug, r)
+    )
   );
   const hasNativeFr =
     locale === "fr" &&
@@ -161,14 +171,22 @@ export function RegulatoryEvidenceSection({
       frAdultDoses.length > 0 ||
       frFilteredRisks.length > 0);
 
-  const activePurposes = hasNativeFr ? frPurposes : (evidence.purposes ?? []);
+  const activePurposes = hasNativeFr
+    ? frPurposes
+    : dedupeNormalizedStrings(
+        (evidence.purposes ?? []).filter(
+          (p) => !isCrossContaminatedPurpose(evidence.herb_slug, p)
+        )
+      );
   const adultDoses = hasNativeFr
     ? frAdultDoses
     : filterAdultDoses(evidence.doses, isHomeopathic);
   const filteredRisks = hasNativeFr
     ? frFilteredRisks
-    : (evidence.risks ?? []).filter(
-        (r) => !isCrossContaminatedRisk(evidence.herb_slug, r)
+    : dedupeNormalizedStrings(
+        (evidence.risks ?? []).filter(
+          (r) => !isCrossContaminatedRisk(evidence.herb_slug, r)
+        )
       );
 
   const isEnglishFallbackOnFr = locale === "fr" && !hasNativeFr;

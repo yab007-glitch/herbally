@@ -72,4 +72,65 @@ describe("ProvenanceBadge role-aware & bulk-demoted rendering", () => {
       "Agence européenne des médicaments (EMA HMPC)"
     );
   });
+
+  it("strips taxonomic registries from source counts and never renders green CheckCircle2 without human review", () => {
+    const { container } = render(
+      <ProvenanceBadge
+        provenance={{
+          ...UNVERIFIED,
+          verification_status: "verified",
+          verified_source_count: 3,
+          verified_sources: ["Health Canada LNHPD", "GBIF", "NCBI Taxonomy"],
+        }}
+      />
+    );
+    expect(screen.getByText('sourceVerified:{"count":1}')).toBeTruthy();
+    expect(container.innerHTML).not.toContain("border-green-300");
+  });
+
+  it("labels taxonomic-only verified entries honestly as taxonomyOnly without green checkmark", () => {
+    const { container } = render(
+      <ProvenanceBadge
+        provenance={{
+          ...UNVERIFIED,
+          verification_status: "verified",
+          verified_source_count: 2,
+          verified_sources: ["GBIF", "NCBI Taxonomy"],
+        }}
+      />
+    );
+    expect(screen.getByText("taxonomyOnly")).toBeTruthy();
+    expect(container.innerHTML).not.toContain("border-green-300");
+  });
+
+  it("respects ai_summarized verification_method even when verification_status is verified", () => {
+    const { container } = render(
+      <ProvenanceBadge
+        provenance={{
+          ...UNVERIFIED,
+          verification_method: "ai_summarized",
+          verification_status: "verified",
+          verified_source_count: 2,
+          verified_sources: ["GBIF", "NCBI Taxonomy"],
+        }}
+      />
+    );
+    expect(screen.getByText("aiSummarized")).toBeTruthy();
+    expect(container.innerHTML).not.toContain("border-green-300");
+
+    const withRef = render(
+      <ProvenanceBadge
+        provenance={{
+          ...UNVERIFIED,
+          verification_method: "ai_summarized",
+          verification_status: "verified",
+          verified_source_count: 3,
+          verified_sources: ["Health Canada LNHPD", "GBIF", "NCBI Taxonomy"],
+        }}
+      />
+    );
+    expect(
+      withRef.getByText('aiSummarizedWithSources:{"count":1}')
+    ).toBeTruthy();
+  });
 });

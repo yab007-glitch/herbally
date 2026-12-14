@@ -392,6 +392,60 @@ export function formatDoseText(raw: string, locale: "en" | "fr"): string {
   );
 }
 
+const APIACEAE_SLUG_RE =
+  /(anise|fennel|celery|carrot|parsley|dill|caraway|coriander|cumin|angelica|lovage|chervil|asafoetida|dong-quai|bupleurum|gotu-kola|centella|ligusticum|cnidium|glehnia|pimpinella|ammi|apium|daucus|foeniculum|petroselinum|coriandrum|cuminum|carum|anethum)/i;
+const PROSTATE_SLUG_RE =
+  /(saw-palmetto|serenoa|sabal|pygeum|prunus-african|pumpkin-seed|cucurbita|stinging-nettle|nettle-root|urtica|epilobium|fireweed|rye-pollen|secale|african-potato|hypoxis|lycopene|tomato|beta-sitosterol|vitis-rotundifolia)/i;
+const SEAWEED_BRASSICA_SLUG_RE =
+  /^(?:brassica-oleracea-|alaria-esculenta$|dulse$|kelp$|wakame$|nori$|kombu$|chlorella$|spirulina$|macrocystis-pyrifera$|laminaria-hyperborea$)/i;
+
+/**
+ * Deduplicate string arrays ignoring punctuation/whitespace/case differences
+ * while preserving the first occurrence.
+ */
+export function dedupeNormalizedStrings(items: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of items) {
+    if (typeof raw !== "string") continue;
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const norm = trimmed
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+    if (!norm || seen.has(norm)) continue;
+    seen.add(norm);
+    out.push(trimmed);
+  }
+  return out;
+}
+
+export function isCrossContaminatedPurpose(
+  slug: string,
+  purpose: string
+): boolean {
+  const p = purpose.toLowerCase();
+  if (
+    !PROSTATE_SLUG_RE.test(slug) &&
+    /\b(benign prostatic(?: hyperplasia)?|enlarged prostate|prostate cancer|bph|hyperplasie b[eé]nigne de la prostate|hypertrophie b[eé]nigne de la prostate)\b/i.test(
+      p
+    )
+  ) {
+    return true;
+  }
+  if (
+    /^dulse$/i.test(slug) &&
+    /\b(collagen formation|cartilage|probiotic|gut flora|flore intestinale|collag[eè]ne)\b/i.test(
+      p
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export function isCrossContaminatedRisk(slug: string, risk: string): boolean {
   const r = risk.toLowerCase();
   if (
@@ -423,6 +477,40 @@ export function isCrossContaminatedRisk(slug: string, risk: string): boolean {
     /\b(nicotine replacement|stop smoking|quit smoking|remplacement de la nicotine|cesser de fumer|arr[eê]ter de fumer)\b/i.test(
       r
     )
+  ) {
+    return true;
+  }
+  if (
+    !APIACEAE_SLUG_RE.test(slug) &&
+    /\b(apiaceae|apiac[eé]es|carrot|carottes?|ombellif[eè]res|anethole|an[eé]thole)\b/i.test(
+      r
+    )
+  ) {
+    return true;
+  }
+  if (
+    !PROSTATE_SLUG_RE.test(slug) &&
+    /\b(benign prostatic(?: hyperplasia)?|enlarged prostate|prostate cancer|bph|hyperplasie b[eé]nigne de la prostate|hypertrophie b[eé]nigne de la prostate)\b/i.test(
+      r
+    )
+  ) {
+    return true;
+  }
+  if (
+    SEAWEED_BRASSICA_SLUG_RE.test(slug) &&
+    /\b(systemic lupus(?: erythematosus)?|lupus [eé]ryth[eé]mateux)\b/i.test(r)
+  ) {
+    return true;
+  }
+  if (
+    /^matricaria-recutita$/i.test(slug) &&
+    /\b(tuberculosis|tuberculose|aids|sida)\b/i.test(r)
+  ) {
+    return true;
+  }
+  if (
+    /^mentha-piperita$/i.test(slug) &&
+    /\b(hormone[- ]sensitive|cancers? hormono[- ]d[eé]pendants?)\b/i.test(r)
   ) {
     return true;
   }
@@ -461,18 +549,31 @@ export function compactRegulatoryEvidence(
     0,
     6
   );
-  const filteredRisks = (evidence.risks ?? [])
-    .filter((r) => !isCrossContaminatedRisk(evidence.herb_slug, r))
-    .slice(0, 5);
+  const filteredPurposes = dedupeNormalizedStrings(
+    (evidence.purposes ?? []).filter(
+      (p) => !isCrossContaminatedPurpose(evidence.herb_slug, p)
+    )
+  ).slice(0, 6);
+  const filteredRisks = dedupeNormalizedStrings(
+    (evidence.risks ?? []).filter(
+      (r) => !isCrossContaminatedRisk(evidence.herb_slug, r)
+    )
+  ).slice(0, 5);
 
   let compactFr: RegulatoryEvidenceFrTranslation | undefined;
   const rawFr = evidence.translations?.fr;
   if (locale !== "en" && rawFr && typeof rawFr === "object") {
-    const frPurposes = (rawFr.purposes ?? []).slice(0, 6);
+    const frPurposes = dedupeNormalizedStrings(
+      (rawFr.purposes ?? []).filter(
+        (p) => !isCrossContaminatedPurpose(evidence.herb_slug, p)
+      )
+    ).slice(0, 6);
     const frDoses = filterAdultDoses(rawFr.doses, isHomeopathic).slice(0, 6);
-    const frRisks = (rawFr.risks ?? [])
-      .filter((r) => !isCrossContaminatedRisk(evidence.herb_slug, r))
-      .slice(0, 5);
+    const frRisks = dedupeNormalizedStrings(
+      (rawFr.risks ?? []).filter(
+        (r) => !isCrossContaminatedRisk(evidence.herb_slug, r)
+      )
+    ).slice(0, 5);
     if (frPurposes.length > 0 || frDoses.length > 0 || frRisks.length > 0) {
       compactFr = {
         purposes: frPurposes,
@@ -491,7 +592,7 @@ export function compactRegulatoryEvidence(
       herb_slug: evidence.herb_slug,
       source: evidence.source,
       source_licence: "",
-      purposes: dropRedundantEn ? [] : (evidence.purposes ?? []).slice(0, 6),
+      purposes: dropRedundantEn ? [] : filteredPurposes,
       doses: dropRedundantEn ? [] : adultDoses,
       risks: dropRedundantEn ? [] : filteredRisks,
       products_sampled: evidence.products_sampled,

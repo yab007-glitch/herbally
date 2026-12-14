@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import { BUCKET_CATEGORY, isBucketCategory } from "@/lib/herbs/category";
+import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 
 export { BUCKET_CATEGORY, isBucketCategory };
 
@@ -43,19 +44,26 @@ async function fetchNeighbours(name: string) {
       .eq("is_published", true)
       .lt("name", name)
       .order("name", { ascending: false })
-      .limit(1),
+      .limit(12),
     supabase
       .from("herbs_public" as never)
       .select("slug, name, name_fr, scientific_name")
       .eq("is_published", true)
       .gt("name", name)
       .order("name", { ascending: true })
-      .limit(1),
+      .limit(12),
   ]);
 
+  const safePrev =
+    ((prev.data ?? []) as LinkHerb[]).find((r) => !isDangerousHerb(r.slug)) ??
+    null;
+  const safeNext =
+    ((next.data ?? []) as LinkHerb[]).find((r) => !isDangerousHerb(r.slug)) ??
+    null;
+
   return {
-    prev: (prev.data?.[0] as LinkHerb | undefined) ?? null,
-    next: (next.data?.[0] as LinkHerb | undefined) ?? null,
+    prev: safePrev,
+    next: safeNext,
   };
 }
 
@@ -68,7 +76,7 @@ export const getAlphabeticalNeighbours = unstable_cache(
       return { prev: null, next: null };
     }
   },
-  ["herb-a-z-neighbours"],
+  ["herb-a-z-neighbours-v2"],
   { revalidate: 86400, tags: ["herb-links"] }
 );
 
@@ -82,8 +90,10 @@ async function fetchSymptomPeers(slug: string, keywords: string[] | null) {
     .eq("is_published", true)
     .contains("symptom_keywords", keywords.slice(0, 2))
     .neq("slug", slug)
-    .limit(6);
-  return (data ?? []) as LinkHerb[];
+    .limit(16);
+  return ((data ?? []) as LinkHerb[])
+    .filter((row) => !isDangerousHerb(row.slug))
+    .slice(0, 6);
 }
 
 export const getSymptomPeers = unstable_cache(
@@ -94,6 +104,6 @@ export const getSymptomPeers = unstable_cache(
       return [];
     }
   },
-  ["herb-symptom-peers"],
+  ["herb-symptom-peers-v2"],
   { revalidate: 86400, tags: ["herb-links"] }
 );

@@ -13,6 +13,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
 import type { Interaction } from "@/components/herbs/interactions-table";
+import { dedupeNormalizedStrings } from "@/lib/herbs/regulatory-evidence";
 
 const InteractionsTable = dynamic(() =>
   import("@/components/herbs/interactions-table").then(
@@ -210,15 +211,17 @@ export function HerbSafetyPanel({
                 {t("herbDetail.contraindicationsLabel")}
               </h3>
               <ul className="space-y-2">
-                {herb.contraindications.map((c: string) => (
-                  <li
-                    key={c}
-                    className="flex items-start gap-2 text-sm text-muted-foreground"
-                  >
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-destructive" />
-                    {cleanQuotedText(stripFieldLabels(c))}
-                  </li>
-                ))}
+                {dedupeNormalizedStrings(herb.contraindications).map(
+                  (c: string) => (
+                    <li
+                      key={c}
+                      className="flex items-start gap-2 text-sm text-muted-foreground"
+                    >
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-destructive" />
+                      {cleanQuotedText(stripFieldLabels(c))}
+                    </li>
+                  )
+                )}
               </ul>
             </div>
           )}

@@ -806,5 +806,65 @@
   {
     "from": "/herbs/euterpe-oleracea-mart-arecaceae",
     "to": "/herbs/acai-berry-antioxidant"
+  },
+  {
+    "from": "/herbs/aloe-vera-l-burm-f",
+    "to": "/herbs/aloe-vera"
+  },
+  {
+    "from": "/herbs/arthrospira-platensis-gomont",
+    "to": "/herbs/spirulina"
+  },
+  {
+    "from": "/herbs/camellia-sinensis-l-kuntze",
+    "to": "/herbs/green-tea"
+  },
+  {
+    "from": "/herbs/crataegus-laevigata-poir-dc",
+    "to": "/herbs/hawthorn"
+  },
+  {
+    "from": "/herbs/linum-usitatissimum-l-subsp-sativa",
+    "to": "/herbs/flaxseed-oil-herb"
+  },
+  {
+    "from": "/herbs/nardostachys-grandiflora-dc",
+    "to": "/herbs/jatamansi-root"
+  },
+  {
+    "from": "/herbs/rosmarinus-officinalis-l",
+    "to": "/herbs/rosemary"
+  },
+  {
+    "from": "/herbs/silybum-marianum-l-gaertn",
+    "to": "/herbs/milk-thistle"
+  },
+  {
+    "from": "/herbs/tanacetum-parthenium-l-sch-bip",
+    "to": "/herbs/feverfew"
+  },
+  {
+    "from": "/herbs/vaccinium-macrocarpon-aiton",
+    "to": "/herbs/cranberry"
+  },
+  {
+    "from": "/herbs/poria-cocos-herb",
+    "to": "/herbs/poria-cocos"
+  },
+  {
+    "from": "/herbs/prunus-amygdalus-herb",
+    "to": "/herbs/prunus-amygdalus"
+  },
+  {
+    "from": "/herbs/thai-basil-herb",
+    "to": "/herbs/thai-basil"
+  },
+  {
+    "from": "/herbs/sinapis-nigra",
+    "to": "/herbs/brassica-nigra-herb"
+  },
+  {
+    "from": "/herbs/rhodymenia-palmata",
+    "to": "/herbs/dulse"
   }
 ]
