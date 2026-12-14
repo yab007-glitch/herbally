@@ -49,6 +49,58 @@ describe("interaction evidence classification, publication gate, and clinical ac
     expect(caseReport.group).toBe("B");
     expect(caseReport.canUseEstablishedWording).toBe(false);
 
+    const regulatoryMonograph = classifyInteractionEvidence({
+      evidenceLevel: "well-documented",
+      evidenceTier: "regulatory_label_extrapolation",
+      extrapolationScope: "human_clinical",
+    });
+    expect(regulatoryMonograph.group).toBe("B");
+    expect(regulatoryMonograph.canUseEstablishedWording).toBe(false);
+    expect(regulatoryMonograph.badgeEn).toBe(
+      "Regulatory monograph / label warning (Group B)"
+    );
+    expect(regulatoryMonograph.explanationEn).not.toMatch(
+      /Not established by controlled human trials/i
+    );
+    expect(regulatoryMonograph.explanationFr).toMatch(
+      /monographie réglementaire/i
+    );
+
+    const unverifiedScopeGroupA = classifyInteractionEvidence({
+      evidenceLevel: "moderate-evidence",
+      evidenceTier: "clinical_trial",
+      extrapolationScope: "unverified",
+    });
+    expect(unverifiedScopeGroupA.group).toBe("B");
+    expect(unverifiedScopeGroupA.badgeEn).toBe(
+      "Cited literature signal — scope unverified (Group B)"
+    );
+    expect(unverifiedScopeGroupA.explanationEn).not.toMatch(
+      /Not established by controlled human trials/i
+    );
+
+    const unknownNonclinical = classifyInteractionEvidence({
+      evidenceLevel: "well-documented",
+      evidenceTier: "unknown",
+      extrapolationScope: "nonclinical_extrapolated",
+    });
+    expect(unknownNonclinical.group).toBe("B");
+    expect(unknownNonclinical.badgeEn).toBe(
+      "Nonclinical / extrapolated evidence (Group B)"
+    );
+    expect(unknownNonclinical.explanationEn).toMatch(
+      /Not established by controlled human trials/i
+    );
+
+    const strongLegacy = classifyInteractionEvidence({
+      evidenceLevel: "strong",
+      evidenceTier: "unknown",
+      extrapolationScope: "human_clinical",
+    });
+    expect(strongLegacy.badgeEn).toBe(
+      "Cited literature signal — tier unverified (Group B)"
+    );
+
     const explainerEn = getEvidenceTaxonomyExplainer("en");
     const explainerFr = getEvidenceTaxonomyExplainer("fr");
     expect(explainerEn).toMatch(/independent/i);

@@ -46,7 +46,7 @@ const QUOTA_BREAKER_MS = 15 * 60_000; // 15 minutes
 const ERROR_BREAKER_MS = 60_000; // 60 seconds
 const ERROR_BREAKER_THRESHOLD = 3;
 
-const AUTH_LOCKOUT_KEY_RE = /^(?:auth|admin)[-:]/i;
+const AUTH_LOCKOUT_KEY_RE = /^(?:auth|admin|linkedin-oauth)[-:]/i;
 
 const QUOTA_ERROR_RE =
   /quota|max\s+requests|limit\s+exceeded|rate\s+limit|daily\s+request\s+limit/i;
@@ -96,6 +96,7 @@ const blockedUntil = new Map<string, number>();
 const CLEANUP_INTERVAL = 60_000;
 let lastCleanup = Date.now();
 let lastOverflowSweep = 0;
+let lastAuthOverflowSweepMs = 0;
 let unknownBackendWarned = false;
 
 // Upstash circuit breaker state
@@ -211,7 +212,13 @@ function memoryRateLimit(
     // Throttle full overflow sweeps so sustained floods never degrade into O(N^2)
     // map scans per request; fallback eviction probes at most 64 oldest keys.
     if (isAuthKey) {
-      pruneMapExpired(authRequestLog, now);
+      if (
+        now < lastAuthOverflowSweepMs ||
+        now - lastAuthOverflowSweepMs >= OVERFLOW_SWEEP_COOLDOWN_MS
+      ) {
+        lastAuthOverflowSweepMs = now;
+        pruneMapExpired(authRequestLog, now);
+      }
     } else if (
       now < lastOverflowSweep ||
       now - lastOverflowSweep >= OVERFLOW_SWEEP_COOLDOWN_MS
@@ -456,6 +463,7 @@ export const memoryRateLimitStore: RateLimitStore = {
     blockedUntil.clear();
     lastCleanup = Date.now();
     lastOverflowSweep = 0;
+    lastAuthOverflowSweepMs = 0;
   },
 };
 
