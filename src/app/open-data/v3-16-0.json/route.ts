@@ -50,6 +50,7 @@ export async function GET() {
     datasetVersion: OPEN_DATA_DATASET_VERSION,
     snapshotId: snapshot.snapshotId,
     generatedAt: snapshot.generatedAt,
+    license: catalog.license,
     httpCachePolicy: OPEN_DATA_HTTP_CACHE_POLICY,
     citation: catalog.citation,
     counts: catalog.counts,

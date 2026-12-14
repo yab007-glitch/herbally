@@ -1248,6 +1248,8 @@ export function buildIntegrityManifestPayload(
     datasetVersion: OPEN_DATA_DATASET_VERSION,
     snapshotId: snapshot.snapshotId,
     generatedAt: snapshot.generatedAt,
+    license:
+      "CC BY 4.0 for HerbAlly compilation metadata; primary sources retain publisher licences (see /methodology)",
     httpCachePolicy: OPEN_DATA_HTTP_CACHE_POLICY,
     algorithm: "sha256" as const,
     files: {
