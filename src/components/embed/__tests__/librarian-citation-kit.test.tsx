@@ -35,7 +35,12 @@ describe("LibrarianCitationKit", () => {
     render(<LibrarianCitationKit />);
 
     expect(screen.getByText(/Free, ad-free, bilingual/i)).toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(5);
+    expect(
+      screen.getByText(
+        /Editorial curation by Yasser Bheekun, MLT \(OPTMQ · CSMLS/i
+      )
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(7);
 
     fireEvent.click(screen.getByRole("button", { name: "Français" }));
 
