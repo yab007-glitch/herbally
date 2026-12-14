@@ -93,74 +93,13 @@ export interface KnownPairCollisionSpec {
 }
 
 /**
- * Narrow inventory of the 6 pre-existing unresolved `drug_interactions` URL
- * collisions documented in the 2026-11-24 audits while awaiting owner clinical
- * disambiguation. Protected fail-safe in APIs, pair pages (`noindex`), and
- * sitemap exclusion. Any new collision or any change to these entries fails CI.
+ * Legacy pre-00123 pair-URL collision inventory — cleared to [] after migration
+ * 00123 consolidated all 6 colliding (herbSlug, drugSlug) pairs into single
+ * canonical bilingual drug-class rows and scripts/apply-pending-migrations.sh
+ * enforced zero collisions in production. Any newly introduced collision fails CI.
  */
 export const KNOWN_UNRESOLVED_PAIR_COLLISIONS: readonly KnownPairCollisionSpec[] =
-  [
-    {
-      path: "/interactions/sage/anticonvulsants",
-      expectedRowCount: 2,
-      expectedSignatures: [
-        "Anticonvulsants|moderate",
-        "Anticonvulsants (Phenytoin, Valproate, Carbamazepine)|severe",
-      ],
-      editorialBlocker:
-        "Owner clinical sign-off required to reconcile moderate vs severe anticonvulsant records.",
-    },
-    {
-      path: "/interactions/rhodiola/antidepressants",
-      expectedRowCount: 2,
-      expectedSignatures: [
-        "Antidepressants (SSRIs)|moderate",
-        "Antidepressants (MAOIs, SSRIs, SNRIs)|moderate",
-      ],
-      editorialBlocker:
-        "Owner clinical sign-off required to disambiguate colliding antidepressant rows.",
-    },
-    {
-      path: "/interactions/astragalus/immunosuppressants",
-      expectedRowCount: 2,
-      expectedSignatures: [
-        "Immunosuppressants|moderate",
-        "Immunosuppressants (Cyclosporine, Tacrolimus, Prednisone)|severe",
-      ],
-      editorialBlocker:
-        "Owner clinical sign-off required to disambiguate colliding immunosuppressant rows.",
-    },
-    {
-      path: "/interactions/cats-claw/immunosuppressants",
-      expectedRowCount: 2,
-      expectedSignatures: [
-        "Immunosuppressants|moderate",
-        "Immunosuppressants (Cyclosporine, Tacrolimus)|severe",
-      ],
-      editorialBlocker:
-        "Owner clinical sign-off required to disambiguate colliding immunosuppressant rows.",
-    },
-    {
-      path: "/interactions/cordyceps/immunosuppressants",
-      expectedRowCount: 2,
-      expectedSignatures: [
-        "Immunosuppressants|moderate",
-        "Immunosuppressants (Cyclosporine, Prednisone)|moderate",
-      ],
-      editorialBlocker:
-        "Owner clinical sign-off required to disambiguate colliding immunosuppressant rows.",
-    },
-    {
-      path: "/interactions/evening-primrose/phenothiazines",
-      expectedRowCount: 2,
-      expectedSignatures: [
-        "Phenothiazines (Chlorpromazine, Fluphenazine)|severe",
-        "Phenothiazines (Chlorpromazine)|severe",
-      ],
-      editorialBlocker:
-        "Owner clinical sign-off required to disambiguate colliding phenothiazine rows.",
-    },
-  ];
+  [];
 
 export function classifyPairUrlCollisions(
   collisions: PairUrlCollision[],
