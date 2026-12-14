@@ -438,18 +438,51 @@ describe("memory limiter hardening & mixed-window cleanup", () => {
     vi.setSystemTime(new Date("2026-12-01T12:00:00.000Z"));
 
     const authKey = "auth-login:203.0.113.55";
+    const oauthKey = "linkedin-oauth-callback:203.0.113.56";
     for (let i = 0; i < 10; i++) {
       expect((await rateLimitLocal(authKey, 10, 60_000)).success).toBe(true);
+      expect((await rateLimitLocal(oauthKey, 10, 60_000)).success).toBe(true);
     }
     expect((await rateLimitLocal(authKey, 10, 60_000)).success).toBe(false);
+    expect((await rateLimitLocal(oauthKey, 10, 60_000)).success).toBe(false);
 
     // Spray 10,200 general chat/lookup keys to saturate and evict the general map
     for (let i = 0; i < 10_200; i++) {
       await rateLimitLocal(`chat:203.0.113.${i}`, 10, 86_400_000);
     }
 
-    // Brute-force auth lockout must remain completely intact!
+    // Brute-force auth and LinkedIn OAuth lockouts must remain completely intact!
     expect((await rateLimitLocal(authKey, 10, 60_000)).success).toBe(false);
+    expect((await rateLimitLocal(oauthKey, 10, 60_000)).success).toBe(false);
+  });
+
+  it("throttles auth bucket overflow sweeps across sustained >5,000-key floods", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T12:00:00.000Z"));
+
+    const longAuthKey = "auth-login:198.51.100.77";
+    expect((await rateLimitLocal(longAuthKey, 1, 15 * 60_000)).success).toBe(
+      true
+    );
+    expect((await rateLimitLocal(longAuthKey, 1, 15 * 60_000)).success).toBe(
+      false
+    );
+
+    // Fill authRequestLog with 4,999 short-window keys, expire them, then saturate
+    // beyond MAX_AUTH_MEMORY_KEYS (5,000) within the cooldown window.
+    for (let i = 0; i < 4_999; i++) {
+      await rateLimitLocal(`auth-me:spray-${i}`, 10, 1_000);
+    }
+    vi.advanceTimersByTime(2_000);
+
+    // First overflow triggers pruneMapExpired (clears expired auth-me sprays);
+    // subsequent overflow within 5s cooldown must still preserve the 15m lockout.
+    for (let i = 0; i < 5_050; i++) {
+      await rateLimitLocal(`auth-me:burst-${i}`, 10, 60_000);
+    }
+    expect((await rateLimitLocal(longAuthKey, 1, 15 * 60_000)).success).toBe(
+      false
+    );
   });
 });
 

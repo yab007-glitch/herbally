@@ -108,6 +108,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00126_p0_clinical_interaction_grading_and_citations.sql"
   "supabase/migrations/00127_chat_privacy_purge_cron.sql"
   "supabase/migrations/00128_p2a_lnhpd_leakage_dedupe_and_related_safety.sql"
+  "supabase/migrations/00129_p3_top100_interaction_evidence_and_citations.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -1041,6 +1042,91 @@ BEGIN
     JOIN public.herbs dst_h ON dst_h.slug = p.dst
   ) THEN
     RAISE EXCEPTION 'Consolidated duplicate herb slug still published post-00128';
+  END IF;
+
+  -- Post-00129 Top-100 primary-source interaction & empty LNHPD URL cleanup assertions
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions
+    WHERE COALESCE(source_url, '') ~ '/(15933262|22160257|10479761|20632299|25652595|27487816|17338474|16198664|30194790|22530457)/?$'
+       OR COALESCE(source_url, '') ~ 'health-products\.canada\.ca/api/natural-licences/productlicence/\?id=(7665372|5954637|24002316|25381668)'
+  ) THEN
+    RAISE EXCEPTION 'Superseded PMID or empty Health Canada LNHPD API URL still present post-00129';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = 'berberis-vulgaris'
+      AND lower(di.drug_name) = 'cyclosporine'
+      AND (
+        COALESCE(di.source_url, '') NOT LIKE '%/16133554%'
+        OR di.evidence_tier <> 'clinical_trial'
+        OR di.extrapolation_scope <> 'human_clinical'
+      )
+  ) THEN
+    RAISE EXCEPTION 'berberis-vulgaris + Cyclosporine failed post-00129 citation/tier assertion';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = 'berberis-vulgaris'
+      AND lower(di.drug_name) = 'cyp3a4 and cyp2d6 substrates'
+      AND (
+        COALESCE(di.source_url, '') NOT LIKE '%/21870106%'
+        OR di.evidence_tier <> 'clinical_trial'
+        OR di.extrapolation_scope <> 'human_clinical'
+      )
+  ) THEN
+    RAISE EXCEPTION 'berberis-vulgaris + CYP3A4 and CYP2D6 Substrates failed post-00129 citation/tier assertion';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = 'garlic'
+      AND lower(di.drug_name) = 'saquinavir (protease inhibitors)'
+      AND (
+        COALESCE(di.source_url, '') NOT LIKE '%/11740713%'
+        OR di.evidence_tier <> 'clinical_trial'
+      )
+  ) THEN
+    RAISE EXCEPTION 'garlic + Saquinavir failed post-00129 citation/tier assertion';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = 'st-johns-wort'
+      AND lower(di.drug_name) = 'omeprazole (prilosec)'
+      AND (
+        COALESCE(di.source_url, '') NOT LIKE '%/15001970%'
+        OR di.evidence_level <> 'well-documented'
+        OR di.evidence_tier <> 'clinical_trial'
+      )
+  ) THEN
+    RAISE EXCEPTION 'st-johns-wort + Omeprazole failed post-00129 citation/tier assertion';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = 'bacopa'
+      AND lower(di.drug_name) = 'thyroid medications (levothyroxine)'
+      AND (
+        di.severity <> 'moderate'
+        OR di.evidence_level <> 'limited-evidence'
+        OR di.evidence_tier <> 'in_vivo_animal'
+        OR di.extrapolation_scope <> 'nonclinical_extrapolated'
+      )
+  ) THEN
+    RAISE EXCEPTION 'bacopa + Thyroid medications failed post-00129 preclinical downgrade assertion';
   END IF;
 END
 $$;

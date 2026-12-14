@@ -90,40 +90,69 @@ export function classifyInteractionEvidence(params: {
     tier === "in_vivo_animal" ||
     scope === "nonclinical_extrapolated";
   const isCaseReport = tier === "case_series_or_case_report";
+  const isRegulatoryMonograph = tier === "regulatory_label_extrapolation";
   const isExplicitlyTheoretical =
     tier === "theoretical" || scope === "theoretical_only";
+  const isUnverifiedScopeGroupA =
+    GROUP_A_TIERS.has(tier) &&
+    scope !== "human_clinical" &&
+    scope !== "mixed_clinical_and_preclinical";
   const hasCitedClinicalLevel =
     tier === "unknown" &&
+    !isNonclinical &&
+    !isExplicitlyTheoretical &&
     typeof params.evidenceLevel === "string" &&
-    /well[-_\s]?documented|moderate/i.test(params.evidenceLevel);
+    /well[-_\s]?documented|moderate|clinical|strong/i.test(
+      params.evidenceLevel
+    );
+
+  const badgeEn = isNonclinical
+    ? "Nonclinical / extrapolated evidence (Group B)"
+    : isCaseReport
+      ? "Case-report / observational signal (Group B)"
+      : isRegulatoryMonograph
+        ? "Regulatory monograph / label warning (Group B)"
+        : isExplicitlyTheoretical
+          ? "Theoretical / mechanistic signal (Group B)"
+          : isUnverifiedScopeGroupA
+            ? "Cited literature signal — scope unverified (Group B)"
+            : hasCitedClinicalLevel
+              ? "Cited literature signal — tier unverified (Group B)"
+              : "Preliminary / unverified signal (Group B)";
+
+  const badgeFr = isNonclinical
+    ? "Données non cliniques / extrapolées (Groupe B)"
+    : isCaseReport
+      ? "Rapports de cas / signal observationnel (Groupe B)"
+      : isRegulatoryMonograph
+        ? "Monographie réglementaire / mise en garde officielle (Groupe B)"
+        : isExplicitlyTheoretical
+          ? "Signal théorique / mécanistique (Groupe B)"
+          : isUnverifiedScopeGroupA
+            ? "Signal documenté — portée non vérifiée (Groupe B)"
+            : hasCitedClinicalLevel
+              ? "Signal documenté — niveau non vérifié (Groupe B)"
+              : "Signal préliminaire non vérifié (Groupe B)";
+
+  const explanationEn = isRegulatoryMonograph
+    ? "Backed by official regulatory monograph or product-label safety guidance (e.g., Health Canada, EMA HMPC, FDA, or NIH) rather than a standalone controlled human interaction trial."
+    : hasCitedClinicalLevel || isUnverifiedScopeGroupA
+      ? "Cited from published clinical or regulatory literature, but formal evidence-tier classification and independent licensed clinician sign-off are still pending. Confirm personal risk magnitude with a pharmacist."
+      : "Not established by controlled human trials: represents preclinical, mechanistic, case-report, or unreviewed legacy data. Do not infer clinical safety or confirmed risk magnitude without pharmacist review.";
+
+  const explanationFr = isRegulatoryMonograph
+    ? "Appuyé sur une monographie réglementaire ou un avertissement officiel (p. ex. Santé Canada, EMA HMPC, FDA ou NIH) plutôt que sur un essai clinique contrôlé isolé."
+    : hasCitedClinicalLevel || isUnverifiedScopeGroupA
+      ? "Appuyé par la littérature clinique ou réglementaire citée, mais le classement formel du niveau de preuve et la validation par un clinicien licencié restent en attente. Confirmez le risque individuel avec un pharmacien."
+      : "Non établi par des essais cliniques contrôlés chez l'humain : repose sur des données précliniques, mécanistiques, des cas isolés ou une fiche héritée non révisée.";
 
   return {
     group: "B",
     canUseEstablishedWording: false,
-    badgeEn: isNonclinical
-      ? "Nonclinical / extrapolated evidence (Group B)"
-      : isCaseReport
-        ? "Case-report / observational signal (Group B)"
-        : isExplicitlyTheoretical
-          ? "Theoretical / mechanistic signal (Group B)"
-          : hasCitedClinicalLevel
-            ? "Cited literature signal — tier unverified (Group B)"
-            : "Preliminary / unverified signal (Group B)",
-    badgeFr: isNonclinical
-      ? "Données non cliniques / extrapolées (Groupe B)"
-      : isCaseReport
-        ? "Rapports de cas / signal observationnel (Groupe B)"
-        : isExplicitlyTheoretical
-          ? "Signal théorique / mécanistique (Groupe B)"
-          : hasCitedClinicalLevel
-            ? "Signal documenté — niveau non vérifié (Groupe B)"
-            : "Signal préliminaire non vérifié (Groupe B)",
-    explanationEn: hasCitedClinicalLevel
-      ? "Cited from published clinical or regulatory literature, but formal evidence-tier classification and independent licensed clinician sign-off are still pending. Confirm personal risk magnitude with a pharmacist."
-      : "Not established by controlled human trials: represents preclinical, mechanistic, case-report, or unreviewed legacy data. Do not infer clinical safety or confirmed risk magnitude without pharmacist review.",
-    explanationFr: hasCitedClinicalLevel
-      ? "Appuyé par la littérature clinique ou réglementaire citée, mais le classement formel du niveau de preuve et la validation par un clinicien licencié restent en attente. Confirmez le risque individuel avec un pharmacien."
-      : "Non établi par des essais cliniques contrôlés chez l'humain : repose sur des données précliniques, mécanistiques, des cas isolés ou une fiche héritée non révisée.",
+    badgeEn,
+    badgeFr,
+    explanationEn,
+    explanationFr,
   };
 }
 
