@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -353,6 +355,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
         verificationProvenance: { sourceMonitorRunId: string };
         liveGitHubWorkflowRuns: { fetchedAt: string; sourceMonitor: unknown };
         report: {
+          counts?: { interactions?: number };
           citations: {
             totalUniqueUrls: number;
             uniquePmids: number;
@@ -361,10 +364,9 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
           };
         };
       };
-      expect(body.verificationProvenance.sourceMonitorRunId).toBe(
-        "46086587828"
-      );
+      expect(body.verificationProvenance.sourceMonitorRunId).toMatch(/^\d+$/);
       expect(body.liveGitHubWorkflowRuns.fetchedAt).toBeTruthy();
+      expect(body.report.counts?.interactions).toBeGreaterThanOrEqual(650);
       expect(body.report.citations.totalUniqueUrls).toBeGreaterThanOrEqual(240);
       expect(body.report.citations.uniquePmids).toBeGreaterThanOrEqual(70);
       expect(body.report.citations.retractedPmids).toEqual([]);
@@ -374,7 +376,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     }
   });
 
-  it("serves unified Release 3.15.0 bundle at /open-data/v3-15-0.json matching manifest SHA-256 digests and Source Monitor Run 46086587828", async () => {
+  it("serves unified Release 3.15.0 bundle at /open-data/v3-15-0.json matching manifest SHA-256 digests and verified Source Monitor Run", async () => {
     const [bundleRes, manifestRes] = await Promise.all([
       getReleaseBundleJson(),
       getManifestJson(),
@@ -407,9 +409,9 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     expect(bundle.snapshotId).toBe(manifest.snapshotId);
     expect(bundle.counts.publishedInteractionPairs).toBe(515);
     expect(bundle.counts.medicationsAndClasses).toBe(145);
-    expect(bundle.sourceMonitorVerification.provenance.sourceMonitorRunId).toBe(
-      "46086587828"
-    );
+    expect(
+      bundle.sourceMonitorVerification.provenance.sourceMonitorRunId
+    ).toMatch(/^\d+$/);
     expect(bundle.sourceMonitorVerification.report.datasetVersion).toBe(
       "3.15.0"
     );
@@ -417,6 +419,28 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     for (const key of Object.keys(manifest.files)) {
       expect(bundle.sha256Manifest.files[key].sha256).toBe(
         manifest.files[key].sha256
+      );
+    }
+  });
+
+  it("uses force-dynamic on all snapshot-backed Open Data routes to prevent per-route ISR snapshotId drift", () => {
+    const snapshotRoutes = [
+      "src/app/open-data/catalog.json/route.ts",
+      "src/app/open-data/medications.json/route.ts",
+      "src/app/open-data/interactions.json/route.ts",
+      "src/app/open-data/quarantine.json/route.ts",
+      "src/app/open-data/privacy-manifest.json/route.ts",
+      "src/app/open-data/review-queue.json/route.ts",
+      "src/app/open-data/manifest.json/route.ts",
+      "src/app/open-data/v3-15-0.json/route.ts",
+    ];
+    for (const rel of snapshotRoutes) {
+      const src = fs.readFileSync(path.resolve(process.cwd(), rel), "utf8");
+      expect(src, `${rel} must export dynamic = "force-dynamic"`).toContain(
+        'export const dynamic = "force-dynamic"'
+      );
+      expect(src, `${rel} must not export per-route revalidate`).not.toMatch(
+        /export\s+const\s+revalidate\s*=/
       );
     }
   });

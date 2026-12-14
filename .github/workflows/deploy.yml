@@ -71,14 +71,15 @@ jobs:
           CHANGED="$(git diff --name-only "$PREV_SHA" HEAD)"
           echo "Changed files since $PREV_SHA:"
           echo "$CHANGED"
+          NON_RUNTIME_RE='^(docs/|artifacts/|e2e/|\.github/dependabot\.yml$|\.github/workflows/(ci|db-dump|live-accessibility-audit|prod-restore-drill|security-pentest|source-monitor|uptime-watch)\.yml$|[^/]+\.md$|src/(.*/)?__tests__/|src/.*\.(test|spec)\.(ts|tsx|js|jsx)$)'
           if [ -z "$CHANGED" ]; then
             echo "deploy_needed=false" >> "$GITHUB_OUTPUT"
             echo "No changed files since $PREV_SHA; skipping container rebuild."
-          elif printf '%s\n' "$CHANGED" | sed '/^$/d' | grep -qvE '^(docs/|artifacts/|e2e/|\.github/workflows/uptime-watch\.yml|[^/]+\.md$)'; then
+          elif printf '%s\n' "$CHANGED" | sed '/^$/d' | grep -qvE "$NON_RUNTIME_RE"; then
             echo "deploy_needed=true" >> "$GITHUB_OUTPUT"
           else
             echo "deploy_needed=false" >> "$GITHUB_OUTPUT"
-            echo "Only docs/artifacts/non-runtime files changed; skipping container rebuild."
+            echo "Only docs/artifacts/tests/non-deploy workflows changed; skipping container rebuild."
           fi
           if printf '%s\n' "$CHANGED" | grep -qE '^supabase/migrations/'; then
             echo "migrations_changed=true" >> "$GITHUB_OUTPUT"
@@ -154,7 +155,6 @@ jobs:
           LINKEDIN_SESSION_SECRET: ${{ secrets.LINKEDIN_SESSION_SECRET }}
         run: |
           set -euo pipefail
-          docker exec -u 0 herbally-app sh -c 'rm -rf /app/.next/cache/fetch-cache/*' 2>/dev/null || true
           OVERRIDE_FILE="${RUNNER_TEMP}/app-runtime.override.yml"
           cleanup_override() {
             if [ -n "$OVERRIDE_FILE" ]; then
@@ -178,6 +178,10 @@ jobs:
               echo "      - ${k}"
             done
           } > "$OVERRIDE_FILE"
+
+          docker compose --project-directory /srv/herbally/deploy -f docker-compose.yml -f "$OVERRIDE_FILE" stop app || true
+          docker compose --project-directory /srv/herbally/deploy -f docker-compose.yml -f "$OVERRIDE_FILE" run --rm -T --no-deps --user 0 --entrypoint sh app -c \
+            'rm -rf /app/.next/cache/fetch-cache && mkdir -p /app/.next/cache/fetch-cache && chown nextjs:nodejs /app/.next/cache/fetch-cache && echo "Cleared /app/.next/cache/fetch-cache cleanly"'
           echo "Injecting runtime compose env overrides (backend=${RATE_LIMIT_BACKEND}): ${KEYS[*]}"
           docker compose --project-directory /srv/herbally/deploy -f docker-compose.yml -f "$OVERRIDE_FILE" up -d --force-recreate --no-deps app
 
@@ -255,8 +259,8 @@ jobs:
           ROLLBACK;
           SQL
 
-          # Re-run full public smoke post-00104
-          for path in "/" "/herbs" "/herbs/aloe-vera" "/calculator?herb=ginger" "/trust" "/embed.js" "/rss-fr.xml" "/guides/herbs-and-statins-cholesterol-medications" "/open-data/manifest.json" "/open-data/privacy-manifest.json" "/open-data/review-queue.json" "/open-data/v3-15-0.json"; do
+          # Re-run full public smoke post-00104 (including all Open Data exports)
+          for path in "/" "/herbs" "/herbs/aloe-vera" "/calculator?herb=ginger" "/trust" "/embed.js" "/rss-fr.xml" "/guides/herbs-and-statins-cholesterol-medications" "/open-data/catalog.json" "/open-data/medications.json" "/open-data/interactions.json" "/open-data/quarantine.json" "/open-data/schema.json" "/open-data/manifest.json" "/open-data/privacy-manifest.json" "/open-data/review-queue.json" "/open-data/v3-15-0.json"; do
             code=$(curl -fsS -o /dev/null -w '%{http_code}' "https://herbally.app${path}")
             echo "post-contract ${path} -> ${code}"
             [ "$code" = "200" ]
@@ -264,8 +268,46 @@ jobs:
           curl -fsS 'https://herbally.app/api/interactions/check?herb=ginger&drug=warfarin' | grep -q '"found":true'
           curl -fsS 'https://herbally.app/api/herbs/search?q=ginger' | grep -qi 'ginger'
 
-          # Publish audit-verifiable migration & smoke summary without shell backtick expansion
+          # Publish audit-verifiable migration & smoke summary + record deployed SHA
           DEPLOYED_SHA="$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)"
+          printf '%s\n' "$DEPLOYED_SHA" > /srv/herbally/.last-deployed-sha
+
+          # Best-effort Cloudflare edge cache purge + core route warmup when secrets are configured
+          CF_PURGE_STATUS="skipped (secrets not configured)"
+          if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ZONE_ID:-}" ]; then
+            if cf_resp=$(curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d '{"purge_everything":true}' 2>/dev/null) && printf '%s' "$cf_resp" | grep -q '"success":true'; then
+              CF_PURGE_STATUS="purged"
+              echo "Cloudflare edge cache purged"
+            else
+              CF_PURGE_STATUS="failed (see warning)"
+              echo "::warning::Cloudflare edge cache purge failed; edge HTML may stay cached until TTL expires."
+            fi
+            for warm in "/" "/fr" "/herbs" "/fr/herbs" "/medications" "/herb-drug-interactions" "/symptoms" "/guides" "/sitemap.xml"; do
+              curl -fsS -o /dev/null "https://herbally.app${warm}" || true
+            done
+            echo "Core edge routes warmed"
+          else
+            echo "::notice::Cloudflare edge cache purge skipped: CLOUDFLARE_API_TOKEN and/or CLOUDFLARE_ZONE_ID secrets are not configured."
+          fi
+
+          # IndexNow delta submission (core hubs + URLs modified in last 72h; use --full for manual full sync)
+          INDEXNOW_STATUS="skipped (non-blocking)"
+          if command -v node >/dev/null 2>&1; then
+            INDEXNOW_CMD=(node /srv/herbally/scripts/submit-indexnow.mjs --since-hours 72)
+          else
+            INDEXNOW_CMD=(docker run --rm --network host -v /srv/herbally:/work:ro -w /work node:22-alpine node scripts/submit-indexnow.mjs --since-hours 72)
+          fi
+          if "${INDEXNOW_CMD[@]}"; then
+            INDEXNOW_STATUS="submitted"
+            echo "IndexNow sitemap batches submitted"
+          else
+            INDEXNOW_STATUS="failed (non-blocking)"
+            echo "::warning::IndexNow submission failed (non-blocking)"
+          fi
+
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
             {
               printf '### Production Deploy & Migration Verification\n'
@@ -273,35 +315,9 @@ jobs:
               printf -- '- **Expand migrations verified (`--phase expand`)**: `00097–latest` (excluding `00104`)\n'
               printf -- '- **Contract migration verified (`--phase contract`)**: `00104_pediatric_boundary_contract.sql`\n'
               printf -- '- **Post-switch smoke & Open Data checks**: PASS\n'
+              printf -- '- **Cloudflare edge cache**: %s\n' "$CF_PURGE_STATUS"
+              printf -- '- **IndexNow ping**: %s\n' "$INDEXNOW_STATUS"
             } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-          # Record deployed SHA only after post-contract smoke passes
-          printf '%s\n' "$DEPLOYED_SHA" > /srv/herbally/.last-deployed-sha
-
-          # Best-effort Cloudflare edge cache purge + core route warmup when secrets are configured
-          if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ZONE_ID:-}" ]; then
-            curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
-              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-              -H "Content-Type: application/json" \
-              -d '{"purge_everything":true}' >/dev/null || true
-            echo "Cloudflare edge cache purged"
-            for warm in "/" "/fr" "/herbs" "/fr/herbs" "/medications" "/herb-drug-interactions" "/symptoms" "/guides" "/sitemap.xml"; do
-              curl -fsS -o /dev/null "https://herbally.app${warm}" || true
-            done
-            echo "Core edge routes warmed"
-          fi
-
-          # IndexNow delta submission (core hubs + URLs modified in last 72h; use --full for manual full sync)
-          if command -v node >/dev/null 2>&1; then
-            INDEXNOW_CMD=(node /srv/herbally/scripts/submit-indexnow.mjs --since-hours 72)
-          else
-            INDEXNOW_CMD=(docker run --rm --network host -v /srv/herbally:/work:ro -w /work node:22-alpine node scripts/submit-indexnow.mjs --since-hours 72)
-          fi
-          if "${INDEXNOW_CMD[@]}"; then
-            echo "IndexNow sitemap batches submitted"
-          else
-            echo "::warning::IndexNow submission failed (non-blocking)"
           fi
 
       - name: Prune stale Docker images and build cache

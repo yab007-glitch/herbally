@@ -21,15 +21,15 @@ const TOOL_AND_HUB_ITEMS: readonly FeedHubItem[] = [
   {
     path: "/herbs",
     en: {
-      title: "Medicinal Herbs & Evidence Monograph Library (3,122 Profiles)",
+      title: "Medicinal Herbs & Evidence Monograph Library (3,118 Profiles)",
       description:
-        "Browse 3,122 evidence-graded herbal monographs cross-checked against Health Canada LNHPD, NIH NCCIH, LiverTox, EMA HMPC, and PubMed.",
+        "Browse 3,118 evidence-graded herbal monographs cross-checked against Health Canada LNHPD, NIH NCCIH, LiverTox, EMA HMPC, and PubMed.",
     },
     fr: {
       title:
-        "Bibliothèque de monographies de plantes médicinales (3 122 fiches)",
+        "Bibliothèque de monographies de plantes médicinales (3 118 fiches)",
       description:
-        "Parcourez 3 122 monographies classées par niveau de preuve et vérifiées selon Santé Canada BDPSNH, NIH NCCIH, LiverTox, EMA HMPC et PubMed.",
+        "Parcourez 3 118 monographies classées par niveau de preuve et vérifiées selon Santé Canada BDPSNH, NIH NCCIH, LiverTox, EMA HMPC et PubMed.",
     },
     updated: "2026-12-05",
   },
@@ -53,12 +53,12 @@ const TOOL_AND_HUB_ITEMS: readonly FeedHubItem[] = [
     en: {
       title: "Medications & Herb Interactions Directory A–Z",
       description:
-        "Reverse-lookup directory of 145 prescription medications and drug classes showing every interacting medicinal herb ranked by severity.",
+        "Reverse-lookup directory of 183 prescription medications and drug classes showing every interacting medicinal herb ranked by severity.",
     },
     fr: {
       title: "Répertoire A–Z des médicaments et interactions avec les plantes",
       description:
-        "Recherche inversée sur 145 médicaments et classes thérapeutiques avec plantes interactives classées par gravité.",
+        "Recherche inversée sur 183 médicaments et classes thérapeutiques avec plantes interactives classées par gravité.",
     },
     updated: "2026-12-05",
   },

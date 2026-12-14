@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { buildCsp, supabaseApiOrigin } from "../csp";
-import { buildContentSecurityPolicy } from "../../ads/csp";
+import { buildContentSecurityPolicy, supabaseApiOrigin } from "../../ads/csp";
 
 const KEY = "NEXT_PUBLIC_SUPABASE_URL";
 const original = process.env[KEY];
@@ -74,7 +73,6 @@ describe("connect-src includes the configured API origin", () => {
   // cover. Without this, every browser-side auth and REST call is CSP-blocked
   // the moment the backend leaves *.supabase.co.
   const builders = [
-    ["buildCsp", () => buildCsp({ isProduction: true })],
     [
       "buildContentSecurityPolicy (the live proxy path)",
       () => buildContentSecurityPolicy({}),

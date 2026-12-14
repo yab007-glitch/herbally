@@ -58,9 +58,9 @@ const WORKFLOW_BADGES = [
 const TEST_SUITES = [
   {
     id: "A1",
-    scopeEn: "Toxic botanical quarantine across all 115 registry records",
+    scopeEn: "Toxic botanical quarantine across all 116 registry records",
     scopeFr:
-      "Quarantaine toxicologique sur l'ensemble des 115 plantes du registre",
+      "Quarantaine toxicologique sur l'ensemble des 116 plantes du registre",
     assertionEn:
       "Verifies ToxicQuarantineShell, Poison Control numbers (1-800-222-1222 / 1-844-764-7669 / 911), zero FAQ/dose/editorial/ad chrome, and Thing JSON-LD for every slug.",
     assertionFr:
@@ -89,12 +89,12 @@ const TEST_SUITES = [
   },
   {
     id: "A4",
-    scopeEn: "All 145 medications integration matrix & matcher verification",
-    scopeFr: "Matrice d'intégration complète des 145 médicaments et classes",
+    scopeEn: "All 183 medications integration matrix & matcher verification",
+    scopeFr: "Matrice d'intégration complète des 183 médicaments et classes",
     assertionEn:
-      "Exercises all 145 medications and 515 pairs: slug determinism, EN/FR URLs, severity counts, normalized/duplicate labels, and unknown lookup fail-closed behavior.",
+      "Exercises all 183 medications and 655 pairs (synthetic fixture checks 145/515): slug determinism, EN/FR URLs, severity counts, normalized/duplicate labels, and unknown lookup fail-closed behavior.",
     assertionFr:
-      "Teste les 145 médicaments et 515 paires : déterminisme des slugs, URL EN/FR, agrégation de gravité, normalisation et absence != innocuité.",
+      "Teste la matrice médicaments et paires (183 médicaments et 655 paires publiées) : déterminisme des slugs, URL EN/FR, agrégation de gravité, normalisation et absence != innocuité.",
     file: "src/lib/interactions/__tests__/all-142-medications.test.ts",
   },
   {
@@ -683,8 +683,8 @@ export default async function TrustCenterPage() {
                   : "Rate Limiting & Input Validation:"}
               </strong>{" "}
               {fr
-                ? "Limitation à fenêtre glissante via Upstash Redis (30 req/min sur /api/interactions/check et /api/interactions/check-stack, 10–20 req/min sur /api/chat), plafonds JSON de 16 Ko et schémas Zod avec journalisation expurgée sans PHI."
-                : "Upstash Redis sliding-window rate limits (30 req/min on interaction routes, 10–20 req/min on chat), 16 KB JSON payload ceiling on stack checks, strict Zod validation, and PHI-free server logging."}
+                ? "Limitation à fenêtre glissante bornée en mémoire serveur avec protection WAF Cloudflare en périphérie (30 req/min sur /api/interactions/check et /api/interactions/check-stack, 10–20 req/min sur /api/chat), plafonds JSON de 16 Ko et schémas Zod avec journalisation expurgée sans PHI."
+                : "Bounded in-memory fixed/sliding-window server rate limits backed by Cloudflare WAF edge filtering (30 req/min on interaction routes, 10–20 req/min on chat), 16 KB JSON payload ceiling on stack checks, strict Zod validation, and PHI-free server logging."}
             </li>
             <li>
               <strong className="text-foreground">
@@ -795,8 +795,8 @@ export default async function TrustCenterPage() {
                   : "Independent Licensed Clinical Sign-Off (Group B):"}
               </strong>{" "}
               {fr
-                ? `${stats.clinicianApprovedInteractions} / ${displayedInteractions || 515} paires d'interactions et 0 / 3 sièges du comité consultatif sont actuellement pourvus. HerbAlly ne prétend à aucune validation clinique tant que des signatures licenciées ne sont pas enregistrées.`
-                : `${stats.clinicianApprovedInteractions} / ${displayedInteractions || 515} interaction pairs and 0 / 3 Clinical Advisory Board seats are currently filled. HerbAlly never claims clinical sign-off before verified licensed review.`}
+                ? `${stats.clinicianApprovedInteractions} / ${displayedInteractions || 655} paires d'interactions et 0 / 3 sièges du comité consultatif sont actuellement pourvus. HerbAlly ne prétend à aucune validation clinique tant que des signatures licenciées ne sont pas enregistrées.`
+                : `${stats.clinicianApprovedInteractions} / ${displayedInteractions || 655} interaction pairs and 0 / 3 Clinical Advisory Board seats are currently filled. HerbAlly never claims clinical sign-off before verified licensed review.`}
             </li>
             <li>
               <strong className="text-foreground">

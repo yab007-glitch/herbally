@@ -111,8 +111,8 @@ export default async function WidgetsPage() {
           </h2>
           <p className="text-sm text-muted-foreground">
             {fr
-              ? "Points de terminaison JSON CORS ouverts exposant les compteurs vérifiés en direct (3 122 plantes, 515 paires d'interactions, 145 médicaments et classes), le répertoire complet des médicaments, la liste de quarantaine toxicologique, le registre de confidentialité et le registre des licences sources sous CC BY 4.0. Chargeur externe compatible CSP stricte : /embed.js (<herbally-checker>)."
-              : "Public CORS-enabled JSON endpoints exposing live verified counts (3,122 herbs, 515 interaction pairs, 145 medications/classes), the full reverse medication registry, the toxic botanical quarantine registry, the Law 25 / PIPEDA privacy manifest, and primary source licensing under CC BY 4.0 for compilation metadata. Strict-CSP external Web Component loader: /embed.js (<herbally-checker>)."}
+              ? "Points de terminaison JSON CORS ouverts exposant les compteurs vérifiés en direct (3 118 plantes, 655 paires d'interactions, 183 médicaments et classes), le répertoire complet des médicaments, la liste de quarantaine toxicologique, le registre de confidentialité et le registre des licences sources sous CC BY 4.0. Chargeur externe compatible CSP stricte : /embed.js (<herbally-checker>)."
+              : "Public CORS-enabled JSON endpoints exposing live verified counts (3,118 herbs, 655 interaction pairs, 183 medications/classes), the full reverse medication registry, the toxic botanical quarantine registry, the Law 25 / PIPEDA privacy manifest, and primary source licensing under CC BY 4.0 for compilation metadata. Strict-CSP external Web Component loader: /embed.js (<herbally-checker>)."}
           </p>
           <pre
             tabIndex={0}

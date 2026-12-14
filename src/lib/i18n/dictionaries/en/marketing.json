@@ -33,7 +33,7 @@
       },
       "herbCount": {
         "q": "How many herbs does HerbAlly cover?",
-        "a": "HerbAlly publishes 3,122 medicinal-herb reference profiles, including active compounds, traditional uses, clinical evidence grades, drug interactions, and adult dosage guidance where an established reference dose exists — with additional profiles added as sources are verified."
+        "a": "HerbAlly publishes 3,118 medicinal-herb reference profiles, including active compounds, traditional uses, clinical evidence grades, drug interactions, and adult dosage guidance where an established reference dose exists — with additional profiles added as sources are verified."
       },
       "reviewed": {
         "q": "Is the information on HerbAlly medically reviewed?",
@@ -136,7 +136,7 @@
         },
         "medications": {
           "title": "Reverse Medication Interaction Directory",
-          "desc": "Browse 145+ prescription drugs and therapeutic classes mapped to NIH RxNorm."
+          "desc": "Browse 183 prescription drugs and therapeutic classes mapped to NIH RxNorm."
         },
         "surgery": {
           "title": "Pre-Surgery Supplement Review Checklist",

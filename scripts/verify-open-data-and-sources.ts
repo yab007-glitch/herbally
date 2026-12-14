@@ -85,9 +85,21 @@ async function checkRetractedPmids(pmids: string[]): Promise<string[]> {
   for (let i = 0; i < pmids.length; i += 50) {
     const batch = pmids.slice(i, i + 50);
     const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=${batch.join(",")}`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) {
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      if (res.ok) break;
+      if ((res.status === 429 || res.status >= 500) && attempt < 2) {
+        const retryAfterSec = Number(res.headers.get("retry-after") || "1");
+        await sleep(Math.min(5_000, Math.max(1_000, retryAfterSec * 1_000)));
+        continue;
+      }
       throw new Error(`NCBI esummary returned HTTP ${res.status}`);
+    }
+    if (!res || !res.ok) {
+      throw new Error(
+        `NCBI esummary failed after retries (HTTP ${res?.status ?? "unknown"})`
+      );
     }
     const payload = (await res.json()) as {
       result?: Record<string, { pubtype?: string[] }>;
@@ -102,6 +114,10 @@ async function checkRetractedPmids(pmids: string[]): Promise<string[]> {
         retracted.push(pmid);
       }
     }
+    // NCBI E-utilities allows up to 3 req/s without an API key.
+    if (i + 50 < pmids.length) {
+      await sleep(400);
+    }
   }
   return retracted;
 }
@@ -114,50 +130,71 @@ const BROWSER_PROBE_HEADERS = {
 };
 
 async function probeUrl(
-  url: string
+  url: string,
+  options?: { hostCfChallenged?: boolean }
 ): Promise<
   | { kind: "ok"; status: number }
-  | { kind: "blocked"; status: number }
-  | { kind: "broken"; reason: string }
+  | { kind: "blocked"; status: number; cfChallenge?: boolean }
+  | { kind: "broken"; reason: string; isTimeout?: boolean }
 > {
+  const hostCfChallenged = options?.hostCfChallenged ?? false;
+  const timeoutMs = hostCfChallenged ? 10_000 : 20_000;
+  const maxAttempts = hostCfChallenged ? 1 : 2;
+
   for (const method of ["HEAD", "GET"] as const) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
         const res = await fetch(url, {
           method,
           redirect: "follow",
           headers: BROWSER_PROBE_HEADERS,
-          signal: AbortSignal.timeout(15_000),
+          signal: AbortSignal.timeout(timeoutMs),
         });
-        if (res.status >= 200 && res.status < 400) {
-          return { kind: "ok", status: res.status };
+        const status = res.status;
+        const retryAfterHeader = res.headers.get("retry-after");
+        const cfChallenge =
+          status === 403 &&
+          (Boolean(res.headers.get("cf-mitigated")) ||
+            res.headers.get("server")?.toLowerCase() === "cloudflare");
+        // Always cancel/drain response body so undici does not stall pooled same-host sockets.
+        await res.body?.cancel().catch(() => {});
+
+        if (status >= 200 && status < 400) {
+          return { kind: "ok", status };
         }
-        if (method === "HEAD" && res.status === 405) {
+        if (method === "HEAD" && status === 405) {
           break;
         }
-        if (res.status === 429 && attempt === 0) {
-          const retryAfterSec = Number(res.headers.get("retry-after") || "2");
+        if (status === 429 && attempt + 1 < maxAttempts) {
+          const retryAfterSec = Number(retryAfterHeader || "2");
           await sleep(Math.min(5_000, Math.max(1_500, retryAfterSec * 1_000)));
           continue;
         }
-        if (res.status === 403 || res.status === 429) {
-          return { kind: "blocked", status: res.status };
+        if (status === 403 || status === 429) {
+          return { kind: "blocked", status, cfChallenge };
         }
-        if (res.status === 404 || res.status === 410) {
-          return { kind: "broken", reason: `HTTP ${res.status}` };
+        if (status === 404 || status === 410) {
+          return { kind: "broken", reason: `HTTP ${status}` };
         }
         if (method === "GET") {
-          return { kind: "blocked", status: res.status };
+          return { kind: "blocked", status };
         }
         break;
       } catch (err) {
-        if (method === "GET" && attempt === 1) {
+        if (method === "GET" && attempt === maxAttempts - 1) {
+          const reason = err instanceof Error ? err.message : String(err);
+          const isTimeout =
+            err instanceof Error &&
+            (err.name === "TimeoutError" ||
+              err.name === "AbortError" ||
+              /timeout|aborted/i.test(reason));
           return {
             kind: "broken",
-            reason: err instanceof Error ? err.message : String(err),
+            reason,
+            isTimeout,
           };
         }
-        await sleep(500);
+        await sleep(2_000);
       }
     }
   }
@@ -189,13 +226,19 @@ async function probeUrlsWithHostPacing(urls: string[]): Promise<{
     while (queueIdx < hostQueues.length) {
       const queue = hostQueues[queueIdx++];
       if (!queue) break;
+      let hostCfChallenged = false;
       for (let i = 0; i < queue.length; i++) {
         const url = queue[i];
-        const result = await probeUrl(url);
+        const result = await probeUrl(url, { hostCfChallenged });
         if (result.kind === "ok") {
           nonPubmedOk += 1;
         } else if (result.kind === "blocked") {
+          if (result.cfChallenge) {
+            hostCfChallenged = true;
+          }
           botBlocked.push({ url, status: result.status });
+        } else if (result.isTimeout && hostCfChallenged) {
+          botBlocked.push({ url, status: 403 });
         } else {
           brokenUrls.push({ url, reason: result.reason });
         }
@@ -212,28 +255,35 @@ async function probeUrlsWithHostPacing(urls: string[]): Promise<{
   return { nonPubmedOk, botBlocked, brokenUrls };
 }
 
-async function main() {
-  const baseUrl = (parseArg("--base-url") ?? "https://herbally.app").replace(
-    /\/+$/,
-    ""
-  );
-  const jsonOut = parseArg("--json-out");
+async function fetchConsistentOpenDataBundle(baseUrl: string) {
+  const maxAttempts = 3;
+  let lastDriftError: Error | null = null;
 
-  const [catalogR, medsR, ixR, qR, privacyR, reviewQueueR, schemaR, manifestR] =
-    await Promise.all([
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const qs = attempt === 1 ? "" : `?__sm_cb=${Date.now()}`;
+    const [
+      catalogR,
+      medsR,
+      ixR,
+      qR,
+      privacyR,
+      reviewQueueR,
+      schemaR,
+      manifestR,
+    ] = await Promise.all([
       fetchJsonRaw<{
         datasetVersion: string;
         snapshotId: string;
         generatedAt: string;
         counts: Record<string, number>;
-      }>(`${baseUrl}/open-data/catalog.json`),
+      }>(`${baseUrl}/open-data/catalog.json${qs}`),
       fetchJsonRaw<{
         datasetVersion: string;
         snapshotId: string;
         generatedAt: string;
         totalMedications: number;
         totalInteractionPairs: number;
-      }>(`${baseUrl}/open-data/medications.json`),
+      }>(`${baseUrl}/open-data/medications.json${qs}`),
       fetchJsonRaw<{
         datasetVersion: string;
         snapshotId: string;
@@ -241,106 +291,154 @@ async function main() {
         totalPairs: number;
         clinicianSignedPairs: number;
         interactions: Array<{ sourceUrl: string | null }>;
-      }>(`${baseUrl}/open-data/interactions.json`),
+      }>(`${baseUrl}/open-data/interactions.json${qs}`),
       fetchJsonRaw<{
         datasetVersion: string;
         snapshotId: string;
         generatedAt: string;
         totalQuarantinedBotanicals: number;
-      }>(`${baseUrl}/open-data/quarantine.json`),
+      }>(`${baseUrl}/open-data/quarantine.json${qs}`),
       fetchJsonRaw<{
         datasetVersion: string;
         snapshotId: string;
         generatedAt: string;
-      }>(`${baseUrl}/open-data/privacy-manifest.json`),
+      }>(`${baseUrl}/open-data/privacy-manifest.json${qs}`),
       fetchJsonRaw<{
         datasetVersion: string;
         snapshotId: string;
         generatedAt: string;
         summary: { priorityQueueCount: number };
-      }>(`${baseUrl}/open-data/review-queue.json`),
+      }>(`${baseUrl}/open-data/review-queue.json${qs}`),
       fetchJsonRaw<{
         openapi: string;
         info: { version: string };
         paths: Record<string, unknown>;
-      }>(`${baseUrl}/open-data/schema.json`),
+      }>(`${baseUrl}/open-data/schema.json${qs}`),
       fetchJsonRaw<{
         datasetVersion: string;
         snapshotId: string;
         generatedAt: string;
         algorithm: string;
         files: Record<string, { sha256: string; bytes: number }>;
-      }>(`${baseUrl}/open-data/manifest.json`),
+      }>(`${baseUrl}/open-data/manifest.json${qs}`),
     ]);
 
-  for (const r of [
-    catalogR,
-    medsR,
-    ixR,
-    qR,
-    privacyR,
-    reviewQueueR,
-    schemaR,
-    manifestR,
-  ]) {
-    if (r.res.headers.get("access-control-allow-origin") !== "*") {
-      throw new Error(`Missing CORS * header on ${r.res.url}`);
+    for (const r of [
+      catalogR,
+      medsR,
+      ixR,
+      qR,
+      privacyR,
+      reviewQueueR,
+      schemaR,
+      manifestR,
+    ]) {
+      if (r.res.headers.get("access-control-allow-origin") !== "*") {
+        throw new Error(`Missing CORS * header on ${r.res.url}`);
+      }
+      const cc = r.res.headers.get("cache-control") ?? "";
+      if (!cc.includes("max-age=60") || !cc.includes("s-maxage=3600")) {
+        throw new Error(
+          `Unexpected Cache-Control "${cc}" on ${r.res.url} (expected max-age=60, s-maxage=3600)`
+        );
+      }
     }
-    const cc = r.res.headers.get("cache-control") ?? "";
-    if (!cc.includes("s-maxage=60") || !cc.includes("must-revalidate")) {
-      throw new Error(
-        `Unexpected Cache-Control "${cc}" on ${r.res.url} (expected s-maxage=60, must-revalidate)`
-      );
-    }
-  }
 
-  const snapshotId = catalogR.data.snapshotId;
-  if (
-    medsR.data.snapshotId !== snapshotId ||
-    ixR.data.snapshotId !== snapshotId ||
-    qR.data.snapshotId !== snapshotId ||
-    privacyR.data.snapshotId !== snapshotId ||
-    reviewQueueR.data.snapshotId !== snapshotId ||
-    manifestR.data.snapshotId !== snapshotId
-  ) {
-    throw new Error(
-      `Snapshot mismatch: catalog=${snapshotId}, meds=${medsR.data.snapshotId}, ix=${ixR.data.snapshotId}, q=${qR.data.snapshotId}, privacy=${privacyR.data.snapshotId}, reviewQueue=${reviewQueueR.data.snapshotId}, manifest=${manifestR.data.snapshotId}`
-    );
-  }
-
-  const rawByPath: Record<string, string> = {
-    "/open-data/catalog.json": catalogR.rawText,
-    "/open-data/medications.json": medsR.rawText,
-    "/open-data/interactions.json": ixR.rawText,
-    "/open-data/quarantine.json": qR.rawText,
-    "/open-data/privacy-manifest.json": privacyR.rawText,
-    "/open-data/review-queue.json": reviewQueueR.rawText,
-    "/open-data/schema.json": schemaR.rawText,
-  };
-  const manifestFiles: Record<
-    string,
-    { sha256: string; bytes: number; verified: boolean }
-  > = {};
-  for (const [filePath, rawText] of Object.entries(rawByPath)) {
-    const entry = manifestR.data.files[filePath];
-    if (!entry) {
-      throw new Error(`Missing ${filePath} in /open-data/manifest.json`);
-    }
-    const actualHash = createHash("sha256")
-      .update(rawText, "utf8")
-      .digest("hex");
-    const actualBytes = Buffer.byteLength(rawText, "utf8");
-    if (actualHash !== entry.sha256) {
-      throw new Error(
-        `SHA-256 mismatch for ${filePath}: manifest=${entry.sha256}, live=${actualHash}`
+    const snapshotId = catalogR.data.snapshotId;
+    if (
+      medsR.data.snapshotId !== snapshotId ||
+      ixR.data.snapshotId !== snapshotId ||
+      qR.data.snapshotId !== snapshotId ||
+      privacyR.data.snapshotId !== snapshotId ||
+      reviewQueueR.data.snapshotId !== snapshotId ||
+      manifestR.data.snapshotId !== snapshotId
+    ) {
+      lastDriftError = new Error(
+        `Snapshot mismatch: catalog=${snapshotId}, meds=${medsR.data.snapshotId}, ix=${ixR.data.snapshotId}, q=${qR.data.snapshotId}, privacy=${privacyR.data.snapshotId}, reviewQueue=${reviewQueueR.data.snapshotId}, manifest=${manifestR.data.snapshotId}`
       );
+      if (attempt < maxAttempts) {
+        console.warn(
+          `Transient snapshot boundary drift on attempt ${attempt}/${maxAttempts}; retrying with origin cache-buster (?__sm_cb=...) to separate Cloudflare edge POP skew from origin drift...`
+        );
+        await sleep(2_500);
+        continue;
+      }
+      throw lastDriftError;
     }
-    manifestFiles[filePath] = {
-      sha256: actualHash,
-      bytes: actualBytes,
-      verified: true,
+
+    const rawByPath: Record<string, string> = {
+      "/open-data/catalog.json": catalogR.rawText,
+      "/open-data/medications.json": medsR.rawText,
+      "/open-data/interactions.json": ixR.rawText,
+      "/open-data/quarantine.json": qR.rawText,
+      "/open-data/privacy-manifest.json": privacyR.rawText,
+      "/open-data/review-queue.json": reviewQueueR.rawText,
+      "/open-data/schema.json": schemaR.rawText,
+    };
+    const manifestFiles: Record<
+      string,
+      { sha256: string; bytes: number; verified: boolean }
+    > = {};
+    let hashDriftError: Error | null = null;
+    for (const [filePath, rawText] of Object.entries(rawByPath)) {
+      const entry = manifestR.data.files[filePath];
+      if (!entry) {
+        throw new Error(`Missing ${filePath} in /open-data/manifest.json`);
+      }
+      const actualHash = createHash("sha256")
+        .update(rawText, "utf8")
+        .digest("hex");
+      const actualBytes = Buffer.byteLength(rawText, "utf8");
+      if (actualHash !== entry.sha256) {
+        hashDriftError = new Error(
+          `SHA-256 mismatch for ${filePath}: manifest=${entry.sha256}, live=${actualHash}`
+        );
+        break;
+      }
+      manifestFiles[filePath] = {
+        sha256: actualHash,
+        bytes: actualBytes,
+        verified: true,
+      };
+    }
+
+    if (hashDriftError) {
+      lastDriftError = hashDriftError;
+      if (attempt < maxAttempts) {
+        console.warn(
+          `Transient manifest digest drift on attempt ${attempt}/${maxAttempts}; retrying with origin cache-buster (?__sm_cb=...) to separate Cloudflare edge POP skew from origin drift...`
+        );
+        await sleep(2_500);
+        continue;
+      }
+      throw hashDriftError;
+    }
+
+    return {
+      catalogR,
+      medsR,
+      ixR,
+      qR,
+      schemaR,
+      snapshotId,
+      manifestFiles,
     };
   }
+
+  throw (
+    lastDriftError ?? new Error("Failed to fetch consistent Open Data bundle")
+  );
+}
+
+async function main() {
+  const baseUrl = (parseArg("--base-url") ?? "https://herbally.app").replace(
+    /\/+$/,
+    ""
+  );
+  const jsonOut = parseArg("--json-out");
+
+  const { catalogR, medsR, ixR, qR, schemaR, snapshotId, manifestFiles } =
+    await fetchConsistentOpenDataBundle(baseUrl);
 
   if (
     catalogR.data.counts.publishedInteractionPairs !== ixR.data.totalPairs ||

@@ -42,8 +42,8 @@ export default async function ContactPage() {
       icon: Scale,
       title: t("contact.termsTitle"),
       text: t("contact.termsText"),
-      email: "legal@herbally.app",
-      emailParts: ["legal", "herbally.app"] as const,
+      email: "privacy@herbally.app",
+      emailParts: ["privacy", "herbally.app"] as const,
     },
   ];
 
@@ -89,7 +89,7 @@ export default async function ContactPage() {
 
       <div className="mt-8 space-y-5">
         {entries.map(({ icon: Icon, title, text, email, emailParts }) => (
-          <section key={email} className="herbarium-card p-6">
+          <section key={title} className="herbarium-card p-6">
             <h2 className="flex items-center gap-2 font-serif text-xl font-medium text-foreground">
               <Icon className="size-5 text-primary" aria-hidden="true" />
               {title}

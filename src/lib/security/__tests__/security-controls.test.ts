@@ -32,7 +32,7 @@ describe("Security Controls & RFC 9116 Disclosure", () => {
       "public/.well-known/security.txt"
     );
     const content = fs.readFileSync(securityTxtPath, "utf8");
-    expect(content).toContain("Contact: mailto:info@herbally.app");
+    expect(content).toContain("Contact: mailto:privacy@herbally.app");
     expect(content).toContain("Preferred-Languages: en, fr");
     expect(content).toContain(
       "Canonical: https://herbally.app/.well-known/security.txt"

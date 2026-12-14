@@ -100,11 +100,11 @@ export function HeroClinicalVignette({ locale }: { locale: Locale }) {
 
   const metrics = [
     {
-      value: fr ? "3 122" : "3,122",
+      value: fr ? "3 118" : "3,118",
       label: fr ? "Monographies de plantes" : "Botanical monographs",
     },
     {
-      value: "515",
+      value: "655",
       label: fr ? "Paires citées" : "Cited drug–herb pairs",
     },
     {

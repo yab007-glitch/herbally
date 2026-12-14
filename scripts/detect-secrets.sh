@@ -96,10 +96,17 @@ for pattern in "${PATTERNS[@]}"; do
       while IFS= read -r match; do
         lineno=$(echo "$match" | cut -d: -f1)
         linecontent=$(echo "$match" | cut -d: -f2-)
-        # Docker Compose / shell interpolation ($VAR or ${VAR}) is a placeholder
-        # resolved at runtime, not a credential. Without this the stack's own
-        # compose file and docs can never pass their own secret scan.
-        if echo "$linecontent" | grep -qE '\$\{?[A-Za-z_][A-Za-z0-9_]*\}?'; then
+        # Strip runtime shell interpolations ($VAR / ${VAR}) before checking so
+        # legitimate compose/shell placeholders pass while literal secrets on the
+        # same line as an unrelated $VAR remain detected. Also collapse empty
+        # URI credentials left behind after stripping (e.g. postgres://user:${PASS}@host).
+        sanitized=$(
+          printf '%s' "$linecontent" | sed -E \
+            -e 's/\$\{?[A-Za-z_][A-Za-z0-9_]*\}?//g' \
+            -e 's#(postgres|redis|mongodb)://[^:@'\''"]*:@#\1://#g' \
+            -e 's#(postgres|redis|mongodb)://@#\1://#g'
+        )
+        if ! printf '%s' "$sanitized" | grep -qE "$pattern"; then
           continue
         fi
         reported=1

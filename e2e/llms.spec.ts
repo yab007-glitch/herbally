@@ -60,7 +60,7 @@ test("serves atomic CORS-enabled /open-data/* endpoints, SHA-256 manifest, OpenA
   expect(trustEn.status()).toBe(200);
   expect(trustFr.status()).toBe(200);
   expect(secRes.status()).toBe(200);
-  expect(await secRes.text()).toContain("Contact: mailto:info@herbally.app");
+  expect(await secRes.text()).toContain("Contact: mailto:privacy@herbally.app");
   expect(embedRes.status()).toBe(200);
   expect(await embedRes.text()).toContain("herbally-checker");
   expect(interactionsPageRes.status()).toBe(200);

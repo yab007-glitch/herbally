@@ -290,7 +290,7 @@ export default async function MedicationsIndexPage() {
       />
 
       {/* Server-rendered crawlable A–Z index inside a collapsible disclosure so
-          all 145+ /medications/[drug] links remain 1 click in SSR HTML without
+          all 183 /medications/[drug] links remain 1 click in SSR HTML without
           creating a wall of links on mobile. */}
       <details className="herbarium-card group p-5 sm:p-6">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
