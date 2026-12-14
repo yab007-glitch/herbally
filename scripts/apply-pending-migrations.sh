@@ -105,6 +105,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00123_disambiguate_pair_url_collisions.sql"
   "supabase/migrations/00124_backfill_missing_citation_sources.sql"
   "supabase/migrations/00125_interactions_pairs_composite_index.sql"
+  "supabase/migrations/00126_p0_clinical_interaction_grading_and_citations.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -928,6 +929,44 @@ BEGIN
       AND indexname = 'idx_drug_interactions_herb_drug_id'
   ) THEN
     RAISE EXCEPTION 'Missing composite index public.idx_drug_interactions_herb_drug_id post-00125';
+  END IF;
+
+  -- Post-00126 clinical grading, verified citation, and preclinical honesty assertions
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = 'st-johns-wort'
+      AND lower(di.drug_name) = 'warfarin (coumadin)'
+      AND (
+        di.severity <> 'contraindicated'
+        OR di.evidence_level <> 'well-documented'
+        OR di.evidence_tier <> 'clinical_trial'
+        OR di.extrapolation_scope <> 'human_clinical'
+        OR COALESCE(di.source_url, '') NOT LIKE '%/15089812%'
+      )
+  ) THEN
+    RAISE EXCEPTION 'st-johns-wort + Warfarin (Coumadin) failed P0 grading/citation assertion post-00126';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = 'st-johns-wort'
+      AND lower(di.drug_name) = 'alprazolam (xanax)'
+      AND COALESCE(di.source_url, '') NOT LIKE '%/13129991%'
+  ) THEN
+    RAISE EXCEPTION 'st-johns-wort + Alprazolam (Xanax) still lacks JAMA 2003 PMID 13129991 post-00126';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions
+    WHERE rtrim(COALESCE(source_url, ''), '/') = 'https://dailymed.nlm.nih.gov/dailymed'
+       OR COALESCE(source_url, '') ~ '/(22091645|41686841|34062109|34513965|32768638|27327872|15807986)/?$'
+  ) THEN
+    RAISE EXCEPTION 'Bare DailyMed root URL or superseded vet/animal/wrong-species PMID still present post-00126';
   END IF;
 END
 $$;

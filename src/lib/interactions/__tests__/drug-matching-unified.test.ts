@@ -27,20 +27,9 @@ describe("unified drug matching & class/member separation", () => {
     expect(matchDrugQueryUnified("warfarine", "Warfarin")).toBe(true);
   });
 
-  it("exposes unresolved collision metadata across herb and drug aggregation surfaces without choosing among collisions", () => {
-    expect(KNOWN_UNRESOLVED_PAIR_COLLISIONS).toHaveLength(6);
-
-    const sageCollisions = findCollisionsForHerb("sage");
-    expect(sageCollisions.length).toBeGreaterThanOrEqual(1);
-    expect(sageCollisions[0].path).toBe("/interactions/sage/anticonvulsants");
-
-    const immunosuppressantCollisions =
-      findCollisionsForDrug("immunosuppressants");
-    expect(immunosuppressantCollisions.length).toBe(3);
-    expect(
-      immunosuppressantCollisions.map(
-        (c) => (c as { herbSlug?: string }).herbSlug
-      )
-    ).toContain("astragalus");
+  it("returns empty unresolved collisions once 00123 consolidation is cleared from KNOWN_UNRESOLVED_PAIR_COLLISIONS", () => {
+    expect(KNOWN_UNRESOLVED_PAIR_COLLISIONS).toEqual([]);
+    expect(findCollisionsForHerb("sage")).toEqual([]);
+    expect(findCollisionsForDrug("immunosuppressants")).toEqual([]);
   });
 });

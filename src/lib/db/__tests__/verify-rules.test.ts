@@ -97,10 +97,19 @@ describe("classifyPairUrlCollisions", () => {
       ],
     };
 
-    const resExact = classifyPairUrlCollisions(
-      [knownSage],
-      [KNOWN_UNRESOLVED_PAIR_COLLISIONS[0]]
-    );
+    const sageFixtureSpec = [
+      {
+        path: "/interactions/sage/anticonvulsants",
+        expectedRowCount: 2,
+        expectedSignatures: [
+          "Anticonvulsants|moderate",
+          "Anticonvulsants (Phenytoin, Valproate, Carbamazepine)|severe",
+        ],
+        editorialBlocker: "Test fixture collision spec.",
+      },
+    ] as const;
+
+    const resExact = classifyPairUrlCollisions([knownSage], sageFixtureSpec);
     expect(resExact.blocking).toEqual([]);
     expect(resExact.knownFailSafe).toHaveLength(1);
     expect(resExact.staleInventory).toEqual([]);
@@ -120,7 +129,7 @@ describe("classifyPairUrlCollisions", () => {
     };
     const resChangedCount = classifyPairUrlCollisions(
       [changedRows],
-      [KNOWN_UNRESOLVED_PAIR_COLLISIONS[0]]
+      sageFixtureSpec
     );
     expect(resChangedCount.blocking).toHaveLength(1);
 
@@ -131,7 +140,7 @@ describe("classifyPairUrlCollisions", () => {
     };
     const resChangedSev = classifyPairUrlCollisions(
       [changedSeverity],
-      [KNOWN_UNRESOLVED_PAIR_COLLISIONS[0]]
+      sageFixtureSpec
     );
     expect(resChangedSev.blocking).toHaveLength(1);
 
@@ -158,28 +167,42 @@ describe("classifyPairUrlCollisions", () => {
     };
     const resNew = classifyPairUrlCollisions(
       [knownSage, newCollision],
-      [KNOWN_UNRESOLVED_PAIR_COLLISIONS[0]]
+      sageFixtureSpec
     );
     expect(resNew.blocking).toHaveLength(1);
     expect(resNew.blocking[0].path).toBe("/interactions/turmeric/warfarin");
 
     // Resolved known collision absent from DB -> flagged in staleInventory
-    const resStale = classifyPairUrlCollisions(
-      [],
-      [KNOWN_UNRESOLVED_PAIR_COLLISIONS[0]]
-    );
+    const resStale = classifyPairUrlCollisions([], sageFixtureSpec);
     expect(resStale.staleInventory).toEqual([
       "/interactions/sage/anticonvulsants",
     ]);
   });
 
-  it("enforces exact reviewed signatures on all 6 known collisions and blocks non-sage name or severity mutations", () => {
-    expect(KNOWN_UNRESOLVED_PAIR_COLLISIONS).toHaveLength(6);
-    for (const spec of KNOWN_UNRESOLVED_PAIR_COLLISIONS) {
-      expect(spec.expectedSignatures).toHaveLength(spec.expectedRowCount);
-    }
+  it("clears KNOWN_UNRESOLVED_PAIR_COLLISIONS post-00123 so every new collision blocks immediately", () => {
+    expect(KNOWN_UNRESOLVED_PAIR_COLLISIONS).toEqual([]);
 
-    const nonSageCollisions = [
+    const sampleCollisions = [
+      {
+        path: "/interactions/sage/anticonvulsants",
+        herbSlug: "sage",
+        drugSlug: "anticonvulsants",
+        hasSeverityConflict: true,
+        rows: [
+          {
+            id: "1",
+            herbSlug: "sage",
+            drugName: "Anticonvulsants",
+            severity: "moderate",
+          },
+          {
+            id: "2",
+            herbSlug: "sage",
+            drugName: "Anticonvulsants (Phenytoin, Valproate, Carbamazepine)",
+            severity: "severe",
+          },
+        ],
+      },
       {
         path: "/interactions/rhodiola/antidepressants",
         herbSlug: "rhodiola",
@@ -200,142 +223,14 @@ describe("classifyPairUrlCollisions", () => {
           },
         ],
       },
-      {
-        path: "/interactions/astragalus/immunosuppressants",
-        herbSlug: "astragalus",
-        drugSlug: "immunosuppressants",
-        hasSeverityConflict: true,
-        rows: [
-          {
-            id: "a1",
-            herbSlug: "astragalus",
-            drugName: "Immunosuppressants",
-            severity: "moderate",
-          },
-          {
-            id: "a2",
-            herbSlug: "astragalus",
-            drugName:
-              "Immunosuppressants (Cyclosporine, Tacrolimus, Prednisone)",
-            severity: "severe",
-          },
-        ],
-      },
-      {
-        path: "/interactions/cats-claw/immunosuppressants",
-        herbSlug: "cats-claw",
-        drugSlug: "immunosuppressants",
-        hasSeverityConflict: true,
-        rows: [
-          {
-            id: "cc1",
-            herbSlug: "cats-claw",
-            drugName: "Immunosuppressants",
-            severity: "moderate",
-          },
-          {
-            id: "cc2",
-            herbSlug: "cats-claw",
-            drugName: "Immunosuppressants (Cyclosporine, Tacrolimus)",
-            severity: "severe",
-          },
-        ],
-      },
-      {
-        path: "/interactions/cordyceps/immunosuppressants",
-        herbSlug: "cordyceps",
-        drugSlug: "immunosuppressants",
-        hasSeverityConflict: false,
-        rows: [
-          {
-            id: "co1",
-            herbSlug: "cordyceps",
-            drugName: "Immunosuppressants",
-            severity: "moderate",
-          },
-          {
-            id: "co2",
-            herbSlug: "cordyceps",
-            drugName: "Immunosuppressants (Cyclosporine, Prednisone)",
-            severity: "moderate",
-          },
-        ],
-      },
-      {
-        path: "/interactions/evening-primrose/phenothiazines",
-        herbSlug: "evening-primrose",
-        drugSlug: "phenothiazines",
-        hasSeverityConflict: false,
-        rows: [
-          {
-            id: "ep1",
-            herbSlug: "evening-primrose",
-            drugName: "Phenothiazines (Chlorpromazine, Fluphenazine)",
-            severity: "severe",
-          },
-          {
-            id: "ep2",
-            herbSlug: "evening-primrose",
-            drugName: "Phenothiazines (Chlorpromazine)",
-            severity: "severe",
-          },
-        ],
-      },
     ];
 
-    const exact = classifyPairUrlCollisions(nonSageCollisions);
-    expect(exact.blocking).toEqual([]);
-    expect(exact.knownFailSafe).toHaveLength(5);
-
-    // Mutate drugName on rhodiola/antidepressants -> must block
-    const mutatedName = nonSageCollisions.map((col, idx) =>
-      idx === 0
-        ? {
-            ...col,
-            rows: [
-              {
-                ...col.rows[0],
-                drugName: "Antidepressants (SSRIs, Bupropion)",
-              },
-              col.rows[1],
-            ],
-          }
-        : col
-    );
-    const nameRes = classifyPairUrlCollisions(mutatedName);
-    expect(nameRes.blocking.map((b) => b.path)).toEqual([
+    const res = classifyPairUrlCollisions(sampleCollisions);
+    expect(res.knownFailSafe).toEqual([]);
+    expect(res.staleInventory).toEqual([]);
+    expect(res.blocking.map((b) => b.path)).toEqual([
+      "/interactions/sage/anticonvulsants",
       "/interactions/rhodiola/antidepressants",
-    ]);
-
-    // Mutate severity on astragalus/immunosuppressants -> must block
-    const mutatedSeverity = nonSageCollisions.map((col, idx) =>
-      idx === 1
-        ? {
-            ...col,
-            rows: [
-              col.rows[0],
-              { ...col.rows[1], severity: "contraindicated" },
-            ],
-          }
-        : col
-    );
-    const sevRes = classifyPairUrlCollisions(mutatedSeverity);
-    expect(sevRes.blocking.map((b) => b.path)).toEqual([
-      "/interactions/astragalus/immunosuppressants",
-    ]);
-
-    // Mutate severity on evening-primrose/phenothiazines -> must block
-    const mutatedEp = nonSageCollisions.map((col, idx) =>
-      idx === 4
-        ? {
-            ...col,
-            rows: [col.rows[0], { ...col.rows[1], severity: "moderate" }],
-          }
-        : col
-    );
-    const epRes = classifyPairUrlCollisions(mutatedEp);
-    expect(epRes.blocking.map((b) => b.path)).toEqual([
-      "/interactions/evening-primrose/phenothiazines",
     ]);
   });
 });
