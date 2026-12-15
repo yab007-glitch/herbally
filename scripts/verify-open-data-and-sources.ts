@@ -44,7 +44,11 @@ interface MonitorReport {
     retractedPmids: string[];
     nonPubmedUrlsChecked: number;
     nonPubmedOk: number;
-    nonPubmedBotBlockedOrRateLimited: Array<{ url: string; status: number }>;
+    nonPubmedBotBlockedOrRateLimited: Array<{
+      url: string;
+      status: number;
+      reason?: string;
+    }>;
     brokenUrls: Array<{ url: string; reason: string }>;
   };
 }
@@ -129,14 +133,23 @@ const BROWSER_PROBE_HEADERS = {
   "Accept-Language": "en-US,en;q=0.9",
 };
 
+export type ProbeUrlResult =
+  | { kind: "ok"; status: number }
+  | { kind: "blocked"; status: number; cfChallenge?: boolean; reason?: string }
+  | {
+      kind: "broken";
+      reason: string;
+      isTimeout?: boolean;
+      isNetworkError?: boolean;
+    };
+
+export const HOST_OUTAGE_MIN_URLS = 3;
+export const HOST_OUTAGE_CIRCUIT_BREAKER_THRESHOLD = 3;
+
 async function probeUrl(
   url: string,
   options?: { hostCfChallenged?: boolean }
-): Promise<
-  | { kind: "ok"; status: number }
-  | { kind: "blocked"; status: number; cfChallenge?: boolean }
-  | { kind: "broken"; reason: string; isTimeout?: boolean }
-> {
+): Promise<ProbeUrlResult> {
   const hostCfChallenged = options?.hostCfChallenged ?? false;
   const timeoutMs = hostCfChallenged ? 10_000 : 20_000;
   const maxAttempts = hostCfChallenged ? 1 : 2;
@@ -182,31 +195,56 @@ async function probeUrl(
         break;
       } catch (err) {
         if (method === "GET" && attempt === maxAttempts - 1) {
-          const reason = err instanceof Error ? err.message : String(err);
+          const baseReason = err instanceof Error ? err.message : String(err);
+          const errObj = err as {
+            code?: unknown;
+            cause?: { code?: unknown };
+          };
+          const causeCode =
+            typeof errObj?.cause?.code === "string"
+              ? errObj.cause.code
+              : typeof errObj?.code === "string"
+                ? errObj.code
+                : undefined;
+          const reason = causeCode
+            ? `${baseReason} (${causeCode})`
+            : baseReason;
           const isTimeout =
             err instanceof Error &&
             (err.name === "TimeoutError" ||
               err.name === "AbortError" ||
-              /timeout|aborted/i.test(reason));
+              /timeout|aborted/i.test(baseReason));
           return {
             kind: "broken",
             reason,
             isTimeout,
+            isNetworkError: true,
           };
         }
         await sleep(2_000);
       }
     }
   }
-  return { kind: "broken", reason: "unreachable" };
+  return { kind: "broken", reason: "unreachable", isNetworkError: true };
 }
 
 /** Probe non-PubMed URLs grouped by host so each upstream origin sees >= 1.5s spacing. */
-async function probeUrlsWithHostPacing(urls: string[]): Promise<{
+export async function probeUrlsWithHostPacing(
+  urls: string[],
+  deps?: {
+    prober?: (
+      url: string,
+      options?: { hostCfChallenged?: boolean }
+    ) => Promise<ProbeUrlResult>;
+    sleepFn?: (ms: number) => Promise<void>;
+  }
+): Promise<{
   nonPubmedOk: number;
-  botBlocked: Array<{ url: string; status: number }>;
+  botBlocked: Array<{ url: string; status: number; reason?: string }>;
   brokenUrls: Array<{ url: string; reason: string }>;
 }> {
+  const prober = deps?.prober ?? probeUrl;
+  const wait = deps?.sleepFn ?? sleep;
   const byHost = new Map<string, string[]>();
   for (const url of urls) {
     const host = new URL(url).hostname;
@@ -216,40 +254,109 @@ async function probeUrlsWithHostPacing(urls: string[]): Promise<{
   }
 
   let nonPubmedOk = 0;
-  const botBlocked: Array<{ url: string; status: number }> = [];
+  const botBlocked: Array<{ url: string; status: number; reason?: string }> =
+    [];
   const brokenUrls: Array<{ url: string; reason: string }> = [];
 
-  const hostQueues = Array.from(byHost.values());
+  const hostEntries = Array.from(byHost.entries());
   let queueIdx = 0;
 
   async function runHostWorker(): Promise<void> {
-    while (queueIdx < hostQueues.length) {
-      const queue = hostQueues[queueIdx++];
-      if (!queue) break;
+    while (queueIdx < hostEntries.length) {
+      const entry = hostEntries[queueIdx++];
+      if (!entry) break;
+      const [host, queue] = entry;
       let hostCfChallenged = false;
+      let hostOkCount = 0;
+      let hostHttpBrokenCount = 0;
+      let hostBlockedHttpCount = 0;
+      let consecutiveNetworkErrors = 0;
+      const pendingNetworkErrors: Array<{ url: string; reason: string }> = [];
+
       for (let i = 0; i < queue.length; i++) {
+        if (
+          queue.length >= HOST_OUTAGE_MIN_URLS &&
+          hostOkCount === 0 &&
+          hostHttpBrokenCount === 0 &&
+          hostBlockedHttpCount === 0 &&
+          consecutiveNetworkErrors >= HOST_OUTAGE_CIRCUIT_BREAKER_THRESHOLD
+        ) {
+          for (const item of pendingNetworkErrors) {
+            botBlocked.push({
+              url: item.url,
+              status: 0,
+              reason: `host-wide fetch failure (${host}): ${item.reason}`,
+            });
+          }
+          pendingNetworkErrors.length = 0;
+          for (let j = i; j < queue.length; j++) {
+            botBlocked.push({
+              url: queue[j],
+              status: 0,
+              reason: `host-wide fetch failure (${host}): short-circuited after ${consecutiveNetworkErrors} consecutive network errors`,
+            });
+          }
+          break;
+        }
+
         const url = queue[i];
-        const result = await probeUrl(url, { hostCfChallenged });
+        const result = await prober(url, { hostCfChallenged });
         if (result.kind === "ok") {
+          hostOkCount += 1;
           nonPubmedOk += 1;
+          consecutiveNetworkErrors = 0;
         } else if (result.kind === "blocked") {
+          hostBlockedHttpCount += 1;
+          consecutiveNetworkErrors = 0;
           if (result.cfChallenge) {
             hostCfChallenged = true;
           }
-          botBlocked.push({ url, status: result.status });
+          botBlocked.push(
+            result.reason
+              ? { url, status: result.status, reason: result.reason }
+              : { url, status: result.status }
+          );
         } else if (result.isTimeout && hostCfChallenged) {
+          consecutiveNetworkErrors = 0;
           botBlocked.push({ url, status: 403 });
+        } else if (result.isNetworkError) {
+          consecutiveNetworkErrors += 1;
+          pendingNetworkErrors.push({ url, reason: result.reason });
         } else {
+          hostHttpBrokenCount += 1;
+          consecutiveNetworkErrors = 0;
           brokenUrls.push({ url, reason: result.reason });
         }
         if (i + 1 < queue.length) {
-          await sleep(1_500);
+          await wait(1_500);
+        }
+      }
+
+      if (pendingNetworkErrors.length > 0) {
+        if (
+          queue.length >= HOST_OUTAGE_MIN_URLS &&
+          hostOkCount === 0 &&
+          hostHttpBrokenCount === 0 &&
+          hostBlockedHttpCount === 0 &&
+          pendingNetworkErrors.length === queue.length
+        ) {
+          for (const item of pendingNetworkErrors) {
+            botBlocked.push({
+              url: item.url,
+              status: 0,
+              reason: `host-wide fetch failure (${host}): ${item.reason}`,
+            });
+          }
+        } else {
+          for (const item of pendingNetworkErrors) {
+            brokenUrls.push(item);
+          }
         }
       }
     }
   }
 
-  const concurrency = Math.min(3, Math.max(1, hostQueues.length));
+  const concurrency = Math.min(3, Math.max(1, hostEntries.length));
   await Promise.all(Array.from({ length: concurrency }, () => runHostWorker()));
 
   return { nonPubmedOk, botBlocked, brokenUrls };
@@ -536,7 +643,14 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isDirectExecution =
+  typeof process !== "undefined" &&
+  Boolean(process.argv[1]) &&
+  /verify-open-data-and-sources\.(ts|js|mjs)$/.test(process.argv[1]);
+
+if (isDirectExecution) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
