@@ -35,14 +35,26 @@ jobs:
           BACKUP_DIR="/srv/herbally/backups/local"
           START_EPOCH="$(date +%s)"
 
-          LATEST_GPG="$(ls -1t "$BACKUP_DIR"/*.dump.gpg 2>/dev/null | head -n 1 || true)"
-          if [ -z "$LATEST_GPG" ] || [ ! -r "$LATEST_GPG" ]; then
+          # deploy/backup-local.sh enforces 0700 on $BACKUP_DIR and 0600 on *.dump.gpg
+          # owned by root; inspect and decrypt via sudo -n when runner lacks read access.
+          SUDO_READ=()
+          if [ -d "$BACKUP_DIR" ] && [ -r "$BACKUP_DIR" ] && [ -x "$BACKUP_DIR" ]; then
+            :
+          elif sudo -n test -d "$BACKUP_DIR"; then
+            SUDO_READ=(sudo -n)
+          else
+            echo "ERROR: $BACKUP_DIR does not exist or is unreadable without passwordless sudo." >&2
+            exit 1
+          fi
+
+          LATEST_GPG="$(${SUDO_READ[@]+"${SUDO_READ[@]}"} find "$BACKUP_DIR" -maxdepth 1 -type f -name '*.dump.gpg' -printf '%T@ %p\n' 2>/dev/null | sort -nr | awk 'NR==1 {sub(/^[^ ]+ /, ""); print}' || true)"
+          if [ -z "$LATEST_GPG" ] || ! ${SUDO_READ[@]+"${SUDO_READ[@]}"} test -r "$LATEST_GPG"; then
             echo "ERROR: No readable encrypted .dump.gpg archive found in $BACKUP_DIR" >&2
             exit 1
           fi
           ARCHIVE_NAME="$(basename "$LATEST_GPG")"
-          ARCHIVE_SHA256="$(sha256sum "$LATEST_GPG" | awk '{print $1}')"
-          ARCHIVE_BYTES="$(stat -c %s "$LATEST_GPG")"
+          ARCHIVE_SHA256="$(${SUDO_READ[@]+"${SUDO_READ[@]}"} sha256sum "$LATEST_GPG" | awk '{print $1}')"
+          ARCHIVE_BYTES="$(${SUDO_READ[@]+"${SUDO_READ[@]}"} stat -c %s "$LATEST_GPG")"
 
           TMP_DUMP="$(mktemp -t herbally-restore-drill.XXXXXX.dump)"
           CREATED_DB=0
@@ -60,12 +72,12 @@ jobs:
           }
           trap cleanup EXIT
 
-          if [ -r "$PASS_FILE" ]; then
-            gpg --batch --yes --decrypt --passphrase-file "$PASS_FILE" "$LATEST_GPG" > "$TMP_DUMP"
-          elif sudo -n gpg --batch --yes --decrypt --passphrase-file "$PASS_FILE" "$LATEST_GPG" > "$TMP_DUMP"; then
+          if [ -r "$PASS_FILE" ] && [ -r "$LATEST_GPG" ]; then
+            gpg --batch --yes --no-tty --decrypt --passphrase-file "$PASS_FILE" "$LATEST_GPG" > "$TMP_DUMP"
+          elif sudo -n gpg --batch --yes --no-tty --decrypt --passphrase-file "$PASS_FILE" "$LATEST_GPG" > "$TMP_DUMP"; then
             echo "Decrypted encrypted archive via passwordless sudo gpg."
           else
-            echo "ERROR: Cannot read $PASS_FILE directly and sudo -n gpg failed; refusing live-DB fallback." >&2
+            echo "ERROR: Cannot read $PASS_FILE/$LATEST_GPG directly and sudo -n gpg failed; refusing live-DB fallback." >&2
             exit 1
           fi
           test -s "$TMP_DUMP"
