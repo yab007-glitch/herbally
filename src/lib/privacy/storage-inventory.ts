@@ -2,10 +2,10 @@
 
 /**
  * Complete inventory of client-side browser storage keys written by HerbAlly.
- * Keep in sync with local-garden.ts, streaks.ts, stack-checker.tsx,
- * chat-helpers.ts, recent-searches.tsx, floating-chat-button.tsx,
- * view-tracker.tsx, first-visit-banner.tsx, ad-document-guard.tsx, and
- * ad-slot.tsx.
+ * Keep in sync with local-garden.ts, dataset-update-nudge.ts, streaks.ts,
+ * stack-checker.tsx, chat-helpers.ts, recent-searches.tsx,
+ * floating-chat-button.tsx, view-tracker.tsx, first-visit-banner.tsx,
+ * ad-document-guard.tsx, and ad-slot.tsx.
  */
 export const HERBALLY_EXACT_STORAGE_KEYS = [
   "herbally-my-stack-v1",
@@ -15,6 +15,8 @@ export const HERBALLY_EXACT_STORAGE_KEYS = [
   "herbally-garden-notes",
   "herbally-garden-removed",
   "herbally-garden-synced",
+  "herbally-last-checked-dataset-version",
+  "herbally-dismissed-dataset-nudge-version",
   "herbally-streak",
   "herbally-last-visit",
   "herbally-explored-herbs",
