@@ -609,5 +609,16 @@ describe("formatConsultationBriefText", () => {
     expect(
       json.quarantinedHerbs[0].emergencyContacts.quebecCapqPoisonControl
     ).toBe("1-800-463-5060");
+    expect(json.datasetVersion).toBe("3.16.0");
+    expect(json.clinicianSignedCount).toBe(0);
+    expect(json.verificationUrl).toBe(
+      "https://herbally.app/herb-drug-interactions"
+    );
+    expect(enText).toContain(
+      "Dataset version: v3.16.0 (0/655 clinician-signed)"
+    );
+    expect(frText).toContain(
+      "Version des données: v3.16.0 (0/655 paires validées par clinicien)"
+    );
   });
 });

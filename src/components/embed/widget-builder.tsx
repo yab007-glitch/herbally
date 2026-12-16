@@ -190,15 +190,50 @@ export function WidgetBuilder() {
       </div>
 
       <div className="herbarium-card p-5">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-base font-semibold text-foreground">
-            {t("previewHeading")}
-          </h2>
-          <span className="text-xs text-muted-foreground">
-            {widgetLocale === "fr"
-              ? "Aperçu encadré dans un thème clair autonome pour les sites partenaires"
-              : "Self-contained light embed surface for partner sites"}
-          </span>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">
+              {t("previewHeading")}
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {widgetLocale === "fr"
+                ? "Aperçu encadré dans un thème clair autonome pour les sites partenaires"
+                : "Self-contained light embed surface for partner sites"}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
+              <Shield className="size-3" aria-hidden="true" />
+              {widgetLocale === "fr"
+                ? "Zéro pub · Loi 25 · Sans pistage"
+                : "Zero Ads · Law 25 · No Tracking"}
+            </span>
+            <div
+              role="group"
+              aria-label={
+                widgetLocale === "fr"
+                  ? "Basculer la langue de l'aperçu"
+                  : "Switch preview language"
+              }
+              className="inline-flex items-center rounded-lg border border-border bg-background p-0.5"
+            >
+              {(["en", "fr"] as const).map((loc) => (
+                <button
+                  key={`preview-${loc}`}
+                  type="button"
+                  aria-pressed={widgetLocale === loc}
+                  onClick={() => setWidgetLocale(loc)}
+                  className={`rounded-md px-2 py-1 text-[11px] font-semibold uppercase transition-colors ${
+                    widgetLocale === loc
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {loc}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         <div className="flex justify-center">
           <iframe
