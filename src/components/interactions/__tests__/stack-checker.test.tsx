@@ -1543,7 +1543,11 @@ describe("StackChecker in-flight request generation & ordering", () => {
     expect(
       screen.getByText("Strong CYP3A4 induction warning.")
     ).toBeInTheDocument();
-    expect(window.localStorage.length).toBe(0);
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+    expect(
+      window.localStorage.getItem("herbally-last-checked-dataset-version")
+    ).toBe("3.16.0");
+    expect(window.localStorage.length).toBe(1);
 
     await act(async () => {
       fireEvent.click(

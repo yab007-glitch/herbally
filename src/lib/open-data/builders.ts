@@ -682,6 +682,38 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
           },
         },
       },
+      "/open-data/review-queue.csv": {
+        get: {
+          operationId: "getClinicalReviewQueueCsv",
+          summary:
+            "Download Top-50 (up to 200) priority contraindicated & severe unreviewed pairs as formula-safe RFC 4180 CSV for PharmD capstone & academic peer review",
+          parameters: [
+            {
+              name: "limit",
+              in: "query",
+              required: false,
+              schema: {
+                type: "integer",
+                minimum: 1,
+                maximum: 200,
+                default: 50,
+              },
+              example: 50,
+            },
+          ],
+          responses: {
+            "200": {
+              description:
+                "RFC 4180 UTF-8 CSV priority review packet with spreadsheet formula-injection protection",
+              content: {
+                "text/csv": {
+                  schema: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+      },
     },
     components: {
       schemas: {
@@ -1214,6 +1246,76 @@ export const OPEN_DATA_RESPONSE_HEADERS = {
   "Cache-Control": OPEN_DATA_HTTP_CACHE_POLICY.cacheControl,
   "Access-Control-Allow-Origin": OPEN_DATA_HTTP_CACHE_POLICY.corsAllowOrigin,
 } as const;
+
+const FORMULA_INJECTION_PREFIX = /^[=+\-@\t\r]/;
+
+function escapeCsvCell(raw: unknown): string {
+  const str = raw == null ? "" : String(raw);
+  const trimmedLeading = str.replace(/^ +/, "");
+  const neutralized =
+    FORMULA_INJECTION_PREFIX.test(str) ||
+    FORMULA_INJECTION_PREFIX.test(trimmedLeading)
+      ? `'${str}`
+      : str;
+  if (/[",\r\n]/.test(neutralized) || neutralized !== str) {
+    return `"${neutralized.replace(/"/g, '""')}"`;
+  }
+  return neutralized;
+}
+
+const REVIEW_QUEUE_CSV_HEADERS = [
+  "rank",
+  "id",
+  "herb_slug",
+  "herb_name",
+  "drug_slug",
+  "drug_name",
+  "severity",
+  "evidence_level",
+  "publication_status",
+  "source",
+  "source_url",
+  "pair_url",
+  "review_submit_url",
+  "dataset_version",
+  "snapshot_id",
+] as const;
+
+export function buildReviewQueueCsv(
+  snapshot: OpenDataAtomicSnapshot,
+  baseUrl: string,
+  limit = 50
+): string {
+  const safeLimit = Number.isFinite(limit)
+    ? Math.min(200, Math.max(1, Math.floor(limit)))
+    : 50;
+  const payload = buildReviewQueuePayload(snapshot, baseUrl);
+  const rows = payload.priorityQueue.slice(0, safeLimit);
+
+  const lines: string[] = [REVIEW_QUEUE_CSV_HEADERS.join(",")];
+  for (let i = 0; i < rows.length; i += 1) {
+    const item = rows[i];
+    const row = [
+      i + 1,
+      item.id,
+      item.herbSlug,
+      item.herbName,
+      item.drugSlug,
+      item.drugName,
+      item.severity,
+      item.evidenceLevel ?? "",
+      item.publicationStatus,
+      item.source ?? "",
+      item.sourceUrl ?? "",
+      item.pairUrl,
+      item.reviewSubmitUrl,
+      payload.datasetVersion,
+      payload.snapshotId,
+    ].map(escapeCsvCell);
+    lines.push(row.join(","));
+  }
+  return lines.join("\n");
+}
 
 function manifestDigestEntry(
   path: string,

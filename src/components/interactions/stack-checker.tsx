@@ -55,6 +55,7 @@ import {
   decodeStackShareFragment,
 } from "@/lib/interactions/stack-share-hash";
 import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/version";
+import { recordCheckedDatasetVersion } from "@/lib/garden/dataset-update-nudge";
 import { cn } from "@/lib/utils";
 import type {
   StackAlert,
@@ -552,6 +553,7 @@ export function StackChecker() {
         return;
       }
       setResult(data);
+      recordCheckedDatasetVersion(OPEN_DATA_DATASET_VERSION);
       setResultFocusNonce((n) => n + 1);
     } catch {
       if (gen !== requestGenRef.current) return;
