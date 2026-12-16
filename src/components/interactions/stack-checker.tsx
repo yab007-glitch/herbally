@@ -16,6 +16,7 @@ import {
   Info,
   Layers,
   Leaf,
+  Link2,
   Pill,
   Plus,
   Printer,
@@ -38,6 +39,7 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
+import { QrCodeSvg } from "@/components/shared/qr-code-svg";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
 import { getGarden } from "@/lib/garden/local-garden";
 import {
@@ -48,6 +50,11 @@ import {
   formatCitationLabel,
   formatMatchedDrugDisplay,
 } from "@/lib/interactions/format-display";
+import {
+  buildStackShareUrl,
+  decodeStackShareFragment,
+} from "@/lib/interactions/stack-share-hash";
+import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/version";
 import { cn } from "@/lib/utils";
 import type {
   StackAlert,
@@ -160,11 +167,13 @@ export function StackChecker() {
   const [drugFocused, setDrugFocused] = useState(false);
   const [activeDrugIndex, setActiveDrugIndex] = useState(-1);
   const [copiedBrief, setCopiedBrief] = useState(false);
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
   const [gardenHerbNames, setGardenHerbNames] = useState<string[]>([]);
   const [hasAuthCookie, setHasAuthCookie] = useState(false);
   const [importingProfileMeds, setImportingProfileMeds] = useState(false);
   const [resultFocusNonce, setResultFocusNonce] = useState(0);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shareLinkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const herbSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const herbSearchAbortRef = useRef<AbortController | null>(null);
   const herbSearchGenRef = useRef(0);
@@ -174,6 +183,9 @@ export function StackChecker() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const briefModuleRef = useRef<
     typeof import("@/lib/interactions/consultation-brief") | null
+  >(null);
+  const performStackCheckRef = useRef<
+    ((nextHerbs: string[], nextDrugs: string[]) => Promise<void>) | null
   >(null);
 
   useEffect(() => {
@@ -195,6 +207,7 @@ export function StackChecker() {
     return () => {
       abortControllerRef.current?.abort();
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (shareLinkTimerRef.current) clearTimeout(shareLinkTimerRef.current);
       if (herbSearchTimerRef.current) clearTimeout(herbSearchTimerRef.current);
       herbSearchAbortRef.current?.abort();
     };
@@ -225,61 +238,92 @@ export function StackChecker() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        // Persist personal herb/medication stacks only for the browser session
-        // (sessionStorage clears automatically when the session closes). Any
-        // legacy localStorage entry from earlier releases is migrated once and
-        // scrubbed so health-stack inputs do not linger on the shared origin.
-        const sessionSaved = window.sessionStorage.getItem(STORAGE_KEY);
-        const legacySaved = window.localStorage.getItem(STORAGE_KEY);
-        if (legacySaved !== null) {
-          window.localStorage.removeItem(STORAGE_KEY);
-        }
-        const saved = sessionSaved ?? legacySaved;
-        if (saved) {
-          if (!sessionSaved && legacySaved) {
-            window.sessionStorage.setItem(STORAGE_KEY, legacySaved);
+        // Hydrate from zero-PII client-only `#s=v1:` URL fragment first (never
+        // reaches server logs), then scrub the fragment immediately so shared
+        // combinations do not remain in browser history or shoulder-surfable UI.
+        const hashPayload = decodeStackShareFragment(window.location.hash);
+        if (hashPayload) {
+          if (window.localStorage.getItem(STORAGE_KEY) !== null) {
+            window.localStorage.removeItem(STORAGE_KEY);
           }
-          const parsed = JSON.parse(saved) as {
-            herbs?: unknown;
-            drugs?: unknown;
-          };
-          const initialHerbs = Array.isArray(parsed.herbs)
-            ? parsed.herbs
-                .filter((x): x is string => typeof x === "string")
-                .slice(0, MAX_ITEMS)
-            : [];
-          const initialDrugs = Array.isArray(parsed.drugs)
-            ? parsed.drugs
-                .filter((x): x is string => typeof x === "string")
-                .slice(0, MAX_ITEMS)
-            : [];
-          const qs = new URLSearchParams(window.location.search);
-          const queryHerbs = parseQueryTerms(qs, ["herb", "herbs"]);
-          const queryDrugs = parseQueryTerms(qs, ["drug", "drugs"]);
-
-          const mergeTerms = (base: string[], extras: string[]) => {
-            const seen = new Set(base.map((x) => x.toLowerCase()));
-            const next = [...base];
-            for (const item of extras) {
-              if (next.length >= MAX_ITEMS) break;
-              if (!seen.has(item.toLowerCase())) {
-                seen.add(item.toLowerCase());
-                next.push(item);
-              }
-            }
-            return next;
-          };
-
-          const mergedHerbs = mergeTerms(initialHerbs, queryHerbs);
-          const mergedDrugs = mergeTerms(initialDrugs, queryDrugs);
-          if (mergedHerbs.length > 0) setHerbs(mergedHerbs);
-          if (mergedDrugs.length > 0) setDrugs(mergedDrugs);
+          window.history.replaceState(
+            null,
+            "",
+            `${window.location.pathname}${window.location.search}`
+          );
+          setHerbs(hashPayload.herbs);
+          setDrugs(hashPayload.drugs);
+          const isFrDoc =
+            typeof document !== "undefined" &&
+            document.documentElement.lang.startsWith("fr");
+          setLiveAnnouncement(
+            isFrDoc
+              ? "Combinaison restaurée localement depuis le lien partagé."
+              : "Herb and medication combination restored locally from shared link."
+          );
+          if (hashPayload.herbs.length > 0 && hashPayload.drugs.length > 0) {
+            void performStackCheckRef.current?.(
+              hashPayload.herbs,
+              hashPayload.drugs
+            );
+          }
         } else {
-          const qs = new URLSearchParams(window.location.search);
-          const queryHerbs = parseQueryTerms(qs, ["herb", "herbs"]);
-          const queryDrugs = parseQueryTerms(qs, ["drug", "drugs"]);
-          if (queryHerbs.length > 0) setHerbs(queryHerbs);
-          if (queryDrugs.length > 0) setDrugs(queryDrugs);
+          // Persist personal herb/medication stacks only for the browser session
+          // (sessionStorage clears automatically when the session closes). Any
+          // legacy localStorage entry from earlier releases is migrated once and
+          // scrubbed so health-stack inputs do not linger on the shared origin.
+          const sessionSaved = window.sessionStorage.getItem(STORAGE_KEY);
+          const legacySaved = window.localStorage.getItem(STORAGE_KEY);
+          if (legacySaved !== null) {
+            window.localStorage.removeItem(STORAGE_KEY);
+          }
+          const saved = sessionSaved ?? legacySaved;
+          if (saved) {
+            if (!sessionSaved && legacySaved) {
+              window.sessionStorage.setItem(STORAGE_KEY, legacySaved);
+            }
+            const parsed = JSON.parse(saved) as {
+              herbs?: unknown;
+              drugs?: unknown;
+            };
+            const initialHerbs = Array.isArray(parsed.herbs)
+              ? parsed.herbs
+                  .filter((x): x is string => typeof x === "string")
+                  .slice(0, MAX_ITEMS)
+              : [];
+            const initialDrugs = Array.isArray(parsed.drugs)
+              ? parsed.drugs
+                  .filter((x): x is string => typeof x === "string")
+                  .slice(0, MAX_ITEMS)
+              : [];
+            const qs = new URLSearchParams(window.location.search);
+            const queryHerbs = parseQueryTerms(qs, ["herb", "herbs"]);
+            const queryDrugs = parseQueryTerms(qs, ["drug", "drugs"]);
+
+            const mergeTerms = (base: string[], extras: string[]) => {
+              const seen = new Set(base.map((x) => x.toLowerCase()));
+              const next = [...base];
+              for (const item of extras) {
+                if (next.length >= MAX_ITEMS) break;
+                if (!seen.has(item.toLowerCase())) {
+                  seen.add(item.toLowerCase());
+                  next.push(item);
+                }
+              }
+              return next;
+            };
+
+            const mergedHerbs = mergeTerms(initialHerbs, queryHerbs);
+            const mergedDrugs = mergeTerms(initialDrugs, queryDrugs);
+            if (mergedHerbs.length > 0) setHerbs(mergedHerbs);
+            if (mergedDrugs.length > 0) setDrugs(mergedDrugs);
+          } else {
+            const qs = new URLSearchParams(window.location.search);
+            const queryHerbs = parseQueryTerms(qs, ["herb", "herbs"]);
+            const queryDrugs = parseQueryTerms(qs, ["drug", "drugs"]);
+            if (queryHerbs.length > 0) setHerbs(queryHerbs);
+            if (queryDrugs.length > 0) setDrugs(queryDrugs);
+          }
         }
         setHasAuthCookie(
           /(?:^|;\s*)sb-[^;=]+-auth-token/.test(document.cookie)
@@ -381,6 +425,7 @@ export function StackChecker() {
     setShowWalletCard(false);
     setShowBriefPreview(false);
     setCopiedBrief(false);
+    setCopiedShareLink(false);
     setStatusFilter("all");
     setError(null);
   }
@@ -475,6 +520,12 @@ export function StackChecker() {
       return;
     }
 
+    await performStackCheck(nextHerbs, nextDrugs);
+  }
+
+  async function performStackCheck(nextHerbs: string[], nextDrugs: string[]) {
+    if (nextHerbs.length === 0 || nextDrugs.length === 0) return;
+
     const gen = ++requestGenRef.current;
     abortControllerRef.current?.abort();
     const controller = new AbortController();
@@ -514,6 +565,10 @@ export function StackChecker() {
       }
     }
   }
+
+  useEffect(() => {
+    performStackCheckRef.current = performStackCheck;
+  });
 
   function severityText(sev: InteractionSeverity): string {
     return t(`severity.${sev}`);
@@ -582,12 +637,21 @@ export function StackChecker() {
     return mod;
   }
 
+  const shareLinks = buildStackShareUrl({
+    herbs,
+    drugs,
+    locale: locale === "fr" ? "fr" : "en",
+  });
+
   async function getFormattedBrief(): Promise<string> {
     if (!result) return "";
     const { formatConsultationBriefText } = await loadBriefModule();
     const text = formatConsultationBriefText(
       {
         ...result,
+        datasetVersion: OPEN_DATA_DATASET_VERSION,
+        clinicianSignedCount: 0,
+        verificationUrl: shareLinks.qrUrl,
         preparationContextLabel: prepLabelMap[preparationContext],
       },
       locale
@@ -604,6 +668,9 @@ export function StackChecker() {
       text = briefModuleRef.current.formatConsultationBriefText(
         {
           ...result,
+          datasetVersion: OPEN_DATA_DATASET_VERSION,
+          clinicianSignedCount: 0,
+          verificationUrl: shareLinks.qrUrl,
           preparationContextLabel: prepLabelMap[preparationContext],
         },
         locale
@@ -642,6 +709,53 @@ export function StackChecker() {
         locale === "fr"
           ? "Impossible de copier automatiquement ; ouvrez l'aperçu ou téléchargez le résumé."
           : "Could not copy automatically; open the preview or download instead."
+      );
+    }
+  }
+
+  async function copyPharmacistShareLink() {
+    if (shareLinks.isEmpty) return;
+    setCopiedShareLink(false);
+    if (
+      typeof navigator === "undefined" ||
+      typeof navigator.clipboard?.writeText !== "function"
+    ) {
+      toast.error(
+        locale === "fr"
+          ? "Presse-papiers indisponible dans ce navigateur."
+          : "Clipboard unavailable in this browser."
+      );
+      setLiveAnnouncement(
+        locale === "fr"
+          ? "Impossible de copier le lien dans le presse-papiers."
+          : "Could not copy link to clipboard."
+      );
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(shareLinks.url);
+      setCopiedShareLink(true);
+      setLiveAnnouncement(
+        locale === "fr"
+          ? "Lien pharmacien sans données serveur (#s=) copié."
+          : "Zero-server client-only pharmacist link (#s=) copied."
+      );
+      if (shareLinkTimerRef.current) clearTimeout(shareLinkTimerRef.current);
+      shareLinkTimerRef.current = setTimeout(
+        () => setCopiedShareLink(false),
+        2500
+      );
+    } catch {
+      setCopiedShareLink(false);
+      toast.error(
+        locale === "fr"
+          ? "Échec de la copie du lien pharmacien."
+          : "Failed to copy pharmacist link."
+      );
+      setLiveAnnouncement(
+        locale === "fr"
+          ? "Impossible de copier le lien dans le presse-papiers."
+          : "Could not copy link to clipboard."
       );
     }
   }
@@ -698,22 +812,55 @@ export function StackChecker() {
       </div>
 
       {/* Print-only clinical visit header */}
-      <div className="print-only mb-4 border-b border-border pb-3">
-        <p className="text-lg font-bold text-foreground">
-          {t("printSheetTitle")}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {result ? (
-            <>
-              {t("printGeneratedLabel")}{" "}
-              {new Date(result.checkedAt).toLocaleString(
-                locale === "fr" ? "fr-CA" : "en-CA"
-              )}
-              {" — "}
-            </>
-          ) : null}
-          herbally.app
-        </p>
+      <div className="print-only mb-4 flex items-start justify-between gap-4 border-b border-border pb-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-bold text-foreground">
+            {t("printSheetTitle")}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {result ? (
+              <>
+                {t("printGeneratedLabel")}{" "}
+                {new Date(result.checkedAt).toLocaleString(
+                  locale === "fr" ? "fr-CA" : "en-CA"
+                )}
+                {" — "}
+              </>
+            ) : null}
+            herbally.app · v{OPEN_DATA_DATASET_VERSION} ·{" "}
+            {locale === "fr"
+              ? "0/655 paires validées par clinicien"
+              : "0/655 clinician-signed"}
+          </p>
+          {result && !shareLinks.isEmpty && (
+            <p className="mt-1 break-all font-mono text-[10px] text-muted-foreground">
+              {shareLinks.qrUrl}
+              {shareLinks.truncatedForQr
+                ? locale === "fr"
+                  ? " (raccourci pour lisibilité QR)"
+                  : " (trimmed for QR readability)"
+                : ""}
+            </p>
+          )}
+        </div>
+        {result && !shareLinks.isEmpty && (
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <QrCodeSvg
+              value={shareLinks.qrUrl}
+              size={76}
+              ariaLabel={
+                locale === "fr"
+                  ? "Code QR hors ligne vers ce bilan HerbAlly"
+                  : "Offline QR code to reopen this HerbAlly screening"
+              }
+            />
+            <span className="text-[9px] text-muted-foreground">
+              {locale === "fr"
+                ? "QR local (#fragment)"
+                : "Offline QR (#fragment)"}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Keyboard help & explicit selection limits (R2-09, R2-10) */}
@@ -1493,6 +1640,27 @@ export function StackChecker() {
                     ? "Copied"
                     : "Copy pharmacist summary"}
               </Button>
+              {!shareLinks.isEmpty && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 gap-1.5"
+                  onClick={copyPharmacistShareLink}
+                >
+                  {copiedShareLink ? (
+                    <Check className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Link2 className="size-4" aria-hidden="true" />
+                  )}
+                  {locale === "fr"
+                    ? copiedShareLink
+                      ? "Lien copié"
+                      : "Copier le lien pharmacien"
+                    : copiedShareLink
+                      ? "Link copied"
+                      : "Copy pharmacist link"}
+                </Button>
+              )}
               {herbs.length > 0 && (
                 <Link
                   href="/surgery-planner?from=stack"
@@ -1606,7 +1774,15 @@ export function StackChecker() {
                       await import("@/lib/interactions/consultation-brief");
                     const payload = {
                       preparationContext: prepLabelMap[preparationContext],
-                      ...buildConsultationBriefJson(result, locale),
+                      ...buildConsultationBriefJson(
+                        {
+                          ...result,
+                          datasetVersion: OPEN_DATA_DATASET_VERSION,
+                          clinicianSignedCount: 0,
+                          verificationUrl: shareLinks.qrUrl,
+                        },
+                        locale
+                      ),
                     };
                     const blob = new Blob([JSON.stringify(payload, null, 2)], {
                       type: "application/json;charset=utf-8",
@@ -1758,6 +1934,34 @@ export function StackChecker() {
                       return `${m.herbName} + ${m.drugName} (${severityText(m.severity)} · ${statusBadge.label})`;
                     })
                     .join(" · ")}
+                </div>
+              )}
+              {!shareLinks.isEmpty && (
+                <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-2.5 text-[10px] text-muted-foreground">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="font-semibold text-foreground">
+                      v{OPEN_DATA_DATASET_VERSION} ·{" "}
+                      {result.checkedAt.slice(0, 10)} ·{" "}
+                      {locale === "fr"
+                        ? "0/655 paires validées par clinicien"
+                        : "0/655 clinician-signed"}
+                    </p>
+                    <p className="break-all font-mono">{shareLinks.qrUrl}</p>
+                    <p>
+                      {locale === "fr"
+                        ? "Lien client (#fragment uniquement) — aucune donnée transmise aux serveurs."
+                        : "Client-only (#fragment link) — never sent to HerbAlly servers."}
+                    </p>
+                  </div>
+                  <QrCodeSvg
+                    value={shareLinks.qrUrl}
+                    size={72}
+                    ariaLabel={
+                      locale === "fr"
+                        ? "Code QR portefeuille pour rouvrir le bilan HerbAlly"
+                        : "Wallet card QR code to reopen HerbAlly screening"
+                    }
+                  />
                 </div>
               )}
             </div>

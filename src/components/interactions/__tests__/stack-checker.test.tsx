@@ -1501,4 +1501,84 @@ describe("StackChecker in-flight request generation & ordering", () => {
     window.history.replaceState(null, "", "/");
     vi.unstubAllGlobals();
   });
+
+  it("hydrates from a client-only #s=v1: fragment, scrubs the address bar hash, auto-runs check, and renders Wallet Card QR + pharmacist share link without writing localStorage", async () => {
+    const { encodeStackShareFragment, decodeStackShareFragment } =
+      await import("@/lib/interactions/stack-share-hash");
+    const fragment = encodeStackShareFragment({
+      herbs: ["St. John's Wort"],
+      drugs: ["Warfarin"],
+    });
+
+    window.history.replaceState(null, "", `/${fragment}`);
+    expect(window.location.hash).toBe(fragment);
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ...makeStackResponse("Warfarin", "Strong CYP3A4 induction warning."),
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: writeTextMock },
+    });
+
+    render(<StackChecker />);
+    await act(async () => {
+      vi.runAllTimers();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(window.location.hash).toBe("");
+    expect(window.location.search).toBe("");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/interactions/check-stack",
+      expect.objectContaining({ method: "POST" })
+    );
+    expect(
+      screen.getByText("Strong CYP3A4 induction warning.")
+    ).toBeInTheDocument();
+    expect(window.localStorage.length).toBe(0);
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: /Copy pharmacist link/i })
+      );
+      await Promise.resolve();
+    });
+
+    expect(writeTextMock).toHaveBeenCalledTimes(1);
+    const copiedUrl = String(writeTextMock.mock.calls[0]?.[0] ?? "");
+    expect(copiedUrl).toMatch(
+      /^https:\/\/herbally\.app\/herb-drug-interactions#s=v1:/
+    );
+    expect(copiedUrl).not.toContain("?herb");
+    const hashPart = copiedUrl.slice(copiedUrl.indexOf("#"));
+    expect(decodeStackShareFragment(hashPart)).toEqual({
+      herbs: ["St. John's Wort"],
+      drugs: ["Warfarin"],
+    });
+
+    fireEvent.click(screen.getByText(/More export & print options/i));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Foldable Wallet Card/i })
+    );
+
+    expect(
+      screen.getByRole("img", {
+        name: /Wallet card QR code to reopen HerbAlly screening/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/v3\.16\.0/i).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText(/0\/655 clinician-signed/i).length
+    ).toBeGreaterThanOrEqual(1);
+
+    window.history.replaceState(null, "", "/");
+  });
 });

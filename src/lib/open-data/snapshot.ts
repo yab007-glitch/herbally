@@ -16,8 +16,9 @@ import {
   type InteractionPair,
 } from "@/lib/interactions/pairs";
 import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
+import { OPEN_DATA_DATASET_VERSION } from "./version";
 
-export const OPEN_DATA_DATASET_VERSION = "3.16.0";
+export { OPEN_DATA_DATASET_VERSION };
 
 export interface OpenDataAtomicSnapshot {
   datasetVersion: string;

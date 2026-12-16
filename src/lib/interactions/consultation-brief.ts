@@ -13,6 +13,7 @@ import {
   formatInteractionSeverity,
 } from "./format-display";
 import { summarizeInteractionPublicationStatus } from "./evidence";
+import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/version";
 
 export interface SinglePairPharmacistQuestionPair {
   drugName?: string;
@@ -254,6 +255,9 @@ export function formatSinglePairPharmacistQuestions({
 export interface ConsultationBriefInput {
   checkedAt: string;
   locale: "en" | "fr";
+  datasetVersion?: string;
+  clinicianSignedCount?: number;
+  verificationUrl?: string;
   preparationContextLabel?: string;
   herbs: StackHerbSummary[];
   drugs: string[];
@@ -279,10 +283,19 @@ export function buildConsultationBriefJson(
   locale: "en" | "fr"
 ) {
   const quarantinedHerbs = result.quarantinedHerbs ?? [];
+  const datasetVersion = result.datasetVersion ?? OPEN_DATA_DATASET_VERSION;
+  const clinicianSignedCount = result.clinicianSignedCount ?? 0;
+  const verificationUrl =
+    result.verificationUrl ??
+    `https://herbally.app${locale === "fr" ? "/fr" : ""}/herb-drug-interactions`;
   return {
     schema: "herbally.consultation_brief.v1",
     generatedClientSide: true,
     validationStatus: "EDUCATIONAL_SCREENING_SUMMARY_NOT_CLINICIAN_VALIDATED",
+    datasetVersion,
+    clinicianSignedCount,
+    clinicianReviewSummary: `${clinicianSignedCount}/655 clinician-signed`,
+    verificationUrl,
     locale,
     checkedAt: result.checkedAt,
     ...(result.preparationContextLabel
@@ -352,6 +365,11 @@ export function formatConsultationBriefText(
   const hasQuarantined = quarantinedHerbs.length > 0;
   const hasUnrecorded =
     result.summary.unrecordedCount > 0 || result.unrecorded.length > 0;
+  const datasetVersion = result.datasetVersion ?? OPEN_DATA_DATASET_VERSION;
+  const clinicianSignedCount = result.clinicianSignedCount ?? 0;
+  const verificationUrl =
+    result.verificationUrl ??
+    `https://herbally.app${fr ? "/fr" : ""}/herb-drug-interactions`;
   const lines: string[] = [
     fr
       ? "HERBALLY — RÉSUMÉ ÉDUCATIF POUR CONSULTATION CLINIQUE (NON VALIDÉ PAR UN CLINICIEN)"
@@ -388,6 +406,12 @@ export function formatConsultationBriefText(
 
   lines.push(
     `${fr ? "Horodatage UTC" : "Generated (UTC)"}: ${result.checkedAt}`,
+    `${fr ? "Version des données" : "Dataset version"}: v${datasetVersion} (${
+      fr
+        ? `${clinicianSignedCount}/655 paires validées par clinicien`
+        : `${clinicianSignedCount}/655 clinician-signed`
+    })`,
+    `${fr ? "Lien de vérification" : "Verification URL"}: ${verificationUrl}`,
     `${fr ? "Génération locale" : "Privacy"}: ${
       fr
         ? "Généré localement dans votre navigateur — jamais transmis aux serveurs HerbAlly."
