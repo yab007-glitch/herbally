@@ -388,6 +388,14 @@ export default async function ClinicalReviewPage({
               ? "File prioritaire JSON (paires contre-indiquées / graves à réviser) →"
               : "Machine-readable Priority Review Queue JSON (contraindicated & severe) →"}
           </a>
+          <a
+            href="/open-data/review-queue.csv"
+            className="inline-flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4"
+          >
+            {fr
+              ? "Paquet Capstone Pharm.D. Top 50 (CSV) →"
+              : "Top-50 PharmD Capstone Review Packet (CSV) →"}
+          </a>
         </div>
         <p className="text-xs text-muted-foreground">
           {fr
@@ -515,6 +523,51 @@ export default async function ClinicalReviewPage({
           initialIntent={initialIntent}
         />
       </div>
+
+      <section
+        aria-labelledby="pharmd-capstone-packet-heading"
+        className="herbarium-card mt-8 p-5 text-sm"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              {fr
+                ? "Collaboration académique & projets Pharm.D. ($0 · CC BY 4.0)"
+                : "Academic Collaboration & PharmD Capstone ($0 · CC BY 4.0)"}
+            </p>
+            <h2
+              id="pharmd-capstone-packet-heading"
+              className="font-serif text-lg font-medium text-foreground"
+            >
+              {fr
+                ? "Paquet de révision prioritaire Top 50 (UdeM · ULaval · pharmacovigilance)"
+                : "Top-50 Priority Interaction Review Packet (PharmD / Pharmacovigilance)"}
+            </h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {fr
+                ? `Tableau CSV autonome des 50 paires contre-indiquées et graves prioritaires (warfarine, apixaban, rivaroxaban, clopidogrel, lithium, cyclosporine, lévothyroxine). Statut actuel transparent : ${reviewQueue?.summary.clinicianSignedPairs ?? 0}/${reviewQueue?.summary.totalActivePairs ?? 655} paires signées par clinicien. Aucune rémunération ; les contributeurs et superviseurs vérifiés reçoivent une mention nominative et une attribution DataCite / Zenodo (CC BY 4.0).`
+                : `Ready-to-grade CSV worksheet of the top 50 unreviewed contraindicated & severe pairs (warfarin, apixaban, rivaroxaban, clopidogrel, lithium, cyclosporine, levothyroxine). Honest baseline: ${reviewQueue?.summary.clinicianSignedPairs ?? 0}/${reviewQueue?.summary.totalActivePairs ?? 655} pairs clinician-signed. Unpaid ($0) academic service learning with named contributor credit & Zenodo/DataCite DOI attribution (CC BY 4.0).`}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/open-data/review-queue.csv"
+              download="herbally-pharmd-review-queue-top50.csv"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <span>
+                {fr ? "Télécharger le CSV Top 50" : "Download Top-50 CSV"}
+              </span>
+            </a>
+            <a
+              href="/open-data/review-queue.json"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <span>{fr ? "Flux JSON complet" : "Full JSON queue"}</span>
+            </a>
+          </div>
+        </div>
+      </section>
 
       <div className="mt-10">
         <ClinicalAdvisoryBoardCallout locale={locale} />

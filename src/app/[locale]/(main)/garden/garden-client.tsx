@@ -16,6 +16,7 @@ import {
   NotebookPen,
   Pill,
   Plus,
+  RefreshCw,
   Scale,
   Search,
   ShieldAlert,
@@ -50,6 +51,13 @@ import {
   writeSessionStack,
 } from "@/lib/garden/regimen-sync";
 import { recordVisit, getExploredCount } from "@/lib/garden/streaks";
+import {
+  dismissDatasetUpdateNudge,
+  getDatasetUpdateNudgeState,
+  recordCheckedDatasetVersion,
+  type DatasetUpdateNudgeState,
+} from "@/lib/garden/dataset-update-nudge";
+import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/version";
 import { HerbImage } from "@/components/herbs/HerbImage";
 import {
   EvidenceGradeBadge,
@@ -159,6 +167,12 @@ export function GardenClient() {
   const [editingNoteSlug, setEditingNoteSlug] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [noteRevision, setNoteRevision] = useState(0);
+  const [recheckNonce, setRecheckNonce] = useState(0);
+  const [nudgeState, setNudgeState] = useState<DatasetUpdateNudgeState>(() => ({
+    shouldShow: false,
+    previousVersion: null,
+    currentVersion: OPEN_DATA_DATASET_VERSION,
+  }));
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -168,6 +182,7 @@ export function GardenClient() {
         typeof document !== "undefined" &&
           /(?:^|;\s*)sb-[^;=]+-auth-token/.test(document.cookie)
       );
+      setNudgeState(getDatasetUpdateNudgeState(OPEN_DATA_DATASET_VERSION));
       setMounted(true);
     }, 0);
     return () => clearTimeout(timer);
@@ -272,6 +287,8 @@ export function GardenClient() {
         const json = (await res.json()) as LiveStackSummary;
         if (checkAbortRef.current === controller) {
           setLiveReport(json);
+          recordCheckedDatasetVersion(OPEN_DATA_DATASET_VERSION);
+          setNudgeState(getDatasetUpdateNudgeState(OPEN_DATA_DATASET_VERSION));
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -291,7 +308,7 @@ export function GardenClient() {
       window.clearTimeout(timer);
       checkAbortRef.current?.abort();
     };
-  }, [fr, locale, mounted, sessionDrugs, validGarden]);
+  }, [fr, locale, mounted, recheckNonce, sessionDrugs, validGarden]);
 
   const syncSessionDrugs = useCallback(
     (nextDrugs: string[]) => {
@@ -494,6 +511,79 @@ export function GardenClient() {
           )}
         </div>
       </div>
+
+      {/* Zero-PII Dataset-Update Nudge */}
+      {mounted && nudgeState.shouldShow && validGarden.length > 0 && (
+        <div
+          role="region"
+          aria-label={
+            fr
+              ? "Mise à jour du jeu de données HerbAlly"
+              : "HerbAlly dataset update notice"
+          }
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 p-3.5 text-xs"
+        >
+          <p className="min-w-0 flex-1 leading-relaxed text-foreground">
+            {fr
+              ? `Données ouvertes HerbAlly mises à jour (v${nudgeState.previousVersion} → v${nudgeState.currentVersion}). Avis local sans aucune donnée personnelle — revérifiez vos plantes et médicaments en 1 clic.`
+              : `Dataset updated (v${nudgeState.previousVersion} → v${nudgeState.currentVersion}). Stored strictly locally with zero PII — re-check your saved herbs & medications in 1 click.`}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {sessionDrugs.length > 0 ? (
+              <Button
+                type="button"
+                size="sm"
+                className="min-h-9 gap-1.5"
+                disabled={activeCheckingLive}
+                onClick={() => setRecheckNonce((n) => n + 1)}
+              >
+                <RefreshCw
+                  className={cn(
+                    "size-3.5",
+                    activeCheckingLive && "animate-spin"
+                  )}
+                  aria-hidden="true"
+                />
+                <span>
+                  {fr ? "Revérifier mon bilan" : "Re-check saved stack"}
+                </span>
+              </Button>
+            ) : (
+              <Link
+                href="/herb-drug-interactions"
+                onClick={() =>
+                  recordCheckedDatasetVersion(nudgeState.currentVersion)
+                }
+                className={cn(
+                  buttonVariants({ size: "sm" }),
+                  "min-h-9 gap-1.5"
+                )}
+              >
+                <RefreshCw className="size-3.5" aria-hidden="true" />
+                <span>
+                  {fr
+                    ? "Revérifier dans le bilan"
+                    : "Re-check in Stack Checker"}
+                </span>
+              </Link>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="min-h-9"
+              onClick={() => {
+                dismissDatasetUpdateNudge(nudgeState.currentVersion);
+                setNudgeState(
+                  getDatasetUpdateNudgeState(nudgeState.currentVersion)
+                );
+              }}
+            >
+              {fr ? "Masquer" : "Dismiss"}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* 4 Luminous KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

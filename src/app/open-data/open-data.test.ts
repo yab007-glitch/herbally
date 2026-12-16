@@ -45,7 +45,10 @@ import { GET as getMedicationsJson } from "@/app/open-data/medications.json/rout
 import { GET as getPrivacyManifestJson } from "@/app/open-data/privacy-manifest.json/route";
 import { GET as getQuarantineJson } from "@/app/open-data/quarantine.json/route";
 import { GET as getReviewQueueJson } from "@/app/open-data/review-queue.json/route";
+import { GET as getReviewQueueCsv } from "@/app/open-data/review-queue.csv/route";
 import { GET as getSchemaJson } from "@/app/open-data/schema.json/route";
+import { buildReviewQueueCsv } from "@/lib/open-data/builders";
+import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
 import { GET as getSourceMonitorLatestJson } from "@/app/open-data/source-monitor-latest.json/route";
 import { GET as getReleaseBundleJson } from "@/app/open-data/v3-16-0.json/route";
 import { getAllDangerousHerbs } from "@/lib/data/dangerous-herbs";
@@ -326,6 +329,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       "/open-data/quarantine.json",
       "/open-data/privacy-manifest.json",
       "/open-data/review-queue.json",
+      "/open-data/review-queue.csv",
       "/open-data/manifest.json",
       "/open-data/schema.json",
       "/open-data/source-monitor-latest.json",
@@ -432,6 +436,7 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       "src/app/open-data/quarantine.json/route.ts",
       "src/app/open-data/privacy-manifest.json/route.ts",
       "src/app/open-data/review-queue.json/route.ts",
+      "src/app/open-data/review-queue.csv/route.ts",
       "src/app/open-data/manifest.json/route.ts",
       "src/app/open-data/v3-15-0.json/route.ts",
       "src/app/open-data/v3-16-0.json/route.ts",
@@ -460,5 +465,58 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     expect(html).toContain('"isAccessibleForFree":true');
     expect(html).toContain('"price":"0"');
     expect(html).toContain('"priceCurrency":"CAD"');
+  });
+
+  it("exports Top-50 PharmD Capstone CSV at /open-data/review-queue.csv with CORS and formula-injection protection", async () => {
+    const res = await getReviewQueueCsv(
+      new Request("https://herbally.app/open-data/review-queue.csv")
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/csv");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
+
+    const csv = await res.text();
+    const lines = csv.trimEnd().split("\n");
+    expect(lines[0]).toBe(
+      "rank,id,herb_slug,herb_name,drug_slug,drug_name,severity,evidence_level,publication_status,source,source_url,pair_url,review_submit_url,dataset_version,snapshot_id"
+    );
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.length).toBeLessThanOrEqual(51);
+
+    const limitedRes = await getReviewQueueCsv(
+      new Request("https://herbally.app/open-data/review-queue.csv?limit=5")
+    );
+    const limitedCsv = await limitedRes.text();
+    expect(limitedCsv.trimEnd().split("\n")).toHaveLength(6);
+
+    const snap = await getOpenDataSnapshot();
+    const injectedSnap = {
+      ...snap,
+      activePairs: [
+        {
+          ...snap.activePairs[0],
+          id: "formula-test-id",
+          herbSlug: "st-johns-wort",
+          herbName: "=CMD('calc')",
+          drugSlug: "warfarin",
+          drugName: "+1+1",
+          severity: "contraindicated" as const,
+          source: "@SUM(A1:A2)",
+          sourceUrl: "-bad-url",
+          clinicalActionStatus: "legacy_unreviewed" as const,
+          publicationStatus: "legacy_unreviewed" as const,
+        },
+      ],
+    };
+    const safeCsv = buildReviewQueueCsv(
+      injectedSnap,
+      "https://herbally.app",
+      10
+    );
+    expect(safeCsv).toContain("\"'=CMD('calc')\"");
+    expect(safeCsv).toContain('"\'+1+1"');
+    expect(safeCsv).toContain('"\'@SUM(A1:A2)"');
+    expect(safeCsv).toContain('"\'-bad-url"');
   });
 });
