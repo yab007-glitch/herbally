@@ -278,6 +278,71 @@ export default async function MedicationsIndexPage() {
           </div>
         )}
 
+      <section
+        aria-labelledby="priority-med-hubs-heading"
+        className="glass-card rounded-2xl p-4 sm:p-5"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            id="priority-med-hubs-heading"
+            className="text-xs font-semibold uppercase tracking-wider text-primary"
+          >
+            {fr
+              ? "Médicaments prioritaires (fiches les plus consultées)"
+              : "Priority Medication Safety Hubs"}
+          </h2>
+          <span className="text-[11px] text-muted-foreground">
+            {fr
+              ? "Anticoagulants, lithium et thyroïde"
+              : "Anticoagulants, lithium & thyroid"}
+          </span>
+        </div>
+        <ul className="mt-2.5 flex flex-wrap gap-2 text-xs">
+          {[
+            {
+              slug: "warfarin",
+              en: "Warfarin (Coumadin)",
+              fr: "Warfarine (Coumadin)",
+            },
+            {
+              slug: "apixaban",
+              en: "Apixaban (Eliquis)",
+              fr: "Apixaban (Eliquis)",
+            },
+            {
+              slug: "clopidogrel",
+              en: "Clopidogrel (Plavix)",
+              fr: "Clopidogrel (Plavix)",
+            },
+            {
+              slug: "lithium",
+              en: "Lithium",
+              fr: "Lithium",
+            },
+            {
+              slug: "levothyroxine",
+              en: "Levothyroxine",
+              fr: "Lévothyroxine",
+            },
+            {
+              slug: "levothyroxine-and-thyroid-medications",
+              en: "Thyroid Medications Class",
+              fr: "Médicaments thyroïdiens (classe)",
+            },
+          ].map((hub) => (
+            <li key={hub.slug}>
+              <Link
+                href={addLocalePrefix(`/medications/${hub.slug}`, locale)}
+                className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-background/80 px-3 py-1 font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                <span>{fr ? hub.fr : hub.en}</span>
+                <StaticArrowRightIcon className="size-3 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <MedicationDirectoryClient
         medications={medications.map((m) => ({
           drugSlug: m.drugSlug,

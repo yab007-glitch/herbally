@@ -100,7 +100,7 @@ export function HeroClinicalVignette({ locale }: { locale: Locale }) {
 
   const metrics = [
     {
-      value: fr ? "3 118" : "3,118",
+      value: fr ? "3 103" : "3,103",
       label: fr ? "Monographies de plantes" : "Botanical monographs",
     },
     {

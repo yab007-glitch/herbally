@@ -114,8 +114,8 @@ describe("Round 3 / Release 3.1 AI evaluation acceptance invariants", () => {
 
     for (const doc of [llmsTxt, llmsFullTxt]) {
       expect(doc).not.toMatch(/Washout Planner/i);
-      expect(doc).not.toMatch(/3,124/);
-      expect(doc).toContain("3,118");
+      expect(doc).not.toMatch(/3,124|3,118/);
+      expect(doc).toContain("3,103");
       expect(doc).toContain("655");
       expect(doc).toContain("183");
     }

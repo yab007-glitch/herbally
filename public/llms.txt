@@ -1,12 +1,12 @@
 # HerbAlly
 
-> HerbAlly is a free, bilingual (English / French) educational botanical & herb–drug interaction reference platform — built to help adults prepare informed questions for a pharmacist or clinician, not to provide clinical decision support or medical advice. Publishes 3,118 herb profiles, 655 documented herb–drug interaction pairs across 183 medications and drug classes (including DOAC anticoagulants rivaroxaban, dabigatran, apixaban, and edoxaban plus clopidogrel), a Health Canada NPN / DIN-HM Supplement Decoder, a Multi-Herb Stack Checker (7 cumulative pharmacology overlap alerts + browser-local `.txt`/`.json` consultation brief exports), a Pre-Surgery Supplement Review Checklist, an 18+ Adult Monograph Reference Dose Tool, a bilingual Virtual Herbalist educational assistant, and structured governance/corrections tracking. Editorially checked by Yasser Bheekun, MLT (OPTMQ · CSMLS). Clinician-signed records: 0 to date (open clinical review intake via LinkedIn SSO at `/clinical-review`). Free and open — no paywalls; advertising launch gate is currently off.
+> HerbAlly is a free, bilingual (English / French) educational botanical & herb–drug interaction reference platform — built to help adults prepare informed questions for a pharmacist or clinician, not to provide clinical decision support or medical advice. Publishes 3,103 herb profiles, 655 documented herb–drug interaction pairs across 183 medications and drug classes (including DOAC anticoagulants rivaroxaban, dabigatran, apixaban, and edoxaban plus clopidogrel), a Health Canada NPN / DIN-HM Supplement Decoder, a Multi-Herb Stack Checker (7 cumulative pharmacology overlap alerts + browser-local `.txt`/`.json` consultation brief exports), a Pre-Surgery Supplement Review Checklist, an 18+ Adult Monograph Reference Dose Tool, a bilingual Virtual Herbalist educational assistant, and structured governance/corrections tracking. Editorially checked by Yasser Bheekun, MLT (OPTMQ · CSMLS). Clinician-signed records: 0 to date (open clinical review intake via LinkedIn SSO at `/clinical-review`). Free and open — no paywalls; advertising launch gate is currently off. Citation metadata: CC BY 4.0 Open Data (`v3.16.0`, `/open-data`, `CITATION.cff` in `github.com/yab007-glitch/herbally`).
 
 ## Core Reference & Interactive Tools
 
 - Homepage & Quick Interaction Checker: https://herbally.app/
 - Complete Bilingual Extended Reference Spec: https://herbally.app/llms-full.txt
-- Herb Database (3,118 profiles, filterable by source-checked / review status): https://herbally.app/herbs
+- Herb Database (3,103 profiles, filterable by source-checked / review status): https://herbally.app/herbs
 - Herb–Drug Interaction Checker & Multi-Herb Stack Checker: https://herbally.app/herb-drug-interactions
 - Reverse-Lookup Medication Directory (183 drugs & therapeutic classes, single-molecule vs class labelled): https://herbally.app/medications
 - Curated Interaction Pair Pages: https://herbally.app/interactions/[herb]/[drug] (e.g. https://herbally.app/interactions/ginger/warfarin)
@@ -24,7 +24,7 @@
 ## Version Française (Français / Canada)
 
 - Accueil & Vérificateur d'interactions rapide : https://herbally.app/fr
-- Base de données des plantes médicinales (3 118 fiches) : https://herbally.app/fr/herbs
+- Base de données des plantes médicinales (3 103 fiches) : https://herbally.app/fr/herbs
 - Répertoire des médicaments A–Z (183 médicaments et classes, 655 paires documentées) : https://herbally.app/fr/medications
 - Vérificateur multi-plantes et interactions : https://herbally.app/fr/herb-drug-interactions
 - Liste de vérification préopératoire des suppléments : https://herbally.app/fr/surgery-planner
