@@ -160,6 +160,383 @@ export const HERB_SEO_OVERRIDES: Record<
         "Mondia whitei (Mulondo, gingembre blanc africain) : usages traditionnels, données précliniques, précautions de sécurité et références PubMed vérifiées.",
     },
   },
+
+  "mandragora-officinarum-herb": {
+    en: {
+      metaTitle: "Mandrake (Mandragora): Toxic Poison Warning",
+      metaDescription:
+        "Toxic safety warning: Mandrake (Mandragora officinarum) contains fatal tropane alkaloids (atropine, scopolamine). Unsafe internally — severe poisoning hazard.",
+    },
+    fr: {
+      metaTitle: "Mandragore (Mandragora) : plante toxique mortelle",
+      metaDescription:
+        "Alerte toxicité : la mandragore (Mandragora officinarum) contient des alcaloïdes tropaniques mortels. Toxique et interdite par voie orale (risque fatal).",
+    },
+  },
+
+  "taxus-brevifolia": {
+    en: {
+      metaTitle: "Pacific Yew (Taxus brevifolia): Fatal Taxine Hazard",
+      metaDescription:
+        "Toxic safety warning: Pacific Yew (Taxus brevifolia) contains lethal taxine cardiotoxins causing sudden cardiac arrest. Never ingest needles, bark, or seeds.",
+    },
+    fr: {
+      metaTitle: "If du Pacifique (Taxus brevifolia) : poison cardiaque",
+      metaDescription:
+        "Alerte toxicité : l'if du Pacifique (Taxus brevifolia) renferme des taxines cardiotoxiques mortelles (arrêt cardiaque). Plante toxique à ne jamais ingérer.",
+    },
+  },
+
+  "crotalaria-retusa": {
+    en: {
+      metaTitle: "Crotalaria retusa (Rattlebox): Toxic Liver Hazard",
+      metaDescription:
+        "Toxic safety warning: Crotalaria retusa contains hepatotoxic monocrotaline pyrrolizidine alkaloids causing hepatic veno-occlusive disease. Unsafe internally.",
+    },
+    fr: {
+      metaTitle: "Crotalaria retusa : plante toxique et danger hépatique",
+      metaDescription:
+        "Alerte toxicité : Crotalaria retusa contient des alcaloïdes pyrrolizidiniques (monocrotaline) gravement toxiques pour le foie. Usage interne dangereux.",
+    },
+  },
+
+  "ageratum-conyzoides": {
+    en: {
+      metaTitle: "Ageratum conyzoides: PA Liver Toxicity & Cautions",
+      metaDescription:
+        "Safety warning: Ageratum conyzoides contains hepatotoxic pyrrolizidine alkaloids (lycopsamine) linked to severe liver veno-occlusive harm. Unsafe internally.",
+    },
+    fr: {
+      metaTitle: "Ageratum conyzoides : alcaloïdes hépatotoxiques",
+      metaDescription:
+        "Alerte sécurité : Ageratum conyzoides contient des alcaloïdes pyrrolizidiniques hépatotoxiques (lycopsamine). Risque hépatique grave ; usage interne évité.",
+    },
+  },
+
+  "candida-parapsilosis": {
+    en: {
+      metaTitle: "Candida parapsilosis: Opportunistic Yeast (Not Herb)",
+      metaDescription:
+        "Reference clarification: Candida parapsilosis is a commensal and opportunistic fungal yeast, not an edible medicinal herb. Check safety and medical context.",
+    },
+    fr: {
+      metaTitle: "Candida parapsilosis : levure fongique (non une plante)",
+      metaDescription:
+        "Précision scientifique : Candida parapsilosis est une levure fongique opportuniste et non une plante médicinale comestible. Consultez le contexte clinique.",
+    },
+  },
+
+  "indian-kalonji-seed": {
+    en: {
+      metaTitle: "Black Seed (Nigella sativa): Uses, Dose & Cautions",
+      metaDescription:
+        "Nigella sativa (kalonji / black cumin seed): thymoquinone profile, clinical study doses, blood-pressure and warfarin interaction cautions, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Nigelle (Nigella sativa) : bienfaits, doses et risques",
+      metaDescription:
+        "Graine de nigelle (Nigella sativa, cumin noir) : thymoquinone, usages étudiés, précautions hypotension, diabète et anticoagulants avec sources PubMed.",
+    },
+  },
+
+  "mahkota-dewa": {
+    en: {
+      metaTitle: "Mahkota Dewa (Phaleria): Pulp vs Toxic Seed Risk",
+      metaDescription:
+        "Phaleria macrocarpa (Mahkota Dewa): traditional boiled fruit pulp uses, toxic raw seeds and skin hazard, lack of human clinical trials, and safety warnings.",
+    },
+    fr: {
+      metaTitle: "Mahkota Dewa (Phaleria macrocarpa) : graines toxiques",
+      metaDescription:
+        "Phaleria macrocarpa (Mahkota Dewa) : distinction pulpe préparée vs graines et peau toxiques à l'état cru, absence d'essais cliniques et mises en garde.",
+    },
+  },
+
+  "dalbergia-latifolia": {
+    en: {
+      metaTitle: "Indian Rosewood (Dalbergia latifolia): Safety Data",
+      metaDescription:
+        "Dalbergia latifolia (Indian rosewood): botanical identification, traditional uses, contact-dermatitis allergen cautions, and published safety literature.",
+    },
+    fr: {
+      metaTitle: "Palissandre (Dalbergia latifolia) : usages et sécurité",
+      metaDescription:
+        "Dalbergia latifolia (palissandre des Indes) : données ethnobotaniques, potentiel allergisant cutané (dermatite de contact) et sources scientifiques.",
+    },
+  },
+
+  "pseudowintera-colorata": {
+    en: {
+      metaTitle: "Horopito (Pseudowintera colorata): Uses & Cautions",
+      metaDescription:
+        "Horopito (Pseudowintera colorata): polygodial sesquiterpene studies, traditional leaf uses, digestive irritation cautions, and PubMed safety citations.",
+    },
+    fr: {
+      metaTitle: "Horopito (Pseudowintera colorata) : usages et risques",
+      metaDescription:
+        "Horopito (Pseudowintera colorata) : recherches sur le polygodial, usages traditionnels des feuilles, tolérance digestive et sources PubMed vérifiées.",
+    },
+  },
+
+  "orthosiphon-stamineus": {
+    en: {
+      metaTitle: "Java Tea (Orthosiphon): Kidney, Lithium & EMA Data",
+      metaDescription:
+        "Java tea (Orthosiphon stamineus): EU EMA traditional urinary-flushing monograph, potassium, kidney/heart edema warnings, lithium cautions, and sources.",
+    },
+    fr: {
+      metaTitle: "Thé de Java (Orthosiphon) : diurèse, reins et sécurité",
+      metaDescription:
+        "Thé de Java (Orthosiphon stamineus) : monographie EMA pour l'élimination urinaire, précautions insuffisance rénale ou cardiaque, lithium et sources.",
+    },
+  },
+
+  "juniper-communis": {
+    en: {
+      metaTitle: "Juniper Berry (Juniperus communis): EMA & Safety",
+      metaDescription:
+        "Juniper berry (Juniperus communis): EMA traditional monograph, essential oil kidney irritation limits, pregnancy contraindication, and drug interactions.",
+    },
+    fr: {
+      metaTitle: "Genévrier (Juniperus communis) : reins et grossesse",
+      metaDescription:
+        "Baies de genévrier (Juniperus communis) : monographie EMA, limites de durée pour les reins, contre-indication pendant la grossesse et interactions.",
+    },
+  },
+
+  "corchorus-olitorius": {
+    en: {
+      metaTitle: "Jute Mallow (Corchorus olitorius): Nutrition & Data",
+      metaDescription:
+        "Corchorus olitorius (ewedu, molokhia, jute mallow): culinary leaf profile, mucilage and polyphenol research, vitamin K warfarin caution, and sources.",
+    },
+    fr: {
+      metaTitle: "Corète (Corchorus olitorius / Molokhia) : sécurité",
+      metaDescription:
+        "Corète potagère (Corchorus olitorius, molokhia, adémé) : usages culinaires, mucilages, teneur en vitamine K (prudence warfarine) et sources PubMed.",
+    },
+  },
+
+  "guiera-senegalensis": {
+    en: {
+      metaTitle: "Guiera senegalensis (Nguer): Evidence & Safety Data",
+      metaDescription:
+        "Guiera senegalensis (Nguer): West African leaf monographs, preclinical cough and antioxidant studies, human evidence gaps, and liver/pregnancy cautions.",
+    },
+    fr: {
+      metaTitle: "Nguer (Guiera senegalensis) : usages, études et risques",
+      metaDescription:
+        "Nguer (Guiera senegalensis) : usages traditionnels des feuilles en Afrique de l'Ouest, données précliniques, précautions d'emploi et sources PubMed.",
+    },
+  },
+
+  "detarium-senegalense": {
+    en: {
+      metaTitle: "Detarium senegalense (Ditakh): Food vs Seed Risk",
+      metaDescription:
+        "Detarium senegalense (Ditakh): sweet fruit pulp vs bitter toxic seed/bark distinction, traditional uses, clinical trial gaps, and safety warnings.",
+    },
+    fr: {
+      metaTitle: "Ditakh (Detarium senegalense) : pulpe vs amande toxique",
+      metaDescription:
+        "Ditakh (Detarium senegalense) : distinction entre pulpe comestible et variété amère ou graines toxiques, données scientifiques et précautions d'emploi.",
+    },
+  },
+
+  "tetrapleura-tetraptera": {
+    en: {
+      metaTitle: "Tetrapleura tetraptera (Aidan): Uses & Cautions",
+      metaDescription:
+        "Tetrapleura tetraptera (Prekese, Aidan fruit): culinary spice uses, saponin and flavonoid research, human trial gaps, and pregnancy safety cautions.",
+    },
+    fr: {
+      metaTitle: "Quatre côtés (Tetrapleura tetraptera) : usages, risques",
+      metaDescription:
+        "Tetrapleura tetraptera (prekese / quatre côtés) : usages culinaires, composés étudiés, manque d'essais cliniques chez l'humain et précautions.",
+    },
+  },
+
+  "securinega-virosa": {
+    en: {
+      metaTitle: "Securinega virosa (Flueggea): Alkaloid & Safety",
+      metaDescription:
+        "Securinega virosa (Flueggea virosa): indolizidine alkaloid pharmacology, neurotoxicity warnings on securinine extracts, and lack of human clinical trials.",
+    },
+    fr: {
+      metaTitle: "Securinega virosa (Flueggea) : alcaloïdes et risques",
+      metaDescription:
+        "Securinega virosa (Flueggea virosa) : présence d'alcaloïdes actifs (sécurinine), risque neurotoxique à forte dose, limites des données et précautions.",
+    },
+  },
+
+  "syzygium-cumini": {
+    en: {
+      metaTitle: "Java Plum (Syzygium cumini): Blood Sugar & Safety",
+      metaDescription:
+        "Java plum / Jamblon (Syzygium cumini): seed polyphenol research, hypoglycemia caution with diabetes medications, pregnancy limits, and PubMed citations.",
+    },
+    fr: {
+      metaTitle: "Jamblon (Syzygium cumini) : contre-indications, glycémie",
+      metaDescription:
+        "Jamblon (Syzygium cumini) : effets hypoglycémiants étudiés, contre-indications, précautions avec les antidiabétiques et l'insuline, et sources PubMed.",
+    },
+  },
+
+  "vietnamese-coriander": {
+    en: {
+      metaTitle: "Vietnamese Coriander (Persicaria odorata): Safety",
+      metaDescription:
+        "Vietnamese coriander (Persicaria odorata / rau ram): culinary leaf uses, essential oil aldehyde compounds, concentrated extract pregnancy cautions.",
+    },
+    fr: {
+      metaTitle: "Rau ram (Persicaria odorata) : usages et grossesse",
+      metaDescription:
+        "Coriandre vietnamienne (rau ram, Persicaria odorata) : usages culinaires, composants de l'huile essentielle et prudence sur les extraits en grossesse.",
+    },
+  },
+
+  watermint: {
+    en: {
+      metaTitle: "Watermint (Mentha aquatica): Uses, Oil & Cautions",
+      metaDescription:
+        "Watermint (Mentha aquatica): menthofuran-rich essential oil profile, herbal infusion history, liver and pediatric safety cautions, and cited sources.",
+    },
+    fr: {
+      metaTitle: "Menthe aquatique (Mentha aquatica) : usages et risques",
+      metaDescription:
+        "Menthe aquatique (Mentha aquatica) : composition riche en menthofurane, usages en infusion, précautions hépatiques et pédiatriques, sources citées.",
+    },
+  },
+
+  "entada-africana": {
+    en: {
+      metaTitle: "Entada africana: Traditional Bark Uses & Safety",
+      metaDescription:
+        "Entada africana: West African bark and leaf studies, saponin and flavonoid content, lack of human clinical trials, and liver/pregnancy cautions.",
+    },
+    fr: {
+      metaTitle: "Entada africana : vertus étudiées, écorce et sécurité",
+      metaDescription:
+        "Entada africana : vertus et usages traditionnels de l'écorce et des feuilles, études précliniques, limites humaines et contre-indications à connaître.",
+    },
+  },
+
+  "huanarpo-macho": {
+    en: {
+      metaTitle: "Huanarpo Macho (Jatropha macrantha): Uses & Risks",
+      metaDescription:
+        "Huanarpo macho (Jatropha macrantha): traditional Andean stem uses, blood-pressure and drug interaction cautions, missing clinical trials, and citations.",
+    },
+    fr: {
+      metaTitle: "Huanarpo Macho (Jatropha macrantha) : usages, limites",
+      metaDescription:
+        "Huanarpo macho (Jatropha macrantha) : usages traditionnels péruviens, absence d'essais cliniques chez l'humain, précautions cardiovasculaires et sources.",
+    },
+  },
+
+  "epilobium-parviflorum": {
+    en: {
+      metaTitle: "Willowherb (Epilobium parviflorum): EMA & Safety",
+      metaDescription:
+        "Small-flowered willowherb (Epilobium parviflorum): EU EMA traditional lower-urinary monograph, oenothein B studies, BPH diagnostic rule-out & cautions.",
+    },
+    fr: {
+      metaTitle: "Épilobe (Epilobium parviflorum) : prostate et EMA",
+      metaDescription:
+        "Épilobe à petites fleurs (Epilobium parviflorum) : monographie EMA pour troubles urinaires mineurs, avis médical prostate obligatoire et précautions.",
+    },
+  },
+
+  "quassia-wood": {
+    en: {
+      metaTitle: "Quassia Wood (Quassia amara): Bitter Uses & Risks",
+      metaDescription:
+        "Quassia wood (Quassia amara): quassinoid bitter compounds, gastric irritation cautions, preclinical fertility data, pregnancy warning, and sources.",
+    },
+    fr: {
+      metaTitle: "Bois de quassia (Quassia amara) : amers et sécurité",
+      metaDescription:
+        "Bois de quassia (Quassia amara) : quassinoïdes amers, précautions gastriques, données précliniques sur la fertilité, grossesse et sources PubMed.",
+    },
+  },
+
+  enoki: {
+    en: {
+      metaTitle: "Enoki Mushroom (Flammulina): Food Safety & Evidence",
+      metaDescription:
+        "Enoki mushroom (Flammulina filiformis): nutritional & polysaccharide studies, Listeria recall cooking requirement (cook thoroughly), and safety notes.",
+    },
+    fr: {
+      metaTitle: "Enoki (Flammulina filiformis) : cuisson et sécurité",
+      metaDescription:
+        "Champignon enoki (Flammulina filiformis) : polysaccharides étudiés, obligation de cuisson complète (risque Listeria à l'état cru) et précautions.",
+    },
+  },
+
+  "piper-cubeba": {
+    en: {
+      metaTitle: "Cubeb Pepper (Piper cubeba): Uses, Kidney & Cautions",
+      metaDescription:
+        "Cubeb pepper (Piper cubeba): cubebin lignan studies, urinary and digestive mucosa irritation warnings, kidney disease cautions, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Poivre cubèbe (Piper cubeba) : reins et interactions",
+      metaDescription:
+        "Poivre cubèbe (Piper cubeba) : études sur la cubébine, risque d'irritation rénale et digestive, contre-indications et références PubMed vérifiées.",
+    },
+  },
+
+  dandelion: {
+    en: {
+      metaTitle: "Dandelion (Taraxacum officinale): Drugs & Cautions",
+      metaDescription:
+        "Dandelion (Taraxacum officinale): EMA urinary/digestive monograph, diuretic, potassium, lithium, ciprofloxacin and warfarin interaction cautions.",
+    },
+    fr: {
+      metaTitle: "Pissenlit (Taraxacum) : interactions, reins et bile",
+      metaDescription:
+        "Pissenlit (Taraxacum officinale) : monographie EMA, précautions obstructions biliaires, allergie Astéracées, interactions lithium, diurétiques et quinolones.",
+    },
+  },
+
+  "melaleuca-cajuputi": {
+    en: {
+      metaTitle: "Cajeput Oil (Melaleuca cajuputi): Topical & Child Risk",
+      metaDescription:
+        "Cajeput oil (Melaleuca cajuputi): 1,8-cineole profile, diluted topical uses, strict no-ingestion warning, pediatric bronchospasm risk, and sources.",
+    },
+    fr: {
+      metaTitle: "Cajeput (Melaleuca cajuputi) : huile essentielle, danger",
+      metaDescription:
+        "Huile essentielle de cajeput (Melaleuca cajuputi) : cinéole 1,8, dilution cutanée stricte, voie orale interdite et risque respiratoire chez l'enfant.",
+    },
+  },
+
+  "frangula-purshiana": {
+    en: {
+      metaTitle: "Cascara Sagrada (Frangula purshiana): Laxative Risk",
+      metaDescription:
+        "Cascara sagrada (Frangula purshiana): EMA short-term anthraquinone laxative monograph (max 1 week), hypokalemia, digoxin/warfarin interactions & cautions.",
+    },
+    fr: {
+      metaTitle: "Cascara (Frangula purshiana) : laxatif et interactions",
+      metaDescription:
+        "Cascara sagrada (Frangula purshiana) : laxatif stimulant à anthraquinones (EMA, max 7 jours), hypokaliémie, interactions digoxine et contre-indications.",
+    },
+  },
+
+  "lemon-basil": {
+    en: {
+      metaTitle: "Lemon Basil (Ocimum × africanum): Estragole & Uses",
+      metaDescription:
+        "Lemon basil / Kemangi (Ocimum × africanum): culinary herb profile, citral & estragole chemotypes, concentrated essential oil pregnancy cautions.",
+    },
+    fr: {
+      metaTitle: "Basilic citron (Ocimum × africanum) : usages, risques",
+      metaDescription:
+        "Basilic citron / Kemangi (Ocimum × africanum) : usages culinaires, chémotypes à citral et estragole, prudence sur les huiles essentielles en grossesse.",
+    },
+  },
 };
 
 export function getHerbSeoOverride(

@@ -3,10 +3,11 @@
 > Official public educational reference: https://herbally.app (English) · https://herbally.app/fr (Français)
 > Maintained by Yasser Bheekun, MLT (OPTMQ · CSMLS). Educational reference only — not clinical decision support or medical advice.
 
-## 1. Platform Scope & Live Scale (November 2026)
+## 1. Platform Scope & Live Scale (December 2026 — Open Data v3.16.0, CC BY 4.0)
 
-- **Published Botanical Profiles**: 3,118 entries (indexed EN + FR routes)
-- **Source-Checked Profiles**: 3,086 profiles cross-referenced against primary regulatory or peer-reviewed bibliographic sources (Health Canada LNHPD & NHP Monographs, EMA HMPC, NIH NCCIH, NIH LiverTox, NCBI PubMed/PubChem, GBIF/Wikidata for taxonomy)
+- **Published Botanical Profiles**: 3,103 entries (indexed EN + FR routes)
+- **Source-Checked Profiles**: 3,071 profiles cross-referenced against primary regulatory or peer-reviewed bibliographic sources (Health Canada LNHPD & NHP Monographs, EMA HMPC, NIH NCCIH, NIH LiverTox, NCBI PubMed/PubChem, GBIF/Wikidata for taxonomy)
+- **Dataset Citation & Integrity**: `CITATION.cff` & `.zenodo.json` (`v3.16.0`, CC BY 4.0 Open Data compilation metadata / MIT code; SHA-256 digests at `/open-data/manifest.json`)
 - **Licensed Clinician-Signed Profiles / Interactions**: 0 to date (transparently reported live on `/methodology#governance-coverage`; open contributor review portal at `/clinical-review`)
 - **Herb–Drug Interaction Records**: 655 curated pair records across 183 medications and therapeutic classes (`Single molecule` vs `Drug class` explicitly tagged; includes DOAC anticoagulants & antiplatelets alongside 7-class cumulative stack overlap detection and browser-local `.txt`/`.json` consultation brief exports)
 - **Regulatory Licensing Register Lookups**: Live integration with Health Canada's Licensed Natural Health Products Database (LNHPD) at `/npn-checker`

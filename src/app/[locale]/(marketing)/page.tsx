@@ -119,13 +119,13 @@ export default async function HomePage() {
 
   const homeWebAppFeatures = fr
     ? [
-        "Vérification rapide des interactions plantes–médicaments sur 3 118 fiches",
+        "Vérification rapide des interactions plantes–médicaments sur 3 103 fiches",
         "Analyse cumulative de combinaisons multiples sur 183 médicaments et classes",
         "Niveaux de preuve clinique (A, B, C, Trad, D) et statuts grossesse/allaitement",
         "Synthèse imprimable sans création de compte",
       ]
     : [
-        "Instant herb–drug interaction lookup across 3,118 published monographs",
+        "Instant herb–drug interaction lookup across 3,103 published monographs",
         "Multi-herb and prescription stack screening across 183 drugs and classes",
         "Clinical evidence grades (A, B, C, Trad, D) and pregnancy/lactation verdicts",
         "Printable pharmacist consultation summary with no account required",

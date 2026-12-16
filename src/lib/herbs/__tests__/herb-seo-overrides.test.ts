@@ -19,10 +19,39 @@ const EXPECTED_SLUGS = [
   "koseret-ethiopian",
   "acapulco",
   "mondia-whitei",
+  "mandragora-officinarum-herb",
+  "taxus-brevifolia",
+  "crotalaria-retusa",
+  "ageratum-conyzoides",
+  "candida-parapsilosis",
+  "indian-kalonji-seed",
+  "mahkota-dewa",
+  "dalbergia-latifolia",
+  "pseudowintera-colorata",
+  "orthosiphon-stamineus",
+  "juniper-communis",
+  "corchorus-olitorius",
+  "guiera-senegalensis",
+  "detarium-senegalense",
+  "tetrapleura-tetraptera",
+  "securinega-virosa",
+  "syzygium-cumini",
+  "vietnamese-coriander",
+  "watermint",
+  "entada-africana",
+  "huanarpo-macho",
+  "epilobium-parviflorum",
+  "quassia-wood",
+  "enoki",
+  "piper-cubeba",
+  "dandelion",
+  "melaleuca-cajuputi",
+  "frangula-purshiana",
+  "lemon-basil",
 ] as const;
 
 describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
-  it("defines bilingual overrides for all 11 target GSC breakout slugs", () => {
+  it("defines bilingual overrides for all 40 target GSC breakout slugs", () => {
     expect(Object.keys(HERB_SEO_OVERRIDES).sort()).toEqual(
       [...EXPECTED_SLUGS].sort()
     );
@@ -90,7 +119,7 @@ describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
     }
   });
 
-  it("uses safety-first toxicity warning copy for quarantined bloodroot", () => {
+  it("uses safety-first toxicity warning copy for quarantined and non-herb entries", () => {
     const en = getHerbSeoOverride("sanguinaria-canadensis-herb", "en");
     const fr = getHerbSeoOverride("sanguinaria-canadensis-herb", "fr");
 
@@ -98,5 +127,26 @@ describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
     expect(en?.metaDescription).toMatch(/sanguinarine|black salve|unsafe/i);
     expect(fr?.metaTitle).toMatch(/toxicité|danger/i);
     expect(fr?.metaDescription).toMatch(/sanguinarine|black salve|interdit/i);
+
+    for (const toxicSlug of [
+      "mandragora-officinarum-herb",
+      "taxus-brevifolia",
+      "crotalaria-retusa",
+      "ageratum-conyzoides",
+    ]) {
+      const enTox = getHerbSeoOverride(toxicSlug, "en");
+      const frTox = getHerbSeoOverride(toxicSlug, "fr");
+      expect(enTox?.metaTitle).toMatch(/toxic|fatal|poison|hazard/i);
+      expect(enTox?.metaDescription).toMatch(/unsafe|never ingest/i);
+      expect(frTox?.metaTitle).toMatch(/toxique|poison|danger|hépatotoxique/i);
+      expect(frTox?.metaDescription).toMatch(
+        /toxique|interdite|dangereux|évité/i
+      );
+    }
+
+    const candidaEn = getHerbSeoOverride("candida-parapsilosis", "en");
+    const candidaFr = getHerbSeoOverride("candida-parapsilosis", "fr");
+    expect(candidaEn?.metaTitle).toMatch(/yeast.*not herb/i);
+    expect(candidaFr?.metaTitle).toMatch(/levure.*non une plante/i);
   });
 });
