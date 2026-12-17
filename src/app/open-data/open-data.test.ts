@@ -51,6 +51,12 @@ import { buildReviewQueueCsv } from "@/lib/open-data/builders";
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
 import { GET as getSourceMonitorLatestJson } from "@/app/open-data/source-monitor-latest.json/route";
 import { GET as getReleaseBundleJson } from "@/app/open-data/v3-16-0.json/route";
+import {
+  EDITOR_ORCID_URL,
+  OPEN_DATA_ZENODO_CONCEPT_DOI,
+  OPEN_DATA_ZENODO_DOI,
+  OPEN_DATA_ZENODO_DOI_URL,
+} from "@/lib/open-data/version";
 import { getAllDangerousHerbs } from "@/lib/data/dangerous-herbs";
 import { WebApplicationSchema } from "@/components/seo/web-app-schema";
 
@@ -319,6 +325,15 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       "/.well-known/security.txt"
     );
     expect(catalog.endpoints.trustCenter).toContain("/trust");
+    expect((catalog as { citation?: Record<string, string> }).citation).toEqual(
+      expect.objectContaining({
+        curatorOrcid: EDITOR_ORCID_URL,
+        doi: OPEN_DATA_ZENODO_DOI,
+        doiUrl: OPEN_DATA_ZENODO_DOI_URL,
+        conceptDoi: OPEN_DATA_ZENODO_CONCEPT_DOI,
+        zenodoDoiStatus: "published",
+      })
+    );
 
     expect(schema.openapi).toBe("3.1.0");
     expect(schema.info.version).toBe("3.16.0");

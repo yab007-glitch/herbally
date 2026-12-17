@@ -5,6 +5,14 @@ import {
   OPEN_DATA_DATASET_VERSION,
   type OpenDataAtomicSnapshot,
 } from "@/lib/open-data/snapshot";
+import {
+  EDITOR_ORCID_URL,
+  OPEN_DATA_ZENODO_CONCEPT_DOI,
+  OPEN_DATA_ZENODO_CONCEPT_DOI_URL,
+  OPEN_DATA_ZENODO_DOI,
+  OPEN_DATA_ZENODO_DOI_URL,
+  OPEN_DATA_ZENODO_RECORD_URL,
+} from "@/lib/open-data/version";
 
 export const OPEN_DATA_HTTP_CACHE_POLICY = {
   cacheControl:
@@ -56,7 +64,13 @@ export function buildCatalogPayload(
         "https://github.com/yab007-glitch/herbally/blob/main/.zenodo.json",
       licenseUrl: "https://github.com/yab007-glitch/herbally/blob/main/LICENSE",
       curator: "Yasser Bheekun, MLT (OPTMQ · CSMLS)",
-      zenodoDoiStatus: "pending_owner_archival_release",
+      curatorOrcid: EDITOR_ORCID_URL,
+      doi: OPEN_DATA_ZENODO_DOI,
+      doiUrl: OPEN_DATA_ZENODO_DOI_URL,
+      conceptDoi: OPEN_DATA_ZENODO_CONCEPT_DOI,
+      conceptDoiUrl: OPEN_DATA_ZENODO_CONCEPT_DOI_URL,
+      zenodoRecordUrl: OPEN_DATA_ZENODO_RECORD_URL,
+      zenodoDoiStatus: "published",
     },
     countsAvailable: stats.available,
     counts: {

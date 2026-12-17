@@ -40,7 +40,11 @@ describe("LibrarianCitationKit", () => {
         /Editorial curation by Yasser Bheekun, MLT \(OPTMQ · CSMLS/i
       )
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(7);
+    expect(screen.getByText(/ORCID 0009-0001-6688-8060/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/doi:10\.5281\/zenodo\.25345309/i)
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(9);
 
     fireEvent.click(screen.getByRole("button", { name: "Français" }));
 

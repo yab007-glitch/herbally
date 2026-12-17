@@ -4,7 +4,13 @@ import { useState } from "react";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ArrowRight, BookOpen, Check, Copy, Link2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
+import {
+  EDITOR_ORCID_ID,
+  EDITOR_ORCID_URL,
+  OPEN_DATA_DATASET_VERSION,
+  OPEN_DATA_ZENODO_DOI,
+  OPEN_DATA_ZENODO_DOI_URL,
+} from "@/lib/open-data/version";
 import { Button } from "@/components/ui/button";
 
 const RESOURCE_LINKS = [
@@ -33,15 +39,15 @@ export function LibrarianCitationKit() {
 
   const plainBlurb =
     kitLocale === "fr"
-      ? `HerbAlly — Vérificateur d'interactions plantes–médicaments et monographies bilingues (${checkerUrl}). Outil éducatif gratuit et sans compte regroupant 3 103 fiches plantes, 655 paires d'interactions couvrant 183 médicaments et classes, le décodeur NPN Santé Canada et la liste de révision préopératoire des suppléments avec sources réglementaires (BDPSNH de Santé Canada, monographies HMPC de l'EMA, NIH NCCIH et LiverTox). Ne constitue pas un avis médical. Méthodologie et licences : ${methodologyUrl}. Catalogue JSON ouvert : ${appUrl}/open-data/catalog.json.`
-      : `HerbAlly — Herb–Drug Interaction Checker & Monograph Reference (${checkerUrl}). Free, ad-free, bilingual (EN/FR) educational reference covering 3,103 herb profiles, 655 interaction pairs across 183 medications/classes, Health Canada NPN decoder, and Pre-Surgery Supplement Review Checklist citing Health Canada LNHPD, EU EMA HMPC, NIH NCCIH, and NIH LiverTox. Not medical advice. Methodology and open-data licences: ${methodologyUrl}. Open JSON catalog: ${appUrl}/open-data/catalog.json.`;
+      ? `HerbAlly — Vérificateur d'interactions plantes–médicaments et monographies bilingues (${checkerUrl}). Outil éducatif gratuit et sans compte regroupant 3 103 fiches plantes, 655 paires d'interactions couvrant 183 médicaments et classes, le décodeur NPN Santé Canada et la liste de révision préopératoire des suppléments avec sources réglementaires (BDPSNH de Santé Canada, monographies HMPC de l'EMA, NIH NCCIH et LiverTox). Ne constitue pas un avis médical. Méthodologie et licences : ${methodologyUrl}. Catalogue JSON ouvert : ${appUrl}/open-data/catalog.json (DOI : ${OPEN_DATA_ZENODO_DOI_URL}, ORCID : ${EDITOR_ORCID_ID}).`
+      : `HerbAlly — Herb–Drug Interaction Checker & Monograph Reference (${checkerUrl}). Free, ad-free, bilingual (EN/FR) educational reference covering 3,103 herb profiles, 655 interaction pairs across 183 medications/classes, Health Canada NPN decoder, and Pre-Surgery Supplement Review Checklist citing Health Canada LNHPD, EU EMA HMPC, NIH NCCIH, and NIH LiverTox. Not medical advice. Methodology and open-data licences: ${methodologyUrl}. Open JSON catalog: ${appUrl}/open-data/catalog.json (DOI: ${OPEN_DATA_ZENODO_DOI_URL}, ORCID: ${EDITOR_ORCID_ID}).`;
 
   const htmlSnippet =
     kitLocale === "fr"
       ? `<a href="${checkerUrl}" rel="noopener">HerbAlly — Vérificateur d'interactions plantes–médicaments</a> : outil de référence éducatif gratuit et bilingue appuyé par Santé Canada, l'EMA (HMPC), le NIH NCCIH et LiverTox.`
       : `<a href="${checkerUrl}" rel="noopener">HerbAlly Herb–Drug Interaction Checker</a> — Free, ad-free educational reference tool and herbal monograph directory citing Health Canada LNHPD, EU EMA HMPC, NIH NCCIH, and NIH LiverTox.`;
 
-  const bibtexSnippet = `@dataset{bheekun_2026_herbally,\n  author       = {Bheekun, Yasser},\n  title        = {{HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Reference}},\n  year         = {2026},\n  version      = {${OPEN_DATA_DATASET_VERSION}},\n  publisher    = {HerbAlly},\n  url          = {${appUrl}${prefix}/open-data},\n  note         = {CC BY 4.0 compilation metadata; editorial curation by Yasser Bheekun, MLT (OPTMQ / CSMLS) — not independent clinical sign-off}\n}`;
+  const bibtexSnippet = `@dataset{bheekun_2026_herbally,\n  author       = {Bheekun, Yasser},\n  title        = {{HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Reference}},\n  year         = {2026},\n  version      = {${OPEN_DATA_DATASET_VERSION}},\n  publisher    = {Zenodo / HerbAlly},\n  doi          = {${OPEN_DATA_ZENODO_DOI}},\n  url          = {${OPEN_DATA_ZENODO_DOI_URL}},\n  note         = {CC BY 4.0 compilation metadata; editorial curation by Yasser Bheekun, MLT (OPTMQ / CSMLS, ORCID: ${EDITOR_ORCID_ID}) — not independent clinical sign-off}\n}`;
 
   async function copyText(key: "blurb" | "html" | "bibtex", value: string) {
     try {
@@ -195,13 +201,31 @@ export function LibrarianCitationKit() {
             {kitLocale === "fr" ? (
               <>
                 Curation éditoriale par Yasser Bheekun, T.M. (OPTMQ · SCSLM —
-                non une validation clinique). Voir{" "}
+                non une validation clinique ·{" "}
+                <a
+                  href={EDITOR_ORCID_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  ORCID {EDITOR_ORCID_ID}
+                </a>
+                ). Voir{" "}
                 <Link
                   href="/open-data"
                   className="font-medium text-primary underline underline-offset-4"
                 >
                   /fr/open-data
-                </Link>{" "}
+                </Link>
+                ,{" "}
+                <a
+                  href={OPEN_DATA_ZENODO_DOI_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  doi:{OPEN_DATA_ZENODO_DOI}
+                </a>{" "}
                 et{" "}
                 <Link
                   href="/editorial-policy"
@@ -214,13 +238,31 @@ export function LibrarianCitationKit() {
             ) : (
               <>
                 Editorial curation by Yasser Bheekun, MLT (OPTMQ · CSMLS — not
-                licensed clinical sign-off). See{" "}
+                licensed clinical sign-off ·{" "}
+                <a
+                  href={EDITOR_ORCID_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  ORCID {EDITOR_ORCID_ID}
+                </a>
+                ). See{" "}
                 <Link
                   href="/open-data"
                   className="font-medium text-primary underline underline-offset-4"
                 >
                   /open-data
-                </Link>{" "}
+                </Link>
+                ,{" "}
+                <a
+                  href={OPEN_DATA_ZENODO_DOI_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  doi:{OPEN_DATA_ZENODO_DOI}
+                </a>{" "}
                 and{" "}
                 <Link
                   href="/editorial-policy"

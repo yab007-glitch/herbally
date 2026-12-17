@@ -1,4 +1,5 @@
 import { siteUrl } from "@/lib/seo/site-url";
+import { EDITOR_ORCID_ID, EDITOR_ORCID_URL } from "@/lib/open-data/version";
 
 /**
  * Canonical Schema.org Person representation for HerbAlly's accountable
@@ -25,6 +26,13 @@ export function buildEditorPersonSchema(
       ? "Rédacteur et responsable éditorial d'HerbAlly (T.M., OPTMQ · SCSLM). Vérifie la concordance avec les sources primaires, la sécurité éditoriale et la parité EN/FR ; ne remplace ni un pharmacien ni un médecin."
       : "HerbAlly editor and reviewer of record (MLT, OPTMQ · CSMLS). Verifies primary-source alignment, editorial safety framing, and EN/FR parity; explicitly distinct from licensed physician or pharmacist clinical care.",
     url: policyUrl,
+    sameAs: [EDITOR_ORCID_URL],
+    identifier: {
+      "@type": "PropertyValue",
+      propertyID: "ORCID",
+      value: EDITOR_ORCID_ID,
+      url: EDITOR_ORCID_URL,
+    },
     worksFor: { "@id": `${baseUrl}/#organization` },
     affiliation: {
       "@type": "Organization",
