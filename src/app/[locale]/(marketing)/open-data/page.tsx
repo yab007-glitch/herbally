@@ -12,7 +12,15 @@ import {
   buildIntegrityManifestPayload,
   OPEN_DATA_HTTP_CACHE_POLICY,
 } from "@/lib/open-data/builders";
-import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
+import {
+  EDITOR_ORCID_ID,
+  EDITOR_ORCID_URL,
+  OPEN_DATA_DATASET_VERSION,
+  OPEN_DATA_ZENODO_CONCEPT_DOI_URL,
+  OPEN_DATA_ZENODO_DOI,
+  OPEN_DATA_ZENODO_DOI_URL,
+  OPEN_DATA_ZENODO_RECORD_URL,
+} from "@/lib/open-data/version";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 
 export const revalidate = 3600;
@@ -152,10 +160,10 @@ export default async function OpenDataPortalPage() {
     : "Public JSON feeds synchronized to a single atomic snapshotId, independently verifiable via SHA-256 digests and an OpenAPI 3.1 schema.";
 
   const cliVerifySnippet = `curl -fsSL ${baseUrl}/open-data/manifest.json | jq .files\ncurl -fsSL ${baseUrl}/open-data/interactions.json | shasum -a 256`;
-  const bibtexSnippet = `@dataset{bheekun_2026_herbally_3_16_0,\n  author       = {Bheekun, Yasser},\n  title        = {{HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Reference}},\n  year         = {2026},\n  month        = dec,\n  version      = {${OPEN_DATA_DATASET_VERSION}},\n  publisher    = {HerbAlly},\n  url          = {${baseUrl}/open-data},\n  note         = {CC BY 4.0 compilation; editorial curation by Yasser Bheekun, MLT (OPTMQ / CSMLS); ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} pairs clinician-signed}\n}`;
+  const bibtexSnippet = `@dataset{bheekun_2026_herbally_3_16_0,\n  author       = {Bheekun, Yasser},\n  title        = {{HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Reference}},\n  year         = {2026},\n  month        = dec,\n  version      = {${OPEN_DATA_DATASET_VERSION}},\n  publisher    = {Zenodo / HerbAlly},\n  doi          = {${OPEN_DATA_ZENODO_DOI}},\n  url          = {${OPEN_DATA_ZENODO_DOI_URL}},\n  note         = {CC BY 4.0 compilation; editorial curation by Yasser Bheekun, MLT (OPTMQ / CSMLS, ORCID ${EDITOR_ORCID_ID}); ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} pairs clinician-signed; canonical portal ${baseUrl}/open-data}\n}`;
   const textCitation = fr
-    ? `Bheekun, Y. (T.M., OPTMQ · SCSLM). (2026). HerbAlly : Référence ouverte bilingue sur l'innocuité des plantes et les interactions plante–médicament (version ${OPEN_DATA_DATASET_VERSION}, instantané ${snapshot.snapshotId}). HerbAlly. CC BY 4.0. ${baseUrl}/open-data`
-    : `Bheekun, Y. (MLT, OPTMQ · CSMLS). (2026). HerbAlly: Bilingual Open Botanical Safety & Herb–Drug Interaction Reference (version ${OPEN_DATA_DATASET_VERSION}, snapshot ${snapshot.snapshotId}). HerbAlly. CC BY 4.0. ${baseUrl}/open-data`;
+    ? `Bheekun, Y. (T.M., OPTMQ · SCSLM ; ORCID : ${EDITOR_ORCID_ID}). (2026). HerbAlly : Référence ouverte bilingue sur l'innocuité des plantes et les interactions plante–médicament (version ${OPEN_DATA_DATASET_VERSION}, instantané ${snapshot.snapshotId}). Zenodo / HerbAlly. CC BY 4.0. ${OPEN_DATA_ZENODO_DOI_URL} (${baseUrl}/open-data)`
+    : `Bheekun, Y. (MLT, OPTMQ · CSMLS; ORCID: ${EDITOR_ORCID_ID}). (2026). HerbAlly: Bilingual Open Botanical Safety & Herb–Drug Interaction Reference (version ${OPEN_DATA_DATASET_VERSION}, snapshot ${snapshot.snapshotId}). Zenodo / HerbAlly. CC BY 4.0. ${OPEN_DATA_ZENODO_DOI_URL} (${baseUrl}/open-data)`;
 
   const dataCatalogSchema = {
     "@context": "https://schema.org",
@@ -165,6 +173,8 @@ export default async function OpenDataPortalPage() {
       : "HerbAlly Open Botanical Safety Data Catalog",
     description,
     url: pageUrl,
+    identifier: OPEN_DATA_ZENODO_DOI_URL,
+    sameAs: [OPEN_DATA_ZENODO_RECORD_URL, OPEN_DATA_ZENODO_CONCEPT_DOI_URL],
     inLanguage: fr ? "fr" : "en",
     isAccessibleForFree: true,
     isPartOf: { "@id": `${baseUrl}/#website` },
@@ -557,11 +567,27 @@ export default async function OpenDataPortalPage() {
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {fr
-                  ? `Curation éditoriale et maintenance : Yasser Bheekun, T.M. (OPTMQ · SCSLM, rôle éditorial — non une validation clinique ; ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} paires signées par un clinicien agréé). ORCID de l'auteur et DOI d'archivage Zenodo : en attente de publication d'archive par le propriétaire.`
-                  : `Editorial curation and maintenance: Yasser Bheekun, MLT (OPTMQ · CSMLS, non-clinical editorial stewardship; ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} pairs signed by a licensed clinician). Author ORCID and Zenodo archival DOI: pending owner archival release.`}
+                  ? `Curation éditoriale et maintenance : Yasser Bheekun, T.M. (OPTMQ · SCSLM, ORCID ${EDITOR_ORCID_ID}, rôle éditorial — non une validation clinique ; ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} paires signées par un clinicien agréé). Archive Zenodo : DOI ${OPEN_DATA_ZENODO_DOI}.`
+                  : `Editorial curation and maintenance: Yasser Bheekun, MLT (OPTMQ · CSMLS, ORCID ${EDITOR_ORCID_ID}, non-clinical editorial stewardship; ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} pairs signed by a licensed clinician). Zenodo archive: DOI ${OPEN_DATA_ZENODO_DOI}.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-xs font-medium">
+              <a
+                href={OPEN_DATA_ZENODO_DOI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-pill rounded-full px-3 py-1 font-mono text-primary hover:underline"
+              >
+                DOI: {OPEN_DATA_ZENODO_DOI}
+              </a>
+              <a
+                href={EDITOR_ORCID_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-pill rounded-full px-3 py-1 font-mono text-primary hover:underline"
+              >
+                ORCID: {EDITOR_ORCID_ID}
+              </a>
               <a
                 href="https://github.com/yab007-glitch/herbally/blob/main/CITATION.cff"
                 target="_blank"

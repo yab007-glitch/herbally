@@ -3,15 +3,23 @@ title: "HerbAlly: Bilingual Open Botanical Safety & Herb-Drug Interaction Refere
 message: "If you use HerbAlly's Open Data datasets or reference compilation, please cite it using the metadata below."
 type: dataset
 version: "3.16.0"
-date-released: "2026-12-14"
+doi: "10.5281/zenodo.25345309"
+date-released: "2026-12-17"
 url: "https://herbally.app/open-data"
 repository-code: "https://github.com/yab007-glitch/herbally"
 license: "CC-BY-4.0"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25345309"
+    description: "Zenodo Version DOI (v3.16.0)"
+  - type: doi
+    value: "10.5281/zenodo.25345308"
+    description: "Zenodo Concept DOI (all versions)"
 authors:
   - family-names: "Bheekun"
     given-names: "Yasser"
     affiliation: "HerbAlly (Independent Editorial Maintainer; MLT, OPTMQ / CSMLS, Montreal, QC, Canada)"
-    # orcid: "https://orcid.org/0000-0000-0000-0000" # Pending owner ORCID linking
+    orcid: "https://orcid.org/0009-0001-6688-8060"
 keywords:
   - herbal medicine
   - herb-drug interactions
