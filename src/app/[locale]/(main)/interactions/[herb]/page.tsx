@@ -48,6 +48,7 @@ import {
   isIndexableInteractionRecord,
   summarizeInteractionPublicationStatus,
 } from "@/lib/interactions/evidence";
+import { getInteractionHubSeoOverride } from "@/lib/interactions/interaction-hub-seo";
 import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
 import { formatCitationLabel } from "@/lib/interactions/format-display";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
@@ -140,27 +141,41 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     herb.translations as { fr?: { description?: string } } | null
   )?.fr;
   const hasFr = Boolean(frRecord?.description || pairs.some((p) => p.hasFr));
+  const hubOverride = getInteractionHubSeoOverride(herb.slug, fr ? "fr" : "en");
+  const medCountLabel = fr
+    ? `${pairs.length} médicament${pairs.length > 1 ? "s" : ""}`
+    : `${pairs.length} ${pairs.length === 1 ? "Medication" : "Medications"}`;
+  const topDrugNames = pairs
+    .slice(0, 3)
+    .map((p) => p.drugName)
+    .filter(Boolean)
+    .join(", ");
+
   const title = fitTitle(
-    fr
-      ? [
-          `${herb.name} : interactions médicamenteuses (${pairs.length})`,
-          `${herb.name} et médicaments : interactions`,
-        ]
-      : [
-          `${herb.name} Drug Interactions (${pairs.length} Medications)`,
-          `${herb.name} Drug & Medication Interactions`,
-        ]
+    hubOverride
+      ? [hubOverride.metaTitle]
+      : fr
+        ? [
+            `${herb.name} : interactions médicamenteuses (${pairs.length})`,
+            `${herb.name} et médicaments : interactions`,
+          ]
+        : [
+            `${herb.name} Drug Interactions (${medCountLabel})`,
+            `${herb.name} Drug & Medication Interactions`,
+          ]
   );
 
   const description = truncateDescription(
-    fr
-      ? pairs.length > 0
-        ? `${pairs.length} médicament${pairs.length > 1 ? "s" : ""} avec interaction documentée pour ${herb.name} (${herb.scientific_name}) : gravité, mécanisme et sources scientifiques.`
-        : `Consultez les données actuelles d'interactions médicamenteuses pour ${herb.name} (${herb.scientific_name}) et vérifiez votre combinaison.`
-      : pairs.length > 0
-        ? `${pairs.length} prescription medication${pairs.length === 1 ? "" : "s"} and drug class${pairs.length === 1 ? "" : "es"} documented to interact with ${herb.name} (${herb.scientific_name}). Severity grades & citations.`
-        : `Check drug interaction status for ${herb.name} (${herb.scientific_name}) and screen combinations against medications.`,
-    155
+    hubOverride
+      ? hubOverride.metaDescription
+      : fr
+        ? pairs.length > 0
+          ? `${pairs.length} médicament${pairs.length > 1 ? "s" : ""} avec interaction documentée pour ${herb.name} (${herb.scientific_name}${topDrugNames ? `, dont ${topDrugNames}` : ""}) : gravité et sources.`
+          : `Consultez les données actuelles d'interactions médicamenteuses pour ${herb.name} (${herb.scientific_name}) et vérifiez votre combinaison.`
+        : pairs.length > 0
+          ? `${pairs.length} prescription medication${pairs.length === 1 ? "" : "s"} documented to interact with ${herb.name} (${herb.scientific_name}${topDrugNames ? `, incl. ${topDrugNames}` : ""}). Citations.`
+          : `Check drug interaction status for ${herb.name} (${herb.scientific_name}) and screen combinations against medications.`,
+    158
   );
 
   const canonicalUrl =

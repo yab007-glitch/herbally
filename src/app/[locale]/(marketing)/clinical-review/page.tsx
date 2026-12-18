@@ -35,6 +35,10 @@ import {
 } from "@/lib/governance/clinical-edits";
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
 import { buildReviewQueuePayload } from "@/lib/open-data/builders";
+import {
+  OPEN_DATA_ZENODO_DOI,
+  OPEN_DATA_ZENODO_DOI_URL,
+} from "@/lib/open-data/version";
 import { PriorityReviewQueueClient } from "@/components/review/priority-review-queue-client";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
 import { classifyMedicationScope } from "@/lib/interactions/medication-scope";
@@ -395,6 +399,16 @@ export default async function ClinicalReviewPage({
             {fr
               ? "Paquet Capstone Pharm.D. Top 50 (CSV) →"
               : "Top-50 PharmD Capstone Review Packet (CSV) →"}
+          </a>
+          <a
+            href={OPEN_DATA_ZENODO_DOI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4"
+          >
+            {fr
+              ? `Archive Zenodo (DOI ${OPEN_DATA_ZENODO_DOI}) →`
+              : `Zenodo Archive (DOI ${OPEN_DATA_ZENODO_DOI}) →`}
           </a>
         </div>
         <p className="text-xs text-muted-foreground">
