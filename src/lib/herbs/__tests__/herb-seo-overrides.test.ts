@@ -48,10 +48,20 @@ const EXPECTED_SLUGS = [
   "melaleuca-cajuputi",
   "frangula-purshiana",
   "lemon-basil",
+  "pea-analgesic",
+  "casimiroa-edulis",
+  "erythrina-abyssinica",
+  "bleeding-heart",
+  "uziza-leaf",
+  "coffee-senna",
+  "endod-ethiopian",
+  "cowslip",
+  "telfairia-occidentalis",
+  "macadamia-nut-oil",
 ] as const;
 
 describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
-  it("defines bilingual overrides for all 40 target GSC breakout slugs", () => {
+  it("defines bilingual overrides for all 50 target GSC breakout slugs", () => {
     expect(Object.keys(HERB_SEO_OVERRIDES).sort()).toEqual(
       [...EXPECTED_SLUGS].sort()
     );

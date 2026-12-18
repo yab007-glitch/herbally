@@ -687,8 +687,8 @@
     "usesFallback": "traditional wellness"
   },
   "compareMeta": {
-    "title": "{a} vs {b}: Difference, Benefits & Which Is Better?",
-    "shortTitle": "{a} vs {b}: Which Is Better?",
+    "title": "{a} vs {b}: Uses, Safety & Drug Interactions",
+    "shortTitle": "{a} vs {b}: Safety & Interactions",
     "desc": "Compare {a} vs {b}: uses, adult monograph reference, pregnancy safety, side effects & drug interactions with primary citations."
   },
   "seo": {

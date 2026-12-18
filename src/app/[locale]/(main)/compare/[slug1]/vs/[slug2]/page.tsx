@@ -55,6 +55,7 @@ import {
   findPopularComparison,
   POPULAR_COMPARISONS,
 } from "@/lib/data/popular-comparisons";
+import { getCompareSeoOverride } from "@/lib/compare/compare-seo";
 import { canonicalizeHerbSlug } from "@/lib/herbs/canonical-slug";
 
 export { POPULAR_COMPARISONS };
@@ -185,6 +186,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isUntranslatedFr = metaLocale === "fr" && !bothHaveFr;
 
   // Localized so /fr/compare/* does not ship an English title and description.
+  const cmpOverride = !hasDangerous
+    ? getCompareSeoOverride(slug1, slug2, metaLocale === "fr" ? "fr" : "en")
+    : null;
   const cmpT = await getTranslations({
     locale: metaLocale,
     namespace: "compareMeta",
@@ -193,14 +197,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? metaLocale === "fr"
       ? `${herbA.name} et ${herbB.name} : avis de quarantaine toxicologique`
       : `${herbA.name} vs ${herbB.name}: Toxicology Quarantine Notice`
-    : cmpT("title", { a: herbA.name, b: herbB.name });
-  // "Ginger vs Turmeric: Difference, Benefits & Which Is Better?" is 58
-  // characters, which the layout's " | HerbAlly" suffix pushes to 70. Fall back
-  // to the short "<a> vs <b>" title when the long one no longer fits.
+    : (cmpOverride?.metaTitle ??
+      cmpT("title", { a: herbA.name, b: herbB.name }));
   const titleMeta = fitTitle(
     hasDangerous
       ? [title, `${herbA.name} vs ${herbB.name}`]
-      : [title, cmpT("shortTitle", { a: herbA.name, b: herbB.name })]
+      : cmpOverride
+        ? [cmpOverride.metaTitle]
+        : [title, cmpT("shortTitle", { a: herbA.name, b: herbB.name })]
   );
   const ogTitle =
     typeof titleMeta === "string"
@@ -214,7 +218,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           ? `Avertissement de sécurité : au moins une plante de cette comparaison (${herbA.name} / ${herbB.name}) est en quarantaine toxicologique permanente et impropre à l'usage humain.`
           : `Safety quarantine notice: at least one botanical in this comparison (${herbA.name} / ${herbB.name}) is under permanent toxicology quarantine and unsafe for human use.`
       )
-    : truncateDescription(cmpT("desc", { a: herbA.name, b: herbB.name }));
+    : truncateDescription(
+        cmpOverride?.metaDescription ??
+          cmpT("desc", { a: herbA.name, b: herbB.name }),
+        158
+      );
 
   // Without an openGraph object this page inherited the root one, so every
   // comparison shared the homepage title and description in link previews.

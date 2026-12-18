@@ -537,6 +537,136 @@ export const HERB_SEO_OVERRIDES: Record<
         "Basilic citron / Kemangi (Ocimum × africanum) : usages culinaires, chémotypes à citral et estragole, prudence sur les huiles essentielles en grossesse.",
     },
   },
+
+  "pea-analgesic": {
+    en: {
+      metaTitle: "PEA (Palmitoylethanolamide): Uses, Safety & Sources",
+      metaDescription:
+        "Palmitoylethanolamide (PEA): published endocannabinoid-like lipid research, typical supplemental forms, mild GI tolerability, and drug cautions.",
+    },
+    fr: {
+      metaTitle: "PEA (palmitoyléthanolamide) : usages et sécurité",
+      metaDescription:
+        "Palmitoyléthanolamide (PEA) : données publiées sur ce médiateur lipidique, usages documentés, tolérance digestive et précautions d'emploi.",
+    },
+  },
+
+  "casimiroa-edulis": {
+    en: {
+      metaTitle: "White Sapote (Casimiroa edulis): Uses & Seed Risk",
+      metaDescription:
+        "White Sapote (Casimiroa edulis): traditional leaf & bark sleep uses, seed alkaloid toxicity warnings, sedation drug cautions, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Sapote blanche (Casimiroa edulis) : usages, risques",
+      metaDescription:
+        "Sapote blanche (Casimiroa edulis) : usages traditionnels des feuilles, toxicité des graines, prudence avec les sédatifs et sources PubMed.",
+    },
+  },
+
+  "erythrina-abyssinica": {
+    en: {
+      metaTitle: "Coral Tree (Erythrina abyssinica): Uses & Safety",
+      metaDescription:
+        "Erythrina abyssinica (Red Hot Poker / Coral Tree): traditional bark & leaf uses, erythrina alkaloid cautions, limited human data, and sources.",
+    },
+    fr: {
+      metaTitle: "Érythrine (Erythrina abyssinica) : usages, dangers",
+      metaDescription:
+        "Érythrine d'Abyssinie (Erythrina abyssinica) : usages traditionnels de l'écorce, alcaloïdes toxiques, preuves cliniques limitées et précautions.",
+    },
+  },
+
+  "bleeding-heart": {
+    en: {
+      metaTitle: "Bleeding Heart (Lamprocapnos): Alkaloid Hazard",
+      metaDescription:
+        "Bleeding Heart (Lamprocapnos spectabilis): isoquinoline alkaloids carry GI, tremors, and contact dermatitis toxicity hazards. Not for internal use.",
+    },
+    fr: {
+      metaTitle: "Cœur-de-Marie (Lamprocapnos) : alcaloïdes toxiques",
+      metaDescription:
+        "Cœur-de-Marie (Lamprocapnos spectabilis) : alcaloïdes isoquinoléiques irritants et neurotoxiques. Plante ornementale impropre à l'ingestion.",
+    },
+  },
+
+  "uziza-leaf": {
+    en: {
+      metaTitle: "Uziza Leaf (Piper guineense): Uses, Spice & Safety",
+      metaDescription:
+        "Uziza leaf (Piper guineense / West African black pepper): culinary spice uses, piperine and essential oil content, and medication cautions.",
+    },
+    fr: {
+      metaTitle: "Feuille d'uziza (Piper guineense) : usages, sécurité",
+      metaDescription:
+        "Feuille d'uziza (Piper guineense / poivre d'Ashanti) : usages culinaires, pipérine, précautions en grossesse et interactions médicamenteuses.",
+    },
+  },
+
+  "coffee-senna": {
+    en: {
+      metaTitle: "Coffee Senna (Senna occidentalis): Liver Toxicity",
+      metaDescription:
+        "Coffee Senna (Senna occidentalis): seed and plant ingestion linked to severe hepatotoxicity and myopathy in PubMed reports. Avoid oral consumption.",
+    },
+    fr: {
+      metaTitle: "Casse fétide (Senna occidentalis) : toxicité grave",
+      metaDescription:
+        "Casse fétide (Senna occidentalis) : graines liées à des atteintes hépatiques et musculaires graves dans la littérature PubMed. Usage oral déconseillé.",
+    },
+  },
+
+  "endod-ethiopian": {
+    en: {
+      metaTitle: "Endod (Phytolacca dodecandra): Saponin Irritation",
+      metaDescription:
+        "Endod (Phytolacca dodecandra): high-saponin berry used for washing & vector research; severe eye/mucosal irritant and oral toxicity risk.",
+    },
+    fr: {
+      metaTitle: "Endod (Phytolacca dodecandra) : saponines, risques",
+      metaDescription:
+        "Endod d'Éthiopie (Phytolacca dodecandra) : baies riches en saponines irritantes (yeux/muqueuses) et toxicité orale; usage externe et recherche.",
+    },
+  },
+
+  cowslip: {
+    en: {
+      metaTitle: "Cowslip (Primula veris): EMA Monograph & Safety",
+      metaDescription:
+        "Cowslip (Primula veris): EU EMA traditional expectorant flower monograph, saponin gastritis caution, Primulaceae allergy risk, and references.",
+    },
+    fr: {
+      metaTitle: "Primevère (Primula veris) : monographie EMA, toux",
+      metaDescription:
+        "Primevère officinale (Primula veris) : monographie EMA traditionnelle (fleurs), précautions gastrite/allergie Primulacées et données publiées.",
+    },
+  },
+
+  "telfairia-occidentalis": {
+    en: {
+      metaTitle: "Telfairia occidentalis (Ugu Leaf): Food & Safety",
+      metaDescription:
+        "Telfairia occidentalis (Fluted Pumpkin / Ugu): traditional leafy vegetable nutrition profile, concentrated extract cautions, and PubMed data.",
+    },
+    fr: {
+      metaTitle: "Courge cannelée (Telfairia occidentalis) : sécurité",
+      metaDescription:
+        "Courge cannelée / Ugu (Telfairia occidentalis) : légume-feuille traditionnel, profil nutritionnel, prudence sur les extraits concentrés et sources.",
+    },
+  },
+
+  "macadamia-nut-oil": {
+    en: {
+      metaTitle: "Macadamia Oil (Macadamia integrifolia): Allergy Info",
+      metaDescription:
+        "Macadamia nut oil (Macadamia integrifolia): oleic and palmitoleic fatty acid profile, culinary/skin uses, and tree-nut anaphylaxis allergy warning.",
+    },
+    fr: {
+      metaTitle: "Huile de macadamia (M. integrifolia) : allergie",
+      metaDescription:
+        "Huile de noix de macadamia (Macadamia integrifolia) : acides gras monoinsaturés, usages cutanés/culinaires et avertissement allergie aux noix.",
+    },
+  },
 };
 
 export function getHerbSeoOverride(
