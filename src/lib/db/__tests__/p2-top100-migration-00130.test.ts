@@ -79,4 +79,46 @@ describe("00130 Phase 2 Top-100 citations, evidence grading & FR safety migratio
     expect(runner).toContain(`"${MIGRATION_REL}"`);
     expect(runner).toContain("post-00130");
   });
+
+  it("uses only valid 00101 CHECK values for evidence_tier, extrapolation_scope, and evidence_consistency", () => {
+    const validTiers = new Set([
+      "systematic_review_or_rct",
+      "clinical_trial",
+      "cohort_or_case_control",
+      "case_series_or_case_report",
+      "regulatory_label_extrapolation",
+      "in_vivo_animal",
+      "in_vitro",
+      "theoretical",
+      "unknown",
+    ]);
+    const validScopes = new Set([
+      "human_clinical",
+      "mixed_clinical_and_preclinical",
+      "nonclinical_extrapolated",
+      "theoretical_only",
+      "unverified",
+    ]);
+    const validConsistency = new Set([
+      "consistent",
+      "mixed_or_conflicting",
+      "negative_clinical_study",
+      "single_report_only",
+      "unassessed",
+    ]);
+
+    for (const m of noComments.matchAll(/evidence_tier\s*=\s*'([^']+)'/g)) {
+      expect(validTiers.has(m[1])).toBe(true);
+    }
+    for (const m of noComments.matchAll(
+      /extrapolation_scope\s*=\s*'([^']+)'/g
+    )) {
+      expect(validScopes.has(m[1])).toBe(true);
+    }
+    for (const m of noComments.matchAll(
+      /evidence_consistency\s*=\s*'([^']+)'/g
+    )) {
+      expect(validConsistency.has(m[1])).toBe(true);
+    }
+  });
 });

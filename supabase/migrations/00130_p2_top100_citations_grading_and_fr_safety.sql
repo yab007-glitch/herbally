@@ -56,7 +56,7 @@ WITH upd AS (
   SET
     evidence_tier = 'theoretical',
     extrapolation_scope = 'theoretical_only',
-    evidence_consistency = 'insufficient_to_assess',
+    evidence_consistency = 'unassessed',
     source = 'MSK About Herbs / PubMed (PMID 33372366)',
     source_url = 'https://www.mskcc.org/cancer-care/integrative-medicine/herbs/andrographis',
     evidence_note = 'Theoretical pharmacodynamic antagonism flagged by MSK About Herbs based on immunostimulatory signaling; systematic review/meta-analysis of human trials (PMID 33372366) did not evaluate organ-transplant immunosuppression directly. Caution pending clinical review.',
@@ -263,7 +263,7 @@ WITH upd AS (
   SET
     evidence_tier = 'case_series_or_case_report',
     extrapolation_scope = 'mixed_clinical_and_preclinical',
-    evidence_consistency = 'insufficient_to_assess',
+    evidence_consistency = 'unassessed',
     source = 'PubMed — Cureus 2024 (Mace / Myristicin Toxicity Case Report)',
     source_url = 'https://pubmed.ncbi.nlm.nih.gov/39850188/',
     evidence_note = 'Clinical myristicin intoxication case literature (PMID 39850188) combined with mechanistic preclinical MAO-inhibiting properties of phenylpropene constituents supports avoiding concentrated nutmeg/mace extracts with prescription MAOIs; clinical trial co-exposure data are lacking.',
@@ -292,7 +292,7 @@ WITH upd AS (
   SET
     evidence_tier = 'case_series_or_case_report',
     extrapolation_scope = 'human_clinical',
-    evidence_consistency = 'insufficient_to_assess',
+    evidence_consistency = 'single_report_only',
     source = 'PubMed — Menopause Int 2013 (Red Clover & Methotrexate Toxicity Case Report)',
     source_url = 'https://pubmed.ncbi.nlm.nih.gov/24072635/',
     evidence_note = 'Published clinical case report (Menopause Int 2013, PMID 24072635) describes suspected methotrexate toxicity following concomitant Trifolium pratense supplementation; aligned with MSKCC oncology caution.',
@@ -495,7 +495,7 @@ WITH upd AS (
   SET
     evidence_tier = 'regulatory_label_extrapolation',
     extrapolation_scope = 'human_clinical',
-    evidence_consistency = 'insufficient_to_assess',
+    evidence_consistency = 'unassessed',
     source = CASE
       WHEN h.slug = 'echinacea-angustifolia' THEN 'EMA HMPC Echinaceae angustifoliae radix / Health Canada'
       ELSE 'EMA HMPC Echinaceae pallidae radix / Health Canada'
