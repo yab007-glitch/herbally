@@ -7,7 +7,7 @@ import {
   INCIDENT_CATEGORIES,
   type IncidentCategory,
   type IncidentSeverity,
-} from "@/lib/governance/incidents";
+} from "@/lib/governance/incident-constants";
 
 interface ReportIssueModalProps {
   locale: "en" | "fr";
