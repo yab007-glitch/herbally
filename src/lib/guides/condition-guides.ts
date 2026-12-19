@@ -603,7 +603,7 @@ export const CONDITION_GUIDES: Guide[] = [
           heading: "Algues iodées et plantes actives sur l'axe thyroïdien",
           paragraphs: [
             "Le varech (kelp) et les algues brunes ont une teneur en iode très variable qui peut perturber l'équilibre thyroïdien.",
-            "Quelques cas cliniques ont aussi associé l'ashwagandha à une hyperthyroïdie transitoire, tandis que la mélisse et le lycope présentent une activité antithyroïdienne expérimentale : signalez tout complément à votre médecin et pharmacien avant vos bilans TSH.",
+            "Quelques cas cliniques ont aussi associé l'ashwagandha à une hyperthyroïdie transitoire, tandis que la mélisse et le lycope présentent une activité antithyroïdienne expérimentale : signalez tout produit (avec son numéro NPN de Santé Canada) à votre pharmacien communautaire au Québec ou à votre médecin prescripteur (Synthroid / lévothyroxine) avant vos prélèvements de TSH, et joignez Info-Santé 811 ou le CAPQ (1-800-463-5060) en cas d'effet indésirable.",
           ],
         },
       ],

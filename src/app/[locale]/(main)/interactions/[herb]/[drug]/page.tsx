@@ -486,7 +486,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: canonicalUrl,
       type: "article",
-      locale: fr && !isUntranslatedFr ? "fr_FR" : "en_US",
+      locale: fr && !isUntranslatedFr ? "fr_CA" : "en_US",
       // Restated because a child openGraph object replaces the root one.
       images: [
         {

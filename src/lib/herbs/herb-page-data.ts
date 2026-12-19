@@ -82,7 +82,12 @@ export type HerbPageBundle = {
   popularity: { views?: number | null } | null;
   sources: MonographSourceRow[];
   faqs: Array<Record<string, unknown>>;
-  related: Array<{ name: string; slug: string; scientific_name: string }>;
+  related: Array<{
+    name: string;
+    name_fr?: string | null;
+    slug: string;
+    scientific_name: string;
+  }>;
   neighbours?: { prev: LinkHerb | null; next: LinkHerb | null };
   symptom_peers?: LinkHerb[];
 };
@@ -781,8 +786,12 @@ export function loadRelatedHerbs(
             .filter(
               (
                 r
-              ): r is { name: string; slug: string; scientific_name: string } =>
-                Boolean(r)
+              ): r is {
+                name: string;
+                name_fr?: string | null;
+                slug: string;
+                scientific_name: string;
+              } => Boolean(r)
             );
           if (ordered.length) return ordered;
         }
@@ -796,7 +805,7 @@ export function loadRelatedHerbs(
       let relatedQuery = supabaseClient
         .from("herbs_public" as never)
         .select(
-          "name, slug, scientific_name, symptom_keywords, traditional_uses"
+          "name, name_fr, slug, scientific_name, symptom_keywords, traditional_uses"
         )
         .eq("is_published", true)
         .limit(36);
@@ -805,9 +814,17 @@ export function loadRelatedHerbs(
       }
       const { data: categoryHerbs } = await relatedQuery;
       if (!categoryHerbs) return [];
-      return getComparisonHerbs(herbSlug, categoryHerbs, 3);
+      const frBySlug = new Map(
+        (categoryHerbs as Array<{ slug: string; name_fr?: string | null }>).map(
+          (item) => [item.slug, item.name_fr ?? null]
+        )
+      );
+      return getComparisonHerbs(herbSlug, categoryHerbs, 3).map((item) => ({
+        ...item,
+        name_fr: frBySlug.get(item.slug) ?? null,
+      }));
     },
-    [`related-herbs-v6-${slug}`],
+    [`related-herbs-v7-${slug}`],
     { revalidate: HERB_PAGE_TTL, tags: [`related-herbs-${slug}`] }
   )(slug, categoryId, curatedSlugs);
 }

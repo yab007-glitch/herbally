@@ -60,8 +60,8 @@ export async function generateMetadata(): Promise<Metadata> {
       url: `${baseUrl}${path}`,
       type: "website",
       siteName: "HerbAlly",
-      locale: fr ? "fr_FR" : "en_US",
-      alternateLocale: fr ? ["en_US"] : ["fr_FR"],
+      locale: fr ? "fr_CA" : "en_US",
+      alternateLocale: fr ? ["en_US"] : ["fr_CA"],
       images: [
         {
           url: "/opengraph-image",

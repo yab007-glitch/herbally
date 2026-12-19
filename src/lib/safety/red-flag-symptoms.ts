@@ -122,7 +122,8 @@ const RED_FLAG_RULES: RedFlagRule[] = [
           "Urgence cardiaque ou respiratoire possible — consultez d'urgence",
         body: "Une douleur thoracique, une difficulté respiratoire ou un crachat de sang peuvent révéler une urgence vitale. La recherche par symptômes et l'IA sont désactivées pour ces signes d'alerte.",
         actions: GENERAL_EMERGENCY_ACTIONS_FR,
-        helpline: "Urgences : 911 (Canada) · 15 / 112 (France/Europe)",
+        helpline:
+          "Urgences : 911 (Canada) · CAPQ Québec : 1-800-463-5060 · Centre antipoison Canada : 1-844-764-7669 · 15 / 112 (France/Europe)",
       },
     },
   },
@@ -145,7 +146,8 @@ const RED_FLAG_RULES: RedFlagRule[] = [
           "Urgence neurologique ou AVC possible — appelez les secours sans délai",
         body: "Une faiblesse soudaine, une asymétrie faciale, un trouble de la parole, des convulsions, un évanouissement ou une céphalée brutale imposent une évaluation médicale immédiate.",
         actions: GENERAL_EMERGENCY_ACTIONS_FR,
-        helpline: "Urgences : 911 (Canada) · 15 / 112 (France/Europe)",
+        helpline:
+          "Urgences : 911 (Canada) · CAPQ Québec : 1-800-463-5060 · Centre antipoison Canada : 1-844-764-7669 · 15 / 112 (France/Europe)",
       },
     },
   },
@@ -169,7 +171,8 @@ const RED_FLAG_RULES: RedFlagRule[] = [
           "Hémorragie digestive ou urgence abdominale possible — consultez d'urgence",
         body: "Des vomissements de sang, des selles noires, un saignement abondant ou une douleur abdominale intense nécessitent une évaluation médicale immédiate.",
         actions: GENERAL_EMERGENCY_ACTIONS_FR,
-        helpline: "Urgences : 911 (Canada) · 15 / 112 (France/Europe)",
+        helpline:
+          "Urgences : 911 (Canada) · CAPQ Québec : 1-800-463-5060 · Centre antipoison Canada : 1-844-764-7669 · 15 / 112 (France/Europe)",
       },
     },
   },
@@ -194,7 +197,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
         body: "Une jaunisse (peau ou yeux jaunes) ou une impossibilité d'uriner peut signaler une atteinte hépatique ou rénale grave, parfois liée aux plantes. Consultez sans délai.",
         actions: GENERAL_EMERGENCY_ACTIONS_FR,
         helpline:
-          "Urgences : 911 (Canada) · 15 / 112 (France) · Centre antipoison",
+          "Urgences : 911 (Canada) · CAPQ Québec : 1-800-463-5060 · Centre antipoison Canada : 1-844-764-7669 · 15 / 112 (France)",
       },
     },
   },
@@ -218,7 +221,8 @@ const RED_FLAG_RULES: RedFlagRule[] = [
           "Signe d'alerte pendant la grossesse — consultez les urgences obstétricales",
         body: "Un saignement, une douleur intense, des signes de prééclampsie ou une baisse des mouvements fœtaux exigent un avis médical immédiat, sans automédication par les plantes.",
         actions: GENERAL_EMERGENCY_ACTIONS_FR,
-        helpline: "Urgences : 911 (Canada) · 15 / 112 (France/Europe)",
+        helpline:
+          "Urgences : 911 (Canada) · CAPQ Québec : 1-800-463-5060 · Centre antipoison Canada : 1-844-764-7669 · 15 / 112 (France/Europe)",
       },
     },
   },
@@ -241,7 +245,8 @@ const RED_FLAG_RULES: RedFlagRule[] = [
           "Signe d'infection grave possible — consultez immédiatement les urgences",
         body: "Une fièvre élevée accompagnée de raideur de nuque, de confusion ou d'une suspicion de septicémie nécessite des soins hospitaliers immédiats.",
         actions: GENERAL_EMERGENCY_ACTIONS_FR,
-        helpline: "Urgences : 911 (Canada) · 15 / 112 (France/Europe)",
+        helpline:
+          "Urgences : 911 (Canada) · CAPQ Québec : 1-800-463-5060 · Centre antipoison Canada : 1-844-764-7669 · 15 / 112 (France/Europe)",
       },
     },
   },

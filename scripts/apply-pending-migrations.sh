@@ -111,6 +111,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00129_p3_top100_interaction_evidence_and_citations.sql"
   "supabase/migrations/00130_p2_top100_citations_grading_and_fr_safety.sql"
   "supabase/migrations/00130b_cleanup_sibling_broken_citations.sql"
+  "supabase/migrations/00131_fr_bundle_related_names.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -1185,6 +1186,11 @@ BEGIN
       )
   ) THEN
     RAISE EXCEPTION 'st-johns-wort + Rivaroxaban (Xarelto) failed post-00130 contraindicated DOAC parity assertion';
+  END IF;
+
+  -- Post-00131 build_herb_page_bundle French related-herb name projection
+  IF pg_get_functiondef('public.build_herb_page_bundle(text)'::regprocedure) NOT LIKE '%name_fr%' THEN
+    RAISE EXCEPTION 'build_herb_page_bundle(text) missing name_fr projection post-00131';
   END IF;
 END
 $$;

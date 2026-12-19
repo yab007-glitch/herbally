@@ -42,7 +42,12 @@ export function HerbRelatedSection({
   next: LinkHerb | null;
   symptomPeers: LinkHerb[];
   symptomHubs?: StudiedSymptomHubLink[];
-  relatedHerbs: Array<{ name: string; slug: string; scientific_name: string }>;
+  relatedHerbs: Array<{
+    name: string;
+    name_fr?: string | null;
+    slug: string;
+    scientific_name: string;
+  }>;
   relatedHeading: string;
   relatedGuides?: Array<Guide | CompactRelatedGuide>;
   popularComparisons?: HerbComparisonLink[];
@@ -177,8 +182,12 @@ export function HerbRelatedSection({
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {relatedHerbs.map((related) => {
+              const displayName =
+                locale === "fr" && related.name_fr
+                  ? related.name_fr
+                  : related.name;
               const showName =
-                (related.name ?? "").trim().toLowerCase() !==
+                (displayName ?? "").trim().toLowerCase() !==
                 (related.scientific_name ?? "").trim().toLowerCase();
               return (
                 <Link
@@ -187,7 +196,7 @@ export function HerbRelatedSection({
                   className="herbarium-card glass-card-interactive group block p-4"
                 >
                   <h3 className="font-medium text-foreground group-hover:text-primary transition-colors">
-                    {showName ? related.name : related.scientific_name}
+                    {showName ? displayName : related.scientific_name}
                   </h3>
                   {showName && related.scientific_name && (
                     <p className="text-sm italic text-muted-foreground">

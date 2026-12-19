@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { aggregateMedications } from "../medications";
+import {
+  aggregateMedications,
+  resolveCanonicalDrugSlugFromPairs,
+} from "../medications";
 import type { InteractionPair } from "../pairs";
 
 function makePair(overrides: Partial<InteractionPair>): InteractionPair {
@@ -121,6 +124,45 @@ describe("aggregateMedications", () => {
     );
     expect(grouped.get("thiazide-and-loop-diuretics")?.drugName).toBe(
       "Diurétiques thiazidiques et de l'anse"
+    );
+  });
+
+  it("resolves Quebec brand and French class aliases (statines, eliquis, synthroid) to live canonical drug slugs", () => {
+    const corpus = [
+      makePair({
+        id: "m-statins",
+        drugName:
+          "Prescription Statins (Atorvastatin, Simvastatin, Rosuvastatin)",
+        drugSlug: "prescription-statins",
+      }),
+      makePair({
+        id: "m-apixaban",
+        drugName: "Apixaban (Eliquis)",
+        drugSlug: "apixaban",
+      }),
+      makePair({
+        id: "m-levothyroxine",
+        drugName: "Levothyroxine (Synthroid)",
+        drugSlug: "levothyroxine",
+      }),
+      makePair({
+        id: "m-rivaroxaban",
+        drugName: "Rivaroxaban (Xarelto)",
+        drugSlug: "rivaroxaban",
+      }),
+    ];
+
+    expect(resolveCanonicalDrugSlugFromPairs("statines", corpus)).toBe(
+      "prescription-statins"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("eliquis", corpus)).toBe(
+      "apixaban"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("synthroid", corpus)).toBe(
+      "levothyroxine"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("xarelto", corpus)).toBe(
+      "rivaroxaban"
     );
   });
 });
