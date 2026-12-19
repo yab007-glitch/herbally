@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider";
 import { ArrowRight } from "lucide-react";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 import { SYMPTOM_SLUGS } from "@/lib/symptoms/symptom-meta";
 import { getEmptySymptomHubs } from "@/lib/symptoms/hub-coverage";
 
@@ -38,6 +39,41 @@ export default async function SymptomsPage() {
   );
   const baseUrl = siteUrl();
   const pageUrl = `${baseUrl}${prefix}/symptoms`;
+  const fr = locale === "fr";
+  const symptomsFaqs = [
+    {
+      question: fr
+        ? "Comment les plantes sont-elles classées par symptôme sur HerbAlly ?"
+        : "How does HerbAlly group herbs by symptom?",
+      answer: fr
+        ? "Chaque page de symptôme filtre les monographies publiées selon leurs usages traditionnels et modernes documentés (Santé Canada BDPSNH, EMA HMPC, NIH NCCIH, PubMed) tout en excluant les plantes toxiques en quarantaine permanente."
+        : "Each symptom hub surfaces published monographs referencing documented traditional or clinical uses (Health Canada LNHPD, EMA HMPC, NIH NCCIH, PubMed) while excluding permanently quarantined toxic botanicals.",
+    },
+    {
+      question: fr
+        ? "Une plante listée sous un symptôme signifie-t-elle qu'elle est prouvée cliniquement ?"
+        : "Does a herb listed under a symptom mean it is clinically proven?",
+      answer: fr
+        ? "Non. Chaque carte affiche son niveau de preuve (preuves cliniques, modérées, limitées ou usage traditionnel) afin de distinguer clairement les essais humains des utilisations historiques."
+        : "No. Every card carries an explicit evidence-level badge (clinical trials, moderate, limited, or traditional use) so you can tell human studies apart from historical herbal use.",
+    },
+    {
+      question: fr
+        ? "Dois-je vérifier mes médicaments après avoir trouvé une plante par symptôme ?"
+        : "Should I check medication interactions after browsing by symptom?",
+      answer: fr
+        ? "Oui. Des plantes courantes pour le sommeil, l'anxiété ou les articulations (valériane, millepertuis, curcuma, gingembre, ginkgo) interagissent avec la warfarine, les ISRS, les antidiabétiques et l'anesthésie. Testez votre combinaison dans le vérificateur d'interactions."
+        : "Yes. Popular sleep, calm, and joint herbs (valerian, St. John's wort, turmeric, ginger, ginkgo) interact with warfarin, SSRIs, diabetes therapies, and anesthesia. Always run your full combination through the Interaction Checker.",
+    },
+    {
+      question: fr
+        ? "Les fiches de symptômes couvrent-elles les précautions de grossesse ?"
+        : "Do symptom hubs cover pregnancy precautions?",
+      answer: fr
+        ? "Chaque fiche signale si la grossesse ou l'allaitement comportent des contre-indications ou un manque de données cliniques humaines, et notre vérificateur dédié (/fr/pregnancy) rassemble ces alertes."
+        : "Cards highlight documented pregnancy risks alongside missing clinical data, and our dedicated Pregnancy & Lactation Checker (/pregnancy) summarizes regulator and NIH LactMed alerts in one view.",
+    },
+  ];
 
   return (
     <ToolsMessagesProvider locale={locale}>
@@ -117,6 +153,13 @@ export default async function SymptomsPage() {
             ))}
           </ul>
         </section>
+
+        <FaqSectionWithSchema
+          items={symptomsFaqs}
+          locale={fr ? "fr" : "en"}
+          headingId="symptoms-hub-faq"
+          className="mt-10"
+        />
       </div>
     </ToolsMessagesProvider>
   );

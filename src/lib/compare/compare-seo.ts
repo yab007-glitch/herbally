@@ -373,6 +373,186 @@ export const COMPARE_SEO_OVERRIDES: Record<
         "Comparer safran et millepertuis : moins d'induction CYP pour le safran contre risque majeur de syndrome sérotoninergique et échec contraceptif.",
     },
   },
+  "lavender/vs/chamomile": {
+    en: {
+      metaTitle: "Lavender vs Chamomile: Calm, Allergy & Warfarin",
+      metaDescription:
+        "Compare Lavandula angustifolia vs Matricaria chamomilla: oral silexan vs. herbal tea, Asteraceae allergies, sedatives, and warfarin extract notes.",
+    },
+    fr: {
+      metaTitle: "Lavande vs Camomille : calme, allergie, sécurité",
+      metaDescription:
+        "Comparer lavande et camomille : extrait oral vs tisane, allergies Astéracées/ambroisie, sédation additive et prudence extraits avec warfarine.",
+    },
+  },
+  "turmeric/vs/ashwagandha": {
+    en: {
+      metaTitle: "Turmeric vs Ashwagandha: Bile, Thyroid & Liver",
+      metaDescription:
+        "Compare Curcuma longa vs Withania somnifera: gallbladder/warfarin alerts vs. thyroid hormone shifts, rare hepatotoxicity, and immunosuppressants.",
+    },
+    fr: {
+      metaTitle: "Curcuma vs Ashwagandha : foie, thyroïde, avis",
+      metaDescription:
+        "Comparer curcuma et ashwagandha : prudence biliaire/warfarine contre variations thyroïdiennes, rares signaux hépatiques et immunosuppresseurs.",
+    },
+  },
+  "st-johns-wort/vs/nettle": {
+    en: {
+      metaTitle: "St. John's Wort vs Nettle: CYP3A4 vs Diuretic",
+      metaDescription:
+        "Compare Hypericum perforatum vs Urtica dioica: severe CYP3A4/SSRI drug failures vs. mild diuretic/lithium and blood-pressure cautions.",
+    },
+    fr: {
+      metaTitle: "Millepertuis vs Ortie : CYP3A4 contre diurèse",
+      metaDescription:
+        "Comparer millepertuis et ortie : induction majeure CYP3A4/P-gp contre léger effet diurétique (prudence lithium et antihypertenseurs).",
+    },
+  },
+  "garlic/vs/hawthorn": {
+    en: {
+      metaTitle: "Garlic vs Hawthorn: BP, Digoxin & Platelets",
+      metaDescription:
+        "Compare Allium sativum vs Crataegus monogyna: antiplatelet bleeding and HIV CYP reductions vs. digoxin and beta-blocker cardiac monitoring.",
+    },
+    fr: {
+      metaTitle: "Ail vs Aubépine : cœur, digoxine et saignement",
+      metaDescription:
+        "Comparer ail et aubépine : risque hémorragique antiplaquettaire contre surveillance digoxine, bêtabloquants et tension artérielle.",
+    },
+  },
+  "lions-mane/vs/bacopa": {
+    en: {
+      metaTitle: "Lion's Mane vs Bacopa: Focus Evidence & Meds",
+      metaDescription:
+        "Compare Hericium erinaceus vs Bacopa monnieri: cognitive trial limits, preclinical cholinergic/CYP enzyme data, thyroid, and bleeding notes.",
+    },
+    fr: {
+      metaTitle: "Hydne hérisson vs Bacopa : mémoire et CYP",
+      metaDescription:
+        "Comparer crinière de lion et bacopa : limites cliniques cognitives, données enzymatiques CYP précliniques et précautions thyroïde.",
+    },
+  },
+  "reishi/vs/cordyceps": {
+    en: {
+      metaTitle: "Reishi vs Cordyceps: Immune, Chemo & Blood Meds",
+      metaDescription:
+        "Compare Ganoderma lucidum vs Cordyceps: immunosuppressant/corticosteroid cautions, anticoagulant bleeding, glycemic lowering, and oncology notes.",
+    },
+    fr: {
+      metaTitle: "Reishi vs Cordyceps : immunité, chimio, sang",
+      metaDescription:
+        "Comparer reishi et cordyceps : prudence immunosuppresseurs et corticoïdes, risque hémorragique, glycémie et précautions en oncologie.",
+    },
+  },
+  "ashwagandha/vs/holy-basil": {
+    en: {
+      metaTitle: "Ashwagandha vs Holy Basil: Stress, Thyroid & Sugar",
+      metaDescription:
+        "Compare Withania somnifera vs Ocimum tenuiflorum (tulsi): thyroid/liver alerts vs. blood-sugar, sedative, and anticoagulant precautions.",
+    },
+    fr: {
+      metaTitle: "Ashwagandha vs Basilic sacré : stress, thyroïde",
+      metaDescription:
+        "Comparer ashwagandha et basilic sacré (tulsi) : prudence thyroïdienne et hépatique contre interactions glycémie, sédatifs et warfarine.",
+    },
+  },
+  "ashwagandha/vs/maca": {
+    en: {
+      metaTitle: "Ashwagandha vs Maca: Energy, Thyroid & Liver",
+      metaDescription:
+        "Compare Withania somnifera vs Lepidium meyenii (maca): sedation/thyroid/liver cautions vs. mild endocrine hormone and BP/PSA check notes.",
+    },
+    fr: {
+      metaTitle: "Ashwagandha vs Maca : énergie et thyroïde",
+      metaDescription:
+        "Comparer ashwagandha et maca : précautions sédation, thyroïde et foie contre profil endocrinien du maca, avec sources primaires citées.",
+    },
+  },
+  "ashwagandha/vs/lions-mane": {
+    en: {
+      metaTitle: "Ashwagandha vs Lion's Mane: Stress, Brain & Meds",
+      metaDescription:
+        "Compare Ashwagandha vs Lion's Mane: stress/thyroid/liver cautions vs. early cognitive data, antiplatelet and diabetes drug checks.",
+    },
+    fr: {
+      metaTitle: "Ashwagandha vs Hydne hérisson : stress, focus",
+      metaDescription:
+        "Comparer ashwagandha et crinière de lion : prudence thyroïde/foie contre données cognitives préliminaires et suivi diabète/anticoagulants.",
+    },
+  },
+  "rhodiola/vs/ginseng": {
+    en: {
+      metaTitle: "Rhodiola vs Panax Ginseng: Fatigue, SSRI & INR",
+      metaDescription:
+        "Compare Rhodiola rosea vs Panax ginseng: SSRI/MAOI stimulant cautions vs. warfarin INR shifts, insulin hypoglycemia, and hypertension notes.",
+    },
+    fr: {
+      metaTitle: "Rhodiole vs Ginseng Panax : fatigue, ISRS, INR",
+      metaDescription:
+        "Comparer rhodiole et ginseng Panax : prudence ISRS/IMAO contre variations d'INR (warfarine), hypoglycémie et agitation.",
+    },
+  },
+  "ginkgo-biloba/vs/bacopa": {
+    en: {
+      metaTitle: "Ginkgo Biloba vs Bacopa: Cognition & Bleeding",
+      metaDescription:
+        "Compare Ginkgo biloba vs Bacopa monnieri: antiplatelet bleeding and seizure-threshold warnings vs. GI/thyroid and enzyme study evidence.",
+    },
+    fr: {
+      metaTitle: "Ginkgo vs Bacopa : mémoire et saignements",
+      metaDescription:
+        "Comparer ginkgo biloba et bacopa : risque hémorragique et seuil épileptogène contre tolérance digestive, thyroïde et études précliniques.",
+    },
+  },
+  "boswellia/vs/devils-claw": {
+    en: {
+      metaTitle: "Boswellia vs Devils Claw: Joints, GI & Thinners",
+      metaDescription:
+        "Compare Boswellia serrata vs Harpagophytum procumbens: NSAID/warfarin bleeding and ulcer warnings, cardiac arrhythmia notes, and references.",
+    },
+    fr: {
+      metaTitle: "Boswellia vs Griffe du diable : articulations",
+      metaDescription:
+        "Comparer boswellia et griffe du diable : tolérance gastrique, prudence AINS et warfarine, contre-indications ulcère et sources.",
+    },
+  },
+  "kava/vs/valerian": {
+    en: {
+      metaTitle: "Kava vs Valerian: Severe Liver & Sedation Risks",
+      metaDescription:
+        "Compare Piper methysticum (kava) vs Valeriana officinalis: acute hepatotoxicity and alprazolam warnings vs. milder CNS anesthesia holds.",
+    },
+    fr: {
+      metaTitle: "Kava vs Valériane : risques foie et sédation",
+      metaDescription:
+        "Comparer kava et valériane : alerte hépatotoxicité grave et alcool/benzodiazépines du kava contre prudence sédative et arrêt préopératoire.",
+    },
+  },
+  "berberine/vs/fenugreek": {
+    en: {
+      metaTitle: "Berberine vs Fenugreek: Sugar, CYP & Pregnancy",
+      metaDescription:
+        "Compare berberine vs Trigonella foenum-graecum: cyclosporine CYP3A4/P-gp spikes vs. insulin hypoglycemia, warfarin, and pregnancy alerts.",
+    },
+    fr: {
+      metaTitle: "Berbérine vs Fenugrec : glycémie, grossesse",
+      metaDescription:
+        "Comparer berbérine et fenugrec : hausse grave de cyclosporine (CYP3A4) contre cumul antidiabétiques, warfarine et grossesse.",
+    },
+  },
+  "milk-thistle/vs/artichoke": {
+    en: {
+      metaTitle: "Milk Thistle vs Artichoke: Bile, CYP & Allergies",
+      metaDescription:
+        "Compare Silybum marianum vs Cynara scolymus: Asteraceae cross-allergy, bile-duct obstruction alerts, CYP2C9 losartan checks, and EMA sources.",
+    },
+    fr: {
+      metaTitle: "Chardon-Marie vs Artichaut : bile et CYP2C9",
+      metaDescription:
+        "Comparer chardon-Marie et artichaut : allergies Astéracées, calcul ou obstruction biliaire, CYP2C9 (losartan) et monographies EMA.",
+    },
+  },
 };
 
 export function getCompareSeoOverride(

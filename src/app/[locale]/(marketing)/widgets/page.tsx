@@ -11,6 +11,7 @@ import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { WidgetBuilder } from "@/components/embed/widget-builder";
 import { LibrarianCitationKit } from "@/components/embed/librarian-citation-kit";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 import { Code2, Database } from "lucide-react";
 
 export const revalidate = 3600;
@@ -203,6 +204,38 @@ curl -s https://herbally.app/open-data/source-monitor-latest.json`}</code>
             </a>
           </div>
         </section>
+
+        <FaqSectionWithSchema
+          items={[
+            {
+              question: fr
+                ? "Le widget HerbAlly est-il gratuit et conforme à la Loi 25 sans témoins ?"
+                : "Is the HerbAlly embed widget free, Law 25 compliant, and cookie-free?",
+              answer: fr
+                ? "Oui. L'intégration /embed.js et l'iframe /fr/embed/checker sont 100 % gratuits sous licence CC BY 4.0 avec attribution, sans témoin publicitaire, sans traceur tiers et sans journalisation serveur de la liste de médicaments."
+                : "Yes. Both /embed.js and the /embed/checker iframe are 100% free under CC BY 4.0 with attribution, run zero ad trackers or profiling cookies, and never transmit patient medication lists for profiling.",
+            },
+            {
+              question: fr
+                ? "Le widget v2 supporte-t-il le mode sombre et le redimensionnement automatique ?"
+                : "Does Embed v2 support dark mode, auto-resize, and French?",
+              answer: fr
+                ? 'Oui. Passez theme="dark", "light" ou "auto", choisissez la langue FR/EN, et le widget v2 ajuste automatiquement la hauteur de l\'iframe sans double barre de défilement (messages postMessage validés par origine).'
+                : 'Yes. Configure theme="light", "dark", or "auto" alongside EN/FR locale, and Embed v2 automatically resizes iframe height via origin-validated postMessage events with no double scrollbars.',
+            },
+            {
+              question: fr
+                ? "Quelle mention clinique s'affiche dans le vérificateur intégré ?"
+                : "What clinical review disclosure is displayed inside the widget?",
+              answer: fr
+                ? "Comme sur tout HerbAlly, le vérificateur intégré rappelle qu'il s'agit d'un outil éducatif citant Santé Canada, l'EMA et le NIH (0 / 655 paires signées par un clinicien externe à ce jour) — jamais un avis médical."
+                : "Just like the main site, the embedded checker displays transparent provenance (Health Canada, EMA, NIH, PubMed citations) and notes clearly that 0 / 655 pairs currently hold independent clinician sign-off — educational screening only.",
+            },
+          ]}
+          locale={fr ? "fr" : "en"}
+          headingId="widgets-embed-faq"
+          className="mt-10"
+        />
 
         <ClinicalSupportCallout locale={locale} />
       </div>
