@@ -270,6 +270,33 @@ describe("matchGuidesForHerb", () => {
     expect(guides.length).toBeGreaterThanOrEqual(1);
     expect(guides.length).toBeLessThanOrEqual(3);
   });
+
+  it("matches canonical herb slugs across white-willow, horsetail-equisetum, senna-leaf, lamiaceae-pennyroyal, monkshood, and gobernadora to live published guides", () => {
+    const publishedSet = new Set(publishedGuides().map((g) => g.slug));
+    const cases: Array<[string, string]> = [
+      ["white-willow", "herbs-and-nsaids-acetaminophen"],
+      [
+        "horsetail-equisetum",
+        "herbs-and-lithium-mood-stabilizers-anticonvulsants",
+      ],
+      ["senna-leaf", "herbs-and-heart-rhythm-digoxin-beta-blockers"],
+      ["lamiaceae-pennyroyal", "high-risk-and-quarantined-botanicals"],
+      ["monkshood", "high-risk-and-quarantined-botanicals"],
+      ["aconite-processed", "high-risk-and-quarantined-botanicals"],
+      ["gobernadora", "high-risk-and-quarantined-botanicals"],
+    ];
+    for (const [herbSlug, expectedGuide] of cases) {
+      const matched = matchGuidesForHerb({
+        slug: herbSlug,
+        interactions: [],
+        sources: [],
+      });
+      expect(matched.map((g) => g.slug)).toContain(expectedGuide);
+      for (const g of matched) {
+        expect(publishedSet.has(g.slug)).toBe(true);
+      }
+    }
+  });
 });
 
 describe("published guides registry", () => {

@@ -27,6 +27,7 @@ export const HERB_COMMON_NAME_ALIASES: ReadonlyArray<
   ["yohimbe", "corynanthe-yohimbe"],
   ["ephedra", "ephedra-sinica"],
   ["chasteberry", "vitex"],
+  ["willow-bark", "white-willow"],
   ["white-willow-bark", "white-willow"],
   ["barberry", "berberis-vulgaris"],
   ["motherwort", "motherwort-european"],
