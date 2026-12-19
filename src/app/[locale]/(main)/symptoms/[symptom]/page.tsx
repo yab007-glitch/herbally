@@ -417,6 +417,64 @@ export default async function SymptomDetailPage({ params }: Props) {
         );
       })()}
 
+      {/* Clinical Hubs Cross-Links */}
+      <section
+        aria-labelledby="symptom-clinical-hubs-heading"
+        className="no-print glass-card mt-8 space-y-3 rounded-2xl p-5"
+      >
+        <h2
+          id="symptom-clinical-hubs-heading"
+          className="font-serif text-lg font-medium text-foreground"
+        >
+          {locale === "fr"
+            ? "Vérifier les interactions et risques cliniques"
+            : "Check Interactions & Clinical Safety Tools"}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {[
+            {
+              href: "/medications",
+              en: "Medications Directory",
+              fr: "Répertoire des médicaments",
+            },
+            {
+              href: "/pregnancy",
+              en: "Pregnancy & Lactation Checker",
+              fr: "Vérificateur grossesse et allaitement",
+            },
+            {
+              href: "/surgery-planner",
+              en: "Pre-Surgery Hold Planner",
+              fr: "Planificateur préopératoire",
+            },
+            {
+              href: "/npn-checker",
+              en: "Health Canada NPN Checker",
+              fr: "Vérificateur NPN Santé Canada",
+            },
+            {
+              href: "/compare",
+              en: "Compare Herbs Side by Side",
+              fr: "Comparateur de plantes",
+            },
+            {
+              href: "/guides",
+              en: "Safety Guides",
+              fr: "Guides de sécurité",
+            },
+          ].map((hub) => (
+            <Link
+              key={hub.href}
+              href={addLocalePrefix(hub.href, locale)}
+              prefetch={false}
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+            >
+              {locale === "fr" ? hub.fr : hub.en}
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Bottom CTA */}
       <div className="no-print mt-8 flex flex-wrap items-center justify-center gap-3 text-center">
         <PrintPageButton locale={locale === "fr" ? "fr" : "en"} />

@@ -992,6 +992,201 @@ export const HERB_SEO_OVERRIDES: Record<
         "Carissa edulis : fruits mûrs contre extraits traditionnels de racine, absence d'essais cliniques humains de sécurité et sources PubMed.",
     },
   },
+
+  turmeric: {
+    en: {
+      metaTitle: "Turmeric (Curcuma longa): Meds, Liver, Bleeding Risks",
+      metaDescription:
+        "Curcuma longa monograph: curcuminoids evidence, bleeding risks with warfarin or antiplatelets, rare liver injury cautions, and cited PubMed studies.",
+    },
+    fr: {
+      metaTitle: "Curcuma (Curcuma longa) : foie, warfarine, sécurité",
+      metaDescription:
+        "Fiche Curcuma longa : preuves cliniques, risque hémorragique (warfarine, antiplaquettaires), rares atteintes hépatiques et références PubMed.",
+    },
+  },
+
+  ashwagandha: {
+    en: {
+      metaTitle: "Ashwagandha (Withania somnifera): Thyroid, Liver Risks",
+      metaDescription:
+        "Ashwagandha clinical monograph: stress and sleep evidence, thyroid hormone shifts, sedative and immunosuppressant cautions, rare liver alerts.",
+    },
+    fr: {
+      metaTitle: "Ashwagandha (Withania) : thyroïde, foie et sécurité",
+      metaDescription:
+        "Monographie ashwagandha : preuves stress et sommeil, prudence thyroïdienne, interactions sédatifs ou immunosuppresseurs, rares signaux hépatiques.",
+    },
+  },
+
+  "st-johns-wort": {
+    en: {
+      metaTitle: "St. John's Wort: CYP3A4, SSRI & Drug Risks",
+      metaDescription:
+        "Hypericum perforatum safety profile: potent CYP3A4 and P-gp induction cutting levels of SSRIs, anticoagulants, birth control, and transplant drugs.",
+    },
+    fr: {
+      metaTitle: "Millepertuis (Hypericum) : CYP3A4, ISRS et dangers",
+      metaDescription:
+        "Fiche millepertuis : induction majeure CYP3A4 et P-gp réduisant l'efficacité de la pilule, anticoagulants, greffes et risque sérotoninergique ISRS.",
+    },
+  },
+
+  "ginkgo-biloba": {
+    en: {
+      metaTitle: "Ginkgo biloba: Memory Evidence, Bleeding, Med Risks",
+      metaDescription:
+        "Ginkgo biloba safety guide: clinical evidence limits, bleeding interactions with warfarin or NSAIDs, seizure-threshold cautions, and primary sources.",
+    },
+    fr: {
+      metaTitle: "Ginkgo biloba : saignements, preuves et interactions",
+      metaDescription:
+        "Fiche Ginkgo biloba : bilan des preuves cognitives, risque hémorragique (warfarine, aspirine, AINS), seuil épileptogène et références scientifiques.",
+    },
+  },
+
+  "milk-thistle": {
+    en: {
+      metaTitle: "Milk Thistle (Silybum marianum): Liver Evidence, CYP",
+      metaDescription:
+        "Milk Thistle (silymarin) monograph: liver-disease clinical evidence limits, CYP2C9 and losartan cautions, allergy risks, and cited NIH/PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Chardon-Marie (Silybum) : foie, CYP2C9 et sécurité",
+      metaDescription:
+        "Monographie chardon-Marie (silymarine) : limites cliniques hépatiques, interactions CYP2C9 et losartan, allergies Astéracées et sources citées.",
+    },
+  },
+
+  valerian: {
+    en: {
+      metaTitle: "Valerian Root (Valeriana): Sleep Evidence, Sedatives",
+      metaDescription:
+        "Valerian root (Valeriana officinalis) sleep monograph: clinical evidence strength, CNS additive sedation with alcohol or benzos, and surgery hold advice.",
+    },
+    fr: {
+      metaTitle: "Valériane (Valeriana) : sommeil, alcool et sédatifs",
+      metaDescription:
+        "Fiche valériane : preuves cliniques pour le sommeil, risque de sédation avec alcool ou benzodiazépines, arrêt préopératoire et références.",
+    },
+  },
+
+  ginger: {
+    en: {
+      metaTitle: "Ginger (Zingiber officinale): Nausea, Blood Thinners",
+      metaDescription:
+        "Ginger monograph: evidence for pregnancy and chemotherapy nausea, anticoagulant and antiplatelet bleeding cautions, diabetes dosing, and sources.",
+    },
+    fr: {
+      metaTitle: "Gingembre (Zingiber) : nausées, anticoagulants, avis",
+      metaDescription:
+        "Monographie gingembre : preuves nausées et digestion, prudence avec warfarine, aspirine ou antidiabétiques, limites grossesse et sources citées.",
+    },
+  },
+
+  garlic: {
+    en: {
+      metaTitle: "Garlic (Allium sativum): Supplement Risks, Thinners",
+      metaDescription:
+        "Concentrated garlic supplement profile: blood-pressure and lipid evidence, antiplatelet bleeding, HIV antiviral and cyclosporine reductions, surgery.",
+    },
+    fr: {
+      metaTitle: "Ail (Allium sativum) : suppléments et anticoagulants",
+      metaDescription:
+        "Compléments d'ail concentrés : bilan cardiovasculaire, risque hémorragique (warfarine, aspirine), baisse antiviraux VIH/cyclosporine et chirurgie.",
+    },
+  },
+
+  ginseng: {
+    en: {
+      metaTitle: "Panax Ginseng: Evidence, Warfarin, Diabetes Risks",
+      metaDescription:
+        "Panax ginseng clinical monograph: fatigue and glycemic data, warfarin INR variability, diabetes hypoglycemia cautions, MAOI alerts, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Ginseng (Panax ginseng) : warfarine, glycémie, avis",
+      metaDescription:
+        "Monographie Panax ginseng : preuves fatigue, variations d'INR sous warfarine, prudence antidiabétiques et IMAO, précautions grossesse et sources.",
+    },
+  },
+
+  "green-tea": {
+    en: {
+      metaTitle: "Green Tea (Camellia sinensis): EGCG Liver, Drug Risk",
+      metaDescription:
+        "Green tea extract monograph: beverage safety vs. high-dose EGCG hepatotoxicity, nadolol/bortezomib antagonism, warfarin vitamin K, iron absorption.",
+    },
+    fr: {
+      metaTitle: "Thé vert (Camellia sinensis) : foie EGCG et risques",
+      metaDescription:
+        "Extrait de thé vert : infusion vs hépatotoxicité EGCG concentrée, blocage nadolol/bortézomib, vitamine K (warfarine) et absorption du fer.",
+    },
+  },
+
+  "licorice-root": {
+    en: {
+      metaTitle: "Licorice Root: Potassium Loss, BP Meds, Digoxin",
+      metaDescription:
+        "Whole licorice root (Glycyrrhiza glabra) alert: glycyrrhizin pseudohyperaldosteronism, hypokalemia, hypertension, digoxin toxicity, and diuretics.",
+    },
+    fr: {
+      metaTitle: "Réglisse (Glycyrrhiza) : tension, potassium, digoxine",
+      metaDescription:
+        "Racine de réglisse entière : glycyrrhizine, perte de potassium, hypertension, toxicité digoxine/diurétiques et précautions grossesse.",
+    },
+  },
+
+  chamomile: {
+    en: {
+      metaTitle: "Chamomile (Matricaria): Sleep, Allergies, Warfarin",
+      metaDescription:
+        "German chamomile (Matricaria chamomilla) monograph: gentle tea safety, Asteraceae ragweed allergy risks, concentrated extract warfarin and sedatives.",
+    },
+    fr: {
+      metaTitle: "Camomille (Matricaria) : allergies, warfarine, avis",
+      metaDescription:
+        "Camomille allemande (Matricaria chamomilla) : usages tisane, allergies Astéracées/ambroisie, prudence extraits avec warfarine et sédatifs.",
+    },
+  },
+
+  lavender: {
+    en: {
+      metaTitle: "Lavender (Lavandula): Oral Anxiety Evidence, Risks",
+      metaDescription:
+        "Lavender monograph: oral silexan vs. aromatherapy and topical essential oil toxicity, sedative additive effects, prepubescent gynecomastia debates.",
+    },
+    fr: {
+      metaTitle: "Lavande (Lavandula) : anxiété orale, huiles, risques",
+      metaDescription:
+        "Monographie lavande : extrait oral vs toxicité de l'huile essentielle ingérée, prudence avec sédatifs, allergies cutanées et références PubMed.",
+    },
+  },
+
+  rhodiola: {
+    en: {
+      metaTitle: "Rhodiola rosea: Fatigue Evidence, SSRI & MAOI Risks",
+      metaDescription:
+        "Rhodiola rosea monograph: stress-fatigue clinical evidence limits, SSRI/MAOI cautions, CYP2C9 warfarin and glycemic shifts, bipolar mania precautions.",
+    },
+    fr: {
+      metaTitle: "Rhodiole (Rhodiola rosea) : fatigue, ISRS et IMAO",
+      metaDescription:
+        "Monographie Rhodiola rosea : limites cliniques sur la fatigue, prudence ISRS/IMAO/warfarine, agitation et bipolarité, références citées.",
+    },
+  },
+
+  berberine: {
+    en: {
+      metaTitle: "Berberine: Lipids, Glucose Evidence, Pregnancy Risk",
+      metaDescription:
+        "Berberine monograph: lipid and blood-sugar trials, pregnancy kernicterus contraindication, GI side effects, cyclosporine and CYP/P-gp drug alerts.",
+    },
+    fr: {
+      metaTitle: "Berbérine : glycémie, grossesse et cyclosporine",
+      metaDescription:
+        "Monographie berbérine : essais lipides et glycémie, contre-indication formelle grossesse/nouveau-né, prudence cyclosporine, metformine et CYP.",
+    },
+  },
 };
 
 export function getHerbSeoOverride(

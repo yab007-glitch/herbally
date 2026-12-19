@@ -314,6 +314,66 @@ export const INTERACTION_HUB_SEO_OVERRIDES: Record<
         "Alerte salicine : vérifiez les risques de saignement du saule blanc avec warfarine, aspirine, AINS et antiplaquettaires, sources citées.",
     },
   },
+  rhodiola: {
+    en: {
+      metaTitle: "Rhodiola Drug Interactions: SSRIs, MAOIs, Warfarin",
+      metaDescription:
+        "Review Rhodiola rosea interactions with SSRIs, SNRIs, MAOIs, warfarin, diabetes and blood pressure drugs, graded with primary clinical sources.",
+    },
+    fr: {
+      metaTitle: "Rhodiole : interactions ISRS, IMAO et warfarine",
+      metaDescription:
+        "Vérifiez les interactions de la rhodiole (Rhodiola rosea) avec ISRS, IRSN, IMAO, warfarine, antidiabétiques et antihypertenseurs, sources citées.",
+    },
+  },
+  berberine: {
+    en: {
+      metaTitle: "Berberine Drug Interactions: Cyclosporine, Metformin",
+      metaDescription:
+        "Check berberine interactions with cyclosporine (severe level elevation), metformin, losartan, and dextromethorphan via CYP3A4/CYP2D6 mechanisms.",
+    },
+    fr: {
+      metaTitle: "Berbérine : interactions cyclosporine, metformine",
+      metaDescription:
+        "Consultez les interactions de la berbérine avec cyclosporine (risque grave), metformine, losartan et dextrométhorphane via CYP3A4 et CYP2D6.",
+    },
+  },
+  passionflower: {
+    en: {
+      metaTitle: "Passionflower Interactions: Sedatives, Benzos, Warfarin",
+      metaDescription:
+        "Review Passiflora incarnata CNS-depression interactions with benzodiazepines, sedative medications, and warfarin, with cited clinical evidence.",
+    },
+    fr: {
+      metaTitle: "Passiflore : interactions sédatifs, benzodiazépines",
+      metaDescription:
+        "Vérifiez les interactions de la passiflore avec benzodiazépines, dépresseurs du SNC et warfarine, classées par gravité avec références citées.",
+    },
+  },
+  elderberry: {
+    en: {
+      metaTitle: "Elderberry Drug Interactions: Immunosuppressants",
+      metaDescription:
+        "Review Sambucus nigra interaction cautions with immunosuppressive medications and diabetes drugs, with graded clinical evidence and PubMed links.",
+    },
+    fr: {
+      metaTitle: "Sureau : interactions immunosuppresseurs et diabète",
+      metaDescription:
+        "Consultez les précautions du sureau noir (Sambucus nigra) avec immunosuppresseurs et antidiabétiques, preuves cliniques et liens PubMed.",
+    },
+  },
+  kava: {
+    en: {
+      metaTitle: "Kava Drug Interactions: Liver, Alcohol, Alprazolam",
+      metaDescription:
+        "Severe hepatotoxicity and CNS alert: screen Kava (Piper methysticum) interactions with acetaminophen, alcohol, alprazolam, sedatives, and levodopa.",
+    },
+    fr: {
+      metaTitle: "Kava : interactions foie, alcool et alprazolam",
+      metaDescription:
+        "Alerte hépatotoxicité et SNC : vérifiez les interactions graves du kava avec acétaminophène, alcool, alprazolam, sédatifs et lévodopa.",
+    },
+  },
 };
 
 export function getInteractionHubSeoOverride(

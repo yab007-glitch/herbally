@@ -53,6 +53,7 @@ import {
 import { ComparePairActions } from "@/components/compare/compare-pair-actions";
 import {
   findPopularComparison,
+  getPopularComparisonsForHerb,
   POPULAR_COMPARISONS,
 } from "@/lib/data/popular-comparisons";
 import { getCompareSeoOverride } from "@/lib/compare/compare-seo";
@@ -959,6 +960,111 @@ export default async function ComparePage({ params }: Props) {
               </Link>
             )}
         </div>
+
+        {/* Cross-links to related comparisons and priority clinical hubs so
+            single-pair compare URLs pass link equity back into core hubs */}
+        {!herbADangerous && !herbBDangerous && (
+          <section
+            aria-labelledby="compare-related-hubs-heading"
+            className="no-print glass-card space-y-3 rounded-xl p-4 sm:p-5"
+          >
+            <h2
+              id="compare-related-hubs-heading"
+              className="font-serif text-base font-medium text-foreground sm:text-lg"
+            >
+              {locale === "fr"
+                ? "Comparatifs et outils cliniques associés"
+                : "Related Comparisons & Clinical Hubs"}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {getPopularComparisonsForHerb(
+                slug1,
+                2,
+                locale === "fr" ? "fr" : "en"
+              )
+                .filter(
+                  (c) =>
+                    !(c.slug1 === slug1 && c.slug2 === slug2) &&
+                    !(c.slug1 === slug2 && c.slug2 === slug1)
+                )
+                .map((c) => (
+                  <Link
+                    key={`${c.slug1}-vs-${c.slug2}-a`}
+                    href={`/compare/${c.slug1}/vs/${c.slug2}`}
+                    prefetch={false}
+                    className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+                  >
+                    {locale === "fr"
+                      ? `${herbA.name} vs ${c.partnerLabel}`
+                      : `${herbA.name} vs ${c.partnerLabel}`}
+                  </Link>
+                ))}
+              {getPopularComparisonsForHerb(
+                slug2,
+                2,
+                locale === "fr" ? "fr" : "en"
+              )
+                .filter(
+                  (c) =>
+                    !(c.slug1 === slug1 && c.slug2 === slug2) &&
+                    !(c.slug1 === slug2 && c.slug2 === slug1)
+                )
+                .map((c) => (
+                  <Link
+                    key={`${c.slug1}-vs-${c.slug2}-b`}
+                    href={`/compare/${c.slug1}/vs/${c.slug2}`}
+                    prefetch={false}
+                    className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+                  >
+                    {`${herbB.name} vs ${c.partnerLabel}`}
+                  </Link>
+                ))}
+              <Link
+                href={`/interactions/${slug1}`}
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                {locale === "fr"
+                  ? `Interactions : ${herbA.name}`
+                  : `${herbA.name} Interactions`}
+              </Link>
+              <Link
+                href={`/interactions/${slug2}`}
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                {locale === "fr"
+                  ? `Interactions : ${herbB.name}`
+                  : `${herbB.name} Interactions`}
+              </Link>
+              <Link
+                href="/medications"
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {locale === "fr"
+                  ? "Répertoire des médicaments"
+                  : "Medications Directory"}
+              </Link>
+              <Link
+                href="/pregnancy"
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {locale === "fr"
+                  ? "Grossesse et allaitement"
+                  : "Pregnancy & Lactation"}
+              </Link>
+              <Link
+                href="/guides"
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {locale === "fr" ? "Guides de sécurité" : "Safety Guides"}
+              </Link>
+            </div>
+          </section>
+        )}
 
         {/* Visible FAQ — must mirror FAQSchema above for rich-result eligibility */}
         {compareFaqs.length > 0 && (

@@ -1026,3 +1026,10 @@ body {
     transform: none !important;
   }
 }
+
+/* Skip off-screen layout/paint for heavy collapsible/secondary sections to
+   improve LCP and INP without affecting SSR HTML or accessibility. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}

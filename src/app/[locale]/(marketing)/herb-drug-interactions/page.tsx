@@ -53,7 +53,7 @@ const StackChecker = dynamic(
   }
 );
 
-export const revalidate = 3600;
+export const revalidate = 21600;
 
 export const generateMetadata = () =>
   buildPageMetadata({
