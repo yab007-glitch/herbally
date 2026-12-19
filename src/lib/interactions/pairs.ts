@@ -73,6 +73,7 @@ interface InteractionFr {
   drug_name?: string;
   description?: string;
   mechanism?: string;
+  evidence_note?: string;
 }
 
 interface HerbFr {
@@ -122,12 +123,14 @@ function toPair(row: PairRow, locale: string = "en"): InteractionPair | null {
   let localizedDrugName = row.drug_name;
   let description = row.description;
   let mechanism = row.mechanism;
+  let evidenceNote = row.evidence_note ?? null;
   if (locale === "fr") {
     const frIx = frOf(t) as InteractionFr | null;
     if (frIx?.drug_name) localizedDrugName = frIx.drug_name;
     if (frIx?.description) description = frIx.description;
     if (frIx?.mechanism !== undefined && frIx.mechanism !== null)
       mechanism = frIx.mechanism;
+    if (frIx?.evidence_note) evidenceNote = frIx.evidence_note;
     const frHerb = frOf(row.herbs.translations) as HerbFr | null;
     if (row.herbs.name_fr) herbName = row.herbs.name_fr;
     else if (frHerb?.name) herbName = frHerb.name;
@@ -147,7 +150,7 @@ function toPair(row: PairRow, locale: string = "en"): InteractionPair | null {
     evidenceLevel: row.evidence_level,
     source: row.source,
     sourceUrl: row.source_url,
-    evidenceNote: row.evidence_note ?? null,
+    evidenceNote,
     updatedAt: row.updated_at,
     hasFr,
     publicationStatus: row.publication_status ?? "legacy_unreviewed",

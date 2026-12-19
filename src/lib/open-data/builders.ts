@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { DANGEROUS_HERB_SLUGS } from "@/lib/data/dangerous-herb-slugs";
 import { pairPath } from "@/lib/interactions/pair-url";
 import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
 import {
@@ -1199,6 +1200,11 @@ export function buildReviewQueuePayload(
         (p.severity === "contraindicated" || p.severity === "severe")
     )
     .sort((a, b) => {
+      // Surface clinically actionable non-quarantined OTC pairs first; toxic
+      // quarantined botanicals already trigger banner-wide avoidance regardless of drug.
+      const aQuarantined = DANGEROUS_HERB_SLUGS.has(a.herbSlug) ? 1 : 0;
+      const bQuarantined = DANGEROUS_HERB_SLUGS.has(b.herbSlug) ? 1 : 0;
+      if (aQuarantined !== bQuarantined) return aQuarantined - bQuarantined;
       const sevDiff =
         (SEVERITY_WEIGHT[b.severity] ?? 0) - (SEVERITY_WEIGHT[a.severity] ?? 0);
       if (sevDiff !== 0) return sevDiff;

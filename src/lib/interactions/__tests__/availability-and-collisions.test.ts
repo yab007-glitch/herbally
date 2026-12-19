@@ -309,6 +309,60 @@ describe("interaction DB availability guarantees", () => {
     ).rejects.toBeInstanceOf(InteractionDataUnavailableError);
     expect(calls).toBe(3);
   });
+
+  it("getInteractionPair localizes evidenceNote from translations.fr when locale is fr", async () => {
+    getAnonClientMock.mockReturnValue(
+      mockHerbQueryClient({
+        onPairs: () => ({
+          data: [
+            {
+              id: "row-fr-note",
+              drug_name: "Immunosuppressants (Cyclosporine, Tacrolimus)",
+              severity: "severe",
+              description: "English description",
+              mechanism: "English mechanism",
+              evidence_level: "theoretical",
+              source: "MSK About Herbs / PubMed (PMID 33372366)",
+              source_url:
+                "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/andrographis",
+              evidence_note: "English evidence note.",
+              updated_at: "2026-12-18T00:00:00Z",
+              translations: {
+                fr: {
+                  drug_name: "Immunosuppresseurs (ciclosporine, tacrolimus)",
+                  description: "Description française.",
+                  mechanism: "Mécanisme français.",
+                  evidence_note: "Note de preuve traduite en français.",
+                },
+              },
+              herbs: {
+                slug: "andrographis",
+                name: "Andrographis",
+                name_fr: "Andrographis",
+                scientific_name: "Andrographis paniculata",
+                is_published: true,
+              },
+            },
+          ],
+          error: null,
+        }),
+      })
+    );
+
+    const frPair = await getInteractionPair(
+      "andrographis",
+      "immunosuppressants",
+      "fr"
+    );
+    expect(frPair?.evidenceNote).toBe("Note de preuve traduite en français.");
+
+    const enPair = await getInteractionPair(
+      "andrographis",
+      "immunosuppressants",
+      "en"
+    );
+    expect(enPair?.evidenceNote).toBe("English evidence note.");
+  });
 });
 
 describe("interaction URL collision detection and fail-safe resolution", () => {

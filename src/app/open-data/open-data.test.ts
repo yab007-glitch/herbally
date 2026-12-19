@@ -57,6 +57,7 @@ import {
   OPEN_DATA_ZENODO_DOI,
   OPEN_DATA_ZENODO_DOI_URL,
 } from "@/lib/open-data/version";
+import { DANGEROUS_HERB_SLUGS } from "@/lib/data/dangerous-herb-slugs";
 import { getAllDangerousHerbs } from "@/lib/data/dangerous-herbs";
 import { WebApplicationSchema } from "@/components/seo/web-app-schema";
 
@@ -192,7 +193,11 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       generatedAt: string;
       advisoryBoard: { seatsFilled: number; seatsTotal: number };
       summary: { totalActivePairs: number; priorityQueueCount: number };
-      priorityQueue: Array<{ severity: string; reviewSubmitUrl: string }>;
+      priorityQueue: Array<{
+        herbSlug: string;
+        severity: string;
+        reviewSubmitUrl: string;
+      }>;
     };
     const schema = JSON.parse(schemaRaw) as {
       openapi: string;
@@ -279,6 +284,16 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
         (q) => q.severity === "contraindicated" || q.severity === "severe"
       )
     ).toBe(true);
+    const firstQuarantinedIdx = reviewQueue.priorityQueue.findIndex((q) =>
+      DANGEROUS_HERB_SLUGS.has(q.herbSlug)
+    );
+    if (firstQuarantinedIdx >= 0) {
+      expect(
+        reviewQueue.priorityQueue
+          .slice(firstQuarantinedIdx)
+          .every((q) => DANGEROUS_HERB_SLUGS.has(q.herbSlug))
+      ).toBe(true);
+    }
 
     expect(catalog.counts.quarantinedToxicBotanicals).toBe(
       getAllDangerousHerbs().length

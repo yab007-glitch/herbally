@@ -280,12 +280,14 @@ const EVIDENCE_LABELS_FR: Record<string, string> = {
   "well-documented": "preuves solides",
   "moderate-evidence": "preuves modérées",
   "limited-evidence": "preuves limitées",
+  theoretical: "théorique",
 };
 
 const EVIDENCE_LABELS_EN: Record<string, string> = {
   "well-documented": "well-documented",
   "moderate-evidence": "moderate evidence",
   "limited-evidence": "limited evidence",
+  theoretical: "theoretical",
 };
 
 function evidenceLabel(level: string, fr: boolean): string {
