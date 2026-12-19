@@ -11,6 +11,7 @@ import { WebApplicationSchema } from "@/components/seo/web-app-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { SurgeryPlannerClient } from "@/components/interactions/surgery-planner-client";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 
 export const revalidate = 86400;
 
@@ -34,6 +35,45 @@ export default async function SurgeryPlannerPage() {
   const intro = fr
     ? "Indiquez la date de votre chirurgie et les plantes que vous prenez pour préparer une liste imprimable à vérifier avec votre anesthésiste ou chirurgien."
     : "Enter your upcoming surgery date and current botanicals to prepare a printable supplement checklist for review with your surgical and anesthesia team.";
+  const surgeryFaqs = fr
+    ? [
+        {
+          question:
+            "Pourquoi faut-il signaler ses plantes avant une anesthésie ou chirurgie ?",
+          answer:
+            "Certaines plantes peuvent prolonger le temps de saignement (ail concentré, ginkgo, gingembre, curcuma), modifier l'effet des anesthésiques ou sédatifs (valériane, kava), induire les enzymes hépatiques (millepertuis) ou déstabiliser la glycémie et la tension artérielle.",
+        },
+        {
+          question:
+            "Dois-je arrêter mes suppléments automatiquement 7 ou 14 jours avant ?",
+          answer:
+            "Ne modifiez jamais un traitement de votre propre chef sans avis médical. Cette liste de vérification vous aide à remettre les noms exacts, doses et dates d'utilisation à votre chirurgien, anesthésiste ou pharmacien pour qu'il décide de la conduite à tenir.",
+        },
+        {
+          question: "Mes produits inscrits ici sont-ils envoyés à un serveur ?",
+          answer:
+            "Non. L'outil fonctionne à 100 % dans votre navigateur sans publicité ni suivi publicitaire, afin que vous puissiez imprimer ou copier votre bilan en toute confidentialité (Loi 25 Québec / LPRPDE).",
+        },
+      ]
+    : [
+        {
+          question:
+            "Why review herbal supplements before anesthesia and surgery?",
+          answer:
+            "Several botanicals affect bleeding tendency (garlic, ginkgo, turmeric, ginger extracts), anesthesia or CNS sedation (valerian, kava), liver drug-metabolizing enzymes (St. John's wort), or blood pressure and glucose stability.",
+        },
+        {
+          question:
+            "Should I automatically stop herbs 7 or 14 days before surgery?",
+          answer:
+            "Never self-discontinue prescription or clinician-directed therapy based solely on an online checklist. Bring the printed sheet showing exact herbs, forms, doses, and last-used dates to your surgical clinic, anesthesiologist, or pharmacist.",
+        },
+        {
+          question: "Is my supplement checklist stored on HerbAlly servers?",
+          answer:
+            "No. This pre-operative checklist runs 100% locally in your browser with zero ads and zero ad-tracking cookies so you can print or copy it privately.",
+        },
+      ];
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
@@ -140,6 +180,13 @@ export default async function SurgeryPlannerPage() {
           <ClinicalSupportCallout locale={locale} />
         </div>
       </details>
+
+      <FaqSectionWithSchema
+        items={surgeryFaqs}
+        locale={fr ? "fr" : "en"}
+        headingId="surgery-planner-faq-heading"
+        className="mt-8 no-print"
+      />
     </div>
   );
 }

@@ -158,6 +158,162 @@ export const INTERACTION_HUB_SEO_OVERRIDES: Record<
         "Consultez les précautions d'association de la valériane avec l'alcool, l'alprazolam, le lorazépam, le zolpidem et l'anesthésie.",
     },
   },
+  "green-tea": {
+    en: {
+      metaTitle: "Green Tea Extract Interactions: Bortezomib & Iron",
+      metaDescription:
+        "Screen Green Tea (Camellia sinensis) EGCG interactions with bortezomib, nadolol, atorvastatin, warfarin, iron, and concentrated hepatotoxicity.",
+    },
+    fr: {
+      metaTitle: "Thé vert (EGCG) : interactions médicaments",
+      metaDescription:
+        "Vérifiez les interactions des extraits de thé vert avec bortézomib, nadolol, atorvastatine, warfarine, fer et risques hépatiques.",
+    },
+  },
+  "licorice-root": {
+    en: {
+      metaTitle: "Licorice Root Interactions: BP Meds & Digoxin",
+      metaDescription:
+        "Review Glycyrrhiza glabra (licorice) glycyrrhizin cautions with digoxin, loop/thiazide diuretics, antihypertensives, corticosteroids, & warfarin.",
+    },
+    fr: {
+      metaTitle: "Réglisse : interactions digoxine, diurétiques",
+      metaDescription:
+        "Consultez les interactions de la réglisse (glycyrrhizine) avec digoxine, diurétiques, antihypertenseurs, corticoïdes et warfarine.",
+    },
+  },
+  "citrus-paradisi": {
+    en: {
+      metaTitle: "Grapefruit (Citrus paradisi) Drug Interactions",
+      metaDescription:
+        "Check FDA/CMAJ-cited grapefruit CYP3A4 & OATP interactions with simvastatin, atorvastatin, amiodarone, cyclosporine, tacrolimus & clopidogrel.",
+    },
+    fr: {
+      metaTitle: "Pamplemousse : interactions statines et CYP3A4",
+      metaDescription:
+        "Vérifiez les interactions majeures du pamplemousse (CYP3A4 / OATP) avec simvastatine, amiodarone, cyclosporine, tacrolimus et clopidogrel.",
+    },
+  },
+  ginseng: {
+    en: {
+      metaTitle: "Panax Ginseng Interactions: Warfarin & Diabetes",
+      metaDescription:
+        "Review Panax ginseng interactions with warfarin, diabetes medications (insulin/metformin), MAOIs, anticoagulants, and antihypertensives.",
+    },
+    fr: {
+      metaTitle: "Ginseng (Panax) : interactions warfarine, diabète",
+      metaDescription:
+        "Consultez les interactions du Panax ginseng avec warfarine, insuline, metformine, IMAO et antihypertenseurs, avec références citées.",
+    },
+  },
+  "milk-thistle": {
+    en: {
+      metaTitle: "Milk Thistle Interactions: CYP2C9 & Losartan",
+      metaDescription:
+        "Screen Milk Thistle (Silybum marianum / silymarin) interactions with losartan, warfarin, diabetes meds, sirolimus, and hepatic substrates.",
+    },
+    fr: {
+      metaTitle: "Chardon-Marie : interactions losartan, diabète",
+      metaDescription:
+        "Vérifiez les interactions de la silymarine (chardon-Marie) avec losartan, warfarine, antidiabétiques, sirolimus et substrats CYP2C9.",
+    },
+  },
+  "red-yeast-rice": {
+    en: {
+      metaTitle: "Red Yeast Rice Interactions: Statins & CYP3A4",
+      metaDescription:
+        "Monacolin K alert: check Red Yeast Rice interactions with prescription statins (atorvastatin), CYP3A4 inhibitors, grapefruit, & fibrates.",
+    },
+    fr: {
+      metaTitle: "Levure de riz rouge : interactions statines",
+      metaDescription:
+        "Alerte monacoline K : vérifiez les risques de cumul avec atorvastatine, simvastatine, inhibiteurs du CYP3A4 et fibrates.",
+    },
+  },
+  "senna-leaf": {
+    en: {
+      metaTitle: "Senna Leaf Interactions: Digoxin & Diuretics",
+      metaDescription:
+        "Review Sennoside stimulant laxative risks with digoxin, antiarrhythmics, potassium-wasting diuretics, corticosteroids, and oral absorption.",
+    },
+    fr: {
+      metaTitle: "Séné : interactions digoxine et diurétiques",
+      metaDescription:
+        "Consultez les précautions des sennosides avec digoxine, antiarythmiques, diurétiques hypokaliémiants, corticoïdes et absorption orale.",
+    },
+  },
+  "black-cohosh": {
+    en: {
+      metaTitle: "Black Cohosh Interactions: Tamoxifen & Liver",
+      metaDescription:
+        "Check Actaea racemosa (Black Cohosh) liver safety cautions alongside hepatotoxic drugs, tamoxifen, statins, and antihypertensives.",
+    },
+    fr: {
+      metaTitle: "Actée à grappes noires : foie et tamoxifène",
+      metaDescription:
+        "Vérifiez les précautions hépatiques et médicamenteuses de l'actée à grappes noires avec médicaments hépatotoxiques, tamoxifène et statines.",
+    },
+  },
+  "cbd-analgesic": {
+    en: {
+      metaTitle: "CBD Drug Interactions: Warfarin, Clobazam & CYP",
+      metaDescription:
+        "Review FDA/clinical CBD (cannabidiol) CYP2C19/CYP3A4 interactions with clobazam, valproate, warfarin, tacrolimus, and cyclosporine.",
+    },
+    fr: {
+      metaTitle: "CBD (cannabidiol) : interactions warfarine, CYP",
+      metaDescription:
+        "Consultez les interactions cliniques du CBD (CYP2C19 / CYP3A4) avec clobazam, acide valproïque, warfarine, tacrolimus et cyclosporine.",
+    },
+  },
+  chamomile: {
+    en: {
+      metaTitle: "Chamomile Drug Interactions: Warfarin & Sedatives",
+      metaDescription:
+        "Check Matricaria recutita (chamomile) concentrated extract cautions with warfarin, antiplatelets, cyclosporine, and sedatives.",
+    },
+    fr: {
+      metaTitle: "Camomille : interactions warfarine et sédatifs",
+      metaDescription:
+        "Vérifiez les précautions des extraits concentrés de camomille allemande avec warfarine, antiplaquettaires, cyclosporine et sédatifs.",
+    },
+  },
+  goldenseal: {
+    en: {
+      metaTitle: "Goldenseal Interactions: Strong CYP3A4/CYP2D6",
+      metaDescription:
+        "Clinical NIH probe study: Goldenseal (Hydrastis canadensis) strongly inhibits CYP3A4 and CYP2D6—check bosutinib, metformin, and cyclosporine.",
+    },
+    fr: {
+      metaTitle: "Hydraste du Canada : forte inhibition CYP3A4",
+      metaDescription:
+        "Essai clinique humain : l'hydraste inhibe fortement CYP3A4 et CYP2D6 (prudence bosutinib, cyclosporine, metformine). Sources citées.",
+    },
+  },
+  echinacea: {
+    en: {
+      metaTitle: "Echinacea Drug Interactions: Transplant & Caffeine",
+      metaDescription:
+        "Check Echinacea purpurea cautions with immunosuppressants, transplant therapies, hepatotoxic agents, and CYP1A2 substrates such as caffeine.",
+    },
+    fr: {
+      metaTitle: "Échinacée : interactions greffe et médicaments",
+      metaDescription:
+        "Consultez les précautions d'Echinacea avec immunosuppresseurs, médicaments hépatotoxiques et substrats du CYP1A2, sources à l'appui.",
+    },
+  },
+  "white-willow": {
+    en: {
+      metaTitle: "White Willow Bark Interactions: Warfarin & NSAIDs",
+      metaDescription:
+        "Salicin warning: screen White Willow Bark (Salix alba) bleeding and GI interactions with warfarin, aspirin, NSAIDs, and antiplatelets.",
+    },
+    fr: {
+      metaTitle: "Saule blanc : interactions warfarine et AINS",
+      metaDescription:
+        "Alerte salicine : vérifiez les risques de saignement du saule blanc avec warfarine, aspirine, AINS et antiplaquettaires, sources citées.",
+    },
+  },
 };
 
 export function getInteractionHubSeoOverride(

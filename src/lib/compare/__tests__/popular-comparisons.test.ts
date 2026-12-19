@@ -29,6 +29,9 @@ describe("POPULAR_COMPARISONS curated set", () => {
       true
     );
     expect(seen.has(["blue-vervain", "valerian"].sort().join("|"))).toBe(true);
+    expect(seen.has(["marshmallow-leaf", "mallow"].sort().join("|"))).toBe(
+      true
+    );
   });
 
   it("returns contextual comparison links for participating herbs", () => {

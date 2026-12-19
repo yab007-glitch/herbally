@@ -667,6 +667,331 @@ export const HERB_SEO_OVERRIDES: Record<
         "Huile de noix de macadamia (Macadamia integrifolia) : acides gras monoinsaturés, usages cutanés/culinaires et avertissement allergie aux noix.",
     },
   },
+
+  "ephedra-sinica": {
+    en: {
+      metaTitle: "Ephedra (Ephedra sinica): Cardiovascular Risk",
+      metaDescription:
+        "Toxic botanical warning: Ephedra (ma huang) ephedrine alkaloids risk hypertension, arrhythmia, and stroke. Unsafe for internal supplement use.",
+    },
+    fr: {
+      metaTitle: "Éphédra (Ephedra sinica) : danger cardiaque",
+      metaDescription:
+        "Alerte toxicologique : les alcaloïdes d'éphédrine exposent à hypertension, arythmies et AVC. Plante en quarantaine toxique impropre à l'usage.",
+    },
+  },
+
+  kratom: {
+    en: {
+      metaTitle: "Kratom (Mitragyna speciosa): Liver & Toxic Risk",
+      metaDescription:
+        "Toxic quarantine warning: Mitragyna speciosa alkaloids risk opioid dependence, seizures, and liver toxicity. Unsafe for oral supplement use.",
+    },
+    fr: {
+      metaTitle: "Kratom (Mitragyna speciosa) : toxicité grave",
+      metaDescription:
+        "Alerte toxicologique : la mitragynine expose à dépendance, convulsions et atteinte hépatique. Plante en quarantaine toxique impropre à l'usage.",
+    },
+  },
+
+  "betel-leaf": {
+    en: {
+      metaTitle: "Betel Leaf (Piper betle): Toxic & Cancer Hazard",
+      metaDescription:
+        "Toxic quarantine alert: Piper betle chewing preparations carry oral carcinogenic, dependence, and hepatotoxic risks. Unsafe for oral use.",
+    },
+    fr: {
+      metaTitle: "Feuille de bétel (Piper betle) : risque toxique",
+      metaDescription:
+        "Alerte toxicologique : la feuille de bétel expose à des risques cancérogènes, de dépendance et hépatiques. Usage oral toxique déconseillé.",
+    },
+  },
+
+  sceletium: {
+    en: {
+      metaTitle: "Sceletium (Kanna, Mesembryanthemum): SSRI Risks",
+      metaDescription:
+        "Sceletium tortuosum (Kanna): mesembrine alkaloids, standardized extract studies, serotonin cautions with SSRIs and MAOIs, and PubMed links.",
+    },
+    fr: {
+      metaTitle: "Sceletium tortuosum (Kanna) : effets et ISRS",
+      metaDescription:
+        "Sceletium tortuosum (Kanna) : alcaloïdes de mésembrine, données sur les extraits, prudence sérotoninergique avec ISRS/IMAO et sources PubMed.",
+    },
+  },
+
+  "agrocybe-aegerita": {
+    en: {
+      metaTitle: "Cyclocybe aegerita (Pioppino): Food & Safety",
+      metaDescription:
+        "Cyclocybe (Agrocybe) aegerita (Pioppino mushroom): culinary nutrition profile, scarce human supplement trial data, and mushroom allergy cautions.",
+    },
+    fr: {
+      metaTitle: "Cyclocybe aegerita (Pholiote) : usages, limites",
+      metaDescription:
+        "Cyclocybe (Agrocybe) aegerita : champignon comestible (pioppino), données cliniques limitées en supplément et précautions d'allergie.",
+    },
+  },
+
+  chaya: {
+    en: {
+      metaTitle: "Chaya (Cnidoscolus aconitifolius): Cook Safely",
+      metaDescription:
+        "Chaya (Cnidoscolus aconitifolius): leafy vegetable nutrition requiring thorough boiling to neutralize cyanogenic glycosides before eating.",
+    },
+    fr: {
+      metaTitle: "Chaya (Cnidoscolus aconitifolius) : cuisson",
+      metaDescription:
+        "Chaya (Cnidoscolus aconitifolius) : légume-feuille exigeant une cuisson complète pour éliminer les glycosides cyanogènes avant consommation.",
+    },
+  },
+
+  maca: {
+    en: {
+      metaTitle: "Maca Root (Lepidium meyenii): Evidence & Risks",
+      metaDescription:
+        "Maca (Lepidium meyenii): clinical trial limits, iodine and goitrogen cautions with thyroid medications, hormone-sensitive risk, and citations.",
+    },
+    fr: {
+      metaTitle: "Maca (Lepidium meyenii) : preuves et thyroïde",
+      metaDescription:
+        "Maca (Lepidium meyenii) : données cliniques, teneur en iode et goitrogènes (prudence thyroïde), précautions hormonodépendantes et sources.",
+    },
+  },
+
+  "red-maca": {
+    en: {
+      metaTitle: "Red Maca (Lepidium meyenii): Safety & Thyroid",
+      metaDescription:
+        "Red Maca (Lepidium meyenii): how it compares with yellow or black maca, hormone-sensitive and thyroid medication cautions, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Maca rouge (Lepidium meyenii) : sécurité, avis",
+      metaDescription:
+        "Maca rouge (Lepidium meyenii) : différences avec maca jaune/noire, prudence thyroïdienne et hormonodépendante, et sources scientifiques.",
+    },
+  },
+
+  "mobola-plum": {
+    en: {
+      metaTitle: "Parinari curatellifolia (Mobola Plum): Safety",
+      metaDescription:
+        "Mobola plum (Parinari curatellifolia): edible fruit vs. traditional bark uses, limited human clinical evidence, pregnancy risk, and citations.",
+    },
+    fr: {
+      metaTitle: "Parinari curatellifolia : vertus et sécurité",
+      metaDescription:
+        "Parinari curatellifolia (prunier mobola) : usages du fruit et de l'écorce, preuves cliniques limitées, prudence grossesse et sources PubMed.",
+    },
+  },
+
+  "polyalthia-longifolia": {
+    en: {
+      metaTitle: "Monoon longifolium (False Ashoka): Bark Safety",
+      metaDescription:
+        "Polyalthia (Monoon) longifolium: traditional leaf and bark phytochemistry, absence of human dosing trials, pregnancy risk, and PubMed data.",
+    },
+    fr: {
+      metaTitle: "Polyalthia longifolia (Monoon) : usages, avis",
+      metaDescription:
+        "Polyalthia (Monoon) longifolium : phytochimie traditionnelle des feuilles et écorces, absence d'essais cliniques et prudence grossesse.",
+    },
+  },
+
+  "mountain-sagebrush": {
+    en: {
+      metaTitle: "Artemisia frigida (Sagebrush): Thujone & Risks",
+      metaDescription:
+        "Mountain Sagebrush (Artemisia frigida): thujone and camphor essential oil toxicity limits, pregnancy contraindication, and drug cautions.",
+    },
+    fr: {
+      metaTitle: "Armoise froide (Artemisia frigida) : thujone",
+      metaDescription:
+        "Armoise froide (Artemisia frigida) : présence de thujone/camphre neurotoxiques, contre-indication grossesse et précautions médicamenteuses.",
+    },
+  },
+
+  "salvia-divinorum": {
+    en: {
+      metaTitle: "Salvia divinorum: Salvinorin A & CNS Risks",
+      metaDescription:
+        "Salvia divinorum: potent kappa-opioid agonist salvinorin A causing acute dissociation, CNS/fall hazards, no verified medical use, and sources.",
+    },
+    fr: {
+      metaTitle: "Salvia divinorum : salvinorine A et risques",
+      metaDescription:
+        "Salvia divinorum : agoniste kappa-opioïde puissant (salvinorine A), dissociation aiguë, risque SNC, aucun usage médical validé et sources.",
+    },
+  },
+
+  "buah-merah": {
+    en: {
+      metaTitle: "Pandanus conoideus (Buah Merah): Oil & Limits",
+      metaDescription:
+        "Buah Merah (Pandanus conoideus): Papuan carotenoid fruit oil nutrition, unproven cure claims vs. limited clinical trial evidence, and sources.",
+    },
+    fr: {
+      metaTitle: "Pandanus conoideus (Buah Merah) : preuves",
+      metaDescription:
+        "Buah Merah (Pandanus conoideus) : huile riche en caroténoïdes de Papouasie, allégations non démontrées contre preuves cliniques limitées.",
+    },
+  },
+
+  "salvia-leucantha": {
+    en: {
+      metaTitle: "Salvia leucantha (Mexican Sage): Limited Data",
+      metaDescription:
+        "Salvia leucantha (Mexican bush sage): ornamental garden sage with minimal human pharmacology or safety trial data. Avoid oral dosing.",
+    },
+    fr: {
+      metaTitle: "Salvia leucantha : données limitées, prudence",
+      metaDescription:
+        "Salvia leucantha (sauge du Mexique) : plante ornementale sans essai clinique humain de sécurité documenté. Prudence en usage oral.",
+    },
+  },
+
+  "cinnamomum-cassia-presl": {
+    en: {
+      metaTitle: "Cassia Cinnamon (C. cassia): Coumarin Risk",
+      metaDescription:
+        "Cinnamomum cassia contains far more coumarin than Ceylon cinnamon: EFSA liver limits, diabetes and warfarin interactions, and PubMed sources.",
+    },
+    fr: {
+      metaTitle: "Cannelle casse (C. cassia) : coumarine, foie",
+      metaDescription:
+        "Cinnamomum cassia (riche en coumarine) : limites hépatiques EFSA vs cannelle de Ceylan, interactions diabète/warfarine et sources citées.",
+    },
+  },
+
+  "wrightia-tinctoria": {
+    en: {
+      metaTitle: "Wrightia tinctoria: Uses, Bark & Safety",
+      metaDescription:
+        "Wrightia tinctoria (Sweet Indrajao): Ayurvedic bark and leaf history, scarce human clinical trials, pregnancy caution, and PubMed citations.",
+    },
+    fr: {
+      metaTitle: "Wrightia tinctoria : usages, écorce, avis",
+      metaDescription:
+        "Wrightia tinctoria : usages ayurvédiques traditionnels, essais cliniques humains rares, prudence grossesse et références PubMed vérifiées.",
+    },
+  },
+
+  "paullinia-pinnata": {
+    en: {
+      metaTitle: "Paullinia pinnata: Tannins, Uses & Safety",
+      metaDescription:
+        "Paullinia pinnata: West African leaf and root pharmacology, tannin and saponin GI cautions, pregnancy risk, and verified PubMed citations.",
+    },
+    fr: {
+      metaTitle: "Paullinia pinnata : vertus et précautions",
+      metaDescription:
+        "Paullinia pinnata : pharmacologie traditionnelle des feuilles et racines, prudence tanins/grossesse, limites cliniques et sources PubMed.",
+    },
+  },
+
+  schisandra: {
+    en: {
+      metaTitle: "Schisandra chinensis: CYP3A4 & Transplant Risk",
+      metaDescription:
+        "Schisandra berry: human CYP3A4 inhibition raising tacrolimus and cyclosporine levels, liver monograph limits, pregnancy risk, and citations.",
+    },
+    fr: {
+      metaTitle: "Schisandra chinensis : CYP3A4 et tacrolimus",
+      metaDescription:
+        "Baie de schisandra : inhibition clinique du CYP3A4 augmentant tacrolimus et cyclosporine, limites hépatiques et sources PubMed citées.",
+    },
+  },
+
+  "prosopis-africana": {
+    en: {
+      metaTitle: "Prosopis africana: Fermented Seed vs. Bark",
+      metaDescription:
+        "Prosopis africana (African mesquite): traditional fermented seed food vs. unstudied bark extracts, scant human safety data, and references.",
+    },
+    fr: {
+      metaTitle: "Prosopis africana : usages, sécurité, limites",
+      metaDescription:
+        "Prosopis africana : graines fermentées traditionnelles contre extraits d'écorce peu étudiés chez l'humain, prudence grossesse et sources.",
+    },
+  },
+
+  "morinda-lucida": {
+    en: {
+      metaTitle: "Morinda lucida (Brimstone Tree): Bitters Risk",
+      metaDescription:
+        "Morinda lucida: traditional bitter bark/leaf uses, anthraquinone GI and liver/kidney cautions on concentrated extracts, and PubMed links.",
+    },
+    fr: {
+      metaTitle: "Morinda lucida : amers, foie et précautions",
+      metaDescription:
+        "Morinda lucida : usages traditionnels d'écorces et feuilles amères, prudence hépatique et rénale sur extraits concentrés et sources PubMed.",
+    },
+  },
+
+  alchornea: {
+    en: {
+      metaTitle: "Alchornea cordifolia (Djeka): Uses & Safety",
+      metaDescription:
+        "Alchornea cordifolia (Djeka / Christmas bush): traditional leaf and root preparations, scarce human clinical trials, pregnancy risk, and links.",
+    },
+    fr: {
+      metaTitle: "Feuilles de djeka (Alchornea) : sécurité, avis",
+      metaDescription:
+        "Feuilles de djeka (Alchornea cordifolia) : usages traditionnels, preuves cliniques limitées, contre-indication grossesse et risques d'extraits.",
+    },
+  },
+
+  "combretum-micranthum": {
+    en: {
+      metaTitle: "Kinkeliba (Combretum micranthum): Tea & Safety",
+      metaDescription:
+        "Kinkeliba (Combretum micranthum): West African leaf herbal tea overview, mild blood-sugar and diuretic cautions, and PubMed citations.",
+    },
+    fr: {
+      metaTitle: "Kinkeliba (Combretum micranthum) : tisane",
+      metaDescription:
+        "Kinkeliba (Combretum micranthum) : tisane traditionnelle d'Afrique de l'Ouest, prudence glycémie et diurétiques, et références scientifiques.",
+    },
+  },
+
+  "black-seed": {
+    en: {
+      metaTitle: "Black Seed (Nigella sativa): Meds & Cautions",
+      metaDescription:
+        "Nigella sativa whole seed profile: thymoquinone content, blood-sugar, BP and anticoagulant cautions, pregnancy limits, and PubMed data.",
+    },
+    fr: {
+      metaTitle: "Nigelle (Nigella sativa) : interactions, avis",
+      metaDescription:
+        "Graine de nigelle (Nigella sativa) : thymoquinone, prudence glycémie, tension et anticoagulants, précautions grossesse et sources PubMed.",
+    },
+  },
+
+  "nigella-oil": {
+    en: {
+      metaTitle: "Nigella sativa Oil (Black Seed Oil): Safety",
+      metaDescription:
+        "Black seed oil (Nigella sativa): concentrated thymoquinone vs. culinary seeds, CYP2D6, glucose and bleeding cautions, and PubMed links.",
+    },
+    fr: {
+      metaTitle: "Huile de nigelle (Nigella sativa) : risques",
+      metaDescription:
+        "Huile de nigelle : concentration en thymoquinone vs graine, prudence glycémie/anticoagulants/CYP2D6, grossesse et sources PubMed citées.",
+    },
+  },
+
+  "carissa-african": {
+    en: {
+      metaTitle: "Carissa edulis: Ripe Fruit vs. Root Safety",
+      metaDescription:
+        "Carissa edulis: edible ripe berry vs. traditional root extract pharmacology, lack of human dosing safety trials, and verified PubMed links.",
+    },
+    fr: {
+      metaTitle: "Carissa edulis : fruit vs racine et sécurité",
+      metaDescription:
+        "Carissa edulis : fruits mûrs contre extraits traditionnels de racine, absence d'essais cliniques humains de sécurité et sources PubMed.",
+    },
+  },
 };
 
 export function getHerbSeoOverride(

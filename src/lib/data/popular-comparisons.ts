@@ -128,6 +128,7 @@ export const POPULAR_COMPARISONS: readonly PopularComparisonPair[] = [
   { slug1: "white-willow", slug2: "devils-claw" },
   { slug1: "rosemary", slug2: "moroccan-rosemary" },
   { slug1: "blue-vervain", slug2: "valerian" },
+  { slug1: "marshmallow-leaf", slug2: "mallow" },
 ];
 
 export interface HerbComparisonLink {
@@ -223,6 +224,8 @@ const FR_PARTNER_LABELS: Readonly<Record<string, string>> = {
   rosemary: "Romarin",
   "moroccan-rosemary": "Romarin du Maroc",
   "blue-vervain": "Verveine bleue",
+  "marshmallow-leaf": "Feuille de guimauve",
+  mallow: "Mauve",
 };
 
 function formatPartnerSlug(slug: string, locale: "en" | "fr" = "en"): string {

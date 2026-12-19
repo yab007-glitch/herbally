@@ -9,6 +9,7 @@ import { WebApplicationSchema } from "@/components/seo/web-app-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { NpnCheckerClient } from "@/components/npn/npn-checker-client";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ShieldCheck } from "lucide-react";
 
@@ -25,6 +26,45 @@ export default async function NpnCheckerPage() {
   const tCommon = await getTranslations({ locale, namespace: "common" });
   const fr = locale === "fr";
   const url = `${siteUrl()}${fr ? "/fr" : ""}/npn-checker`;
+  const npnFaqs = fr
+    ? [
+        {
+          question: "Qu'est-ce qu'un numéro NPN ou DIN-HM de Santé Canada ?",
+          answer:
+            "Le NPN (Numéro de produit naturel) ou DIN-HM (médicament homéopathique) à 8 chiffres identifie les produits homologués dans la BDPSNH (LNHPD) de Santé Canada. Notre décodeur interroge en direct ce registre officiel pour afficher les ingrédients médicinaux, leurs quantités et les mentions de risque.",
+        },
+        {
+          question:
+            "Un produit portant un NPN actif est-il forcément commercialisé ?",
+          answer:
+            "Non. Le statut de licence (Active, Discontinuée, Arrêt de vente, Suspension ou Annulée) indique l'autorisation réglementaire, tandis que le statut de commercialisation reflète ce que le titulaire déclare comme étant actuellement vendu sur le marché canadien.",
+        },
+        {
+          question:
+            "Un NPN garantit-il l'absence d'interaction avec mes médicaments ?",
+          answer:
+            "Non. L'homologation évalue l'innocuité générale selon les conditions d'emploi de l'étiquette, pas vos ordonnances individuelles. Utilisez notre dépistage rapide ou consultez un pharmacien (notre jeu de données affiche ouvertement 0 / 655 paires signées par un clinicien externe à ce jour).",
+        },
+      ]
+    : [
+        {
+          question: "What is a Health Canada 8-digit NPN or DIN-HM?",
+          answer:
+            "An 8-digit Natural Product Number (NPN) or Homeopathic Medicine Number (DIN-HM) identifies products licensed in Health Canada's LNHPD registry. This tool queries LNHPD live to display active medicinal ingredients, potencies, and official risk cautions.",
+        },
+        {
+          question:
+            "Does an Active NPN licence guarantee the product is currently sold?",
+          answer:
+            "No. Licence status (Active, Discontinued, Stop Sale, Suspended, or Cancelled) is separate from market status (Marketed vs. Not marketed), which depends on licence-holder reporting. Always verify current availability on the official Health Canada record.",
+        },
+        {
+          question:
+            "Does a Health Canada NPN guarantee zero drug interactions?",
+          answer:
+            "No. Licensing evaluates label conditions for general adult use rather than your personal prescriptions. Screen ingredients against our herb–drug interaction checker and confirm combinations with a licensed pharmacist (0 / 655 pairs currently carry external clinician sign-off).",
+        },
+      ];
 
   return (
     <ToolsMessagesProvider locale={locale}>
@@ -150,6 +190,13 @@ export default async function NpnCheckerPage() {
             <ClinicalSupportCallout locale={locale} />
           </div>
         </details>
+
+        <FaqSectionWithSchema
+          items={npnFaqs}
+          locale={fr ? "fr" : "en"}
+          headingId="npn-checker-faq-heading"
+          className="mt-8 no-print"
+        />
       </div>
     </ToolsMessagesProvider>
   );
