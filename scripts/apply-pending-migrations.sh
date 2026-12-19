@@ -110,6 +110,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00128_p2a_lnhpd_leakage_dedupe_and_related_safety.sql"
   "supabase/migrations/00129_p3_top100_interaction_evidence_and_citations.sql"
   "supabase/migrations/00130_p2_top100_citations_grading_and_fr_safety.sql"
+  "supabase/migrations/00130b_cleanup_sibling_broken_citations.sql"
 )
 
 CONTRACT_MIGRATIONS=(
