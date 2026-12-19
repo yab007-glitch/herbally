@@ -196,4 +196,42 @@ describe("InteractionPairPage availability & collision fail-safe", () => {
       )
     ).toBeInTheDocument();
   });
+
+  it("renders French label 'théorique' instead of English 'theoretical' and localized FR evidenceNote", async () => {
+    currentLocale = "fr";
+    getInteractionPairMock.mockResolvedValue({
+      id: "row-theo",
+      herbSlug: "andrographis",
+      herbName: "Andrographis",
+      herbScientificName: "Andrographis paniculata",
+      drugName: "Immunosuppressants (Cyclosporine, Tacrolimus)",
+      localizedDrugName: "Immunosuppresseurs (ciclosporine, tacrolimus)",
+      drugSlug: "immunosuppressants",
+      severity: "severe",
+      description: "Description clinique.",
+      mechanism: "Stimulation immunitaire.",
+      evidenceLevel: "theoretical",
+      evidenceTier: "theoretical",
+      extrapolationScope: "theoretical_only",
+      source: "MSK About Herbs / PubMed (PMID 33372366)",
+      sourceUrl:
+        "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/andrographis",
+      evidenceNote: "Note de preuve en français.",
+      updatedAt: "2026-12-18T00:00:00Z",
+      hasFr: true,
+    });
+    getRelatedPairsMock.mockResolvedValue({ sameHerb: [], sameDrug: [] });
+
+    const el = await InteractionPairPage({
+      params: Promise.resolve({
+        herb: "andrographis",
+        drug: "immunosuppressants",
+      }),
+    });
+    render(el);
+
+    expect(screen.getAllByText(/théorique/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Note de preuve en français.")).toBeInTheDocument();
+    expect(screen.queryByText(/\btheoretical\b/i)).not.toBeInTheDocument();
+  });
 });

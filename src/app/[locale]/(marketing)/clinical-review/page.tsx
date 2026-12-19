@@ -204,10 +204,10 @@ export default async function ClinicalReviewPage({
       .catch(() => null),
   ]);
 
-  // Provide up to 40 diverse high-risk unreviewed pairs to the interactive filterable queue
+  // Provide up to 100 high-risk unreviewed pairs (non-quarantined OTC herbs first) to the interactive filterable queue
   const queueItems = (() => {
     if (!reviewQueue) return [];
-    return reviewQueue.priorityQueue.slice(0, 40).map((item) => ({
+    return reviewQueue.priorityQueue.slice(0, 100).map((item) => ({
       id: item.id,
       herbSlug: item.herbSlug,
       herbName: item.herbName,

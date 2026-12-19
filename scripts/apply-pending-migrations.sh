@@ -109,6 +109,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00127_chat_privacy_purge_cron.sql"
   "supabase/migrations/00128_p2a_lnhpd_leakage_dedupe_and_related_safety.sql"
   "supabase/migrations/00129_p3_top100_interaction_evidence_and_citations.sql"
+  "supabase/migrations/00130_p2_top100_citations_grading_and_fr_safety.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -1127,6 +1128,62 @@ BEGIN
       )
   ) THEN
     RAISE EXCEPTION 'bacopa + Thyroid medications failed post-00129 preclinical downgrade assertion';
+  END IF;
+
+  -- Post-00130 Top-100 / Top-205 high-risk citation, grading & DOAC parity assertions
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE (
+      COALESCE(di.source_url, '') LIKE '%ods.od.nih.gov/factsheets/WeightLoss-HealthProfessional%'
+      OR COALESCE(di.source_url, '') ~ '/(30725648|32560514)/?$'
+      OR (
+        h.slug IN ('black-garlic', 'dong-quai', 'echinacea-angustifolia', 'echinacea-pallida')
+        AND COALESCE(di.source_url, '') LIKE '%webprod.hc-sc.gc.ca%'
+      )
+    )
+  ) THEN
+    RAISE EXCEPTION 'Archived, HTTP 403, off-topic, or unreachable citation URL still present post-00130';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE di.id <> '44444444-4444-4444-4444-444444444444'::uuid
+      AND (
+        (h.slug = 'aconite-processed' AND lower(di.drug_name) = 'beta-blockers (metoprolol)')
+        OR (h.slug = 'andrographis' AND lower(di.drug_name) = 'immunosuppressants (cyclosporine, tacrolimus)')
+        OR (h.slug = 'atropa-belladonna-herb' AND lower(di.drug_name) = 'antihistamines (diphenhydramine)')
+        OR (h.slug = 'bitter-melon-metabolic' AND lower(di.drug_name) = 'insulin and sulfonylureas (antidiabetic medications)')
+        OR (h.slug = 'bitter-orange' AND lower(di.drug_name) = 'caffeine (cyp1a2 substrates)')
+        OR (h.slug = 'carthamus-tinctorius' AND lower(di.drug_name) = 'warfarin and antiplatelets (anticoagulants)')
+        OR (h.slug = 'club-moss' AND lower(di.drug_name) = 'cholinesterase inhibitors (donepezil, rivastigmine, galantamine)')
+        OR (h.slug = 'goldenseal' AND lower(di.drug_name) = 'bosutinib')
+        OR (h.slug = 'nutmeg' AND lower(di.drug_name) = 'mao inhibitors (phenelzine, tranylcypromine)')
+        OR (h.slug = 'red-clover' AND lower(di.drug_name) = 'methotrexate')
+        OR (h.slug = 'schisandra' AND lower(di.drug_name) = 'cyclosporine')
+        OR (h.slug = 'velvet-bean' AND lower(di.drug_name) = 'antipsychotics (dopamine antagonists)')
+        OR (h.slug = 'wolfberry' AND lower(di.drug_name) = 'warfarin')
+      )
+      AND (di.evidence_tier = 'unknown' OR di.extrapolation_scope = 'unverified')
+  ) THEN
+    RAISE EXCEPTION 'Target high-risk interaction row still has unknown tier or unverified scope post-00130';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    JOIN public.herbs h ON h.id = di.herb_id
+    WHERE h.slug = 'st-johns-wort'
+      AND lower(di.drug_name) = 'rivaroxaban (xarelto)'
+      AND (
+        di.severity <> 'contraindicated'::public.interaction_severity
+        OR COALESCE(di.source_url, '') NOT LIKE '%/32959922%'
+      )
+  ) THEN
+    RAISE EXCEPTION 'st-johns-wort + Rivaroxaban (Xarelto) failed post-00130 contraindicated DOAC parity assertion';
   END IF;
 END
 $$;
