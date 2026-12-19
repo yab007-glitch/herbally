@@ -181,6 +181,198 @@ export const COMPARE_SEO_OVERRIDES: Record<
         "Comparer curcuma et gingembre : précautions biliaires et hépatiques, interactions avec anticoagulants/antiplaquettaires et sources.",
     },
   },
+  "berberine/vs/turmeric": {
+    en: {
+      metaTitle: "Berberine vs Turmeric: CYP3A4, Blood Sugar & Bile",
+      metaDescription:
+        "Compare berberine vs turmeric (Curcuma longa): CYP3A4/P-gp inhibition, metformin/hypoglycemia vs. warfarin bleeding cautions, and evidence.",
+    },
+    fr: {
+      metaTitle: "Berbérine vs Curcuma : CYP3A4, sucre et bile",
+      metaDescription:
+        "Comparer berbérine et curcuma : inhibition CYP3A4/P-gp, prudence hypoglycémie/metformine vs saignement/warfarine, avec sources primaires.",
+    },
+  },
+  "berberine/vs/cinnamon": {
+    en: {
+      metaTitle: "Berberine vs Cinnamon: Glucose, Coumarin & CYP",
+      metaDescription:
+        "Compare berberine vs Cassia/Ceylon cinnamon: CYP2D6/3A4 vs. coumarin liver limits, antidiabetic overlap, and pregnancy contraindications.",
+    },
+    fr: {
+      metaTitle: "Berbérine vs Cannelle : glycémie et foie",
+      metaDescription:
+        "Comparer berbérine et cannelle (Cassia vs Ceylan) : limites hépatiques de la coumarine, interactions CYP et cumul hypoglycémiant.",
+    },
+  },
+  "chamomile/vs/valerian": {
+    en: {
+      metaTitle: "Chamomile vs Valerian: Sleep, Allergy & Sedatives",
+      metaDescription:
+        "Compare Matricaria recutita (chamomile) vs Valeriana officinalis (valerian): ragweed/warfarin notes vs. CNS sedative and liver cautions.",
+    },
+    fr: {
+      metaTitle: "Camomille vs Valériane : sommeil et sécurité",
+      metaDescription:
+        "Comparer camomille allemande et valériane : allergie aux astéracées et warfarine contre somnolence et précautions sédatives EMA.",
+    },
+  },
+  "garlic/vs/ginger": {
+    en: {
+      metaTitle: "Garlic vs Ginger: Platelets, Surgery & Meds",
+      metaDescription:
+        "Compare Allium sativum (garlic) vs Zingiber officinale (ginger): additive antiplatelet bleeding alerts, CYP induction, and surgical washout.",
+    },
+    fr: {
+      metaTitle: "Ail vs Gingembre : saignement et chirurgie",
+      metaDescription:
+        "Comparer ail et gingembre : cumul antiplaquettaire, arrêt préopératoire 7 à 14 jours, interactions CYP et anticoagulants.",
+    },
+  },
+  "echinacea/vs/elderberry": {
+    en: {
+      metaTitle: "Echinacea vs Elderberry: Immune & Drug Notes",
+      metaDescription:
+        "Compare Echinacea purpurea vs Sambucus nigra (elderberry): CYP3A4/immunosuppressant cautions, raw berry risks, and trial evidence limits.",
+    },
+    fr: {
+      metaTitle: "Échinacée vs Sureau : immunité et sécurité",
+      metaDescription:
+        "Comparer échinacée et sureau noir : précautions immunosuppresseurs et CYP3A4, baies crues toxiques et limites des essais cliniques.",
+    },
+  },
+  "milk-thistle/vs/dandelion": {
+    en: {
+      metaTitle: "Milk Thistle vs Dandelion: Bile, Diuresis & Meds",
+      metaDescription:
+        "Compare Silybum marianum (milk thistle) vs Taraxacum officinale: CYP2C9/P-gp vs. diuretic potassium/lithium alerts and biliary limits.",
+    },
+    fr: {
+      metaTitle: "Chardon-Marie vs Pissenlit : foie et lithium",
+      metaDescription:
+        "Comparer chardon-Marie (silymarine) et pissenlit : interactions CYP2C9 contre drainage diurétique, prudence biliaire et lithium.",
+    },
+  },
+  "passionflower/vs/valerian": {
+    en: {
+      metaTitle: "Passionflower vs Valerian: Calm, GABA & Sedatives",
+      metaDescription:
+        "Compare Passiflora incarnata vs Valeriana officinalis: EMA mild-calm uses, benzodiazepine/alcohol additive sedation, and pregnancy limits.",
+    },
+    fr: {
+      metaTitle: "Passiflore vs Valériane : calme et sédatifs",
+      metaDescription:
+        "Comparer passiflore et valériane : usages EMA pour l'anxiété légère, cumul avec benzodiazépines/alcool et conduite automobile.",
+    },
+  },
+  "lemon-balm/vs/valerian": {
+    en: {
+      metaTitle: "Lemon Balm vs Valerian: Calm, Thyroid & Sleep",
+      metaDescription:
+        "Compare Melissa officinalis (lemon balm) vs valerian: mild digestive/calm data, levothyroxine/thyroid cautions, and CNS sedative overlap.",
+    },
+    fr: {
+      metaTitle: "Mélisse vs Valériane : thyroïde et sommeil",
+      metaDescription:
+        "Comparer mélisse et valériane : données digestives et calme, prudence avec la lévothyroxine, sédatifs et grossesse.",
+    },
+  },
+  "black-cohosh/vs/red-clover": {
+    en: {
+      metaTitle: "Black Cohosh vs Red Clover: Liver & Hormones",
+      metaDescription:
+        "Compare Actaea racemosa vs Trifolium pratense: hepatotoxicity/statin monitoring vs. phytoestrogen tamoxifen and anticoagulant alerts.",
+    },
+    fr: {
+      metaTitle: "Actée noire vs Trèfle rouge : foie et tamoxifène",
+      metaDescription:
+        "Comparer actée à grappes noires et trèfle rouge : toxicité hépatique rare contre phytoestrogènes, tamoxifène et anticoagulants.",
+    },
+  },
+  "st-johns-wort/vs/kava": {
+    en: {
+      metaTitle: "St. John's Wort vs Kava: CYP Induction vs Liver",
+      metaDescription:
+        "Compare Hypericum perforatum vs Piper methysticum: dangerous CYP3A4/serotonin drug failures vs. severe hepatotoxicity and CNS alerts.",
+    },
+    fr: {
+      metaTitle: "Millepertuis vs Kava : CYP3A4 contre foie",
+      metaDescription:
+        "Comparer millepertuis et kava : échecs médicamenteux CYP3A4 et syndrome sérotoninergique contre hépatotoxicité sévère du kava.",
+    },
+  },
+  "lions-mane/vs/reishi": {
+    en: {
+      metaTitle: "Lion's Mane vs Reishi: Focus, Platelets & Immune",
+      metaDescription:
+        "Compare Hericium erinaceus vs Ganoderma lucidum: limited human cognition data vs. antiplatelet bleeding, blood pressure & liver reports.",
+    },
+    fr: {
+      metaTitle: "Hydne hérisson vs Reishi : preuves et risques",
+      metaDescription:
+        "Comparer crinière de lion et reishi : limites des études cognitives contre saignement antiplaquettaire et atteintes hépatiques rares.",
+    },
+  },
+  "boswellia/vs/turmeric": {
+    en: {
+      metaTitle: "Boswellia vs Turmeric: Joint Trials & Blood Meds",
+      metaDescription:
+        "Compare Boswellia serrata vs Curcuma longa: osteoarthritis research grades, CYP/P-gp inhibition, bile alerts, and anticoagulant cautions.",
+    },
+    fr: {
+      metaTitle: "Boswellia vs Curcuma : articulations et bile",
+      metaDescription:
+        "Comparer boswellia et curcuma : niveaux de preuve articulaires, inhibition enzymatique, contre-indications biliaires et warfarine.",
+    },
+  },
+  "ginkgo-biloba/vs/ginseng": {
+    en: {
+      metaTitle: "Ginkgo Biloba vs Ginseng: Bleeding, BP & INR",
+      metaDescription:
+        "Compare Ginkgo biloba vs Panax ginseng: antiplatelet bleeding and seizure cautions vs. warfarin INR drop, glucose and hypertension risks.",
+    },
+    fr: {
+      metaTitle: "Ginkgo vs Ginseng : saignement, tension et INR",
+      metaDescription:
+        "Comparer ginkgo biloba et ginseng Panax : risque hémorragique contre baisse de l'INR sous warfarine, glycémie et pression artérielle.",
+    },
+  },
+  "green-tea/vs/turmeric": {
+    en: {
+      metaTitle: "Green Tea vs Turmeric: Liver, Iron & CYP Alerts",
+      metaDescription:
+        "Compare EGCG green tea extracts vs turmeric/curcumin: LiverTox fasting catechin hepatotoxicity, iron/nadolol blocking, and bile cautions.",
+    },
+    fr: {
+      metaTitle: "Thé vert vs Curcuma : foie, fer et médicaments",
+      metaDescription:
+        "Comparer extrait de thé vert (EGCG) et curcuma : hépatotoxicité à jeun (LiverTox), blocage du fer/nadolol et risques anticoagulants.",
+    },
+  },
+  "hops/vs/valerian": {
+    en: {
+      metaTitle: "Hops vs Valerian: Sleep, Estrogens & Sedatives",
+      metaDescription:
+        "Compare Humulus lupulus (hops) vs Valeriana officinalis: combined EMA sleep monograph notes, phytoestrogen hormone cautions, and sedatives.",
+    },
+    fr: {
+      metaTitle: "Houblon vs Valériane : sommeil et phytoestrogènes",
+      metaDescription:
+        "Comparer houblon et valériane : données EMA sur le sommeil, précautions hormonales des phytoestrogènes et cumul sédatif.",
+    },
+  },
+  "saffron/vs/st-johns-wort": {
+    en: {
+      metaTitle: "Saffron vs St. John's Wort: Mood & SSRI Risks",
+      metaDescription:
+        "Compare Crocus sativus (saffron) vs St. John's wort: fewer CYP failures vs. severe SSRI serotonin toxicity and pill/DOAC inactivation.",
+    },
+    fr: {
+      metaTitle: "Safran vs Millepertuis : humeur et interactions",
+      metaDescription:
+        "Comparer safran et millepertuis : moins d'induction CYP pour le safran contre risque majeur de syndrome sérotoninergique et échec contraceptif.",
+    },
+  },
 };
 
 export function getCompareSeoOverride(

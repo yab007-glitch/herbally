@@ -150,10 +150,32 @@ describe("aggregateMedications", () => {
         drugName: "Rivaroxaban (Xarelto)",
         drugSlug: "rivaroxaban",
       }),
+      makePair({
+        id: "m-ssris",
+        drugName: "SSRIs, SNRIs & MAOIs",
+        drugSlug: "ssris-snris-and-maois",
+      }),
+      makePair({
+        id: "m-antidiabetics",
+        drugName: "Antidiabetic Medications",
+        drugSlug: "antidiabetic-medications",
+      }),
     ];
 
     expect(resolveCanonicalDrugSlugFromPairs("statines", corpus)).toBe(
       "prescription-statins"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("statins", corpus)).toBe(
+      "prescription-statins"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("ssris", corpus)).toBe(
+      "ssris-snris-and-maois"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("glp-1", corpus)).toBe(
+      "antidiabetic-medications"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("ozempic", corpus)).toBe(
+      "antidiabetic-medications"
     );
     expect(resolveCanonicalDrugSlugFromPairs("eliquis", corpus)).toBe(
       "apixaban"

@@ -6,6 +6,7 @@ import { HerbCard } from "@/components/herbs/herb-card";
 import { HerbPagination } from "@/components/herbs/herb-pagination";
 import {
   buildHerbListUrl,
+  type HerbPregnancyFilter,
   type HerbReviewFilter,
 } from "@/lib/search/herb-list-url";
 import { SmartSearch } from "@/components/herbs/smart-search";
@@ -44,6 +45,7 @@ export const generateMetadata = async ({
     sort?: string;
     evidence?: string;
     review?: string;
+    pregnancy?: string;
   }>;
 }): Promise<Metadata> => {
   const base = await buildPageMetadata({
@@ -62,6 +64,7 @@ export const generateMetadata = async ({
     params.sort ||
     params.evidence ||
     params.review ||
+    params.pregnancy ||
     params.page
   );
   if (!filtered) return base;
@@ -86,6 +89,7 @@ export default async function HerbsPage({
     sort?: string;
     evidence?: string;
     review?: string;
+    pregnancy?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -98,10 +102,20 @@ export default async function HerbsPage({
     "needs_review",
     "ai_generated",
   ];
+  const VALID_PREGNANCY: ReadonlyArray<HerbPregnancyFilter> = [
+    "avoid",
+    "caution",
+    "verified",
+  ];
   const review: HerbReviewFilter | undefined = VALID_REVIEWS.includes(
     params.review as HerbReviewFilter
   )
     ? (params.review as HerbReviewFilter)
+    : undefined;
+  const pregnancy: HerbPregnancyFilter | undefined = VALID_PREGNANCY.includes(
+    params.pregnancy as HerbPregnancyFilter
+  )
+    ? (params.pregnancy as HerbPregnancyFilter)
     : undefined;
   // Sort: only "evidence" is a non-default value. Anything else (including
   // an explicit ?sort=name, which the canonical URL drops) redirects below.
@@ -116,14 +130,16 @@ export default async function HerbsPage({
   const prefix = locale === "fr" ? "/fr" : "";
   const t = await getTranslations({ locale });
   const isDefaultPage1 =
-    !query && !category && !evidence && !review && page === 1;
-  const isUnfiltered = !query && !category && !evidence && !review;
+    !query && !category && !evidence && !review && !pregnancy && page === 1;
+  const isUnfiltered =
+    !query && !category && !evidence && !review && !pregnancy;
   const buildCanonical = (opts: {
     dropPage?: boolean;
     dropCategory?: boolean;
     dropSort?: boolean;
     dropEvidence?: boolean;
     dropReview?: boolean;
+    dropPregnancy?: boolean;
   }) => {
     return buildHerbListUrl({
       q: query || undefined,
@@ -131,6 +147,7 @@ export default async function HerbsPage({
       sort: sort === "evidence" && !opts.dropSort ? sort : undefined,
       evidence: evidence && !opts.dropEvidence ? evidence : undefined,
       review: review && !opts.dropReview ? review : undefined,
+      pregnancy: pregnancy && !opts.dropPregnancy ? pregnancy : undefined,
       page: !opts.dropPage ? page : undefined,
       anchor: null,
     });
@@ -193,7 +210,8 @@ export default async function HerbsPage({
               matchedCategoryId,
               sort,
               evidence ?? "",
-              review ?? ""
+              review ?? "",
+              pregnancy ?? ""
             )
               .then((data) => ({ success: true as const, data }))
               .catch((err) => ({
@@ -201,7 +219,10 @@ export default async function HerbsPage({
                 error:
                   err instanceof Error ? err.message : "Failed to fetch herbs",
               }))
-          : getHerbs({ query, category, evidence, review, page, sort }, locale),
+          : getHerbs(
+              { query, category, evidence, review, pregnancy, page, sort },
+              locale
+            ),
       category && !query ? Promise.resolve(categoriesResult) : loadCategories(),
       isUnfiltered && !isDefaultPage1 && !canUseFilteredCache
         ? getCachedPublishedHerbCount()
@@ -264,11 +285,16 @@ export default async function HerbsPage({
   const reviewIsCanonical =
     reviewParam === undefined ||
     VALID_REVIEWS.includes(reviewParam as HerbReviewFilter);
+  const pregnancyParam = params.pregnancy;
+  const pregnancyIsCanonical =
+    pregnancyParam === undefined ||
+    VALID_PREGNANCY.includes(pregnancyParam as HerbPregnancyFilter);
   if (
     !pageIsCanonical ||
     !sortIsCanonical ||
     !evidenceIsCanonical ||
     !reviewIsCanonical ||
+    !pregnancyIsCanonical ||
     (totalPages > 0 && page > totalPages)
   ) {
     redirect(
@@ -278,6 +304,7 @@ export default async function HerbsPage({
           dropSort: !sortIsCanonical,
           dropEvidence: !evidenceIsCanonical,
           dropReview: !reviewIsCanonical,
+          dropPregnancy: !pregnancyIsCanonical,
         }),
         locale
       )
@@ -637,6 +664,7 @@ export default async function HerbsPage({
                   sort: sort === "evidence" ? sort : undefined,
                   evidence,
                   review: review === item.key ? undefined : item.key,
+                  pregnancy,
                   anchor: null,
                 })}
                 rel="nofollow"
@@ -656,11 +684,71 @@ export default async function HerbsPage({
               </Link>
             ))}
           </div>
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
+            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {locale === "fr" ? "Grossesse :" : "Pregnancy:"}
+            </span>
+            {(
+              [
+                {
+                  key: "avoid",
+                  en: "Avoid / caution",
+                  fr: "À éviter / prudence",
+                },
+                {
+                  key: "caution",
+                  en: "Insufficient data",
+                  fr: "Données insuffisantes",
+                },
+              ] as const
+            ).map((item) => (
+              <Link
+                key={item.key}
+                href={buildHerbListUrl({
+                  q: query || undefined,
+                  category: category || undefined,
+                  sort: sort === "evidence" ? sort : undefined,
+                  evidence,
+                  review,
+                  pregnancy: pregnancy === item.key ? undefined : item.key,
+                  anchor: null,
+                })}
+                rel="nofollow"
+                aria-current={pregnancy === item.key ? "true" : undefined}
+                className="inline-flex min-h-11 items-center"
+              >
+                <Badge
+                  variant={pregnancy === item.key ? "default" : "outline"}
+                  className={
+                    pregnancy === item.key
+                      ? "min-h-10 cursor-pointer px-3"
+                      : "glass-pill min-h-10 cursor-pointer px-3 hover:border-primary/50"
+                  }
+                >
+                  {locale === "fr" ? item.fr : item.en}
+                </Badge>
+              </Link>
+            ))}
+            <Link
+              href="/pregnancy"
+              className="ml-auto inline-flex min-h-11 items-center text-xs font-medium text-primary underline underline-offset-2 hover:text-primary/80"
+            >
+              {locale === "fr"
+                ? "Ouvrir le vérificateur grossesse →"
+                : "Open Pregnancy & Lactation Checker →"}
+            </Link>
+          </div>
         </div>
 
         {/* Results info — the total is the count for the current
           search+category+sort combination, not the whole database. */}
-        {(query || category || evidence || review || sort === "evidence") && (
+        {(query ||
+          category ||
+          evidence ||
+          review ||
+          pregnancy ||
+          sort === "evidence") && (
           <div className="glass-card mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
             {herbs.length > 0 && (
               <p className="text-sm text-muted-foreground">
@@ -757,6 +845,7 @@ export default async function HerbsPage({
             sort={sort}
             evidence={evidence}
             review={review}
+            pregnancy={pregnancy}
           />
         )}
       </div>

@@ -20,7 +20,9 @@ async function EmbedCheckerShell({
   const [{ theme }, locale] = await Promise.all([searchParams, getLocale()]);
   // ?theme=dark renders dark surfaces inside the iframe regardless of the
   // host page (Tailwind dark: variant is class-based).
-  const dark = theme === "dark";
+  const initialTheme =
+    theme === "dark" ? "dark" : theme === "light" ? "light" : "auto";
+  const dark = initialTheme === "dark";
   return (
     <ToolsMessagesProvider locale={locale}>
       <div className={dark ? "dark" : undefined}>
@@ -29,7 +31,7 @@ async function EmbedCheckerShell({
           aria-labelledby="embed-checker-heading"
           className="min-h-dvh bg-background p-3 dark:bg-zinc-950"
         >
-          <EmbedChecker />
+          <EmbedChecker initialTheme={initialTheme} />
         </main>
       </div>
     </ToolsMessagesProvider>

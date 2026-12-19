@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApothecaryEmptyIllustration } from "@/components/graphics/apothecary-empty-illustration";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
+import { QrCodeSvg } from "@/components/shared/qr-code-svg";
+import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/version";
 import {
   isDangerousHerb,
   matchDangerousHerbInput,
@@ -1047,6 +1049,34 @@ export function SurgeryPlannerClient() {
                 : `Printable checklist generated ${generatedIso} as an educational aid aligned with ASA patient advisories and Canadian surgical guides (typical 7–14 day review window). Your surgical and anesthesia team retains sole authority on whether and when any supplement is paused — never stop prescribed medications independently.`}
             </span>
           </p>
+
+          <div className="print-keep-together flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-card/60 p-3.5 text-xs text-muted-foreground">
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="font-semibold text-foreground">
+                {fr
+                  ? `HerbAlly · Open Data v${OPEN_DATA_DATASET_VERSION} · 0/655 paires validées par clinicien`
+                  : `HerbAlly · Open Data v${OPEN_DATA_DATASET_VERSION} · 0/655 clinician-signed pairs`}
+              </p>
+              <p>
+                {fr
+                  ? "Outil éducatif uniquement · Urgence ingestion toxique Québec CAPQ 1-800-463-5060 · Canada 1-844-764-7669 · É.-U. 1-800-222-1222."
+                  : "Educational reference only · Toxic poison emergency: Canada 1-844-764-7669 · Quebec CAPQ 1-800-463-5060 · US 1-800-222-1222."}
+              </p>
+            </div>
+            <QrCodeSvg
+              value={
+                fr
+                  ? "https://herbally.app/fr/surgery-planner"
+                  : "https://herbally.app/surgery-planner"
+              }
+              size={72}
+              ariaLabel={
+                fr
+                  ? "Code QR vers le planificateur préopératoire HerbAlly"
+                  : "QR code linking to HerbAlly pre-surgery planner"
+              }
+            />
+          </div>
 
           <PrintSafetyFooter locale={fr ? "fr" : "en"} />
         </div>

@@ -14,12 +14,15 @@
 export type HerbReviewFilter =
   "source_checked" | "clinically_reviewed" | "needs_review" | "ai_generated";
 
+export type HerbPregnancyFilter = "avoid" | "caution" | "verified";
+
 export interface HerbListParams {
   q?: string;
   category?: string;
   sort?: string;
   evidence?: string;
   review?: HerbReviewFilter;
+  pregnancy?: HerbPregnancyFilter;
   page?: number;
   anchor?: string | null;
 }
@@ -29,6 +32,12 @@ const VALID_REVIEW_FILTERS: ReadonlySet<string> = new Set([
   "clinically_reviewed",
   "needs_review",
   "ai_generated",
+]);
+
+const VALID_PREGNANCY_FILTERS: ReadonlySet<string> = new Set([
+  "avoid",
+  "caution",
+  "verified",
 ]);
 
 export function buildHerbListUrl(params: HerbListParams = {}): string {
@@ -43,6 +52,10 @@ export function buildHerbListUrl(params: HerbListParams = {}): string {
   if (evidence === "clinical") sp.set("evidence", evidence);
   const review = params.review?.trim();
   if (review && VALID_REVIEW_FILTERS.has(review)) sp.set("review", review);
+  const pregnancy = params.pregnancy?.trim();
+  if (pregnancy && VALID_PREGNANCY_FILTERS.has(pregnancy)) {
+    sp.set("pregnancy", pregnancy);
+  }
   const page = params.page;
   if (page !== undefined && Number.isFinite(page) && page > 1) {
     sp.set("page", String(Math.floor(page)));

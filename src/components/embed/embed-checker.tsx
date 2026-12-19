@@ -20,7 +20,69 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app";
  * the backlink that makes this a growth loop. Results open OUTSIDE the
  * iframe (top navigation with _blank fallback) so partners never trap users.
  */
-export function EmbedChecker() {
+const QUICK_PICK_HERBS_EN = [
+  "St. John's Wort",
+  "Ginkgo biloba",
+  "Turmeric",
+  "Ginger",
+  "Garlic",
+  "Green Tea Extract",
+  "Valerian",
+  "Ashwagandha",
+  "Milk Thistle",
+  "Licorice Root",
+  "Black Cohosh",
+  "Grapefruit",
+] as const;
+
+const QUICK_PICK_HERBS_FR = [
+  "Millepertuis",
+  "Ginkgo biloba",
+  "Curcuma",
+  "Gingembre",
+  "Ail",
+  "Extrait de thé vert",
+  "Valériane",
+  "Ashwagandha",
+  "Chardon-Marie",
+  "Réglisse",
+  "Actée à grappes noires",
+  "Pamplemousse",
+] as const;
+
+const QUICK_PICK_MEDS_EN = [
+  "Warfarin",
+  "Apixaban",
+  "Rivaroxaban",
+  "Clopidogrel",
+  "Aspirin",
+  "Levothyroxine",
+  "Lithium",
+  "Atorvastatin",
+  "Simvastatin",
+  "Sertraline",
+  "Metformin",
+] as const;
+
+const QUICK_PICK_MEDS_FR = [
+  "Warfarine",
+  "Apixaban",
+  "Rivaroxaban",
+  "Clopidogrel",
+  "Aspirine",
+  "Lévothyroxine",
+  "Lithium",
+  "Atorvastatine",
+  "Simvastatine",
+  "Sertraline",
+  "Metformine",
+] as const;
+
+export function EmbedChecker({
+  initialTheme = "auto",
+}: {
+  initialTheme?: "auto" | "light" | "dark";
+} = {}) {
   const t = useTranslations("embed");
   const locale = useLocale();
   const localePrefix = locale === "fr" ? "/fr" : "";
@@ -33,6 +95,7 @@ export function EmbedChecker() {
   const searchTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const resultsRef = useRef<HTMLDivElement>(null);
   const herbRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const resolvedLocale = locale === "fr" ? "fr" : "en";
 
@@ -76,6 +139,31 @@ export function EmbedChecker() {
   }, [herbInput, searchHerbs]);
 
   useEffect(() => () => searchAbort.current?.abort(), []);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const postResize = () => {
+      try {
+        if (window.parent && window.parent !== window) {
+          const height = Math.ceil(el.scrollHeight) + 24;
+          window.parent.postMessage(
+            { type: "herbally:resize", height, theme: initialTheme },
+            "*"
+          );
+        }
+      } catch {
+        // Ignore postMessage blocks in hardened sandboxes
+      }
+    };
+
+    postResize();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(postResize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [initialTheme, showResults, error, herbResults.length]);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -135,8 +223,17 @@ export function EmbedChecker() {
     );
   }
 
+  const quickHerbs =
+    resolvedLocale === "fr" ? QUICK_PICK_HERBS_FR : QUICK_PICK_HERBS_EN;
+  const quickMeds =
+    resolvedLocale === "fr" ? QUICK_PICK_MEDS_FR : QUICK_PICK_MEDS_EN;
+
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-background p-4 shadow-sm">
+    <div
+      ref={rootRef}
+      data-embed-theme={initialTheme}
+      className="mx-auto w-full max-w-md rounded-2xl border border-border bg-background p-4 shadow-sm"
+    >
       <div className="mb-3 flex items-center gap-2">
         <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Leaf className="size-4" aria-hidden />
@@ -166,9 +263,15 @@ export function EmbedChecker() {
           aria-controls="embed-herb-results"
           placeholder={t("herbPlaceholder")}
           aria-label={t("herbPlaceholder")}
+          list="herbally-embed-herbs-list"
           autoComplete="off"
           className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
         />
+        <datalist id="herbally-embed-herbs-list">
+          {quickHerbs.map((h) => (
+            <option key={h} value={h} />
+          ))}
+        </datalist>
         {showResults && herbResults.length > 0 && (
           <div
             ref={resultsRef}
@@ -219,8 +322,14 @@ export function EmbedChecker() {
         onKeyDown={(e) => e.key === "Enter" && handleCheck()}
         placeholder={t("medPlaceholder")}
         aria-label={t("medPlaceholder")}
+        list="herbally-embed-meds-list"
         className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
       />
+      <datalist id="herbally-embed-meds-list">
+        {quickMeds.map((m) => (
+          <option key={m} value={m} />
+        ))}
+      </datalist>
 
       <button
         type="button"
