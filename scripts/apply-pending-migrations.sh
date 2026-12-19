@@ -112,6 +112,7 @@ EXPAND_MIGRATIONS=(
   "supabase/migrations/00130_p2_top100_citations_grading_and_fr_safety.sql"
   "supabase/migrations/00130b_cleanup_sibling_broken_citations.sql"
   "supabase/migrations/00131_fr_bundle_related_names.sql"
+  "supabase/migrations/00132_complete_evidence_grading_and_notes.sql"
 )
 
 CONTRACT_MIGRATIONS=(
@@ -1191,6 +1192,27 @@ BEGIN
   -- Post-00131 build_herb_page_bundle French related-herb name projection
   IF pg_get_functiondef('public.build_herb_page_bundle(text)'::regprocedure) NOT LIKE '%name_fr%' THEN
     RAISE EXCEPTION 'build_herb_page_bundle(text) missing name_fr projection post-00131';
+  END IF;
+
+  -- Post-00132 grading & note backfill check on real corpus rows (when present)
+  IF EXISTS (
+    SELECT 1
+    FROM public.drug_interactions di
+    WHERE di.id IN (
+      'ec101527-d7a2-4296-9eec-9b4fbe34f830'::uuid,
+      'bda440ce-6828-4e4c-94c6-7fbe55e2468a'::uuid,
+      'f4c585b4-1823-407f-9077-6b783dbdd630'::uuid,
+      '84b3cb46-fd22-4fbf-a6b4-0d5dff91dd19'::uuid
+    )
+      AND (
+        di.evidence_tier = 'unknown'
+        OR di.extrapolation_scope = 'unverified'
+        OR COALESCE(trim(di.evidence_note), '') = ''
+        OR length(trim(COALESCE(di.mechanism, ''))) < 25
+        OR length(trim(COALESCE(di.description, ''))) < 60
+      )
+  ) THEN
+    RAISE EXCEPTION 'Target drug_interactions rows failed post-00132 grading, note, or text length assertion';
   END IF;
 END
 $$;
