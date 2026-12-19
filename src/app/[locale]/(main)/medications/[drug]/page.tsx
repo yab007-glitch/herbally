@@ -51,6 +51,7 @@ import { cn } from "@/lib/utils";
 import { ClinicianReviewDisclosure } from "@/components/review/clinician-review-disclosure";
 import { PrintPageButton } from "@/components/shared/print-page-button";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
+import { ReportIssueModal } from "@/components/governance/report-issue-modal";
 import { MedicationInteractionList } from "@/components/interactions/medication-interaction-list";
 
 export const revalidate = 86400;
@@ -701,6 +702,14 @@ export default async function MedicationDetailPage({ params }: Props) {
       )}
 
       <NewsletterSignup locale={fr ? "fr" : "en"} />
+
+      <div className="no-print flex flex-wrap items-center gap-3">
+        <ReportIssueModal
+          locale={fr ? "fr" : "en"}
+          surfaceUrl={addLocalePrefix(`/medications/${med.drugSlug}`, locale)}
+          contextLabel={med.drugName}
+        />
+      </div>
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold text-foreground">

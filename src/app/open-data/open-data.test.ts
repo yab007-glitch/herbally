@@ -51,6 +51,8 @@ import { buildReviewQueueCsv } from "@/lib/open-data/builders";
 import { getOpenDataSnapshot } from "@/lib/open-data/snapshot";
 import { GET as getSourceMonitorLatestJson } from "@/app/open-data/source-monitor-latest.json/route";
 import { GET as getReleaseBundleJson } from "@/app/open-data/v3-16-0.json/route";
+import { GET as getCroissantJson } from "@/app/open-data/croissant.json/route";
+import { GET as getDataPackageJson } from "@/app/open-data/datapackage.json/route";
 import {
   EDITOR_ORCID_URL,
   OPEN_DATA_ZENODO_CONCEPT_DOI,
@@ -470,6 +472,8 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
       "src/app/open-data/manifest.json/route.ts",
       "src/app/open-data/v3-15-0.json/route.ts",
       "src/app/open-data/v3-16-0.json/route.ts",
+      "src/app/open-data/croissant.json/route.ts",
+      "src/app/open-data/datapackage.json/route.ts",
     ];
     for (const rel of snapshotRoutes) {
       const src = fs.readFileSync(path.resolve(process.cwd(), rel), "utf8");
@@ -548,5 +552,41 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     expect(safeCsv).toContain('"\'+1+1"');
     expect(safeCsv).toContain('"\'@SUM(A1:A2)"');
     expect(safeCsv).toContain('"\'-bad-url"');
+  });
+
+  it("serves MLCommons Croissant 1.0 (/open-data/croissant.json) and Frictionless Data Package (/open-data/datapackage.json) linked to Zenodo DOI", async () => {
+    const [croissantRes, dpRes] = await Promise.all([
+      getCroissantJson(),
+      getDataPackageJson(),
+    ]);
+    for (const res of [croissantRes, dpRes]) {
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
+    }
+    const croissant = JSON.parse(await croissantRes.text()) as {
+      conformsTo: string;
+      identifier: string;
+      license: string;
+      distribution: Array<{ contentUrl: string; sha256: string }>;
+    };
+    expect(croissant.conformsTo).toBe("http://mlcommons.org/croissant/1.0");
+    expect(croissant.identifier).toBe(OPEN_DATA_ZENODO_DOI);
+    expect(croissant.license).toContain("creativecommons.org/licenses/by/4.0");
+    expect(croissant.distribution.length).toBeGreaterThanOrEqual(7);
+
+    const dp = JSON.parse(await dpRes.text()) as {
+      profile: string;
+      doi: string;
+      conceptDoi: string;
+      contributors: Array<{ path: string }>;
+      resources: Array<{ name: string; path: string; hash: string }>;
+    };
+    expect(dp.profile).toBe("data-package");
+    expect(dp.doi).toBe(OPEN_DATA_ZENODO_DOI);
+    expect(dp.conceptDoi).toBe(OPEN_DATA_ZENODO_CONCEPT_DOI);
+    expect(dp.contributors[0]?.path).toBe(EDITOR_ORCID_URL);
+    expect(dp.resources.length).toBeGreaterThanOrEqual(8);
+    expect(dp.resources.some((r) => r.name === "review-queue-csv")).toBe(true);
   });
 });

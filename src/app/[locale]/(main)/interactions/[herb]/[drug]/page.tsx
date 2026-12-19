@@ -17,6 +17,7 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { FAQSchema } from "@/components/seo/faq-schema";
+import { ReportIssueModal } from "@/components/governance/report-issue-modal";
 import {
   getHerbPairs,
   getInteractionPair,
@@ -1264,6 +1265,13 @@ export default async function InteractionPairPage({ params }: Props) {
           <ArrowLeft className="mr-1 size-4 shrink-0" aria-hidden="true" />
           {pair.herbName}
         </Link>
+        {!isDangerous && (
+          <ReportIssueModal
+            locale={fr ? "fr" : "en"}
+            surfaceUrl={`/interactions/${pair.herbSlug}/${pair.drugSlug}`}
+            contextLabel={`${pair.herbName} + ${displayDrug}`}
+          />
+        )}
       </div>
 
       <details className="no-print rounded-xl border border-border/70 bg-muted/20 px-4 py-3">

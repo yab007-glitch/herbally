@@ -180,6 +180,13 @@ describe("Wave D — Clinical safety visuals, shared autocomplete, funnels & WAI
       const input = screen.getByLabelText("Email address");
       fireEvent.change(input, { target: { value: "bad@example.com" } });
       fireEvent.submit(input.closest("form")!);
+      expect(fetchMock).not.toHaveBeenCalled();
+      const consentAlert = await screen.findByRole("alert");
+      expect(consentAlert).toHaveTextContent(/consent box/i);
+
+      const checkbox = screen.getByRole("checkbox");
+      fireEvent.click(checkbox);
+      fireEvent.submit(input.closest("form")!);
       const alert = await screen.findByRole("alert");
       expect(alert).toHaveTextContent(/doesn't look right/i);
     } finally {

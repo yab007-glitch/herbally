@@ -21,6 +21,7 @@ import { HerbRegulatorExcerpts } from "@/components/herbs/herb-regulator-excerpt
 import { HerbBodyContent } from "@/components/herbs/herb-body-content";
 import { HerbRelatedSection } from "@/components/herbs/herb-related-grid";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
+import { ReportIssueModal } from "@/components/governance/report-issue-modal";
 import {
   getAlphabeticalNeighbours,
   getSymptomPeers,
@@ -1326,6 +1327,14 @@ export default async function HerbDetailPage({ params }: Props) {
 
               <div className="no-print">
                 <NewsletterSignup locale={copyLocale} />
+              </div>
+
+              <div className="no-print">
+                <ReportIssueModal
+                  locale={copyLocale}
+                  surfaceUrl={`/herbs/${slug}`}
+                  contextLabel={herb.name}
+                />
               </div>
             </>
           )}

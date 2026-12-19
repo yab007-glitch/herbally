@@ -89,7 +89,14 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
     push("herbs-and-statins-cholesterol-medications");
   }
   if (input.slug === "green-tea") {
+    push("concentrated-green-tea-egcg-and-iron-liver-safety");
     push("herbal-teas-vs-standardized-extracts");
+  }
+  if (input.slug === "black-cohosh" || input.slug === "red-clover") {
+    push("menopause-herbs-black-cohosh-and-red-clover");
+  }
+  if (input.slug === "butterbur") {
+    push("migraine-herbs-feverfew-and-butterbur");
   }
   if (
     input.slug === "fenugreek" ||
@@ -146,9 +153,12 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (
     input.slug === "willow-bark" ||
     input.slug === "white-willow" ||
-    input.slug === "meadowsweet" ||
-    input.slug === "feverfew"
+    input.slug === "meadowsweet"
   ) {
+    push("herbs-and-nsaids-acetaminophen");
+  }
+  if (input.slug === "feverfew") {
+    push("migraine-herbs-feverfew-and-butterbur");
     push("herbs-and-nsaids-acetaminophen");
   }
   if (input.slug === "bitter-melon-metabolic" || input.slug === "gymnema") {
@@ -280,7 +290,10 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (/\b(sleep|insomnia|anxiety|stress|calm|nervine)\b/.test(keywords)) {
     push("herbs-for-sleep-and-anxiety");
   }
-  if (hasHC) push("how-to-read-health-canada-npn");
+  if (hasHC) {
+    push("how-to-read-health-canada-npn");
+    push("quebec-npn-and-pharmacist-consultations");
+  }
 
   if (input.interactions.length > 0) push("how-to-check-an-interaction");
   push("how-to-read-herb-evidence");

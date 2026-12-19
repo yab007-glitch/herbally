@@ -6,6 +6,7 @@ import { getClientIP } from "@/lib/utils/client-ip";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
 import { assertSameOrigin } from "@/lib/http/same-origin";
+import { isKnownBotUserAgent } from "@/lib/analytics/bot-filter";
 
 // Core Web Vitals endpoint for real user monitoring.
 //
@@ -60,6 +61,10 @@ function jsonNoStore(body: unknown, init?: ResponseInit) {
 export async function POST(request: NextRequest) {
   const originError = assertSameOrigin(request);
   if (originError) return originError;
+
+  if (isKnownBotUserAgent(request.headers.get("user-agent"))) {
+    return new NextResponse(null, { status: 204, headers: NO_STORE_HEADERS });
+  }
 
   try {
     const { success } = await rateLimitLocal(

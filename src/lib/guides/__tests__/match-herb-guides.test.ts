@@ -7,6 +7,7 @@ import {
   ADVANCED_SAFETY_GUIDES,
   FOUNDATIONAL_SAFETY_GUIDES,
 } from "../advanced-safety-guides";
+import { QUEBEC_CANADA_SAFETY_GUIDES } from "../quebec-canada-guides";
 import {
   matchGuidesForHerb,
   matchGuidesForMedication,
@@ -300,11 +301,11 @@ describe("matchGuidesForHerb", () => {
 });
 
 describe("published guides registry", () => {
-  it("exposes 40 published bilingual guides with complete metadata, sources, and links", () => {
+  it("exposes 45 published bilingual guides with complete metadata, sources, and links", () => {
     const published = publishedGuides();
-    expect(published.length).toBe(40);
-    expect(GUIDES.length).toBe(40);
-    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(40);
+    expect(published.length).toBe(45);
+    expect(GUIDES.length).toBe(45);
+    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(45);
 
     for (const guide of published) {
       for (const locale of ["en", "fr"] as const) {
@@ -350,6 +351,21 @@ describe("published guides registry", () => {
     expect(ADVANCED_DRUG_CLASS_GUIDES).toHaveLength(5);
     expect(FOUNDATIONAL_SAFETY_GUIDES).toHaveLength(3);
     expect(ADVANCED_SAFETY_GUIDES).toHaveLength(8);
+    expect(QUEBEC_CANADA_SAFETY_GUIDES).toHaveLength(5);
+    for (const guide of QUEBEC_CANADA_SAFETY_GUIDES) {
+      expect(guide.status).toBe("published");
+      expect(guide.reviewedBy).toBe("yasser-bheekun");
+      expect(guide.related.length).toBeGreaterThanOrEqual(2);
+      for (const locale of ["en", "fr"] as const) {
+        const copy = guide[locale];
+        expect(copy.metaTitle.trim().length).toBeLessThanOrEqual(60);
+        expect(copy.metaDescription.trim().length).toBeGreaterThanOrEqual(110);
+        expect(copy.metaDescription.trim().length).toBeLessThanOrEqual(155);
+        expect(copy.sections.length).toBeGreaterThanOrEqual(3);
+        expect(copy.sources.length).toBeGreaterThanOrEqual(4);
+        expect(copy.faqs?.length ?? 0).toBeGreaterThanOrEqual(3);
+      }
+    }
     for (const guide of ADVANCED_SAFETY_GUIDES) {
       expect(guide.status).toBe("published");
       expect(guide.updated).toBe("2026-12-10");

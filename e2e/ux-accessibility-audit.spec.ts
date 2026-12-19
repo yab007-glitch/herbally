@@ -70,6 +70,12 @@ const REFLOW_ROUTES: readonly string[] = INCLUDE_CLINICAL_ROUTES
       "/trust",
       "/open-data",
       "/fr/open-data",
+      "/pregnancy",
+      "/fr/pregnancy",
+      "/compare",
+      "/fr/compare",
+      "/press",
+      "/fr/press",
       ...CLINICAL_AND_QUARANTINE_ROUTES,
     ]
   : [

@@ -506,6 +506,40 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
           },
         },
       },
+      "/open-data/croissant.json": {
+        get: {
+          operationId: "getOpenDataCroissant",
+          summary:
+            "MLCommons Croissant 1.0 JSON-LD machine-readable dataset descriptor (CC BY 4.0, Zenodo DOI 10.5281/zenodo.25345309)",
+          responses: {
+            "200": {
+              description: "CORS-enabled MLCommons Croissant 1.0 metadata",
+              content: {
+                "application/ld+json": {
+                  schema: { type: "object" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/open-data/datapackage.json": {
+        get: {
+          operationId: "getOpenDataFrictionlessPackage",
+          summary:
+            "Frictionless Data Package v1 specification with live Open Data resources and SHA-256 hashes",
+          responses: {
+            "200": {
+              description: "CORS-enabled Frictionless Data Package descriptor",
+              content: {
+                "application/json": {
+                  schema: { type: "object" },
+                },
+              },
+            },
+          },
+        },
+      },
       "/.well-known/security.txt": {
         get: {
           operationId: "getSecurityTxt",
@@ -1411,5 +1445,202 @@ export function buildIntegrityManifestPayload(
         Object.keys(schema.paths).length
       ),
     },
+  };
+}
+
+export function buildCroissantPayload(
+  snapshot: OpenDataAtomicSnapshot,
+  baseUrl: string
+) {
+  const manifest = buildIntegrityManifestPayload(snapshot, baseUrl);
+  const distribution = Object.values(manifest.files).map((entry) => ({
+    "@type": "cr:FileObject",
+    "@id": `${baseUrl}${entry.path}`,
+    name: entry.path.replace(/^\/open-data\//, ""),
+    contentUrl: `${baseUrl}${entry.path}`,
+    encodingFormat: "application/json",
+    contentSize: `${entry.bytes} B`,
+    sha256: entry.sha256,
+  }));
+
+  distribution.push({
+    "@type": "cr:FileObject",
+    "@id": `${baseUrl}/open-data/review-queue.csv`,
+    name: "review-queue.csv",
+    contentUrl: `${baseUrl}/open-data/review-queue.csv`,
+    encodingFormat: "text/csv",
+    contentSize: "dynamic",
+    sha256: manifest.files["/open-data/review-queue.json"]?.sha256 ?? "",
+  });
+
+  return {
+    "@context": {
+      "@language": "en",
+      "@vocab": "https://schema.org/",
+      citeAs: "cr:citeAs",
+      column: "cr:column",
+      conformsTo: "dct:conformsTo",
+      cr: "http://mlcommons.org/croissant/",
+      data: { "@id": "cr:data", "@type": "@json" },
+      dct: "http://purl.org/dc/terms/",
+      examples: { "@id": "cr:examples", "@type": "@json" },
+      extract: "cr:extract",
+      field: "cr:field",
+      fileObject: "cr:fileObject",
+      fileProperty: "cr:fileProperty",
+      fileSet: "cr:fileSet",
+      format: "cr:format",
+      includes: "cr:includes",
+      isLiveDataset: "cr:isLiveDataset",
+      jsonPath: "cr:jsonPath",
+      key: "cr:key",
+      parentField: "cr:parentField",
+      path: "cr:path",
+      recordSet: "cr:recordSet",
+      references: "cr:references",
+      regex: "cr:regex",
+      repeated: "cr:repeated",
+      replace: "cr:replace",
+      sc: "https://schema.org/",
+      separator: "cr:separator",
+      source: "cr:source",
+      subField: "cr:subField",
+      transform: "cr:transform",
+    },
+    "@type": "sc:Dataset",
+    conformsTo: "http://mlcommons.org/croissant/1.0",
+    isLiveDataset: true,
+    name: "HerbAlly Open Botanical Safety & Herb-Drug Interaction Reference",
+    alternateName: "HerbAlly Open Data v3.16.0",
+    description:
+      "Bilingual (English/French-Canada) educational botanical monograph and herb–drug interaction dataset with primary citations, toxic quarantine registry, zero PII, and transparent clinician sign-off status.",
+    url: `${baseUrl}/open-data`,
+    sameAs: [
+      OPEN_DATA_ZENODO_DOI_URL,
+      OPEN_DATA_ZENODO_CONCEPT_DOI_URL,
+      OPEN_DATA_ZENODO_RECORD_URL,
+    ],
+    identifier: OPEN_DATA_ZENODO_DOI,
+    version: OPEN_DATA_DATASET_VERSION,
+    datePublished: snapshot.generatedAt,
+    dateModified: snapshot.generatedAt,
+    inLanguage: ["en", "fr"],
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    citeAs: `Bheekun, Y. (MLT, OPTMQ · CSMLS; ORCID ${EDITOR_ORCID_URL}). (2026). HerbAlly Open Botanical Safety & Herb–Drug Interaction Reference (v${OPEN_DATA_DATASET_VERSION}). Zenodo. https://doi.org/${OPEN_DATA_ZENODO_DOI}`,
+    creator: [
+      {
+        "@type": "sc:Person",
+        name: "Yasser Bheekun",
+        sameAs: EDITOR_ORCID_URL,
+      },
+    ],
+    publisher: {
+      "@type": "sc:Organization",
+      name: "HerbAlly",
+      url: baseUrl,
+    },
+    keywords: [
+      "herb-drug interactions",
+      "pharmacovigilance",
+      "medicinal plants",
+      "Health Canada LNHPD",
+      "bilingual",
+      "CC BY 4.0",
+    ],
+    distribution,
+    recordSet: [
+      {
+        "@type": "cr:RecordSet",
+        "@id": "interactions",
+        name: "herb_drug_interactions",
+        description: `Curated active herb-drug interactions (${snapshot.activePairs.length || 655} pairs, ${snapshot.stats.clinicianApprovedInteractions ?? 0} clinician-signed).`,
+      },
+      {
+        "@type": "cr:RecordSet",
+        "@id": "medications",
+        name: "medication_hubs",
+        description: `Reverse-lookup prescription drugs and therapeutic classes (${snapshot.medications.length || 183} entries).`,
+      },
+      {
+        "@type": "cr:RecordSet",
+        "@id": "quarantine",
+        name: "quarantined_toxic_botanicals",
+        description: `Permanently quarantined toxic plants (${snapshot.quarantinedBotanicals.length} botanicals).`,
+      },
+    ],
+  };
+}
+
+export function buildFrictionlessDataPackagePayload(
+  snapshot: OpenDataAtomicSnapshot,
+  baseUrl: string
+) {
+  const manifest = buildIntegrityManifestPayload(snapshot, baseUrl);
+  const resources = Object.values(manifest.files).map((entry) => ({
+    name: entry.path.replace(/^\/open-data\//, "").replace(/\.json$/, ""),
+    path: `${baseUrl}${entry.path}`,
+    profile: "data-resource",
+    format: "json",
+    mediatype: "application/json",
+    encoding: "utf-8",
+    bytes: entry.bytes,
+    hash: `sha256:${entry.sha256}`,
+    recordCount: entry.recordCount,
+  }));
+
+  resources.push({
+    name: "review-queue-csv",
+    path: `${baseUrl}/open-data/review-queue.csv`,
+    profile: "tabular-data-resource",
+    format: "csv",
+    mediatype: "text/csv",
+    encoding: "utf-8",
+    bytes: Buffer.byteLength(
+      buildReviewQueueCsv(snapshot, baseUrl, 50),
+      "utf8"
+    ),
+    hash: `sha256:${createHash("sha256")
+      .update(buildReviewQueueCsv(snapshot, baseUrl, 50), "utf8")
+      .digest("hex")}`,
+    recordCount: Math.min(
+      50,
+      snapshot.activePairs.filter(
+        (p) => p.severity === "contraindicated" || p.severity === "severe"
+      ).length
+    ),
+  });
+
+  return {
+    profile: "data-package",
+    name: "herbally-botanical-interactions",
+    id: OPEN_DATA_ZENODO_DOI_URL,
+    title: "HerbAlly Open Botanical Safety & Herb–Drug Interaction Dataset",
+    description:
+      "Bilingual EN/FR-CA botanical safety monographs, herb–drug interactions, reverse medication hubs, and toxic quarantine list (educational compilation, zero PII).",
+    version: OPEN_DATA_DATASET_VERSION,
+    snapshotId: snapshot.snapshotId,
+    created: snapshot.generatedAt,
+    homepage: `${baseUrl}/open-data`,
+    doi: OPEN_DATA_ZENODO_DOI,
+    conceptDoi: OPEN_DATA_ZENODO_CONCEPT_DOI,
+    licenses: [
+      {
+        name: "CC-BY-4.0",
+        title: "Creative Commons Attribution 4.0 International",
+        path: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
+    contributors: [
+      {
+        title: "Yasser Bheekun, MLT (OPTMQ · CSMLS)",
+        role: "author",
+        path: EDITOR_ORCID_URL,
+      },
+    ],
+    sources: buildCatalogPayload(snapshot, baseUrl).sources.map((s) => ({
+      title: s.name,
+      path: s.url,
+    })),
+    resources,
   };
 }

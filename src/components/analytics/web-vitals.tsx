@@ -62,8 +62,11 @@ function toSample(metric: Metric): VitalsSample {
 
 export function WebVitals() {
   useEffect(() => {
-    // Only send in production
+    // Only send in production for real browsers (skip webdriver/headless crawlers)
     if (process.env.NODE_ENV !== "production") {
+      return;
+    }
+    if (typeof navigator !== "undefined" && navigator.webdriver) {
       return;
     }
 
