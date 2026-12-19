@@ -36,6 +36,14 @@ describe("canonicalizeHerbSlug", () => {
     );
   });
 
+  it("resolves French vernacular herb aliases to canonical botanical slugs", () => {
+    expect(canonicalizeHerbSlug("millepertuis")).toBe("st-johns-wort");
+    expect(canonicalizeHerbSlug("curcuma")).toBe("turmeric");
+    expect(canonicalizeHerbSlug("chardon-marie")).toBe("milk-thistle");
+    expect(canonicalizeHerbSlug("canneberge")).toBe("cranberry");
+    expect(canonicalizeHerbSlug("aubepine")).toBe("hawthorn");
+  });
+
   it("normalizes casing, whitespace, and percent-encoding before lookup", () => {
     expect(canonicalizeHerbSlug("  Ginkgo  ")).toBe("ginkgo-biloba");
     expect(canonicalizeHerbSlug("California-Poppy-Tea")).toBe(

@@ -44,7 +44,7 @@ describe("buildPageMetadata", () => {
 
     const images = result.openGraph?.images as OgImage[];
     expect(images[0].url.endsWith("/opengraph-image")).toBe(true);
-    expect(result.openGraph?.locale).toBe("fr_FR");
+    expect(result.openGraph?.locale).toBe("fr_CA");
     expect(result.alternates?.canonical).toBe(`${BASE_URL}/fr/herbs`);
   });
 
@@ -65,7 +65,7 @@ describe("buildPageMetadata", () => {
       openGraph: {
         title: "Custom OG title",
         description: "Custom OG description",
-        alternateLocale: ["fr_FR"],
+        alternateLocale: ["fr_CA"],
       },
     });
 
@@ -74,7 +74,7 @@ describe("buildPageMetadata", () => {
     expect(result.openGraph?.description).toBe("Custom OG description");
     expect(images[0].url.endsWith("/opengraph-image")).toBe(true);
     expect(result.openGraph?.locale).toBe("en_US");
-    expect(result.openGraph?.alternateLocale).toEqual(["fr_FR"]);
+    expect(result.openGraph?.alternateLocale).toEqual(["fr_CA"]);
   });
 
   it("lets a page replace the shared image only by overriding it explicitly", async () => {

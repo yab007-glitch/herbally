@@ -141,6 +141,17 @@ describe("fitTitle", () => {
     }
   });
 
+  it("strips dangling French apostrophes/elisions (d', l') when clamping long titles", () => {
+    const longFrench =
+      "Propriétés et contre-indications de l'échinacée pourpre pour la santé immunitaire";
+    const result = fitTitle([longFrench]) as { absolute: string };
+    expect(result.absolute).toMatch(/…$/);
+    expect(result.absolute).not.toMatch(/['’]…$/);
+    expect(effectiveRenderedLength(result)).toBeLessThanOrEqual(
+      RENDERED_TITLE_MAX
+    );
+  });
+
   it("keeps EN and FR homePage titles branded (with HerbAlly) and <= 60 chars", () => {
     for (const homeTitle of [enDict.meta.homeTitle, frDict.meta.homeTitle]) {
       const result = fitTitle([homeTitle]);

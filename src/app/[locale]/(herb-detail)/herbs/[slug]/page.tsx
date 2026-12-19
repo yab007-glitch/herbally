@@ -350,10 +350,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonicalUrl,
       type: "article",
       siteName: "HerbAlly",
-      locale: metaLocale === "fr" && hasFr ? "fr_FR" : "en_US",
+      locale: metaLocale === "fr" && hasFr ? "fr_CA" : "en_US",
       ...(hasFr
         ? {
-            alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_FR"],
+            alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_CA"],
           }
         : {}),
       images: [
@@ -809,6 +809,7 @@ export default async function HerbDetailPage({ params }: Props) {
 
   let relatedHerbs: Array<{
     name: string;
+    name_fr?: string | null;
     slug: string;
     scientific_name: string;
   }> = [];

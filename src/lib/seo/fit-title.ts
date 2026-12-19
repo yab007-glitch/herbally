@@ -33,6 +33,13 @@ export function fitsWithSuffix(title: string): boolean {
   return renderedTitleLength(title + SITE_SUFFIX) <= RENDERED_TITLE_MAX;
 }
 
+function stripTrailingTitlePunctuation(value: string): string {
+  return value.replace(
+    /(?:[\s,:\-–—('’]+|(?:^|\s)(?:d|l|qu|s|n|c|j)['’])+$/iu,
+    ""
+  );
+}
+
 function clampTitle(title: string, max: number): string {
   if (renderedTitleLength(title) <= max) return title;
   const trimmed = title.trim();
@@ -40,7 +47,7 @@ function clampTitle(title: string, max: number): string {
   let best = "";
   for (const word of words) {
     const next = best ? `${best} ${word}` : word;
-    const candidate = `${next.replace(/[\s,:\-–—(]+$/, "")}…`;
+    const candidate = `${stripTrailingTitlePunctuation(next)}…`;
     if (renderedTitleLength(candidate) <= max) {
       best = next;
     } else {
@@ -48,14 +55,14 @@ function clampTitle(title: string, max: number): string {
     }
   }
   if (best) {
-    return `${best.replace(/[\s,:\-–—(]+$/, "")}…`;
+    return `${stripTrailingTitlePunctuation(best)}…`;
   }
   let chars = "";
   for (const ch of trimmed) {
     if (renderedTitleLength(`${chars}${ch}…`) > max) break;
     chars += ch;
   }
-  return `${chars.replace(/[\s,:\-–—(]+$/, "")}…`;
+  return `${stripTrailingTitlePunctuation(chars)}…`;
 }
 
 /**

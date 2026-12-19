@@ -265,10 +265,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       type: "article",
       siteName: "HerbAlly",
-      locale: metaLocale === "fr" && bothHaveFr ? "fr_FR" : "en_US",
+      locale: metaLocale === "fr" && bothHaveFr ? "fr_CA" : "en_US",
       ...(bothHaveFr
         ? {
-            alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_FR"],
+            alternateLocale: metaLocale === "fr" ? ["en_US"] : ["fr_CA"],
           }
         : {}),
       images: [

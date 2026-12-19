@@ -96,8 +96,8 @@ export async function generateMetadata(): Promise<Metadata> {
       url: fr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`,
       type: "website",
       siteName: "HerbAlly",
-      locale: fr ? "fr_FR" : "en_US",
-      alternateLocale: fr ? ["en_US"] : ["fr_FR"],
+      locale: fr ? "fr_CA" : "en_US",
+      alternateLocale: fr ? ["en_US"] : ["fr_CA"],
       // A child openGraph object replaces the root one wholesale, so the
       // inherited 1200×630 card has to be restated here or the hub ships an
       // og:title with no og:image.

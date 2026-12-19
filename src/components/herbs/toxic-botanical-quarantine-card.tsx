@@ -118,8 +118,8 @@ export function ToxicBotanicalQuarantineCard({
             <Phone className="size-3.5 shrink-0" aria-hidden="true" />
             <span>
               {fr
-                ? "Centre antipoison (Canada) : 1-844-764-7669"
-                : "Canada Poison Control: 1-844-764-7669"}
+                ? "Centre antipoison (Canada) : 1-844-764-7669 · Québec CAPQ : 1-800-463-5060"
+                : "Canada Poison Control: 1-844-764-7669 · Quebec CAPQ: 1-800-463-5060"}
             </span>
           </a>
         </div>
@@ -136,7 +136,8 @@ export function ToxicBotanicalQuarantineCard({
               >
                 infopoison.ca
               </a>
-              ) · Centre antipoison (É.-U.) : 1-800-222-1222 (
+              ) · Québec (CAPQ) : 1-800-463-5060 · Centre antipoison (É.-U.) :
+              1-800-222-1222 (
               <a
                 href="https://www.poison.org"
                 target="_blank"
@@ -158,7 +159,8 @@ export function ToxicBotanicalQuarantineCard({
               >
                 poison.org
               </a>
-              ) · Poison Control (Canada): 1-844-764-7669 (
+              ) · Poison Control (Canada): 1-844-764-7669 · Quebec CAPQ:
+              1-800-463-5060 (
               <a
                 href="https://infopoison.ca"
                 target="_blank"

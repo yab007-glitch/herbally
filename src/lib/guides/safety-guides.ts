@@ -372,7 +372,7 @@ export const SAFETY_GUIDES: Guide[] = [
           heading: "Ce que ce site peut dire, et ce qu’il ne peut pas",
           paragraphs: [
             "HerbAlly consigne des paires répertoriées avec une gravité et une source. C’est assez pour savoir qu’une association mérite une question, et pour savoir quelles paires la littérature décrit vraiment. Ce n’est pas une mesure de votre coagulation, et l’absence d’une paire n’est pas une autorisation.",
-            "Si vous prenez un anticoagulant ou un antiplaquettaire, la démarche utile est de lister toutes les plantes et tous les suppléments que vous utilisez — infusions et produits « naturels » compris — et de les faire vérifier contre vos ordonnances.",
+            "Si vous prenez un anticoagulant ou un antiplaquettaire (warfarine, apixaban/Eliquis, rivaroxaban/Xarelto, clopidogrel/Plavix), listez chaque produit avec son numéro NPN de Santé Canada et demandez à votre pharmacien communautaire ou clinique d’anticoagulothérapie (et au dossier RAMQ au Québec) de le vérifier contre vos ordonnances. En cas de saignement aigu ou d’ingestion suspecte, joignez Info-Santé 811 ou le CAPQ (1-800-463-5060).",
           ],
         },
       ],
@@ -567,7 +567,7 @@ export const SAFETY_GUIDES: Guide[] = [
         {
           heading: "Quoi apporter à la clinique de préadmission",
           paragraphs: [
-            "Apportez les flacons originaux ou une photo claire de chaque étiquette (incluant le numéro NPN au Canada) et de la liste d’ingrédients médicinaux. Vérifiez l’ensemble de votre trousse contre vos ordonnances, imprimez le résumé et remettez-le au pharmacien ou à l’infirmière de préadmission.",
+            "Apportez les flacons originaux ou une photo claire de chaque étiquette (incluant le numéro NPN à 8 chiffres de Santé Canada au Québec et au Canada) et de la liste d’ingrédients médicinaux. Vérifiez l’ensemble de votre trousse contre vos ordonnances (y compris vos médicaments couverts au dossier RAMQ), imprimez le bilan et remettez-le au pharmacien d’officine ou à l’infirmière de préadmission ; pour toute question urgente hors heures ouvrables au Québec, Info-Santé 811 et le CAPQ (1-800-463-5060) restent accessibles 24/7.",
           ],
         },
       ],

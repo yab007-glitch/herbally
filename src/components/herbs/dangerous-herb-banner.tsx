@@ -41,8 +41,8 @@ export function DangerousHerbBanner({
         </p>
         <p className="mt-1 text-xs font-medium text-red-900 dark:text-red-200">
           {locale === "fr"
-            ? `Parties concernées : ${getDangerousHerbParts(info, "fr")}. En cas d'exposition : Centre antipoison / 911.`
-            : `Affected parts: ${getDangerousHerbParts(info, "en")}. If exposed: Poison Control / 911.`}
+            ? `Parties concernées : ${getDangerousHerbParts(info, "fr")}. En cas d'exposition : CAPQ Québec 1-800-463-5060 · Canada 1-844-764-7669 · É.-U. 1-800-222-1222 · Urgence 911.`
+            : `Affected parts: ${getDangerousHerbParts(info, "en")}. If exposed: US Poison Control 1-800-222-1222 · Canada 1-844-764-7669 · Quebec CAPQ 1-800-463-5060 · Emergency 911.`}
         </p>
       </div>
     </div>

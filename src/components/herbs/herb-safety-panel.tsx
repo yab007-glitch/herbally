@@ -320,8 +320,8 @@ export function HerbSafetyPanel({
           className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-center text-xs font-medium text-destructive"
         >
           {fr
-            ? "Centre antipoison (É.-U.) : 1-800-222-1222 · Centre antipoison (Canada) : 1-844-764-7669 · Urgence : 911"
-            : "Poison Control (US): 1-800-222-1222 · Poison Control (Canada): 1-844-764-7669 · Emergency: 911"}
+            ? "Centre antipoison (Québec CAPQ) : 1-800-463-5060 · Canada : 1-844-764-7669 · É.-U. : 1-800-222-1222 · Urgence : 911"
+            : "Poison Control (US): 1-800-222-1222 · Canada: 1-844-764-7669 · Quebec CAPQ: 1-800-463-5060 · Emergency: 911"}
         </div>
       ) : (
         <div className="flex flex-wrap justify-center gap-2.5">
