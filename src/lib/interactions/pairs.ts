@@ -407,10 +407,20 @@ async function fetchHerbPairRowsStrict(herbSlug: string): Promise<PairRow[]> {
 // Locale-neutral per-herb cache (6h): EN & FR lookups share one entry, and
 // DB errors throw InteractionDataUnavailableError so unstable_cache never
 // caches [] on an outage.
+const RELATED_PAIRS_TTL_MS = 15 * 60 * 1000;
+const RELATED_PAIRS_MAX_ENTRIES = 500;
+const relatedPairsMemoryCache = new Map<
+  string,
+  {
+    expiresAt: number;
+    value: { sameHerb: InteractionPair[]; sameDrug: InteractionPair[] };
+  }
+>();
+
 const getCachedHerbPairRows = unstable_cache(
   async (herbSlug: string) => fetchHerbPairRowsStrict(herbSlug),
   ["herb-interaction-pairs-raw-v2"],
-  { revalidate: 21600, tags: ["interaction-pairs"] }
+  { revalidate: 86400, tags: ["interaction-pairs"] }
 );
 
 async function loadHerbPairRows(herbSlug: string): Promise<PairRow[]> {
@@ -520,6 +530,12 @@ export async function getRelatedPairs(
   sameHerb: InteractionPair[];
   sameDrug: InteractionPair[];
 }> {
+  const cacheKey = `${locale}:${pair.id}:${pair.herbSlug}:${pair.drugSlug}`;
+  const now = Date.now();
+  const cached = relatedPairsMemoryCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
+  }
   const supabase = getAnonClient();
   if (!supabase) return { sameHerb: [], sameDrug: [] };
   try {
@@ -562,7 +578,21 @@ export async function getRelatedPairs(
       if (p && p.drugSlug === pair.drugSlug && p.herbSlug !== pair.herbSlug)
         sameDrug.push(p);
     }
-    return { sameHerb: sameHerb.slice(0, 8), sameDrug: sameDrug.slice(0, 8) };
+    const result = {
+      sameHerb: sameHerb.slice(0, 8),
+      sameDrug: sameDrug.slice(0, 8),
+    };
+    if (relatedPairsMemoryCache.size >= RELATED_PAIRS_MAX_ENTRIES) {
+      const firstKey = relatedPairsMemoryCache.keys().next().value;
+      if (firstKey !== undefined) {
+        relatedPairsMemoryCache.delete(firstKey);
+      }
+    }
+    relatedPairsMemoryCache.set(cacheKey, {
+      expiresAt: now + RELATED_PAIRS_TTL_MS,
+      value: result,
+    });
+    return result;
   } catch (error) {
     logger.error("interactions.getRelated_failed", {
       id: pair.id,

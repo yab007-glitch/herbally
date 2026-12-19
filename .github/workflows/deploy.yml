@@ -285,8 +285,8 @@ jobs:
               CF_PURGE_STATUS="failed (see warning)"
               echo "::warning::Cloudflare edge cache purge failed; edge HTML may stay cached until TTL expires."
             fi
-            for warm in "/" "/fr" "/herbs" "/fr/herbs" "/medications" "/herb-drug-interactions" "/symptoms" "/guides" "/sitemap.xml"; do
-              curl -fsS -o /dev/null "https://herbally.app${warm}" || true
+            for warm in "/" "/fr" "/herbs" "/fr/herbs" "/medications" "/fr/medications" "/herb-drug-interactions" "/calculator" "/npn-checker" "/surgery-planner" "/symptoms" "/guides" "/fr/guides" "/open-data" "/clinical-review" "/sitemap.xml"; do
+              curl -fsS -m 15 -o /dev/null "https://herbally.app${warm}" || true
             done
             echo "Core edge routes warmed"
           else

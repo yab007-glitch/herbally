@@ -145,6 +145,7 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   }
   if (
     input.slug === "willow-bark" ||
+    input.slug === "white-willow" ||
     input.slug === "meadowsweet" ||
     input.slug === "feverfew"
   ) {
@@ -158,6 +159,7 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   }
   if (
     input.slug === "horsetail" ||
+    input.slug === "horsetail-equisetum" ||
     input.slug === "evening-primrose" ||
     input.slug === "sage"
   ) {
@@ -173,7 +175,12 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   ) {
     push("herbs-and-sedatives-benzodiazepines-opioids");
   }
-  if (input.slug === "hawthorn" || input.slug === "senna") {
+  if (
+    input.slug === "hawthorn" ||
+    input.slug === "senna" ||
+    input.slug === "senna-leaf" ||
+    input.slug === "senna-pods"
+  ) {
     push("herbs-and-heart-rhythm-digoxin-beta-blockers");
   }
   if (input.slug === "goldenseal" || input.slug === "black-pepper") {
@@ -184,9 +191,14 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
     input.slug === "ephedra-sinica" ||
     input.slug === "chelidonium-majus" ||
     input.slug === "chaparral" ||
+    input.slug === "gobernadora" ||
     input.slug === "pennyroyal" ||
+    input.slug === "lamiaceae-pennyroyal" ||
+    input.slug === "pennyroyal-american" ||
     input.slug === "germander" ||
     input.slug === "aconite" ||
+    input.slug === "aconite-processed" ||
+    input.slug === "monkshood" ||
     input.slug === "kava"
   ) {
     push("high-risk-and-quarantined-botanicals");

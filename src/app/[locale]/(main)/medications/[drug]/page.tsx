@@ -52,7 +52,7 @@ import { PrintPageButton } from "@/components/shared/print-page-button";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
 import { MedicationInteractionList } from "@/components/interactions/medication-interaction-list";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

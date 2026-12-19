@@ -1,6 +1,13 @@
 import { unstable_cache } from "next/cache";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
-import { ArrowRight, Leaf, ShieldAlert, Stethoscope } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Leaf,
+  Pill,
+  ShieldAlert,
+  Stethoscope,
+} from "lucide-react";
 import { getAnonClient } from "@/lib/supabase/anonymous";
 import {
   formatBrowseAllHerbsLabel,
@@ -84,7 +91,7 @@ async function fetchPopularUncached(
 const getCachedPopular = unstable_cache(
   async (fr: boolean) => fetchPopularUncached(fr),
   ["continue-exploring-popular-v1"],
-  { revalidate: 3600, tags: ["herbs-popular"] }
+  { revalidate: 86400, tags: ["herbs-popular"] }
 );
 
 async function loadPopular(
@@ -131,6 +138,29 @@ export async function ContinueExploring() {
     },
   ];
 
+  const hubLinks = [
+    {
+      href: "/medications",
+      icon: Pill,
+      label: fr ? "Médicaments courants" : "Medication hubs",
+    },
+    {
+      href: "/guides",
+      icon: BookOpen,
+      label: fr ? "Guides cliniques" : "Safety guides",
+    },
+    {
+      href: "/npn-checker",
+      icon: ShieldAlert,
+      label: fr ? "Vérificateur NPN" : "NPN Checker",
+    },
+    {
+      href: "/compare",
+      icon: Leaf,
+      label: fr ? "Comparer deux plantes" : "Compare herbs",
+    },
+  ];
+
   return (
     <section aria-labelledby="continue-exploring" className="space-y-5">
       <div className="flex items-center gap-3">
@@ -171,6 +201,22 @@ export async function ContinueExploring() {
           </li>
         ))}
       </ul>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="eyebrow text-muted-foreground">
+          {fr ? "Hubs de référence :" : "Reference hubs:"}
+        </span>
+        {hubLinks.map(({ href, icon: Icon, label }) => (
+          <Link
+            key={href}
+            href={href}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border/80 bg-card/70 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent hover:text-primary"
+          >
+            <Icon className="size-3.5 text-primary" aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </div>
 
       {popular.length > 0 && (
         <div className="space-y-2.5">

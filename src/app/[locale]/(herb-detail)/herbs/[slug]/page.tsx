@@ -706,7 +706,31 @@ export default async function HerbDetailPage({ params }: Props) {
     reviewState?.kind === "needs_re_review" ||
     reviewState?.kind === "ai_generated" ||
     reviewState?.kind === "not_reviewed";
-  const resolvedReviewer = await resolvePublicReviewerFromDb(herb.reviewed_by);
+  const relatedSlugsList = (
+    (herb as { related_slugs?: string[] | null }).related_slugs ?? []
+  ).filter(Boolean);
+  const [resolvedReviewer, relatedHerbs, [{ prev, next }, symptomPeers]] =
+    await Promise.all([
+      resolvePublicReviewerFromDb(herb.reviewed_by),
+      loadRelatedHerbs(slug, herb.category_id ?? null, relatedSlugsList).catch(
+        () =>
+          [] as Array<{
+            name: string;
+            name_fr?: string | null;
+            slug: string;
+            scientific_name: string;
+          }>
+      ),
+      bundle?.neighbours && Array.isArray(bundle.symptom_peers)
+        ? Promise.resolve([bundle.neighbours, bundle.symptom_peers] as const)
+        : Promise.all([
+            getAlphabeticalNeighbours(herb.name, slug),
+            getSymptomPeers(
+              slug,
+              (herb.symptom_keywords as string[] | null) ?? null
+            ),
+          ]),
+    ]);
   const clinicalReviewer = resolvedReviewer;
   const hasClinicalReviewer = clinicalReviewer?.role === "clinical";
   const isClinicallyReviewed =
@@ -806,35 +830,6 @@ export default async function HerbDetailPage({ params }: Props) {
     symptomKeywords: herb.symptom_keywords,
     hasRegulatory: Boolean(regulatoryEvidence),
   });
-
-  let relatedHerbs: Array<{
-    name: string;
-    name_fr?: string | null;
-    slug: string;
-    scientific_name: string;
-  }> = [];
-  try {
-    relatedHerbs = await loadRelatedHerbs(
-      slug,
-      herb.category_id ?? null,
-      (
-        (herb as { related_slugs?: string[] | null }).related_slugs ?? []
-      ).filter(Boolean)
-    );
-  } catch {
-    // Non-critical related herbs fallback
-  }
-
-  const [{ prev, next }, symptomPeers] =
-    bundle?.neighbours && Array.isArray(bundle.symptom_peers)
-      ? [bundle.neighbours, bundle.symptom_peers]
-      : await Promise.all([
-          getAlphabeticalNeighbours(herb.name, slug),
-          getSymptomPeers(
-            slug,
-            (herb.symptom_keywords as string[] | null) ?? null
-          ),
-        ]);
 
   const imageMeta = (
     herb.provenance as {
@@ -1091,7 +1086,6 @@ export default async function HerbDetailPage({ params }: Props) {
               publisher={imageMeta?.publisher}
               licence={imageMeta?.licence}
               licenceUrl={imageMeta?.licence_url ?? imageMeta?.licenceUrl}
-              priority
             />
           )}
 
