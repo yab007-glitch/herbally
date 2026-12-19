@@ -22,7 +22,7 @@ import { MedicationDirectoryClient } from "@/components/interactions/medication-
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
 import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export const generateMetadata = (): Promise<Metadata> =>
   buildPageMetadata({
@@ -355,6 +355,21 @@ export default async function MedicationsIndexPage() {
               fr: "Clopidogrel (Plavix)",
             },
             {
+              slug: "ssris-snris-and-maois",
+              en: "SSRIs, SNRIs & MAOIs",
+              fr: "ISRS, IRSN et IMAO",
+            },
+            {
+              slug: "prescription-statins",
+              en: "Statins (Cholesterol)",
+              fr: "Statines (cholestérol)",
+            },
+            {
+              slug: "antidiabetic-medications",
+              en: "Diabetes & GLP-1 Meds",
+              fr: "Antidiabétiques et GLP-1",
+            },
+            {
               slug: "lithium",
               en: "Lithium",
               fr: "Lithium",
@@ -387,9 +402,9 @@ export default async function MedicationsIndexPage() {
         medications={medications.map((m) => ({
           drugSlug: m.drugSlug,
           drugName: m.drugName,
-          enDrugName: m.enDrugName,
+          ...(m.enDrugName !== m.drugName ? { enDrugName: m.enDrugName } : {}),
           totalInteractions: m.totalInteractions,
-          publishedCount: m.publishedCount,
+          ...(m.publishedCount > 0 ? { publishedCount: m.publishedCount } : {}),
           highestSeverity: m.highestSeverity,
           countsBySeverity: m.countsBySeverity,
           sampleHerbs: m.sampleHerbs.slice(0, 4).map((h) => ({
@@ -403,7 +418,7 @@ export default async function MedicationsIndexPage() {
       {/* Server-rendered crawlable A–Z index inside a collapsible disclosure so
           all 183 /medications/[drug] links remain 1 click in SSR HTML without
           creating a wall of links on mobile. */}
-      <details className="herbarium-card group p-5 sm:p-6">
+      <details className="herbarium-card cv-auto group p-5 sm:p-6">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
           <div className="space-y-1">
             <h2

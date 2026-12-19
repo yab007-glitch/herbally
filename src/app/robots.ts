@@ -31,6 +31,10 @@ export default function robots(): MetadataRoute.Robots {
     "/*?category=",
     "/*?slug=",
     "/*?drug=",
+    "/*?pregnancy=",
+    "/*?tab=",
+    "/*?mode=",
+    "/*?ref=",
   ];
 
   return {

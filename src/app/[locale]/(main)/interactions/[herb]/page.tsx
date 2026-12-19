@@ -51,6 +51,7 @@ import {
 import { getInteractionHubSeoOverride } from "@/lib/interactions/interaction-hub-seo";
 import { SEVERITY_WEIGHT } from "@/lib/interactions/stack";
 import { formatCitationLabel } from "@/lib/interactions/format-display";
+import { getPopularComparisonsForHerb } from "@/lib/data/popular-comparisons";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
@@ -599,6 +600,76 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
             </Link>
           )}
         </div>
+
+        {!isDangerousHerb(herb.slug) && (
+          <section
+            aria-labelledby="herb-hub-crosslinks-heading"
+            className="no-print glass-card space-y-3 rounded-xl p-4 sm:p-5"
+          >
+            <h2
+              id="herb-hub-crosslinks-heading"
+              className="font-serif text-base font-medium text-foreground sm:text-lg"
+            >
+              {fr
+                ? "Comparatifs et outils cliniques connexes"
+                : "Related Comparisons & Clinical Tools"}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {getPopularComparisonsForHerb(herb.slug, 3, fr ? "fr" : "en").map(
+                (c) => (
+                  <Link
+                    key={`${c.slug1}-vs-${c.slug2}`}
+                    href={addLocalePrefix(
+                      `/compare/${c.slug1}/vs/${c.slug2}`,
+                      locale
+                    )}
+                    prefetch={false}
+                    className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+                  >
+                    {`${herb.name} vs ${c.partnerLabel}`}
+                  </Link>
+                )
+              )}
+              <Link
+                href={addLocalePrefix("/pregnancy", locale)}
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {fr ? "Vérificateur grossesse" : "Pregnancy & Nursing Checker"}
+              </Link>
+              <Link
+                href={addLocalePrefix("/npn-checker", locale)}
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {fr ? "Vérificateur NPN" : "Health Canada NPN Checker"}
+              </Link>
+              <Link
+                href={addLocalePrefix("/surgery-planner", locale)}
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {fr
+                  ? "Planificateur préopératoire"
+                  : "Pre-Surgery Hold Planner"}
+              </Link>
+              <Link
+                href={addLocalePrefix("/guides", locale)}
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {fr ? "Guides de sécurité" : "Safety Guides"}
+              </Link>
+              <Link
+                href={addLocalePrefix("/compare", locale)}
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {fr ? "Tous les comparatifs" : "Compare Herbs"}
+              </Link>
+            </div>
+          </section>
+        )}
 
         <div className="print-only">
           <PrintSafetyFooter locale={fr ? "fr" : "en"} />

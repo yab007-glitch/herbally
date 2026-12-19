@@ -285,7 +285,7 @@ jobs:
               CF_PURGE_STATUS="failed (see warning)"
               echo "::warning::Cloudflare edge cache purge failed; edge HTML may stay cached until TTL expires."
             fi
-            for warm in "/" "/fr" "/herbs" "/fr/herbs" "/medications" "/fr/medications" "/herb-drug-interactions" "/calculator" "/npn-checker" "/surgery-planner" "/symptoms" "/guides" "/fr/guides" "/open-data" "/clinical-review" "/sitemap.xml"; do
+            for warm in "/" "/fr" "/herbs" "/fr/herbs" "/medications" "/fr/medications" "/medications/warfarin" "/fr/medications/warfarin" "/medications/ssris-snris-and-maois" "/medications/prescription-statins" "/medications/antidiabetic-medications" "/pregnancy" "/fr/pregnancy" "/press" "/fr/press" "/compare" "/fr/compare" "/compare/ashwagandha/vs/rhodiola" "/compare/st-johns-wort/vs/valerian" "/compare/turmeric/vs/ginger" "/compare/milk-thistle/vs/dandelion" "/compare/passionflower/vs/valerian" "/herb-drug-interactions" "/calculator" "/npn-checker" "/surgery-planner" "/symptoms" "/symptoms/sleep" "/symptoms/anxiety" "/guides" "/fr/guides" "/open-data" "/clinical-review" "/sitemap.xml"; do
               curl -fsS -m 15 -o /dev/null "https://herbally.app${warm}" || true
             done
             echo "Core edge routes warmed"

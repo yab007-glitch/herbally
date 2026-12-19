@@ -53,12 +53,9 @@ function severityLabel(severity: InteractionSeverity, fr: boolean): string {
 
 export type MedicationCardSummary = Pick<
   MedicationSummary,
-  | "drugSlug"
-  | "drugName"
-  | "enDrugName"
-  | "totalInteractions"
-  | "highestSeverity"
+  "drugSlug" | "drugName" | "totalInteractions" | "highestSeverity"
 > & {
+  enDrugName?: string;
   publishedCount?: number;
   countsBySeverity?: Record<InteractionSeverity, number>;
   sampleHerbs: Array<{ slug: string; name: string }>;
@@ -400,7 +397,7 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
                           </p>
                         )}
                         <div className="flex flex-wrap gap-1.5 pt-0.5">
-                          {med.publishedCount === 0 && (
+                          {(med.publishedCount ?? 0) === 0 && (
                             <span className="inline-block rounded-md border border-amber-300/80 bg-amber-50/80 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200">
                               {fr
                                 ? "En attente de révision clinique"
@@ -408,7 +405,9 @@ export function MedicationDirectoryClient({ medications, locale }: Props) {
                             </span>
                           )}
                           <span className="inline-block rounded-md border border-border/80 bg-secondary/50 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                            {classifyMedicationScope(med.enDrugName) === "class"
+                            {classifyMedicationScope(
+                              med.enDrugName ?? med.drugName
+                            ) === "class"
                               ? fr
                                 ? "Classe thérapeutique"
                                 : "Drug class"

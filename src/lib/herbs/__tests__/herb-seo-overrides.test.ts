@@ -83,10 +83,25 @@ const EXPECTED_SLUGS = [
   "black-seed",
   "nigella-oil",
   "carissa-african",
+  "turmeric",
+  "ashwagandha",
+  "st-johns-wort",
+  "ginkgo-biloba",
+  "milk-thistle",
+  "valerian",
+  "ginger",
+  "garlic",
+  "ginseng",
+  "green-tea",
+  "licorice-root",
+  "chamomile",
+  "lavender",
+  "rhodiola",
+  "berberine",
 ] as const;
 
 describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
-  it("defines bilingual overrides for all 75 target GSC breakout slugs", () => {
+  it("defines bilingual overrides for all 90 target GSC breakout slugs", () => {
     expect(Object.keys(HERB_SEO_OVERRIDES).sort()).toEqual(
       [...EXPECTED_SLUGS].sort()
     );
