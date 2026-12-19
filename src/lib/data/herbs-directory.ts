@@ -8,7 +8,10 @@ import {
 } from "@/lib/utils/localize-herb";
 import { parseProvenance } from "@/lib/types/provenance";
 import { logger } from "@/lib/utils/logger";
-import type { HerbReviewFilter } from "@/lib/search/herb-list-url";
+import type {
+  HerbPregnancyFilter,
+  HerbReviewFilter,
+} from "@/lib/search/herb-list-url";
 import type { HerbCategory, HerbWithCategory } from "@/lib/types";
 
 const DIRECTORY_PAGE_SIZE = 20;
@@ -143,7 +146,8 @@ export async function fetchFilteredDirectoryPage(
   categoryId: string,
   sort: "name" | "evidence",
   evidence: "clinical" | "",
-  review: HerbReviewFilter | ""
+  review: HerbReviewFilter | "",
+  pregnancy: HerbPregnancyFilter | "" = ""
 ): Promise<{ herbs: DirectoryHerbCard[]; total: number }> {
   const supabase = getAnonClient();
   if (!supabase) {
@@ -182,13 +186,23 @@ export async function fetchFilteredDirectoryPage(
     query = query.eq("provenance->>review_status", "ai_generated");
   }
 
+  if (pregnancy === "avoid") {
+    query = query.eq("pregnancy_safe", false);
+  } else if (pregnancy === "caution") {
+    query = query.is("pregnancy_safe", null);
+  } else if (pregnancy === "verified") {
+    query = query
+      .eq("pregnancy_safe", true)
+      .eq("provenance->>review_status", "human_reviewed");
+  }
+
   query = query
     .order(sort === "evidence" ? "evidence_level" : "name", {
       ascending: true,
     })
     .range(from, to);
 
-  const isUnfiltered = !categoryId && !evidence && !review;
+  const isUnfiltered = !categoryId && !evidence && !review && !pregnancy;
   const [{ data, count, error }, exactCount] = await Promise.all([
     query,
     isUnfiltered ? getCachedPublishedHerbCount() : Promise.resolve(null),
@@ -254,7 +268,8 @@ export const getCachedFilteredHerbsPage = unstable_cache(
     categoryId: string,
     sort: "name" | "evidence",
     evidence: "clinical" | "",
-    review: HerbReviewFilter | ""
+    review: HerbReviewFilter | "",
+    pregnancy: HerbPregnancyFilter | "" = ""
   ) =>
     fetchFilteredDirectoryPage(
       locale,
@@ -262,9 +277,10 @@ export const getCachedFilteredHerbsPage = unstable_cache(
       categoryId,
       sort,
       evidence,
-      review
+      review,
+      pregnancy
     ),
-  ["herbs-directory-filtered-v1"],
+  ["herbs-directory-filtered-v2"],
   { revalidate: DIRECTORY_TTL_SECONDS, tags: ["herbs-directory"] }
 );
 

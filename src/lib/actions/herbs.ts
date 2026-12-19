@@ -60,6 +60,7 @@ export async function getHerbs(
     query?: string;
     category?: string;
     pregnancySafe?: boolean;
+    pregnancy?: "avoid" | "caution" | "verified";
     nursingSafe?: boolean;
     evidence?: "clinical";
     review?:
@@ -266,6 +267,16 @@ export async function getHerbs(
 
     if (params.pregnancySafe) {
       query = query.eq("pregnancy_safe", true);
+    }
+
+    if (params.pregnancy === "avoid") {
+      query = query.eq("pregnancy_safe", false);
+    } else if (params.pregnancy === "caution") {
+      query = query.is("pregnancy_safe", null);
+    } else if (params.pregnancy === "verified") {
+      query = query
+        .eq("pregnancy_safe", true)
+        .eq("provenance->>review_status", "human_reviewed");
     }
 
     if (params.nursingSafe) {

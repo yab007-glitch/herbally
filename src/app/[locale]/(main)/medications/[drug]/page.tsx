@@ -32,6 +32,7 @@ import { matchGuidesForMedication } from "@/lib/guides/match-herb-guides";
 import { JsonLd } from "@/components/seo/json-ld";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { findCollisionsForDrug } from "@/lib/interactions/drug-matching-unified";
+import { getMedicationHubGuidance } from "@/lib/interactions/medication-hub-content";
 import {
   getCollisionWarningBanner,
   isIndexableInteractionRecord,
@@ -295,6 +296,8 @@ export default async function MedicationDetailPage({ params }: Props) {
     ? `${med.totalInteractions} signaux d'interaction enregistrés entre des plantes médicinales et ${med.drugName}, classés par gravité potentielle, niveau de preuve et statut de révision.`
     : `${med.totalInteractions} recorded herb–${med.drugName} interaction signals, organized by potential severity, evidence certainty, and clinical review status.`;
 
+  const clinicalGuidance = getMedicationHubGuidance(med.drugSlug);
+
   return (
     <div className="space-y-8">
       <WebPageSchema
@@ -439,6 +442,7 @@ export default async function MedicationDetailPage({ params }: Props) {
       {(() => {
         const drugCollisions = findCollisionsForDrug(med.drugSlug);
         if (drugCollisions.length === 0) return null;
+
         return (
           <div
             role="alert"
@@ -467,6 +471,77 @@ export default async function MedicationDetailPage({ params }: Props) {
             : ` · ${evidenceBuckets.unclassified} unclassified`
           : ""}
       </div>
+
+      {clinicalGuidance && (
+        <section
+          aria-labelledby="hub-clinical-context"
+          className="herbarium-card space-y-3 rounded-2xl p-5"
+        >
+          {(() => {
+            const copy = fr ? clinicalGuidance.fr : clinicalGuidance.en;
+            return (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2
+                    id="hub-clinical-context"
+                    className="text-base font-semibold text-foreground"
+                  >
+                    {copy.title}
+                  </h2>
+                  <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-900 dark:text-amber-200">
+                    {fr
+                      ? "Outil éducatif · 0 validation clinique signée"
+                      : "Educational reference · 0 clinician sign-offs"}
+                  </span>
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {copy.mechanismOverview}
+                </p>
+                <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
+                  <div className="space-y-1.5 rounded-xl border border-border/70 bg-background/60 p-3.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                      {fr ? "Signaux à surveiller" : "What to monitor"}
+                    </h3>
+                    <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+                      {copy.whatToMonitor.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="space-y-1.5 rounded-xl border border-border/70 bg-background/60 p-3.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                      {fr
+                        ? "Questions pour votre pharmacien"
+                        : "Questions for your pharmacist"}
+                    </h3>
+                    <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+                      {copy.pharmacistQuestions.map((q) => (
+                        <li key={q}>{q}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    {fr ? "Sources primaires :" : "Primary sources:"}
+                  </span>
+                  {clinicalGuidance.sources.map((src) => (
+                    <a
+                      key={src.url}
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="underline underline-offset-2 hover:text-foreground"
+                    >
+                      {src.label}
+                    </a>
+                  ))}
+                </div>
+              </>
+            );
+          })()}
+        </section>
+      )}
 
       <MedicationInteractionList
         countsBySeverity={med.countsBySeverity}
@@ -579,6 +654,7 @@ export default async function MedicationDetailPage({ params }: Props) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {relatedGuides.map((guide) => {
               const copy = fr ? guide.fr : guide.en;
+
               return (
                 <Link
                   key={guide.slug}

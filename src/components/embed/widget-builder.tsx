@@ -11,6 +11,7 @@ export function WidgetBuilder() {
 
   const [widgetLocale, setWidgetLocale] = useState<"en" | "fr">(initialLocale);
   const [maxWidth, setMaxWidth] = useState<"480" | "640" | "100%">("480");
+  const [themeMode, setThemeMode] = useState<"auto" | "light" | "dark">("auto");
   const [embedFormat, setEmbedFormat] = useState<"iframe" | "js">("iframe");
   const [copied, setCopied] = useState(false);
   const [copiedCsp, setCopiedCsp] = useState(false);
@@ -18,17 +19,21 @@ export function WidgetBuilder() {
   const appUrl = (
     process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app"
   ).replace(/\/$/, "");
-  const iframePath =
+  const baseIframePath =
     widgetLocale === "fr" ? "/fr/embed/checker" : "/embed/checker";
+  const iframePath =
+    themeMode === "auto"
+      ? baseIframePath
+      : `${baseIframePath}?theme=${themeMode}`;
   const widthCss = maxWidth === "100%" ? "100%" : `${maxWidth}px`;
   const titleAttr =
     widgetLocale === "fr"
       ? "Vérificateur d'interactions plante-médicament par HerbAlly"
       : "Herb-drug interaction checker by HerbAlly";
 
-  const iframeSnippet = `<iframe src="${appUrl}${iframePath}" width="100%" height="440" style="border:0;border-radius:16px;max-width:${widthCss}" loading="lazy" title="${titleAttr}"></iframe>\n<p style="font-size:12px;margin-top:6px"><a href="${appUrl}${widgetLocale === "fr" ? "/fr" : ""}/herb-drug-interactions" rel="noopener">${t("attributionLabel")}</a></p>`;
+  const iframeSnippet = `<iframe src="${appUrl}${iframePath}" width="100%" height="460" style="border:0;border-radius:16px;max-width:${widthCss}" loading="lazy" title="${titleAttr}"></iframe>\n<p style="font-size:12px;margin-top:6px"><a href="${appUrl}${widgetLocale === "fr" ? "/fr" : ""}/herb-drug-interactions" rel="noopener">${t("attributionLabel")}</a></p>`;
 
-  const jsLoaderSnippet = `<herbally-checker locale="${widgetLocale}" max-width="${widthCss}"></herbally-checker>\n<script src="${appUrl}/embed.js" defer></script>\n<p style="font-size:12px;margin-top:6px"><a href="${appUrl}${widgetLocale === "fr" ? "/fr" : ""}/herb-drug-interactions" rel="noopener">${t("attributionLabel")}</a></p>`;
+  const jsLoaderSnippet = `<herbally-checker locale="${widgetLocale}" max-width="${widthCss}" theme="${themeMode}"></herbally-checker>\n<script src="${appUrl}/embed.js" defer></script>\n<p style="font-size:12px;margin-top:6px"><a href="${appUrl}${widgetLocale === "fr" ? "/fr" : ""}/herb-drug-interactions" rel="noopener">${t("attributionLabel")}</a></p>`;
 
   const snippet = embedFormat === "iframe" ? iframeSnippet : jsLoaderSnippet;
   const cspHeaderSnippet =
@@ -103,7 +108,43 @@ export function WidgetBuilder() {
 
         <div className="space-y-1.5">
           <span className="block text-xs font-medium text-muted-foreground">
-            {widgetLocale === "fr" ? "Format" : "Format"}
+            {widgetLocale === "fr" ? "Thème" : "Theme"}
+          </span>
+          <div className="flex gap-2">
+            {(
+              [
+                {
+                  value: "auto",
+                  label: widgetLocale === "fr" ? "Auto" : "Auto",
+                },
+                {
+                  value: "light",
+                  label: widgetLocale === "fr" ? "Clair" : "Light",
+                },
+                {
+                  value: "dark",
+                  label: widgetLocale === "fr" ? "Sombre" : "Dark",
+                },
+              ] as const
+            ).map((opt) => (
+              <Button
+                key={opt.value}
+                type="button"
+                size="sm"
+                variant={themeMode === opt.value ? "default" : "outline"}
+                onClick={() => setThemeMode(opt.value)}
+              >
+                {opt.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block text-xs font-medium text-muted-foreground">
+            {widgetLocale === "fr"
+              ? "Format (hauteur auto)"
+              : "Format (auto-height)"}
           </span>
           <div className="flex gap-2">
             {(

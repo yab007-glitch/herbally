@@ -20,12 +20,62 @@
     return "480px";
   }
 
-  function buildFrame(locale, maxWidth) {
+  function resolveTheme(rawTheme) {
+    if (rawTheme === "dark") return "dark";
+    if (rawTheme === "light") return "light";
+    try {
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+      ) {
+        return "dark";
+      }
+    } catch (_e) {
+      // Ignore matchMedia errors in locked sandboxes
+    }
+    return "light";
+  }
+
+  var resizeFrames = [];
+
+  function registerResizeListener() {
+    if (typeof window === "undefined" || window.__herballyEmbedResizeBound) {
+      return;
+    }
+    window.__herballyEmbedResizeBound = true;
+    window.addEventListener("message", function (event) {
+      if (event.origin !== ORIGIN) return;
+      var payload = event.data;
+      if (
+        !payload ||
+        typeof payload !== "object" ||
+        payload.type !== "herbally:resize"
+      ) {
+        return;
+      }
+      var nextHeight = Number(payload.height);
+      if (!Number.isFinite(nextHeight)) return;
+      var clamped = Math.max(320, Math.min(1200, Math.round(nextHeight)));
+      for (var j = 0; j < resizeFrames.length; j++) {
+        var frame = resizeFrames[j];
+        if (frame && frame.contentWindow === event.source) {
+          frame.style.height = clamped + "px";
+          frame.height = String(clamped);
+        }
+      }
+    });
+  }
+
+  function buildFrame(locale, maxWidth, theme) {
     var fr = locale === "fr";
+    var resolvedTheme = resolveTheme(theme);
     var iframe = document.createElement("iframe");
-    iframe.src = ORIGIN + (fr ? "/fr/embed/checker" : "/embed/checker");
+    var path = fr ? "/fr/embed/checker" : "/embed/checker";
+    iframe.src =
+      resolvedTheme === "dark" ? ORIGIN + path + "?theme=dark" : ORIGIN + path;
     iframe.width = "100%";
-    iframe.height = "440";
+    iframe.height = "460";
     iframe.loading = "lazy";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     iframe.setAttribute(
@@ -41,6 +91,7 @@
     iframe.style.width = "100%";
     iframe.style.maxWidth = widthCss;
     iframe.style.display = "block";
+    resizeFrames.push(iframe);
     return iframe;
   }
 
@@ -56,9 +107,14 @@
       container.getAttribute("max-width") ||
       container.getAttribute("data-max-width") ||
       "480px";
+    var theme =
+      container.getAttribute("theme") ||
+      container.getAttribute("data-theme") ||
+      "auto";
     container.setAttribute("data-herbally-mounted", "1");
     container.innerHTML = "";
-    container.appendChild(buildFrame(locale, maxWidth));
+    registerResizeListener();
+    container.appendChild(buildFrame(locale, maxWidth, theme));
   }
 
   if (

@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   buildHerbListUrl,
+  type HerbPregnancyFilter,
   type HerbReviewFilter,
 } from "@/lib/search/herb-list-url";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ interface HerbPaginationProps {
   sort?: string;
   evidence?: string;
   review?: HerbReviewFilter;
+  pregnancy?: HerbPregnancyFilter;
 }
 
 /**
@@ -44,6 +46,7 @@ export function HerbPagination({
   sort,
   evidence,
   review,
+  pregnancy,
 }: HerbPaginationProps) {
   const t = useTranslations();
   const router = useRouter();
@@ -76,6 +79,7 @@ export function HerbPagination({
       sort,
       evidence,
       review,
+      pregnancy,
       page: target,
     });
 

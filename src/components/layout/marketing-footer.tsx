@@ -59,6 +59,15 @@ export function MarketingFooter() {
               </li>
               <li>
                 <Link
+                  href="/pregnancy"
+                  prefetch={false}
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-0"
+                >
+                  {fr ? "Vérificateur grossesse" : "Pregnancy Checker"}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/calculator"
                   prefetch={false}
                   className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-0"

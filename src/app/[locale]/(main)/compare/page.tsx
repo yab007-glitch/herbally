@@ -16,6 +16,8 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { getTranslations } from "next-intl/server";
 import { POPULAR_COMPARISONS } from "./[slug1]/vs/[slug2]/page";
+import { getCompareSeoOverride } from "@/lib/compare/compare-seo";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 
 /**
  * Hub for the herb-vs-herb comparisons.
@@ -137,6 +139,93 @@ export default async function CompareHubPage() {
     name2: names.get(slug2) ?? slug2,
   }));
 
+  const namesBySlug = new Map(pairs.map((p) => [p.slug1, p.name1] as const));
+  for (const p of pairs) {
+    namesBySlug.set(p.slug2, p.name2);
+  }
+
+  const featuredWinnerSlugs = [
+    ["skullcap", "hops"],
+    ["vervain", "valerian"],
+    ["curcumin", "turmeric"],
+    ["echinacea", "goldenseal"],
+    ["marshmallow-leaf", "mallow"],
+    ["dandelion", "nettle"],
+    ["peppermint", "fennel"],
+    ["kelp", "ascophyllum-nodosum"],
+    ["ginkgo-biloba", "ashwagandha"],
+    ["ashwagandha", "rhodiola"],
+    ["turmeric", "ginger"],
+    ["berberine", "turmeric"],
+  ] as const;
+
+  const featuredWinners = featuredWinnerSlugs
+    .map(([slug1, slug2]) => {
+      const seo = getCompareSeoOverride(slug1, slug2, fr ? "fr" : "en");
+      if (!seo) return null;
+      return {
+        slug1,
+        slug2,
+        name1: namesBySlug.get(slug1) ?? slug1,
+        name2: namesBySlug.get(slug2) ?? slug2,
+        title: seo.metaTitle,
+        summary: seo.metaDescription,
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  const compareHubFaqs = fr
+    ? [
+        {
+          question:
+            "Comment fonctionnent les comparaisons de plantes sur HerbAlly ?",
+          answer:
+            "Chaque comparaison réunit face à face les niveaux de preuve (grades A à D), la posologie adulte de référence, le statut pendant la grossesse et l'allaitement, ainsi que les interactions médicamenteuses connues avec leurs sources scientifiques.",
+        },
+        {
+          question:
+            "Pourquoi vérifier les interactions communes entre deux plantes ?",
+          answer:
+            "Deux plantes populaires pour un même objectif peuvent agir sur les mêmes enzymes hépatiques (CYP3A4, CYP2C9) ou cumuler des effets antiplaquettaires ou sédatifs. Vérifiez toujours votre liste complète avec un pharmacien.",
+        },
+        {
+          question:
+            "Si une interaction ou mention grossesse est absente, la plante est-elle sûre ?",
+          answer:
+            "Non. L'absence de donnée publiée n'équivaut jamais à une preuve d'innocuité. Base éducative (0/655 paires validées par clinicien) — confirmez avec un professionnel de santé ou, au Québec en cas d'exposition toxique, appelez le CAPQ au 1-800-463-5060.",
+        },
+        {
+          question:
+            "Puis-je comparer des plantes toxiques mises en quarantaine ?",
+          answer:
+            "Certaines plantes toxiques sont strictement isolées des comparaisons posologiques et portent des avis d'alerte antipoison (CAPQ 1-800-463-5060 · Canada 1-844-764-7669 · É.-U. 1-800-222-1222) sans calculatrice de dose.",
+        },
+      ]
+    : [
+        {
+          question: "How do HerbAlly side-by-side herb comparisons work?",
+          answer:
+            "Each comparison places evidence grades (A–D), adult monograph dose ranges, pregnancy and nursing status, and documented drug interactions side by side with primary source links from NIH NCCIH, EMA HMPC, Health Canada, and PubMed.",
+        },
+        {
+          question:
+            "Why check overlapping drug interactions before choosing an herb?",
+          answer:
+            "Two herbs used for similar goals often differ sharply on CYP450 enzyme induction, bleeding risk, liver warnings, or thyroid interference. Confirm your complete medication and supplement list with a licensed pharmacist.",
+        },
+        {
+          question:
+            "If no interaction or pregnancy warning is listed, does that mean safe?",
+          answer:
+            "No. Missing human data never confirms safety. HerbAlly is an educational reference (0/655 clinician-signed interactions) — always check with your pharmacist or physician, or Quebec CAPQ 1-800-463-5060 / US Poison Control 1-800-222-1222 for toxic exposures.",
+        },
+        {
+          question: "Are toxic quarantined botanicals included in comparisons?",
+          answer:
+            "High-toxicity quarantined botanicals stay isolated from adult dose comparison workflows and surface emergency poison-control guidance rather than dosing calculators.",
+        },
+      ];
+
   const heading = fr ? "Comparer deux plantes" : "Compare two herbs";
   const intro = fr
     ? "Deux plantes qui semblent interchangeables ne le sont pas forcément. Ces comparaisons mettent côte à côte les usages, la posologie, la sécurité pendant la grossesse et les interactions médicamenteuses connues, avec le niveau de preuve derrière chaque affirmation."
@@ -191,9 +280,56 @@ export default async function CompareHubPage() {
         </p>
       </header>
 
+      {featuredWinners.length > 0 && (
+        <section
+          aria-labelledby="compare-winners-heading"
+          className="space-y-3"
+        >
+          <div>
+            <h2
+              id="compare-winners-heading"
+              className="font-serif text-xl font-medium text-foreground"
+            >
+              {fr
+                ? "Comparaisons sécurité les plus consultées"
+                : "Top Searched Safety Comparisons"}
+            </h2>
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              {fr
+                ? "Accès direct aux comparaisons comparant risques CYP, anticoagulants, foie, thyroïde et niveaux de preuve."
+                : "Direct links to high-interest pairs comparing CYP pathways, bleeding alerts, liver notes, and clinical evidence."}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredWinners.map((w) => (
+              <Link
+                key={`${w.slug1}-vs-${w.slug2}`}
+                href={`/compare/${w.slug1}/vs/${w.slug2}`}
+                prefetch={false}
+                className="herbarium-card glass-card-interactive flex min-h-11 flex-col justify-between gap-1.5 rounded-2xl p-4"
+              >
+                <p className="font-serif text-base font-medium text-foreground">
+                  {w.name1} vs {w.name2}
+                </p>
+                <p className="text-xs font-medium text-primary">{w.title}</p>
+                <p className="line-clamp-2 text-xs text-muted-foreground">
+                  {w.summary}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <HerbsMessagesProvider locale={locale}>
         <CompareBuilderClient pairs={pairs} />
       </HerbsMessagesProvider>
+
+      <FaqSectionWithSchema
+        headingId="compare-hub-faq"
+        locale={locale}
+        items={compareHubFaqs}
+      />
 
       <div className="flex flex-wrap gap-3">
         <Link

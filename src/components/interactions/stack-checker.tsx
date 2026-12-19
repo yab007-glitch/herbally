@@ -1834,7 +1834,7 @@ export function StackChecker() {
           )}
 
           {showWalletCard && (
-            <div className="print-sheet rounded-xl border-2 border-dashed border-primary/50 bg-background p-4">
+            <div className="wallet-print-card print-sheet rounded-xl border-2 border-dashed border-primary/50 bg-background p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-primary">
@@ -1852,7 +1852,16 @@ export function StackChecker() {
                   type="button"
                   size="sm"
                   className="no-print min-h-11"
-                  onClick={() => window.print()}
+                  onClick={() => {
+                    document.body.classList.add("print-wallet-only");
+                    const cleanup = () => {
+                      document.body.classList.remove("print-wallet-only");
+                      window.removeEventListener("afterprint", cleanup);
+                    };
+                    window.addEventListener("afterprint", cleanup);
+                    window.print();
+                    setTimeout(cleanup, 1500);
+                  }}
                 >
                   <Printer className="mr-1 size-3.5" />
                   {locale === "fr" ? "Imprimer la carte" : "Print card"}
@@ -1938,7 +1947,17 @@ export function StackChecker() {
                     .join(" · ")}
                 </div>
               )}
-              {!shareLinks.isEmpty && (
+              {shareLinks.isEmpty ? (
+                <div className="mt-3 border-t border-border/60 pt-2 text-[10px] text-muted-foreground">
+                  <p className="font-semibold text-foreground">
+                    v{OPEN_DATA_DATASET_VERSION} ·{" "}
+                    {result.checkedAt.slice(0, 10)} ·{" "}
+                    {locale === "fr"
+                      ? "0/655 paires validées par clinicien (usage éducatif)"
+                      : "0/655 clinician-signed (educational reference only)"}
+                  </p>
+                </div>
+              ) : (
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-2.5 text-[10px] text-muted-foreground">
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <p className="font-semibold text-foreground">

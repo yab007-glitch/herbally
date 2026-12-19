@@ -20,6 +20,7 @@ import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { MedicationDirectoryClient } from "@/components/interactions/medication-directory-client";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 
 export const revalidate = 3600;
 
@@ -53,6 +54,45 @@ export default async function MedicationsIndexPage() {
   const description = fr
     ? "Recherchez votre médicament d'ordonnance ou classe thérapeutique pour consulter toutes les plantes médicinales qui interagissent avec lui, classées par gravité et sources scientifiques."
     : "Look up your prescription drug or medication class to see every medicinal herb documented to interact with it, ranked by severity with primary citations.";
+
+  const medicationsFaqs = fr
+    ? [
+        {
+          question: "Comment fonctionne la recherche inverse par médicament ?",
+          answer:
+            "Sélectionnez votre médicament (ex. warfarine, apixaban, atorvastatine, sertraline, metformine, lévothyroxine) ou classe thérapeutique (ISRS, statines, AOD, antidiabétiques) pour voir toutes les plantes documentées pouvant interagir, classées par gravité potentielle et source.",
+        },
+        {
+          question:
+            "Que signifie le statut 0/655 paires validées par clinicien ?",
+          answer:
+            "Les 655 paires sont compilées à partir de sources officielles (Santé Canada, NIH NCCIH, EMA HMPC, LiverTox, PubMed) et sont en attente de contre-vérification clinique indépendante. Chaque fiche affiche ce statut de manière transparente pour appuyer votre discussion avec un pharmacien.",
+        },
+        {
+          question:
+            "Comment imprimer un résumé pour mon pharmacien ou médecin ?",
+          answer:
+            "Ouvrez une fiche médicament ou le vérificateur multi-plantes pour imprimer un résumé propre avec les interactions classées, ou exportez une fiche de format portefeuille sans aucune donnée personnelle.",
+        },
+      ]
+    : [
+        {
+          question: "How does HerbAlly's reverse medication lookup work?",
+          answer:
+            "Choose a prescription drug (such as warfarin, apixaban, atorvastatin, sertraline, metformin, or levothyroxine) or drug class (SSRIs, statins, DOACs, antidiabetics) to see every documented botanical interaction ranked by potential severity with source links.",
+        },
+        {
+          question: "What does 0/655 clinician-signed interactions mean?",
+          answer:
+            "All 655 interaction records are editorially compiled from primary regulatory and biomedical references (Health Canada, NIH NCCIH, EMA HMPC, LiverTox, PubMed) and remain awaiting independent clinician sign-off. Prepare questions here and confirm decisions with your pharmacist.",
+        },
+        {
+          question:
+            "Can I print or share a clean supplement list for my pharmacist?",
+          answer:
+            "Yes. Every medication hub and the Multi-Herb Stack Checker support zero-PII browser-local printing (including a wallet card) and offline QR brief exports to bring to your pharmacy visit.",
+        },
+      ];
 
   return (
     <div className="space-y-8">
@@ -437,6 +477,12 @@ export default async function MedicationsIndexPage() {
           ? "Informations éducatives uniquement — ne constituent pas un avis médical. N'interrompez jamais un traitement prescrit sans l'avis de votre médecin ou de votre pharmacien."
           : "Educational information only — not medical advice. Never stop a prescribed medication without consulting your physician or pharmacist."}
       </p>
+
+      <FaqSectionWithSchema
+        headingId="medications-directory-faq"
+        locale={locale}
+        items={medicationsFaqs}
+      />
 
       <details className="no-print herbarium-card group mt-8 px-4 py-3">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">
