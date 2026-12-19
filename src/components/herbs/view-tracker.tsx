@@ -18,6 +18,7 @@ const sentThisTab = new Set<string>();
 export function ViewTracker({ slug }: { slug: string }) {
   useEffect(() => {
     if (!slug || sentThisTab.has(slug)) return;
+    if (typeof navigator !== "undefined" && navigator.webdriver) return;
 
     const day = new Date().toISOString().slice(0, 10);
     const storageKey = `herb-view:${slug}`;

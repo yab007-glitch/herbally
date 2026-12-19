@@ -144,13 +144,22 @@ export function SeverityMatrix({
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={
+          fr
+            ? "Tableau matriciel plantes et médicaments"
+            : "Herb by medication interaction matrix"
+        }
+        className="overflow-x-auto pb-1 focus-visible:outline-2 focus-visible:outline-ring"
+      >
         <table className="w-full min-w-[460px] border-separate border-spacing-1.5 text-left text-xs">
           <thead>
             <tr>
               <th
                 scope="col"
-                className="px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                className="sticky left-0 z-10 rounded-lg bg-background/95 px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground backdrop-blur-xs"
               >
                 {fr ? "Plante \\ Méd." : "Herb \\ Med"}
               </th>
@@ -170,7 +179,7 @@ export function SeverityMatrix({
               <tr key={herb.input}>
                 <th
                   scope="row"
-                  className="max-w-[10rem] truncate rounded-lg bg-muted/35 px-2.5 py-2 font-medium text-foreground"
+                  className="sticky left-0 z-10 max-w-[10rem] truncate rounded-lg bg-background/95 px-2.5 py-2 font-medium text-foreground backdrop-blur-xs"
                 >
                   {herb.name ?? herb.input}
                 </th>

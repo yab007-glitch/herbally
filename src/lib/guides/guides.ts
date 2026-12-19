@@ -23,6 +23,7 @@ import {
   ADVANCED_DRUG_CLASS_GUIDES,
   FOUNDATIONAL_SAFETY_GUIDES,
 } from "./advanced-safety-guides";
+import { QUEBEC_CANADA_SAFETY_GUIDES } from "./quebec-canada-guides";
 
 export const GUIDES: Guide[] = [
   ...SAFETY_GUIDES,
@@ -32,6 +33,7 @@ export const GUIDES: Guide[] = [
   ...HERB_SAFETY_GUIDES,
   ...DRUG_CLASS_SAFETY_GUIDES,
   ...ADVANCED_DRUG_CLASS_GUIDES,
+  ...QUEBEC_CANADA_SAFETY_GUIDES,
 ];
 
 export function listGuides(): Guide[] {
@@ -48,15 +50,36 @@ export function publishedGuides(): Guide[] {
 }
 
 const GUIDE_GROUPS: ReadonlyArray<ReadonlySet<string>> = [
-  new Set([...SAFETY_GUIDES, ...FOUNDATIONAL_SAFETY_GUIDES].map((g) => g.slug)),
   new Set(
-    [...CONDITION_GUIDES, ...LIVER_DETOX_SAFETY_GUIDES].map((g) => g.slug)
+    [
+      ...SAFETY_GUIDES,
+      ...FOUNDATIONAL_SAFETY_GUIDES,
+      ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
+        (g) =>
+          g.slug === "quebec-npn-and-pharmacist-consultations" ||
+          g.slug === "polypharmacy-seniors-herbs-and-deprescribing-quebec"
+      ),
+    ].map((g) => g.slug)
+  ),
+  new Set(
+    [
+      ...CONDITION_GUIDES,
+      ...LIVER_DETOX_SAFETY_GUIDES,
+      ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
+        (g) =>
+          g.slug === "menopause-herbs-black-cohosh-and-red-clover" ||
+          g.slug === "migraine-herbs-feverfew-and-butterbur"
+      ),
+    ].map((g) => g.slug)
   ),
   new Set(
     [
       ...HERB_SAFETY_GUIDES,
       ...DRUG_CLASS_SAFETY_GUIDES,
       ...ADVANCED_DRUG_CLASS_GUIDES,
+      ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
+        (g) => g.slug === "concentrated-green-tea-egcg-and-iron-liver-safety"
+      ),
     ].map((g) => g.slug)
   ),
 ];

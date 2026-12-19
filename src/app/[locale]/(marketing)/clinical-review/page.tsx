@@ -579,6 +579,18 @@ export default async function ClinicalReviewPage({
             >
               <span>{fr ? "Flux JSON complet" : "Full JSON queue"}</span>
             </a>
+            <a
+              href="/open-data/croissant.json"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <span>croissant.json</span>
+            </a>
+            <a
+              href="/open-data/datapackage.json"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <span>datapackage.json</span>
+            </a>
           </div>
         </div>
       </section>

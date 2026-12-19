@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/utils/logger";
 import { readJsonBodyWithLimit } from "@/lib/http/read-json-body";
 import { assertSameOrigin } from "@/lib/http/same-origin";
+import { isKnownBotUserAgent } from "@/lib/analytics/bot-filter";
 
 const bodySchema = z.object({
   slug: z
@@ -27,6 +28,10 @@ const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 export async function POST(request: NextRequest) {
   const originError = assertSameOrigin(request);
   if (originError) return originError;
+
+  if (isKnownBotUserAgent(request.headers.get("user-agent"))) {
+    return new NextResponse(null, { status: 204, headers: NO_STORE_HEADERS });
+  }
 
   const { success } = await rateLimitLocal(
     rateLimitKey("herbs-view", getClientIP(request)),

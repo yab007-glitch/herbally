@@ -23,7 +23,10 @@ import {
   ADVANCED_DRUG_CLASS_GUIDES,
   FOUNDATIONAL_SAFETY_GUIDES,
 } from "@/lib/guides/advanced-safety-guides";
+import { QUEBEC_CANADA_SAFETY_GUIDES } from "@/lib/guides/quebec-canada-guides";
 import { getReviewer } from "@/lib/data/reviewers";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
+import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { buttonVariants } from "@/components/ui/button-variants";
 import {
   GuidesBrowserClient,
@@ -194,10 +197,20 @@ export default async function GuidesIndexPage() {
     ...FOUNDATIONAL_SAFETY_GUIDES.map((g) =>
       serializeGuideItem(g, "safety", locale)
     ),
+    ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
+      (g) =>
+        g.slug === "quebec-npn-and-pharmacist-consultations" ||
+        g.slug === "polypharmacy-seniors-herbs-and-deprescribing-quebec"
+    ).map((g) => serializeGuideItem(g, "safety", locale)),
     ...CONDITION_GUIDES.map((g) => serializeGuideItem(g, "condition", locale)),
     ...LIVER_DETOX_SAFETY_GUIDES.map((g) =>
       serializeGuideItem(g, "condition", locale)
     ),
+    ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
+      (g) =>
+        g.slug === "menopause-herbs-black-cohosh-and-red-clover" ||
+        g.slug === "migraine-herbs-feverfew-and-butterbur"
+    ).map((g) => serializeGuideItem(g, "condition", locale)),
     ...HERB_SAFETY_GUIDES.map((g) => serializeGuideItem(g, "herb", locale)),
     ...DRUG_CLASS_SAFETY_GUIDES.map((g) =>
       serializeGuideItem(g, "herb", locale)
@@ -205,7 +218,52 @@ export default async function GuidesIndexPage() {
     ...ADVANCED_DRUG_CLASS_GUIDES.map((g) =>
       serializeGuideItem(g, "herb", locale)
     ),
+    ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
+      (g) => g.slug === "concentrated-green-tea-egcg-and-iron-liver-safety"
+    ).map((g) => serializeGuideItem(g, "herb", locale)),
   ];
+
+  const guidesHubFaqs =
+    locale === "fr"
+      ? [
+          {
+            question: "Qui rédige et vérifie les guides de sécurité HerbAlly ?",
+            answer:
+              "Les guides sont compilés à partir de monographies réglementaires (Santé Canada BDPSNH, EMA HMPC, NIH NCCIH, NIH LiverTox, PubMed) et révisés sur le plan éditorial par Yasser Bheekun, T.M. (OPTMQ · SCSLM). Ils servent d'outil éducatif avant une discussion avec votre pharmacien.",
+          },
+          {
+            question:
+              "Ces guides remplacent-ils une ordonnance ou l'avis d'un pharmacien ?",
+            answer:
+              "Non. Chaque guide met en évidence les mécanismes enzymatiques (CYP450 / P-gp), les contre-indications périnatales ou opératoires et les alertes toxiques afin de préparer de meilleures questions pour votre pharmacien (OPQ) ou prescripteur.",
+          },
+          {
+            question:
+              "Pourquoi distinguer tisane culinaire et extrait standardisé NPN ?",
+            answer:
+              "Les gélules et teintures concentrées peuvent multiplier l'exposition en molécules actives (comme l'EGCG du thé vert ou la curcumine avec pipérine) et interagir différemment d'une simple tasse de tisane.",
+          },
+        ]
+      : [
+          {
+            question:
+              "Who compiles and checks HerbAlly's botanical safety guides?",
+            answer:
+              "All 45 guides are compiled from official monographs and biomedical literature (Health Canada LNHPD, EMA HMPC, NIH NCCIH, NIH LiverTox, PubMed) and editorially checked by Yasser Bheekun, MLT (OPTMQ · CSMLS). They are educational aids, not independent clinician sign-off or medical advice.",
+          },
+          {
+            question:
+              "How should I use these guides with my pharmacist or prescriber?",
+            answer:
+              "Use the drug-class guides alongside your prescription list before starting or stopping a product — especially before surgery, during pregnancy/lactation, or when taking blood thinners, antidepressants, statins, GLP-1 therapy, or thyroid medication.",
+          },
+          {
+            question:
+              "Do herbal tea infusions carry the same risks as concentrated capsules?",
+            answer:
+              "Often no. Standardized capsules and tinctures deliver much higher active compounds (such as concentrated EGCG or piperine-enhanced curcumin) and more frequently alter liver enzymes or platelet aggregation.",
+          },
+        ];
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
@@ -342,6 +400,15 @@ export default async function GuidesIndexPage() {
           clearFilters: c.clearFilters,
         }}
       />
+
+      <div className="mt-10 space-y-8">
+        <FaqSectionWithSchema
+          headingId="guides-hub-faq"
+          locale={locale}
+          items={guidesHubFaqs}
+        />
+        <NewsletterSignup locale={locale} />
+      </div>
     </div>
   );
 }

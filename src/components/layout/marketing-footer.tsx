@@ -262,6 +262,15 @@ export function MarketingFooter() {
               </li>
               <li>
                 <Link
+                  href="/press"
+                  prefetch={false}
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-0"
+                >
+                  {fr ? "Espace presse & médias" : "Press Kit & Facts"}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/disclaimer"
                   prefetch={false}
                   className="inline-flex min-h-10 items-center transition-colors hover:text-foreground sm:min-h-0"

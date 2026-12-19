@@ -7,6 +7,7 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
+import { ReportIssueModal } from "@/components/governance/report-issue-modal";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 
 export const revalidate = 86400;
@@ -457,6 +458,13 @@ export default async function EditorialPolicyPage() {
         >
           info@herbally.app
         </a>
+        <div className="mt-3">
+          <ReportIssueModal
+            locale={locale}
+            surfaceUrl="/editorial-policy"
+            contextLabel="Editorial Policy & Corrections Intake"
+          />
+        </div>
         <div className="mt-4 border-t border-border/70 pt-3 text-sm text-muted-foreground">
           <p>
             {locale === "fr"

@@ -366,4 +366,49 @@ export const GUIDE_SEARCH_INDEX: readonly GuideSearchEntry[] = [
     keywords:
       "quarantine quarantaine toxic toxique aristolochia aristoloche comfrey consoude borage coltsfoot pyrrolizidine kava ephedra pennyroyal pouliot chaparral germander celandine aconite amygdalin laetrile cyanide",
   },
+  {
+    slug: "quebec-npn-and-pharmacist-consultations",
+    titleEn: "Quebec pharmacists, NPN labels & herb safety",
+    titleFr: "Pharmaciens du Québec, NPN et sécurité",
+    subEn: "OPQ pharmacist review, 8-digit NPN vs LNHPD & CAPQ 1-800-463-5060",
+    subFr: "Révision OPQ, NPN à 8 chiffres, BDPSNH et CAPQ 1-800-463-5060",
+    keywords:
+      "quebec opq pharmacien pharmacist loi 31 loi 67 npn din-hm lnhpd bdpsnh capq dsq",
+  },
+  {
+    slug: "menopause-herbs-black-cohosh-and-red-clover",
+    titleEn: "Menopause herbs: black cohosh & red clover",
+    titleFr: "Plantes et ménopause : actée noire et trèfle rouge",
+    subEn: "EMA cautions, LiverTox DILI signals, tamoxifen & statin checks",
+    subFr: "Avertissements EMA HMPC, foie LiverTox, tamoxifène et statines",
+    keywords:
+      "menopause hot flashes black cohosh actee noire red clover trefle rouge phytoestrogen tamoxifen liver",
+  },
+  {
+    slug: "migraine-herbs-feverfew-and-butterbur",
+    titleEn: "Migraine herbs: feverfew & butterbur safety",
+    titleFr: "Plantes et migraine : grande camomille et pétasite",
+    subEn: "Butterbur pyrrolizidine PA liver alerts, platelets & pregnancy",
+    subFr: "Alcaloïdes PA hépatotoxiques du pétasite, plaquettes et grossesse",
+    keywords:
+      "migraine headache feverfew grande camomille butterbur petasite pyrrolizidine pa bleeding",
+  },
+  {
+    slug: "concentrated-green-tea-egcg-and-iron-liver-safety",
+    titleEn: "Green tea EGCG extracts, iron & liver safety",
+    titleFr: "Extraits EGCG de thé vert, fer et foie",
+    subEn: "Fasting LiverTox alerts, nadolol OATP1A2 blocking & iron chelation",
+    subFr: "Hépatotoxicité à jeun LiverTox, nadolol OATP1A2 et fer",
+    keywords:
+      "green tea the vert egcg catechin liver livertox nadolol oatp1a2 iron fer",
+  },
+  {
+    slug: "polypharmacy-seniors-herbs-and-deprescribing-quebec",
+    titleEn: "Seniors, polypharmacy & herbal deprescribing",
+    titleFr: "Aînés, polypharmacie et déprescription végétale",
+    subEn: "Preventing falls, bleeding, kidney strain & hidden NPN blends",
+    subFr: "Prévenir chutes sédatives, hémorragies et surcharge rénale",
+    keywords:
+      "seniors aines elderly polypharmacy polypharmacie deprescribing falls bleeding kidney quebec",
+  },
 ];

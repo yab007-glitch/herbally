@@ -10,8 +10,12 @@ import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { NpnCheckerClient } from "@/components/npn/npn-checker-client";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
 import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
+import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
+import { ReportIssueModal } from "@/components/governance/report-issue-modal";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ShieldCheck } from "lucide-react";
+
+export const revalidate = 86400;
 
 export const generateMetadata = () =>
   buildPageMetadata({
@@ -45,6 +49,18 @@ export default async function NpnCheckerPage() {
           answer:
             "Non. L'homologation évalue l'innocuité générale selon les conditions d'emploi de l'étiquette, pas vos ordonnances individuelles. Utilisez notre dépistage rapide ou consultez un pharmacien (notre jeu de données affiche ouvertement 0 / 655 paires signées par un clinicien externe à ce jour).",
         },
+        {
+          question:
+            "Pourquoi regarder le ratio d'extrait QBE (QCE) ou DER sur une fiche NPN ?",
+          answer:
+            "Une gélule affichant un extrait concentré 10:1 ou 20:1 (équivalent en plante brute / QBE élevé) délivre beaucoup plus de composés actifs qu'une tisane culinaire occasionnelle, augmentant le potentiel d'interactions médicamenteuses.",
+        },
+        {
+          question:
+            "Que faire si un supplément vendu en ligne n'affiche aucun numéro NPN à 8 chiffres ?",
+          answer:
+            "Au Canada, un produit de santé naturel légalement vendu doit porter un NPN ou DIN-HM valide. L'absence de NPN expose à des ingrédients non déclarés ou espèces substituées ; vérifiez auprès de votre pharmacien ou contactez le CAPQ (1-800-463-5060) en cas de symptômes.",
+        },
       ]
     : [
         {
@@ -63,6 +79,18 @@ export default async function NpnCheckerPage() {
             "Does a Health Canada NPN guarantee zero drug interactions?",
           answer:
             "No. Licensing evaluates label conditions for general adult use rather than your personal prescriptions. Screen ingredients against our herb–drug interaction checker and confirm combinations with a licensed pharmacist (0 / 655 pairs currently carry external clinician sign-off).",
+        },
+        {
+          question:
+            "Why check QCE (Quantity Crude Equivalent) and extract ratios inside an NPN record?",
+          answer:
+            "A capsule labeled 10:1 or high-QCE standardized extract delivers much stronger enzyme/platelet exposure than culinary herbs or gentle steeped teas, shifting interaction risk with prescriptions.",
+        },
+        {
+          question:
+            "What if a supplement bought online has no 8-digit NPN or DIN-HM?",
+          answer:
+            "Products sold in Canada without a valid NPN/DIN-HM lack Health Canada pre-market review and carry higher risks of unlisted drugs, adulteration, or misidentified plant species. Confirm with a pharmacist, or call CAPQ (1-800-463-5060) / Poison Control (1-844-764-7669) for adverse exposures.",
         },
       ];
 
@@ -154,6 +182,95 @@ export default async function NpnCheckerPage() {
           <NpnCheckerClient />
         </div>
 
+        <section
+          aria-labelledby="npn-workflow-steps-heading"
+          className="herbarium-card no-print mt-8 space-y-4 p-5 sm:p-6"
+        >
+          <h2
+            id="npn-workflow-steps-heading"
+            className="font-serif text-xl font-medium text-foreground"
+          >
+            {fr
+              ? "Comment vérifier votre flacon en 30 secondes"
+              : "How to Decode Your Supplement Bottle in 30 Seconds"}
+          </h2>
+          <ol className="grid grid-cols-1 gap-3 text-xs leading-relaxed text-muted-foreground sm:grid-cols-3">
+            <li className="rounded-xl border border-border/70 bg-background/60 p-3.5">
+              <p className="font-semibold text-foreground">
+                {fr ? "1. Repérer les 8 chiffres" : "1. Read the 8-digit code"}
+              </p>
+              <p className="mt-1">
+                {fr
+                  ? "Cherchez « NPN » ou « DIN-HM » sur la face avant du flacon, suivi de 8 chiffres sans espace."
+                  : 'Locate "NPN" or "DIN-HM" on the front bottle label and enter the 8 digits without spaces above.'}
+              </p>
+            </li>
+            <li className="rounded-xl border border-border/70 bg-background/60 p-3.5">
+              <p className="font-semibold text-foreground">
+                {fr
+                  ? "2. Vérifier licence, marché & QBE"
+                  : "2. Check licence & QCE extract"}
+              </p>
+              <p className="mt-1">
+                {fr
+                  ? "Comparez statut de licence, commercialisation et concentrations (ratio QBE) tirés directement de la BDPSNH."
+                  : "Verify active licence vs. marketed status, source potency, and Quantity Crude Equivalent (QCE) from LNHPD."}
+              </p>
+            </li>
+            <li className="rounded-xl border border-border/70 bg-background/60 p-3.5">
+              <p className="font-semibold text-foreground">
+                {fr
+                  ? "3. Croiser avec vos ordonnances"
+                  : "3. Cross-check prescriptions"}
+              </p>
+              <p className="mt-1">
+                {fr
+                  ? "Montrez le flacon au pharmacien (OPQ), surtout avec warfarine, ISRS, statines, lévothyroxine ou grossesse."
+                  : "Review matched botanicals before combining with warfarin, SSRIs, statins, GLP-1s, thyroid pills, or pregnancy."}
+              </p>
+            </li>
+          </ol>
+          <div className="flex flex-wrap gap-2 text-xs font-medium">
+            <Link
+              href="/guides/quebec-npn-and-pharmacist-consultations"
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-primary hover:underline sm:min-h-9"
+            >
+              {fr
+                ? "Guide : Pharmaciens du Québec (OPQ) & NPN"
+                : "Guide: Quebec Pharmacists & NPN Reconciliation"}
+            </Link>
+            <Link
+              href="/medications/warfarin"
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-foreground hover:text-primary sm:min-h-9"
+            >
+              {fr ? "Hub Warfarine" : "Warfarin Hub"}
+            </Link>
+            <Link
+              href="/medications/ssris-snris-and-maois"
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-foreground hover:text-primary sm:min-h-9"
+            >
+              {fr ? "Hub ISRS / Antidépresseurs" : "SSRIs & Antidepressants"}
+            </Link>
+            <Link
+              href="/medications/prescription-statins"
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-foreground hover:text-primary sm:min-h-9"
+            >
+              {fr ? "Hub Statines" : "Statins Hub"}
+            </Link>
+            <Link
+              href="/pregnancy"
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-foreground hover:text-primary sm:min-h-9"
+            >
+              {fr ? "Vérificateur grossesse" : "Pregnancy Checker"}
+            </Link>
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            {fr
+              ? "Urgence exposition toxique : Québec CAPQ 1-800-463-5060 · Canada 1-844-764-7669 · Urgence 911."
+              : "Toxic exposure emergency: Quebec CAPQ 1-800-463-5060 · Canada 1-844-764-7669 · US 1-800-222-1222 · 911."}
+          </p>
+        </section>
+
         <section className="herbarium-card no-print mt-10 space-y-3 p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-foreground">
             {t("explainerTitle")}
@@ -197,6 +314,17 @@ export default async function NpnCheckerPage() {
           headingId="npn-checker-faq-heading"
           className="mt-8 no-print"
         />
+
+        <div className="no-print mt-6 space-y-6">
+          <div>
+            <ReportIssueModal
+              locale={fr ? "fr" : "en"}
+              surfaceUrl="/npn-checker"
+              contextLabel="Health Canada NPN / DIN-HM Decoder"
+            />
+          </div>
+          <NewsletterSignup locale={fr ? "fr" : "en"} />
+        </div>
       </div>
     </ToolsMessagesProvider>
   );

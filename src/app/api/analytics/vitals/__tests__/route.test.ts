@@ -20,10 +20,13 @@ vi.mock("@/lib/supabase/admin", () => ({
 
 import { POST } from "../route";
 
-function makeReq(body: unknown): NextRequest {
+function makeReq(
+  body: unknown,
+  headers: Record<string, string> = {}
+): NextRequest {
   return new Request("https://herbally.app/api/analytics/vitals", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   }) as unknown as NextRequest;
 }
@@ -83,6 +86,19 @@ describe("POST /api/analytics/vitals", () => {
     );
     expect(res.status).toBe(413);
     expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("returns 204 immediately for crawler/bot user agents without hitting DB or rate limits", async () => {
+    const res = await POST(
+      makeReq(
+        { metrics: [] },
+        { "user-agent": "Mozilla/5.0 AppleWebKit/537.36; GPTBot/1.2" }
+      )
+    );
+    expect(res.status).toBe(204);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(rateLimitMock).not.toHaveBeenCalled();
+    expect(insertMock).not.toHaveBeenCalled();
   });
 
   it("inserts valid web vitals batch and returns 200 with Cache-Control: no-store", async () => {

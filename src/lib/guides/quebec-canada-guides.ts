@@ -1,0 +1,788 @@
+import type { Guide } from "./types";
+import {
+  HC_LNHPD,
+  HC_LNHPD_FR,
+  HC_NHP,
+  HC_NHP_FR,
+  HC_RECALLS,
+  HC_RECALLS_FR,
+  LIVERTOX_GREEN_TEA,
+  LIVERTOX_HOME,
+  NCCIH_BLACK_COHOSH,
+  NCCIH_DRUG_INTERACTIONS,
+  NCCIH_GREEN_TEA,
+  QUEBEC_CAPQ,
+} from "./shared-sources";
+
+const OPQ_NOUVELLES_ACTIVITES = {
+  label:
+    "Ordre des pharmaciens du Québec (OPQ) — Activités professionnelles du pharmacien",
+  url: "https://www.opq.org/pratique-professionnelle/nouvelles-activites/",
+};
+
+const EMA_BLACK_COHOSH = {
+  label: "EMA HMPC — Cimicifugae rhizoma (Black Cohosh)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/cimicifugae-rhizoma",
+};
+
+const EMA_FEVERFEW = {
+  label: "EMA HMPC — Tanaceti parthenii herba (Feverfew)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/tanaceti-parthenii-herba",
+};
+
+/**
+ * 5 Quebec & Canadian bilingual clinical safety guides covering OPQ pharmacist
+ * medication-reconciliation workflows, menopause/migraine botanicals, concentrated
+ * EGCG catechins, and senior polypharmacy deprescribing.
+ */
+export const QUEBEC_CANADA_SAFETY_GUIDES: Guide[] = [
+  {
+    slug: "quebec-npn-and-pharmacist-consultations",
+    status: "published",
+    updated: "2026-12-19",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-19",
+    en: {
+      title:
+        "Quebec community pharmacists, Health Canada NPN labels & safe herb–drug reconciliation",
+      metaTitle: "Quebec Pharmacists, NPN Labels & Herb Safety",
+      metaDescription:
+        "How Quebec pharmacists (OPQ Loi 31/67) check Health Canada NPN labels, concentrated QCE extracts, and CAPQ 1-800-463-5060 toxicological resources.",
+      intro:
+        "In Quebec, patients often buy herbal capsules or teas at a pharmacy counter, health-food store, or online assuming over-the-counter Natural Product Numbers (NPN) guarantee harmless use alongside prescriptions. Community pharmacists practicing under the Ordre des pharmaciens du Québec (OPQ) are clinically positioned to reconcile concentrated botanical extracts with prescription profiles — provided every bottle reaches your medication record.",
+      sections: [
+        {
+          heading:
+            "Why Natural Health Products belong on your Quebec pharmacy profile (Dossier Santé Québec)",
+          paragraphs: [
+            "Pharmacy software flags prescription-to-prescription conflicts automatically, but it cannot detect St. John's wort, concentrated turmeric, berberine, or senna unless those supplements are documented in your profile. Bringing physical bottles — or taking clear photos of the front 8-digit NPN and back Medicinal Ingredients table — gives your pharmacist the exact species, plant part, and Quantity Crude Equivalent (QCE).",
+            "Under Quebec expanded pharmacy practice activities overseen by the OPQ, pharmacists routinely evaluate clinical drug-therapy problems, adjust or monitor narrow-therapeutic-index prescriptions such as warfarin or levothyroxine in collaboration with prescribers, and identify when an OTC supplement triggers unnecessary adverse effects.",
+          ],
+        },
+        {
+          heading: "Decoding a Health Canada NPN vs unregulated online imports",
+          paragraphs: [
+            "An 8-digit NPN (or DIN-HM for homeopathic products) shows Health Canada reviewed the product's formulation and quality standards before sale, yet an NPN does not inspect individual drug combinations inside your medicine cabinet. Always verify the specific NPN in Health Canada's Licensed Natural Health Products Database (LNHPD) or via HerbAlly's NPN Decoder.",
+            "Products sold online without an NPN may contain undisclosed pharmaceutical adulterants, wrong botanical species, or toxic pyrrolizidine alkaloids and heavy metals. Report serious acute exposures immediately to Quebec Poison Control (CAPQ: 1-800-463-5060) or Health Canada's Vigilance program.",
+          ],
+        },
+        {
+          heading:
+            "Three-item consultation checklist before starting or stopping any herb",
+          paragraphs: [
+            "First, share why you are considering the supplement and whether any prescriptions (especially blood thinners, antidepressants, heart rhythm medications, immunosuppressants, thyroid hormone, or diabetes agents) were adjusted recently.",
+            "Second, never abruptly discontinue an herbal inducer like St. John's wort on your own if you already take warfarin, apixaban, rivaroxaban, or cyclosporine — stopping a strong enzyme inducer can push medication levels sharply upward, requiring planned monitoring.",
+          ],
+        },
+      ],
+      sources: [
+        OPQ_NOUVELLES_ACTIVITES,
+        HC_LNHPD,
+        HC_NHP,
+        QUEBEC_CAPQ,
+        HC_RECALLS,
+      ],
+      faqs: [
+        {
+          question:
+            "Does a Health Canada NPN guarantee an herb won't interact with my prescriptions?",
+          answer:
+            "No. An 8-digit NPN confirms pre-market licensing quality and monograph compliance for the supplement itself, not safety with your specific medications. Always check every NPN product in your Quebec pharmacy profile.",
+        },
+        {
+          question:
+            "What should I bring to a Quebec pharmacist consultation for supplements?",
+          answer:
+            "Bring the physical bottle or clear photos of both the 8-digit NPN/DIN-HM and the Medicinal Ingredients panel showing extract ratio (DER / QCE), alongside your current prescription list.",
+        },
+        {
+          question:
+            "Which urgent number serves Quebec residents for accidental plant or supplement poisoning?",
+          answer:
+            "Call the Centre antipoison du Québec (CAPQ) 24/7 at 1-800-463-5060 (Canada-wide toll-free poison line 1-844-764-7669, or 911 in medical emergencies).",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Pharmaciens du Québec, numéros NPN de Santé Canada et bilan sécuritaire des plantes",
+      metaTitle: "Pharmaciens Québec (OPQ), NPN et plantes",
+      metaDescription:
+        "Rôle du pharmacien au Québec (OPQ), vérification des numéros NPN/BDPSNH de Santé Canada, extraits concentrés et ressource CAPQ 1-800-463-5060.",
+      intro:
+        "Au Québec, de nombreux patients achètent des capsules de plantes ou des tisanes en pharmacie ou en magasin naturel en présumant qu'un numéro de produit naturel (NPN) garantit l'absence de risque avec leurs ordonnances. Dans le cadre des activités élargies encadrées par l'Ordre des pharmaciens du Québec (OPQ), votre pharmacien communautaire peut repérer les interactions et ajuster le suivi — à condition de connaître l'extrait exact que vous prenez.",
+      sections: [
+        {
+          heading:
+            "Inscrire chaque produit de santé naturel à votre dossier pharmaceutique",
+          paragraphs: [
+            "Les logiciels de pharmacie détectent les interactions entre médicaments prescrits, mais ignorent le millepertuis, le curcuma concentré, la berbérine ou le séné s'ils ne figurent pas à votre dossier. Apportez vos flacons — ou photographiez le NPN à 8 chiffres et le tableau des ingrédients médicinaux — afin que le pharmacien vérifie l'espèce botanique exacte et l'équivalent en plante brute (QBE / QCE).",
+            "Grâce aux activités professionnelles prévues au Québec (OPQ), le pharmacien peut analyser votre profil global, détecter un cumul sédatif, antiplaquettaire ou enzymatique (CYP3A4 / CYP2C9) et recommander une surveillance biologique (comme l'INR sous warfarine ou la TSH sous lévothyroxine).",
+          ],
+        },
+        {
+          heading:
+            "Distinguer un NPN homologué des produits achetés hors circuit réglementé",
+          paragraphs: [
+            "Un numéro NPN (ou DIN-HM pour les produits homéopathiques) indique que Santé Canada a évalué l'étiquette et les normes de fabrication, sans toutefois valider le mélange avec vos ordonnances. Vérifiez le statut d'homologation et de commercialisation dans la BDPSNH (ou via le décodeur NPN d'HerbAlly).",
+            "Méfiez-vous des poudres importées sans NPN : elles exposent davantage aux erreurs d'espèce, métaux lourds ou falsifications. En cas d'exposition toxique ou de malaise aigu au Québec, joignez le Centre antipoison du Québec (CAPQ) au 1-800-463-5060 ou Info-Santé 811.",
+          ],
+        },
+        {
+          heading:
+            "Checklist en 3 points avant d'amorcer ou d'arrêter une plante",
+          paragraphs: [
+            "Nommez vos traitements sensibles (anticoagulants, ISRS, antiarythmiques, immunosuppresseurs, lévothyroxine, antidiabétiques) avant d'ajouter même une « simple tisane ».",
+            "N'interrompez jamais brusquement un puissant inducteur enzymatique comme le millepertuis si vous prenez déjà de la warfarine, un AOD ou un antirejet sans suivi étroit : l'arrêt lève l'induction et peut faire grimper la concentration du médicament.",
+          ],
+        },
+      ],
+      sources: [
+        OPQ_NOUVELLES_ACTIVITES,
+        HC_LNHPD_FR,
+        HC_NHP_FR,
+        QUEBEC_CAPQ,
+        HC_RECALLS_FR,
+      ],
+      faqs: [
+        {
+          question:
+            "Un numéro NPN de Santé Canada empêche-t-il les interactions avec mes médicaments ?",
+          answer:
+            "Non. Le NPN atteste l'homologation réglementaire du produit selon Santé Canada, pas son innocuité avec votre ordonnance personnelle. Déclarez chaque NPN à votre pharmacien.",
+        },
+        {
+          question:
+            "Que montrer à mon pharmacien du Québec pour vérifier un supplément ?",
+          answer:
+            "Présentez le flacon physique ou une photo lisible du NPN à 8 chiffres et de la liste complète des ingrédients médicinaux (ratio d'extrait QBE).",
+        },
+        {
+          question:
+            "Quel numéro contacter au Québec en cas d'intoxication soupçonnée par une plante ?",
+          answer:
+            "Contactez immédiatement le Centre antipoison du Québec (CAPQ) au 1-800-463-5060 (24 h/24) ou composez le 911 en situation critique.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/npn-checker",
+        en: "Decode a Health Canada NPN / DIN-HM licence",
+        fr: "Décoder un numéro NPN ou DIN-HM",
+      },
+      {
+        href: "/guides/how-to-read-health-canada-npn",
+        en: "How to read Health Canada NPN & QCE extract labels",
+        fr: "Décoder une étiquette NPN et les ratios QBE",
+      },
+      {
+        href: "/herb-drug-interactions#stack-checker",
+        en: "Screen your full herb + prescription list",
+        fr: "Vérifier votre liste complète plantes + médicaments",
+      },
+    ],
+  },
+  {
+    slug: "menopause-herbs-black-cohosh-and-red-clover",
+    status: "published",
+    updated: "2026-12-19",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-19",
+    en: {
+      title:
+        "Menopause herbs safety: black cohosh (Actaea racemosa) vs red clover, liver alerts & breast cancer therapy",
+      metaTitle: "Menopause Herbs: Black Cohosh & Red Clover",
+      metaDescription:
+        "Compare Actaea racemosa (black cohosh) vs Trifolium pratense (red clover): EMA cautions, LiverTox DILI signals, tamoxifen, and statin checks.",
+      intro:
+        "Black cohosh (Actaea racemosa) and red clover (Trifolium pratense) are among the most searched botanicals for menopausal hot flashes, yet they carry sharply different safety concerns: idiosyncratic liver injury signals with black cohosh and phytoestrogen isoflavones with red clover.",
+      sections: [
+        {
+          heading:
+            "Black cohosh: rare LiverTox hepatotoxicity signals & product adulteration",
+          paragraphs: [
+            "Recent systematic evaluations (PMID 40503925) and EMA HMPC monographs for Cimicifugae rhizoma emphasize rare but serious cases of idiosyncratic drug-induced liver injury (DILI), ranging from asymptomatic transaminase spikes to acute hepatic necrosis or transplantation risk.",
+            "EMA guidance advises stopping black cohosh immediately if yellowing eyes/skin, dark urine, severe fatigue, or right-upper abdominal pain appear, and exercising extra caution in adults also taking hepatotoxic drugs, statins (simvastatin, atorvastatin), or high-dose acetaminophen. Product substitution with mislabeled Asian Actaea species has also been documented in unregulated brands.",
+          ],
+        },
+        {
+          heading:
+            "Red clover, phytoestrogens & hormone-sensitive cancer prescriptions",
+          paragraphs: [
+            "Red clover concentrates isoflavones (biochanin A, formononetin, genistein, daidzein) with weak estrogen-receptor binding and natural coumarin-class derivatives in some extracts. Oncology guidelines consistently caution against unsupervised phytoestrogen extracts during tamoxifen, letrozole, anastrozole, or hormone-receptor-positive breast/endometrial cancer care unless cleared by the treating oncologist.",
+            "Because isoflavones and co-formulated botanicals may also influence platelet function and CYP enzymes, combining concentrated red clover with warfarin or antiplatelet therapy warrants pre-use pharmacist verification.",
+          ],
+        },
+        {
+          heading: "Questions for your gynecologist, oncologist, or pharmacist",
+          paragraphs: [
+            "Confirm exact Latin binomials (Actaea racemosa rather than mislabeled black/blue cohosh blends — blue cohosh, Caulophyllum thalictroides, carries distinct cardiovascular and reproductive toxicity), ask whether baseline liver panels apply, and confirm non-hormonal evidence-based options if you have any history of breast cancer or liver disease.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_BLACK_COHOSH,
+        EMA_BLACK_COHOSH,
+        LIVERTOX_HOME,
+        {
+          label:
+            "PubMed — Black Cohosh Safety & Hepatotoxicity Signals (PMID 40503925)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/40503925/",
+        },
+      ],
+      faqs: [
+        {
+          question: "Should black cohosh be avoided in liver disease?",
+          answer:
+            "Yes. EMA HMPC monographs and NIH LiverTox advise against unsupervised use in pre-existing liver disease and instruct users to stop immediately at any sign of jaundice, dark urine, or fatigue.",
+        },
+        {
+          question:
+            "Is red clover safe alongside tamoxifen or aromatase inhibitors?",
+          answer:
+            "No — concentrated phytoestrogen isoflavones in red clover require explicit oncologist review and are generally discouraged in hormone-receptor-positive cancer treatment.",
+        },
+        {
+          question: "Are black cohosh and blue cohosh the same herb?",
+          answer:
+            "No. Actaea racemosa (black cohosh) is botanically distinct from Caulophyllum thalictroides (blue cohosh), which contains vasoactive alkaloids and poses major pregnancy/cardiac toxicity hazards.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Plantes et ménopause : actée à grappes noires contre trèfle rouge, foie et traitements hormonaux",
+      metaTitle: "Ménopause : actée noire et trèfle rouge",
+      metaDescription:
+        "Comparer l'actée à grappes noires et le trèfle rouge : avertissements EMA HMPC, signaux hépatiques LiverTox, tamoxifène et statines.",
+      intro:
+        "L'actée à grappes noires (Actaea racemosa) et le trèfle rouge (Trifolium pratense) comptent parmi les plantes les plus consultées pour les bouffées de chaleur, mais leurs profils de sécurité diffèrent profondément : signaux hépatotoxiques rares pour l'actée contre phytoestrogènes pour le trèfle rouge.",
+      sections: [
+        {
+          heading:
+            "Actée à grappes noires : vigilance hépatique (LiverTox / EMA)",
+          paragraphs: [
+            "Les analyses récentes (PMID 40503925) et la monographie EMA HMPC de Cimicifugae rhizoma signalent des cas rares mais potentiellement graves d'atteinte hépatique médicamenteuse (DILI), allant d'une hausse des transaminases à une hépatite sévère.",
+            "Il convient de cesser immédiatement le produit et de consulter si surviennent ictère (jaunisse), urines foncées, fatigue marquée ou douleur abdominale supérieure droite, particulièrement en association avec des statines ou médicaments hépatotoxiques.",
+          ],
+        },
+        {
+          heading:
+            "Trèfle rouge : phytoestrogènes, tamoxifène et anticoagulants",
+          paragraphs: [
+            "Le trèfle rouge fournit des isoflavones phytoestrogéniques (formononétine, biochanine A, génistéine). En présence d'un cancer hormonodépendant (tamoxifène, létrozole, anastrozole) ou d'un antécédent thrombotique, ces extraits concentrés nécessitent l'avis exprès de l'oncologue.",
+            "Certains extraits doivent également être vérifiés avec un pharmacien en cas de traitement par warfarine ou antiplaquettaires.",
+          ],
+        },
+        {
+          heading: "Ne jamais confondre actée à grappes noires et actée bleue",
+          paragraphs: [
+            "Vérifiez le nom latin sur l'étiquette NPN : l'actée à grappes noires (Actaea racemosa) ne doit jamais être confondue avec l'actée bleue (Caulophyllum thalictroides), toxique sur les plans cardiovasculaire et utérin pendant la grossesse.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_BLACK_COHOSH,
+        EMA_BLACK_COHOSH,
+        LIVERTOX_HOME,
+        {
+          label:
+            "PubMed — Profil hépatotoxique de l'actée noire (PMID 40503925)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/40503925/",
+        },
+      ],
+      faqs: [
+        {
+          question: "Faut-il éviter l'actée noire en cas de maladie du foie ?",
+          answer:
+            "Oui. Les monographies EMA et LiverTox recommandent la prudence maximale en cas d'antécédent hépatique et l'arrêt immédiat devant tout signe d'atteinte du foie.",
+        },
+        {
+          question: "Puis-je prendre du trèfle rouge avec du tamoxifène ?",
+          answer:
+            "Non sans l'accord de votre oncologue, en raison des isoflavones phytoestrogéniques qu'il renferme.",
+        },
+        {
+          question: "Actée noire et actée bleue sont-elles identiques ?",
+          answer:
+            "Non : Actaea racemosa (actée noire) et Caulophyllum thalictroides (actée bleue) sont deux espèces distinctes au profil toxique différent.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/compare/black-cohosh/vs/red-clover",
+        en: "Side-by-side: Black Cohosh vs Red Clover",
+        fr: "Comparer : Actée noire vs Trèfle rouge",
+      },
+      {
+        href: "/interactions/black-cohosh",
+        en: "Black Cohosh documented interactions",
+        fr: "Interactions documentées de l'actée noire",
+      },
+      {
+        href: "/pregnancy",
+        en: "Pregnancy & lactation herb safety checker",
+        fr: "Vérificateur grossesse et allaitement",
+      },
+    ],
+  },
+  {
+    slug: "migraine-herbs-feverfew-and-butterbur",
+    status: "published",
+    updated: "2026-12-19",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-19",
+    en: {
+      title:
+        "Migraine herbs safety: feverfew vs butterbur PA liver toxicity, anticoagulants & pregnancy",
+      metaTitle: "Migraine Herbs: Feverfew & Butterbur Safety",
+      metaDescription:
+        "Compare Tanacetum parthenium (feverfew) vs Petasites hybridus (butterbur): antiplatelet bleeding, pyrrolizidine alkaloid PA liver alerts & sources.",
+      intro:
+        "Patients exploring complementary migraine prevention frequently encounter feverfew (Tanacetum parthenium) and butterbur (Petasites hybridus). While clinical trials have examined both plants for headache frequency (PMID 32310327), toxicologists and European/Canadian regulators flag sharp safety differences around PA liver damage, platelet inhibition, and pregnancy.",
+      sections: [
+        {
+          heading:
+            "Butterbur (Petasites hybridus): unsaturated pyrrolizidine alkaloid (PA) hepatotoxicity",
+          paragraphs: [
+            "Raw butterbur contains unsaturated pyrrolizidine alkaloids (PAs) capable of causing hepatic veno-occlusive disease (sinusoidal obstruction syndrome), irreversible liver fibrosis, and carcinogenicity (PMID 35427728). Several national authorities suspended specific unpurified butterbur extracts over severe liver injury reports.",
+            "Only certified PA-free extracts validated by reputable independent quality programs carry reduced PA exposure, and regulators across Europe and North America continue advising heightened scrutiny — especially in adults taking other hepatotoxic drugs or in anyone pregnant or nursing.",
+          ],
+        },
+        {
+          heading:
+            "Feverfew (Tanacetum parthenium): platelet inhibition, rebound & Asteraceae allergy",
+          paragraphs: [
+            "EMA HMPC's monograph for Tanaceti parthenii herba documents that parthenolide can inhibit platelet aggregation in laboratory/pharmacological models, creating additive bleeding caution alongside warfarin, DOACs (apixaban, rivaroxaban), aspirin, clopidogrel, or high-dose NSAIDs (ibuprofen, naproxen).",
+            "Feverfew is also contraindicated in individuals allergic to ragweed/Asteraceae plants, prohibited during pregnancy due to uterine-stimulant concerns, and associated with mouth ulceration or rebound headaches if discontinued abruptly after prolonged use.",
+          ],
+        },
+        {
+          heading:
+            "Coordination with prescription triptans, CGRP blockers & pre-op plans",
+          paragraphs: [
+            "Unlike acute prescription triptans or newer CGRP antagonists, botanical migraine capsules require continuous daily dosing and pre-surgical washout review (stop antiplatelet herbs 7–14 days before procedures under surgical team guidance). Always keep migraine supplements listed on your pharmacy profile.",
+          ],
+        },
+      ],
+      sources: [
+        EMA_FEVERFEW,
+        HC_NHP,
+        LIVERTOX_HOME,
+        {
+          label:
+            "PubMed — Feverfew & Butterbur Migraine Review (PMID 32310327)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/32310327/",
+        },
+        {
+          label:
+            "PubMed — Butterbur Pyrrolizidine Alkaloid Hepatotoxicity (PMID 35427728)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/35427728/",
+        },
+      ],
+      faqs: [
+        {
+          question: "Why do regulators warn against raw butterbur?",
+          answer:
+            "Unpurified butterbur contains unsaturated pyrrolizidine alkaloids (PAs) linked to severe hepatic sinusoidal obstruction syndrome and liver failure. Only verified PA-free extracts should even be discussed clinically.",
+        },
+        {
+          question:
+            "Can feverfew interact with aspirin, ibuprofen, or warfarin?",
+          answer:
+            "Yes. Feverfew inhibits platelet aggregation and can add bleeding risk when combined with anticoagulants, clopidogrel, aspirin, or chronic NSAID migraine relievers.",
+        },
+        {
+          question: "Is feverfew safe in pregnancy?",
+          answer:
+            "No. EMA HMPC monographs contraindicate feverfew during pregnancy because of uterine contractility concerns and lack of fetal safety data.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Plantes et migraine : grande camomille contre pétasite (butterbur), toxicité hépatique et saignements",
+      metaTitle: "Migraine : grande camomille et pétasite",
+      metaDescription:
+        "Grande camomille contre pétasite (butterbur) : risque hémorragique antiplaquettaire, alcaloïdes pyrrolizidiniques hépatotoxiques et sources.",
+      intro:
+        "Dans la prévention des migraines, la grande camomille (Tanacetum parthenium) et le pétasite (Petasites hybridus / butterbur) sont souvent comparés (PMID 32310327). Malgré certaines études cliniques, les autorités sanitaires soulignent des alertes majeures concernant le foie (alcaloïdes pyrrolizidiniques), les plaquettes sanguines et la grossesse.",
+      sections: [
+        {
+          heading:
+            "Pétasite (butterbur) : hépatotoxicité des alcaloïdes pyrrolizidiniques (AP)",
+          paragraphs: [
+            "La plante brute contient des alcaloïdes pyrrolizidiniques insaturés responsables de maladies veino-occlusives du foie et d'insuffisance hépatique grave (PMID 35427728). Seuls des extraits certifiés strictement exempts d'AP (« PA-free ») répondent aux exigences toxicologiques, et plusieurs juridictions ont suspendu ou restreint ces préparations.",
+          ],
+        },
+        {
+          heading:
+            "Grande camomille (Tanacetum parthenium) : plaquettes, allergies et grossesse",
+          paragraphs: [
+            "La monographie EMA HMPC indique une inhibition potentielle de l'agrégation plaquettaire nécessitant une prudence particulière avec warfarine, AOD, aspirine, clopidogrel ou AINS fréquents en crise migraineuse.",
+            "Elle est également contre-indiquée chez la femme enceinte, en cas d'allergie aux astéracées (herbe à poux) et peut provoquer aphtes ou céphalées de rebond à l'arrêt brutal.",
+          ],
+        },
+        {
+          heading: "Planification opératoire et bilan avec le pharmacien",
+          paragraphs: [
+            "Avant toute chirurgie ou anesthésie, signalez la grande camomille avec vos antiplaquettaires habituels 7 à 14 jours à l'avance et vérifiez vos interactions avec les traitements de fond migraineux.",
+          ],
+        },
+      ],
+      sources: [
+        EMA_FEVERFEW,
+        HC_NHP_FR,
+        LIVERTOX_HOME,
+        {
+          label: "PubMed — Efficacité et risques en migraine (PMID 32310327)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/32310327/",
+        },
+        {
+          label: "PubMed — Toxicité hépatique du pétasite / AP (PMID 35427728)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/35427728/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Pourquoi le pétasite brut est-il jugé dangereux pour le foie ?",
+          answer:
+            "Il renferme des alcaloïdes pyrrolizidiniques toxiques pour les vaisseaux hépatiques. Les produits non certifiés sans AP doivent être évités.",
+        },
+        {
+          question:
+            "La grande camomille augmente-t-elle le risque de saignement avec les AINS ?",
+          answer:
+            "Oui, son action antiplaquettaire s'ajoute potentiellement à celle de l'ibuprofène, du naproxène, de l'aspirine ou des anticoagulants.",
+        },
+        {
+          question:
+            "Peut-on prendre de la grande camomille pendant la grossesse ?",
+          answer:
+            "Non, l'EMA contre-indique Tanacetum parthenium durant la grossesse.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/compare/feverfew/vs/ginger",
+        en: "Compare Feverfew vs Ginger for migraine safety",
+        fr: "Comparer Grande camomille vs Gingembre",
+      },
+      {
+        href: "/surgery-planner",
+        en: "Pre-Surgery Supplement Review Checklist",
+        fr: "Liste préopératoire des suppléments",
+      },
+      {
+        href: "/guides/liver-safety-and-herbal-supplements",
+        en: "Liver Safety & NIH LiverTox Guide",
+        fr: "Sécurité hépatique et NIH LiverTox",
+      },
+    ],
+  },
+  {
+    slug: "concentrated-green-tea-egcg-and-iron-liver-safety",
+    status: "published",
+    updated: "2026-12-19",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-19",
+    en: {
+      title:
+        "Green tea EGCG extracts vs brewed tea: fasting LiverTox alerts, iron blocking & nadolol (OATP1A2)",
+      metaTitle: "Green Tea EGCG Extracts, Iron & Liver Risk",
+      metaDescription:
+        "Brewed tea vs concentrated EGCG pills: NIH LiverTox fasting hepatotoxicity alerts, iron chelation, nadolol OATP1A2 blocking, and NPN limits.",
+      intro:
+        "Drinking steeped green tea daily is very different from swallowing concentrated weight-loss or polyphenol capsules packed with epigallocatechin-3-gallate (EGCG). NIH LiverTox, Health Canada, and clinical transporter trials distinguish gentle dietary infusions from high-catechin pills on fasting liver injury, non-heme iron absorption, and OATP1A2 medication blocking.",
+      sections: [
+        {
+          heading:
+            "NIH LiverTox & Health Canada hepatotoxicity warnings for concentrated EGCG pills",
+          paragraphs: [
+            "Concentrated green tea extracts taken in high doses — particularly on an empty stomach — have caused over 100 documented cases of acute hepatocellular liver injury requiring hospitalization or transplantation (NIH LiverTox NBK547925).",
+            "Health Canada requires licensed NPN green tea extract products exceeding key EGCG thresholds to carry explicit take-with-food and liver warning statements. Discontinue concentrated capsules immediately if nausea, right-upper abdominal discomfort, dark urine, or yellowing skin develop.",
+          ],
+        },
+        {
+          heading:
+            "OATP1A2 transporter blockade (nadolol, fexofenadine) & non-heme iron chelation",
+          paragraphs: [
+            "Clinical pharmacokinetic studies demonstrate that concentrated green tea catechins markedly block intestinal OATP1A2 uptake transporters, cutting systemic absorption of the beta-blocker nadolol by up to 85% and risking loss of heart-rate or blood-pressure control (also reported to a lesser degree with atorvastatin and fexofenadine).",
+            "Polyphenol gallates also bind non-heme iron and folic acid in the gut lumen (PMID 42613905). Separating tea beverages and supplements by at least 2 hours from prescription iron tablets or levothyroxine reduces absorption interference.",
+          ],
+        },
+        {
+          heading:
+            "Warfarin vitamin K & caffeine overlap inside fat-burner blends",
+          paragraphs: [
+            "Multi-ingredient 'thermogenic' capsules frequently hide concentrated green tea EGCG alongside synephrine (bitter orange) or yohimbe, compounding blood-pressure spikes, arrhythmia risk, and variable vitamin K interference with warfarin.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_GREEN_TEA,
+        LIVERTOX_GREEN_TEA,
+        HC_LNHPD,
+        {
+          label:
+            "PubMed — Catechins, Inflammation & Iron Interactions (PMID 42613905)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/42613905/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Does drinking normal brewed green tea cause the same liver toxicity as EGCG capsules?",
+          answer:
+            "Brewed green tea infusions rarely cause hepatotoxicity because catechins are consumed slowly with food and at much lower peak doses than concentrated fasting EGCG pills.",
+        },
+        {
+          question:
+            "Which prescription beta-blocker is most strongly blocked by green tea extract?",
+          answer:
+            "Nadolol exposure drops dramatically when taken with green tea catechins due to intestinal OATP1A2 inhibition; confirm spacing or alternatives with your cardiologist and pharmacist.",
+        },
+        {
+          question: "Should I separate green tea from oral iron pills?",
+          answer:
+            "Yes. Separating green tea and polyphenol supplements by at least 2 hours preserves non-heme iron absorption.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Extraits concentrés de thé vert (EGCG) contre infusion : foie à jeun, fer et nadolol (OATP1A2)",
+      metaTitle: "Extraits EGCG de thé vert, fer et foie",
+      metaDescription:
+        "Infusion vs extraits concentrés d'EGCG : hépatotoxicité à jeun (NIH LiverTox), absorption du fer, nadolol (OATP1A2) et étiquettes NPN.",
+      intro:
+        "Boire une tasse de thé vert infusé n'équivaut nullement à avaler des gélules « brûle-graisses » concentrées en gallate d'épigallocatéchine (EGCG). NIH LiverTox et Santé Canada distinguent ces formes concentrées à jeun pour leur risque hépatique, leur blocage du fer non héminique et l'inhibition du transporteur OATP1A2.",
+      sections: [
+        {
+          heading:
+            "Hépatotoxicité documentée des extraits concentrés d'EGCG à jeun",
+          paragraphs: [
+            "NIH LiverTox (NBK547925) recense des dizaines de cas d'hépatite aiguë parfois grave liés à des extraits concentrés de thé vert, en particulier lorsqu'ils sont pris à jeun. Santé Canada impose d'ailleurs des avertissements hépatiques et la consigne de prise avec des aliments sur les produits NPN dépassant certains seuils d'EGCG.",
+          ],
+        },
+        {
+          heading:
+            "Blocage du nadolol (OATP1A2), du fer et de la lévothyroxine",
+          paragraphs: [
+            "Les catéchines concentrées inhibent le transporteur intestinal OATP1A2, réduisant jusqu'à 85 % l'absorption du bêtabloquant nadolol. Les polyphénols chélatent également le fer alimentaire et les suppléments de fer (PMID 42613905) : espacez thé et suppléments d'au moins 2 heures des comprimés de fer ou de lévothyroxine.",
+          ],
+        },
+        {
+          heading: "Vérifier les mélanges caféinés cachés",
+          paragraphs: [
+            "Évitez les complexes amincissants associant extrait de thé vert, orange amère (synéphrine) ou yohimbé, qui majorent tachycardie, poussées tensionnelles et déséquilibres avec les anticoagulants.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_GREEN_TEA,
+        LIVERTOX_GREEN_TEA,
+        HC_LNHPD_FR,
+        {
+          label:
+            "PubMed — Catéchines du thé vert et métabolisme du fer (PMID 42613905)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/42613905/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Une tisane de thé vert présente-t-elle le même risque hépatique que les gélules EGCG ?",
+          answer:
+            "Non : les atteintes hépatiques rapportées par LiverTox concernent quasi exclusivement les extraits concentrés, souvent pris à jeun pour perdre du poids.",
+        },
+        {
+          question: "Pourquoi espacer le thé vert du fer et du nadolol ?",
+          answer:
+            "Les catéchines lient le fer dans l'intestin et bloquent le transporteur OATP1A2 indispensable au nadolol. Demandez un schéma d'espacement à votre pharmacien.",
+        },
+        {
+          question: "Quels symptômes imposent l'arrêt d'un extrait EGCG ?",
+          answer:
+            "Nausées persistantes, douleur abdominale droite, urines foncées ou jaunisse nécessitent l'arrêt immédiat et un avis médical.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/compare/green-tea/vs/turmeric",
+        en: "Compare Green Tea vs Turmeric safety profiles",
+        fr: "Comparer Thé vert vs Curcuma",
+      },
+      {
+        href: "/guides/herbal-teas-vs-standardized-extracts",
+        en: "Herbal Teas vs Standardized Extracts (DER)",
+        fr: "Tisanes vs extraits standardisés (DER)",
+      },
+      {
+        href: "/interactions/green-tea",
+        en: "All documented Green Tea drug interactions",
+        fr: "Toutes les interactions du thé vert",
+      },
+    ],
+  },
+  {
+    slug: "polypharmacy-seniors-herbs-and-deprescribing-quebec",
+    status: "published",
+    updated: "2026-12-19",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-19",
+    en: {
+      title:
+        "Seniors, polypharmacy & herbal supplements: preventing falls, bleeding & kidney strain",
+      metaTitle: "Seniors, Polypharmacy & Herbal Supplement Safety",
+      metaDescription:
+        "How seniors taking 5+ medications avoid additive bleeding, sedation, kidney strain, and hidden NPN extracts when reviewing herbs with a pharmacist.",
+      intro:
+        "Adults over 65 taking five or more daily prescriptions face the steepest risk of clinically meaningful herb–drug interactions (PMID 19719333, 18673195): age-related drops in kidney filtration, heightened sensitivity to sedatives and orthostatic dizziness, and stacked prescriptions (anticoagulants, antihypertensives, statins, diabetes drugs) turn mild OTC extracts into preventable ER triggers.",
+      sections: [
+        {
+          heading:
+            "The highest-yield clusters: bleeding, CNS falls & electrolyte shifts",
+          paragraphs: [
+            "Pharmacists prioritizing deprescribing reviews watch three clusters first: antiplatelet herbs (ginkgo biloba, high-dose garlic, ginger, willow bark) stacked onto apixaban, rivaroxaban, warfarin, aspirin, or clopidogrel; sedating extracts (valerian, kava, passionflower, skullcap, melatonin combinations) added to benzodiazepines, zopiclone, or opioids; and potassium-altering laxatives or diuretics (senna, licorice, horsetail, dandelion) alongside loop diuretics or ACE inhibitors.",
+            "Hidden renal vulnerability matters too: mild dehydration or potassium drops from herbal 'cleanses' can precipitate falls, digoxin toxicity, acute kidney injury, or sharp lithium surges.",
+          ],
+        },
+        {
+          heading:
+            "Bringing one 'brown-bag' review sheet to your pharmacist or prescriber",
+          paragraphs: [
+            "Before every annual medication check or hospital clinic appointment, list every herbal tea, gummy, topical cream, and NPN bottle on a clean sheet — or generate HerbAlly's zero-PII Stack Checker printed wallet card / offline QR brief so nothing stays off your chart.",
+          ],
+        },
+        {
+          heading: "Deprescribing sequence: never stop critical drugs abruptly",
+          paragraphs: [
+            "When an herb overlaps dangerously (such as St. John's wort alongside a blood thinner or antiarrhythmic), deprescribing requires pharmacist coordination so prescription levels don't rebound unexpectedly.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_DRUG_INTERACTIONS,
+        OPQ_NOUVELLES_ACTIVITES,
+        {
+          label:
+            "PubMed — Polypharmacy, Older Adults & Herbal Interactions (PMID 19719333)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/19719333/",
+        },
+        {
+          label:
+            "PubMed — St. John's Wort Clinical Drug Interactions Review (PMID 18673195)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/18673195/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Why do seniors face higher herbal interaction risks than younger adults?",
+          answer:
+            "Age-related reductions in renal clearance, higher polypharmacy rates (anticoagulants, blood pressure pills, statins, diabetes meds), and greater vulnerability to sedation-related falls amplify side effects.",
+        },
+        {
+          question:
+            "Should I stop herbal supplements abruptly before checking with my pharmacist?",
+          answer:
+            "Never adjust prescribed drugs on your own, and consult your pharmacist before stopping enzyme-inducing herbs like St. John's wort when on narrow-therapeutic-index prescriptions such as warfarin or digoxin.",
+        },
+        {
+          question:
+            "How can caregivers prepare a safe list for a medication review?",
+          answer:
+            "Run every prescription class and botanical name through HerbAlly's Stack Checker and print the browser-local wallet card without entering any name or health card number.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Aînés, polypharmacie et suppléments de plantes : prévenir chutes, saignements et surcharge rénale",
+      metaTitle: "Aînés, polypharmacie et plantes au Québec",
+      metaDescription:
+        "Comment les aînés prenant 5 médicaments ou plus préviennent hémorragies, chutes sédatives et charge rénale en révisant leurs NPN avec un pharmacien.",
+      intro:
+        "Chez les aînés recevant cinq médicaments ou plus par jour, la moindre plante concentrée peut déclencher une interaction cliniquement significative (PMID 19719333, 18673195) : diminution physiologique de la filtration rénale, sensibilité accrue aux sédatifs (chutes) et empilement avec anticoagulants, hypotenseurs, statines ou antidiabétiques.",
+      sections: [
+        {
+          heading:
+            "Trois combinaisons prioritaires : saignement, chutes sédatives et électrolytes",
+          paragraphs: [
+            "Les bilans de déprescription ciblent en premier lieu : le cumul hémorragique (ginkgo, ail concentré, saule blanc avec apixaban, rivaroxaban, warfarine, aspirine ou clopidogrel) ; les plantes sédatives (valériane, kava, passiflore) avec benzodiazépines, zopiclone ou opioïdes ; et les tisanes laxatives ou diurétiques (séné, réglisse, prêle, pissenlit) risquant déshydratation et troubles électrolytiques avec furosémide, digoxine ou IECA.",
+          ],
+        },
+        {
+          heading:
+            "Préparer le « sac brun » ou la fiche portefeuille sans PII avant le rendez-vous",
+          paragraphs: [
+            "Rassemblez tous vos flacons NPN et tisanes — ou imprimez la fiche portefeuille du vérificateur multi-plantes HerbAlly sans inscrire de renseignement personnel — pour faciliter la révision complète par votre pharmacien ou médecin.",
+          ],
+        },
+        {
+          heading: "Déprescrire sans déséquilibrer les ordonnances existantes",
+          paragraphs: [
+            "Avant de cesser un inducteur enzymatique comme le millepertuis en présence d'un traitement critique, planifiez l'arrêt avec votre pharmacien afin d'assurer les contrôles sanguins nécessaires.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_DRUG_INTERACTIONS,
+        OPQ_NOUVELLES_ACTIVITES,
+        {
+          label:
+            "PubMed — Polypharmacie chez l'aîné et interactions végétales (PMID 19719333)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/19719333/",
+        },
+        {
+          label:
+            "PubMed — Interactions cliniques majeures du millepertuis (PMID 18673195)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/18673195/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Pourquoi les personnes âgées sont-elles plus vulnérables aux interactions plante–médicament ?",
+          answer:
+            "L'élimination rénale ralentit avec l'âge et l'empilement fréquent d'anticoagulants, sédatifs et antihypertenseurs amplifie les effets cumulatifs et les risques de chute.",
+        },
+        {
+          question:
+            "Puis-je interrompre brusquement toutes mes plantes avant ma visite ?",
+          answer:
+            "Apportez la liste complète à votre pharmacien : la plupart des plantes peuvent être arrêtées simplement, mais les inducteurs enzymatiques (ex. millepertuis sous warfarine) demandent un suivi.",
+        },
+        {
+          question:
+            "Comment résumer mes suppléments sans exposer de données confidentielles ?",
+          answer:
+            "Utilisez le vérificateur multi-plantes HerbAlly pour imprimer une fiche de format portefeuille générée localement dans votre navigateur.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/guides/quebec-npn-and-pharmacist-consultations",
+        en: "Quebec Pharmacists, NPN Labels & Herb Safety",
+        fr: "Pharmaciens du Québec, NPN et sécurité",
+      },
+      {
+        href: "/herb-drug-interactions#stack-checker",
+        en: "Print a Wallet Card in the Stack Checker",
+        fr: "Imprimer la fiche portefeuille (vérificateur)",
+      },
+      {
+        href: "/medications/warfarin",
+        en: "Warfarin & Herbal Interactions Hub",
+        fr: "Fiche interactions Warfarine",
+      },
+    ],
+  },
+];

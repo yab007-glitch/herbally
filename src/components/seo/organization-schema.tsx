@@ -2,6 +2,10 @@ import type { Locale } from "@/lib/i18n/config";
 import { siteUrl } from "@/lib/seo/site-url";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { getTranslations } from "next-intl/server";
+import {
+  OPEN_DATA_ZENODO_CONCEPT_DOI_URL,
+  OPEN_DATA_ZENODO_DOI_URL,
+} from "@/lib/open-data/version";
 
 export async function OrganizationSchema({ locale }: { locale: Locale }) {
   const base = siteUrl();
@@ -47,6 +51,8 @@ export async function OrganizationSchema({ locale }: { locale: Locale }) {
           "https://www.facebook.com/herballyapp",
           "https://www.linkedin.com/company/herbally-app",
           "https://github.com/yab007-glitch/herbally",
+          OPEN_DATA_ZENODO_DOI_URL,
+          OPEN_DATA_ZENODO_CONCEPT_DOI_URL,
         ],
       },
       buildEditorPersonSchema(locale, base),

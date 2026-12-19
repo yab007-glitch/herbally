@@ -18,10 +18,13 @@ vi.mock("@/lib/supabase/admin", () => ({
 
 import { POST } from "../route";
 
-function makeReq(body: unknown): NextRequest {
+function makeReq(
+  body: unknown,
+  headers: Record<string, string> = {}
+): NextRequest {
   return new Request("https://herbally.app/api/herbs/view", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   }) as unknown as NextRequest;
 }
@@ -58,6 +61,19 @@ describe("POST /api/herbs/view", () => {
     expect(rpcMock).toHaveBeenCalledWith("increment_herb_view_by_slug", {
       p_slug: "st-johns-wort",
     });
+  });
+
+  it("returns 204 immediately for known crawler/bot user agents without writing to DB", async () => {
+    const res = await POST(
+      makeReq(
+        { slug: "ginger" },
+        { "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" }
+      )
+    );
+    expect(res.status).toBe(204);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(rateLimitMock).not.toHaveBeenCalled();
+    expect(rpcMock).not.toHaveBeenCalled();
   });
 
   it("degrades silently to 204 even when the view RPC errors", async () => {

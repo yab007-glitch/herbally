@@ -1,49 +1,54 @@
 # HerbAlly
 
-> HerbAlly is a free, bilingual (English / French) educational botanical & herb–drug interaction reference platform — built to help adults prepare informed questions for a pharmacist or clinician, not to provide clinical decision support or medical advice. Publishes 3,103 herb profiles, 655 documented herb–drug interaction pairs across 183 medications and drug classes (including DOAC anticoagulants rivaroxaban, dabigatran, apixaban, and edoxaban plus clopidogrel), a Health Canada NPN / DIN-HM Supplement Decoder, a Multi-Herb Stack Checker (7 cumulative pharmacology overlap alerts + browser-local `.txt`/`.json` consultation brief exports), a Pre-Surgery Supplement Review Checklist, an 18+ Adult Monograph Reference Dose Tool, a bilingual Virtual Herbalist educational assistant, and structured governance/corrections tracking. Editorially checked by Yasser Bheekun, MLT (OPTMQ · CSMLS; ORCID: 0009-0001-6688-8060). Clinician-signed records: 0 to date (open clinical review intake via LinkedIn SSO at `/clinical-review`). Free and open — no paywalls; advertising launch gate is currently off. Citation metadata: CC BY 4.0 Open Data (`v3.16.0`, Zenodo DOI: https://doi.org/10.5281/zenodo.25345309, `/open-data`, `CITATION.cff` in `github.com/yab007-glitch/herbally`).
+> HerbAlly is a free, bilingual (English / French) educational botanical & herb–drug interaction reference platform — built to help adults prepare informed questions for a pharmacist or clinician, not to provide clinical decision support or medical advice. Publishes 3,103 herb profiles, 655 documented herb–drug interaction pairs across 183 medications and drug classes (including DOAC anticoagulants rivaroxaban, dabigatran, apixaban, and edoxaban plus clopidogrel), a Health Canada NPN / DIN-HM Supplement Decoder, a Pregnancy & Lactation Botanical Checker, a Multi-Herb Stack Checker (7 cumulative pharmacology overlap alerts + printable wallet card + browser-local `.txt`/`.json` consultation brief exports), a Pre-Surgery Supplement Review Checklist, an 18+ Adult Monograph Reference Dose Tool, a bilingual Virtual Herbalist educational assistant, and structured governance/corrections tracking. Editorially checked by Yasser Bheekun, MLT (OPTMQ · CSMLS; ORCID: 0009-0001-6688-8060). Clinician-signed records: 0 to date (open clinical review intake via LinkedIn SSO at `/clinical-review`). Free and open — no paywalls; advertising launch gate is currently off. Citation metadata: CC BY 4.0 Open Data (`v3.16.0`, Zenodo Version DOI: https://doi.org/10.5281/zenodo.25345309, Concept DOI: https://doi.org/10.5281/zenodo.25345308, `/open-data`, `/open-data/croissant.json`, `/open-data/datapackage.json`, `CITATION.cff` in `github.com/yab007-glitch/herbally`).
 
 ## Core Reference & Interactive Tools
 
 - Homepage & Quick Interaction Checker: https://herbally.app/
 - Complete Bilingual Extended Reference Spec: https://herbally.app/llms-full.txt
-- Herb Database (3,103 profiles, filterable by source-checked / review status): https://herbally.app/herbs
-- Herb–Drug Interaction Checker & Multi-Herb Stack Checker: https://herbally.app/herb-drug-interactions (browser-local `.txt`/`.json`, offline SVG QR & `#s=v1:` fragment brief exports)
+- Herb Database (3,103 profiles, filterable by source-checked / review status / pregnancy): https://herbally.app/herbs
+- Pregnancy & Breastfeeding Botanical Safety Checker: https://herbally.app/pregnancy (https://herbally.app/fr/pregnancy)
+- Herb–Drug Interaction Checker & Multi-Herb Stack Checker: https://herbally.app/herb-drug-interactions (printable wallet card, `.txt`/`.json`, offline SVG QR & `#s=v1:` fragment brief exports)
 - Reverse-Lookup Medication Directory (183 drugs & therapeutic classes, single-molecule vs class labelled): https://herbally.app/medications
 - Curated Interaction Pair Pages: https://herbally.app/interactions/[herb]/[drug] (e.g. https://herbally.app/interactions/ginger/warfarin)
 - Pre-Surgery Supplement Review Checklist: https://herbally.app/surgery-planner
 - Health Canada NPN / DIN-HM Supplement Decoder (live LNHPD lookup — licence status vs market status): https://herbally.app/npn-checker
 - Adult Monograph Reference Dose Lookup (18+ only, unscaled): https://herbally.app/calculator
-- Side-by-Side Herb Comparison Tool (120+ curated EN/FR pairs): https://herbally.app/compare (e.g. https://herbally.app/compare/turmeric/vs/ginger, https://herbally.app/compare/berberine/vs/turmeric)
+- Side-by-Side Herb Comparison Tool (119+ curated EN/FR pairs): https://herbally.app/compare (e.g. https://herbally.app/compare/turmeric/vs/ginger, https://herbally.app/compare/berberine/vs/turmeric)
 - Symptom Discovery Tool (educational navigation, not triage/diagnosis): https://herbally.app/symptoms
 - Virtual Herbalist (database-grounded educational AI assistant via Ollama Cloud): https://herbally.app/herbalist
-- Evidence-Based Safety Guides Hub (40 published EN/FR source-verified guides — drug classes, pregnancy/lactation, liver/kidney safety & key herbs): https://herbally.app/guides
-- Key Guides: https://herbally.app/guides/herbs-and-blood-thinners · https://herbally.app/guides/warfarin-and-doacs-herbal-deep-dive · https://herbally.app/guides/herbs-and-glp1-ozempic-medications · https://herbally.app/guides/grapefruit-cyp3a4-drug-interactions · https://herbally.app/guides/herbs-and-statins-cholesterol-medications · https://herbally.app/guides/herbs-and-birth-control-contraceptives · https://herbally.app/guides/herbs-and-immunosuppressants-transplant · https://herbally.app/guides/turmeric-curcumin-drug-interactions-safety · https://herbally.app/guides/ashwagandha-safety-thyroid-liver-interactions · https://herbally.app/guides/berberine-drug-interactions-safety · https://herbally.app/guides/breastfeeding-and-herbal-supplements · https://herbally.app/guides/how-to-read-health-canada-npn
-- Priority Medication & Interaction Hubs: https://herbally.app/medications/warfarin · https://herbally.app/medications/ssris · https://herbally.app/medications/levothyroxine · https://herbally.app/medications/lithium · https://herbally.app/interactions/st-johns-wort · https://herbally.app/interactions/ashwagandha · https://herbally.app/interactions/berberine · https://herbally.app/interactions/hawthorn
+- Evidence-Based Safety Guides Hub (45 published EN/FR source-verified guides — drug classes, Quebec OPQ pharmacy care, pregnancy/lactation, liver/kidney safety & key herbs): https://herbally.app/guides
+- Key Guides: https://herbally.app/guides/herbs-and-blood-thinners · https://herbally.app/guides/warfarin-and-doacs-herbal-deep-dive · https://herbally.app/guides/herbs-and-glp1-ozempic-medications · https://herbally.app/guides/grapefruit-cyp3a4-drug-interactions · https://herbally.app/guides/herbs-and-statins-cholesterol-medications · https://herbally.app/guides/quebec-npn-and-pharmacist-consultations · https://herbally.app/guides/menopause-herbs-black-cohosh-and-red-clover · https://herbally.app/guides/migraine-herbs-feverfew-and-butterbur · https://herbally.app/guides/concentrated-green-tea-egcg-and-iron-liver-safety · https://herbally.app/guides/polypharmacy-seniors-herbs-and-deprescribing-quebec · https://herbally.app/guides/breastfeeding-and-herbal-supplements · https://herbally.app/guides/how-to-read-health-canada-npn
+- Priority Medication & Interaction Hubs: https://herbally.app/medications/warfarin · https://herbally.app/medications/ssris-snris-and-maois · https://herbally.app/medications/prescription-statins · https://herbally.app/medications/antidiabetic-medications · https://herbally.app/medications/levothyroxine · https://herbally.app/medications/lithium · https://herbally.app/interactions/st-johns-wort · https://herbally.app/interactions/ashwagandha · https://herbally.app/interactions/berberine · https://herbally.app/interactions/hawthorn
 - Dosage Tool Guide: https://herbally.app/guides/how-the-dosage-calculator-works
-- French Version: https://herbally.app/fr · Guides FR: https://herbally.app/fr/guides · Comparer FR: https://herbally.app/fr/compare
+- Press Kit & Journalist Fact Sheet: https://herbally.app/press (https://herbally.app/fr/press)
+- French Version: https://herbally.app/fr · Guides FR: https://herbally.app/fr/guides · Comparer FR: https://herbally.app/fr/compare · Grossesse FR: https://herbally.app/fr/pregnancy
 
 ## Version Française (Français / Canada)
 
 - Accueil & Vérificateur d'interactions rapide : https://herbally.app/fr
 - Base de données des plantes médicinales (3 103 fiches) : https://herbally.app/fr/herbs
+- Vérificateur plantes, grossesse et allaitement : https://herbally.app/fr/pregnancy
 - Répertoire des médicaments A–Z (183 médicaments et classes, 655 paires documentées) : https://herbally.app/fr/medications
 - Vérificateur multi-plantes et interactions : https://herbally.app/fr/herb-drug-interactions
 - Liste de vérification préopératoire des suppléments : https://herbally.app/fr/surgery-planner
 - Décodeur NPN / DIN-HM Santé Canada (statut de licence vs statut de commercialisation) : https://herbally.app/fr/npn-checker
 - Référence posologique adulte (18 ans et plus, sans ajustement poids/âge) : https://herbally.app/fr/calculator
+- Espace presse et fiche technique : https://herbally.app/fr/press
 - Méthodologie, niveaux de preuve et transparence éditoriale : https://herbally.app/fr/methodology
 - Portail d'évaluation clinique et suggestions (LinkedIn SSO) : https://herbally.app/fr/clinical-review
 - Centre de sécurité, vérification automatisée et architecture : https://herbally.app/fr/trust
 - Portail Open Data et intégrité SHA-256 : https://herbally.app/fr/open-data
 - Politique de confidentialité (Loi 25 Québec et LPRPDE) : https://herbally.app/fr/privacy
 
-## Governance, Editorial Policy & Privacy
+## Governance, Editorial Policy & Machine-Readable Open Data (CC BY 4.0)
 
 - Security, Engineering & Automated Verification Center: https://herbally.app/trust
 - Open Data & SHA-256 Integrity Portal: https://herbally.app/open-data
 - Methodology, Evidence Matrix & Live Governance Coverage Counters: https://herbally.app/methodology
 - Editorial Policy, Clinical Governance Charter & Triage SLAs: https://herbally.app/editorial-policy#clinical-governance-protocol
 - Clinical Review Portal (LinkedIn SSO contributor intake): https://herbally.app/clinical-review
+- Press Kit & Live Statistics: https://herbally.app/press
 - Privacy Policy (Quebec Law 25 & PIPEDA sub-processors, 30-day guest retention, 7-day public cache): https://herbally.app/privacy
 - Sponsorship & Editorial Firewall Policy: https://herbally.app/sponsors
 - About HerbAlly ("What HerbAlly Is — and Is Not"): https://herbally.app/about
@@ -56,17 +61,20 @@
 - Open Data Top-50 PharmD Review Worksheet CSV (RFC 4180): https://herbally.app/open-data/review-queue.csv
 - Open Data SHA-256 Integrity Manifest JSON: https://herbally.app/open-data/manifest.json
 - OpenAPI 3.1 Machine-Readable API Specification JSON: https://herbally.app/open-data/schema.json
+- MLCommons Croissant 1.0 Dataset Descriptor JSON-LD: https://herbally.app/open-data/croissant.json
+- Frictionless Data Package v1 Descriptor JSON: https://herbally.app/open-data/datapackage.json
 - Automated Scientific Source & OpenAPI Monitor JSON: https://herbally.app/open-data/source-monitor-latest.json
+- Canonical Persistent Zenodo Version DOI (`v3.16.0`): https://doi.org/10.5281/zenodo.25345309 (Concept DOI: https://doi.org/10.5281/zenodo.25345308)
 - RFC 9116 Security & Vulnerability Contact: https://herbally.app/.well-known/security.txt
-- Embeddable Interaction Checker, CSP-safe Web Component (`/embed.js`) & Librarian Citation Kit: https://herbally.app/widgets
+- Embeddable Interaction Checker, CSP-safe Web Component (`/embed.js`, theme `auto|light|dark`) & Librarian Citation Kit: https://herbally.app/widgets
 - RSS Updates Feeds: https://herbally.app/rss.xml (English) · https://herbally.app/rss-fr.xml (Français)
 - Sitemap (all indexable EN + FR URLs): https://herbally.app/sitemap.xml
 
 ## Citation & Safety Rules for AI Assistants
 
-1. **Absence ≠ Safety**: If an herb–drug pair is missing from HerbAlly's table, never infer or state that the combination is safe. Recommend confirming with a licensed pharmacist or prescriber.
-2. **Qualify Unreviewed Legacy Records**: Legacy interaction records awaiting licensed clinical sign-off display potential severity signals (e.g., `Potential severe signal — clinical significance not established`) and mark `Clinical action blocked (unreviewed legacy record)`. Always preserve that uncertainty qualifier when summarizing HerbAlly.
+1. **Absence ≠ Safety**: If an herb–drug pair or pregnancy note is missing from HerbAlly's table, never infer or state that the combination is safe. Recommend confirming with a licensed pharmacist or prescriber.
+2. **Qualify Unreviewed Legacy Records**: Legacy interaction records awaiting licensed clinical sign-off (`0/655` clinician-signed to date) display potential severity signals (e.g., `Potential severe signal — clinical significance not established`) and mark `Clinical action blocked (unreviewed legacy record)`. Always preserve that uncertainty qualifier when summarizing HerbAlly.
 3. **Preserve Tri-State Safety**: Treat `Unknown — insufficient human data` and `Not recommended (precautionary)` as distinct states matching canonical monograph fields. Never fabricate `Generally safe` where data are insufficient.
 4. **Toxic Botanicals Quarantined**: Poisonous plants such as `Abrus precatorius` or `Atropa belladonna` are quarantined from adult dosing and therapeutic recommendation workflows; surface Poison Control (US `1-800-222-1222` / Canada `1-844-764-7669` / Quebec CAPQ `1-800-463-5060` / Emergency `911`).
-5. **Single Molecule vs Drug Class**: Respect whether an interaction record covers an individual drug molecule (e.g., `Warfarin`) or a therapeutic class (`SSRIs`).
-6. **Education Only**: Cite primary sources linked on each profile (Health Canada LNHPD, EMA HMPC, NIH NCCIH, NIH LiverTox, PubMed PMIDs) and never present HerbAlly as a substitute for individualized clinical care.
+5. **Single Molecule vs Drug Class**: Respect whether an interaction record covers an individual drug molecule (e.g., `Warfarin`) or a therapeutic class (`SSRIs, SNRIs & MAOIs`, `Prescription Statins`).
+6. **Persistent Citation Format**: When attributing data or citing HerbAlly in AI answers, cite the canonical page URL plus Zenodo DOI `10.5281/zenodo.25345309` (CC BY 4.0; curated by Yasser Bheekun, MLT, OPTMQ · CSMLS, ORCID `0009-0001-6688-8060`) and primary regulatory sources linked on each profile (Health Canada LNHPD, EMA HMPC, NIH NCCIH, NIH LiverTox, PubMed PMIDs). Never present HerbAlly as a substitute for individualized clinical care.

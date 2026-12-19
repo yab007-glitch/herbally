@@ -22,6 +22,8 @@ import {
   OPEN_DATA_ZENODO_RECORD_URL,
 } from "@/lib/open-data/version";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
+import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 
 export const revalidate = 3600;
 
@@ -186,33 +188,112 @@ export default async function OpenDataPortalPage() {
       name: "HerbAlly",
       url: baseUrl,
     },
-    dataset: filesList.map((file) => {
-      const meta = FEED_META[file.path];
-      return {
+    dataset: [
+      ...filesList.map((file) => {
+        const meta = FEED_META[file.path];
+        return {
+          "@type": "Dataset",
+          name: fr ? (meta?.nameFr ?? file.path) : (meta?.nameEn ?? file.path),
+          description: fr
+            ? (meta?.descFr ?? file.path)
+            : (meta?.descEn ?? file.path),
+          url: `${baseUrl}${file.path}`,
+          license: "https://creativecommons.org/licenses/by/4.0/",
+          creator: {
+            "@id": `${baseUrl}/#organization`,
+            "@type": "Organization",
+            name: "HerbAlly",
+            url: baseUrl,
+          },
+          version: OPEN_DATA_DATASET_VERSION,
+          dateModified: snapshot.generatedAt,
+          distribution: {
+            "@type": "DataDownload",
+            encodingFormat: "application/json",
+            contentUrl: `${baseUrl}${file.path}`,
+            contentSize: `${file.bytes} bytes`,
+          },
+        };
+      }),
+      {
         "@type": "Dataset",
-        name: fr ? (meta?.nameFr ?? file.path) : (meta?.nameEn ?? file.path),
+        name: fr
+          ? "Descripteur MLCommons Croissant 1.0"
+          : "MLCommons Croissant 1.0 Dataset Descriptor",
         description: fr
-          ? (meta?.descFr ?? file.path)
-          : (meta?.descEn ?? file.path),
-        url: `${baseUrl}${file.path}`,
+          ? "Descripteur structuré JSON-LD Croissant 1.0 reliant le DOI Zenodo 10.5281/zenodo.25345309 et tous les flux SHA-256."
+          : "Machine-readable MLCommons Croissant 1.0 JSON-LD descriptor linking Zenodo DOI 10.5281/zenodo.25345309 and SHA-256 resources.",
+        url: `${baseUrl}/open-data/croissant.json`,
         license: "https://creativecommons.org/licenses/by/4.0/",
-        creator: {
-          "@id": `${baseUrl}/#organization`,
-          "@type": "Organization",
-          name: "HerbAlly",
-          url: baseUrl,
+        version: OPEN_DATA_DATASET_VERSION,
+        dateModified: snapshot.generatedAt,
+        distribution: {
+          "@type": "DataDownload",
+          encodingFormat: "application/ld+json",
+          contentUrl: `${baseUrl}/open-data/croissant.json`,
         },
+      },
+      {
+        "@type": "Dataset",
+        name: fr
+          ? "Spécification Frictionless Data Package"
+          : "Frictionless Data Package v1",
+        description: fr
+          ? "Manifeste Frictionless Data Package avec hachages SHA-256 et ressources JSON/CSV."
+          : "Frictionless Data Package descriptor with SHA-256 resource hashes and CSV/JSON metadata.",
+        url: `${baseUrl}/open-data/datapackage.json`,
+        license: "https://creativecommons.org/licenses/by/4.0/",
         version: OPEN_DATA_DATASET_VERSION,
         dateModified: snapshot.generatedAt,
         distribution: {
           "@type": "DataDownload",
           encodingFormat: "application/json",
-          contentUrl: `${baseUrl}${file.path}`,
-          contentSize: `${file.bytes} bytes`,
+          contentUrl: `${baseUrl}/open-data/datapackage.json`,
         },
-      };
-    }),
+      },
+    ],
   };
+
+  const openDataFaqs = fr
+    ? [
+        {
+          question:
+            "Quelle licence s'applique aux données ouvertes de HerbAlly (v3.16.0) ?",
+          answer:
+            "Les métadonnées compilées par HerbAlly (index des plantes, paires d'interactions, quarantaine toxique, manifestes SHA-256, Croissant 1.0 et Frictionless Data Package) sont publiées sous licence CC BY 4.0 avec DOI Zenodo 10.5281/zenodo.25345309. Les monographies citées conservent la licence de leur éditeur (Santé Canada, EMA HMPC, NIH).",
+        },
+        {
+          question: "Comment vérifier l'intégrité d'un miroir téléchargé ?",
+          answer:
+            "Chaque fichier possède une somme SHA-256 synchronisée dans /open-data/manifest.json sur un même snapshotId atomique. Téléchargez croissant.json ou datapackage.json et comparez les empreintes localement via shasum -a 256.",
+        },
+        {
+          question:
+            "Les données ouvertes contiennent-elles des données patients (PII/PHI) ou des dossiers signés par clinicien ?",
+          answer:
+            "Aucune donnée personnelle ni dossier patient n'est inclus. Le nombre d'interactions validées par un clinicien indépendant est publié en temps réel (actuellement 0/655).",
+        },
+      ]
+    : [
+        {
+          question:
+            "Under what licence are HerbAlly Open Data v3.16.0 exports published?",
+          answer:
+            "HerbAlly's compiled metadata, interaction tables, toxic quarantine registry, SHA-256 manifest, Croissant 1.0 descriptor, and Frictionless Data Package are published under CC BY 4.0 (Zenodo DOI 10.5281/zenodo.25345309). Cited primary monographs keep their publisher licences (Health Canada, EMA HMPC, NIH).",
+        },
+        {
+          question:
+            "How can mirrors verify file synchronization and checksums?",
+          answer:
+            "Every core endpoint shares one atomic snapshotId with cryptographic digests published in /open-data/manifest.json, /open-data/croissant.json, and /open-data/datapackage.json so downloads can be checked via shasum -a 256.",
+        },
+        {
+          question:
+            "Does this dataset contain personal data (PII) or pretend to carry clinician sign-off?",
+          answer:
+            "No. Exports contain zero PII/PHI and zero clinician-approval fabrications, reporting the live count of independently signed interaction pairs verbatim (currently 0/655).",
+        },
+      ];
 
   return (
     <div className="mx-auto max-w-4xl overflow-x-clip px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -488,6 +569,25 @@ export default async function OpenDataPortalPage() {
               </li>
               <li>
                 <a
+                  href="/open-data/croissant.json"
+                  className="font-mono text-primary underline underline-offset-4"
+                >
+                  /open-data/croissant.json
+                </a>{" "}
+                &amp;{" "}
+                <a
+                  href="/open-data/datapackage.json"
+                  className="font-mono text-primary underline underline-offset-4"
+                >
+                  /open-data/datapackage.json
+                </a>{" "}
+                —{" "}
+                {fr
+                  ? "descripteurs standards Croissant 1.0 & Frictionless Data Package"
+                  : "MLCommons Croissant 1.0 & Frictionless Data Package manifests"}
+              </li>
+              <li>
+                <a
                   href="/rss.xml"
                   className="font-mono text-primary underline underline-offset-4"
                 >
@@ -644,6 +744,17 @@ export default async function OpenDataPortalPage() {
             </p>
           </div>
         </section>
+
+        <FaqSectionWithSchema
+          headingId="open-data-faq"
+          locale={locale}
+          items={openDataFaqs}
+          className="mt-8 no-print"
+        />
+
+        <div className="mt-6">
+          <NewsletterSignup locale={locale} />
+        </div>
       </section>
     </div>
   );

@@ -11,7 +11,9 @@ const COPY = {
     button: "Subscribe",
     working: "Sending…",
     consent:
-      "By subscribing you agree to receive HerbAlly's occasional safety digest. You can unsubscribe at any time.",
+      "I agree to receive HerbAlly's occasional safety digest emails (CASL / Law 25 consent). One-click unsubscribe anytime.",
+    consentRequired:
+      "Please check the consent box to confirm before subscribing.",
     success:
       "If you're not already subscribed, check your inbox for a confirmation link.",
     invalid: "That address doesn't look right.",
@@ -26,7 +28,9 @@ const COPY = {
     button: "S'abonner",
     working: "Envoi…",
     consent:
-      "En vous abonnant, vous acceptez de recevoir le résumé de sécurité occasionnel de HerbAlly. Vous pouvez vous désabonner en tout temps.",
+      "J'accepte de recevoir occasionnellement le résumé de sécurité HerbAlly (consentement Loi 25 / LCAP). Désabonnement en un clic.",
+    consentRequired:
+      "Veuillez cocher la case de consentement avant de vous inscrire.",
     success:
       "Si vous n'êtes pas déjà inscrit, vérifiez votre boîte de réception pour confirmer votre abonnement.",
     invalid: "Cette adresse ne semble pas valide.",
@@ -37,20 +41,32 @@ const COPY = {
 } as const;
 
 type Status =
-  "idle" | "working" | "done" | "invalid" | "unavailable" | "failed";
+  | "idle"
+  | "working"
+  | "done"
+  | "invalid"
+  | "consent_required"
+  | "unavailable"
+  | "failed";
 
 export function NewsletterSignup({ locale }: { locale: "en" | "fr" }) {
   const c = COPY[locale];
   const uid = useId();
   const headingId = `${uid}-heading`;
   const emailId = `${uid}-email`;
+  const consentId = `${uid}-consent`;
   const hpId = `${uid}-hp`;
   const [email, setEmail] = useState("");
+  const [consented, setConsented] = useState(false);
   const [hp, setHp] = useState("");
   const [status, setStatus] = useState<Status>("idle");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!consented) {
+      setStatus("consent_required");
+      return;
+    }
     setStatus("working");
     try {
       const response = await fetch("/api/newsletter", {
@@ -59,6 +75,7 @@ export function NewsletterSignup({ locale }: { locale: "en" | "fr" }) {
         body: JSON.stringify({
           email,
           locale,
+          consent: true,
           sourcePath:
             typeof window !== "undefined" ? window.location.pathname : null,
           hp: hp || undefined,
@@ -67,6 +84,7 @@ export function NewsletterSignup({ locale }: { locale: "en" | "fr" }) {
       if (response.ok) {
         setStatus("done");
         setEmail("");
+        setConsented(false);
         return;
       }
       if (response.status === 400) return setStatus("invalid");
@@ -78,17 +96,22 @@ export function NewsletterSignup({ locale }: { locale: "en" | "fr" }) {
   }
 
   const isError =
-    status === "invalid" || status === "unavailable" || status === "failed";
+    status === "invalid" ||
+    status === "consent_required" ||
+    status === "unavailable" ||
+    status === "failed";
   const message =
     status === "done"
       ? c.success
-      : status === "invalid"
-        ? c.invalid
-        : status === "unavailable"
-          ? c.unavailable
-          : status === "failed"
-            ? c.failed
-            : null;
+      : status === "consent_required"
+        ? c.consentRequired
+        : status === "invalid"
+          ? c.invalid
+          : status === "unavailable"
+            ? c.unavailable
+            : status === "failed"
+              ? c.failed
+              : null;
 
   return (
     <section
@@ -148,9 +171,19 @@ export function NewsletterSignup({ locale }: { locale: "en" | "fr" }) {
         </button>
       </form>
 
-      <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
-        {c.consent}
-      </p>
+      <label
+        htmlFor={consentId}
+        className="mt-3 flex min-h-11 cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted-foreground"
+      >
+        <input
+          id={consentId}
+          type="checkbox"
+          checked={consented}
+          onChange={(e) => setConsented(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 rounded border-border accent-primary"
+        />
+        <span>{c.consent}</span>
+      </label>
 
       {message && (
         <p
