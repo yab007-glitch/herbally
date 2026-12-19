@@ -333,8 +333,8 @@ export default async function MedicationsIndexPage() {
           </h2>
           <span className="text-[11px] text-muted-foreground">
             {fr
-              ? "Anticoagulants, lithium et thyroïde"
-              : "Anticoagulants, lithium & thyroid"}
+              ? "Anticoagulants, cardiologie, immunosuppresseurs et douleur"
+              : "Anticoagulants, cardiology, immunosuppressants & pain"}
           </span>
         </div>
         <ul className="mt-2.5 flex flex-wrap gap-2 text-xs">
@@ -383,6 +383,41 @@ export default async function MedicationsIndexPage() {
               slug: "levothyroxine-and-thyroid-medications",
               en: "Thyroid Medications Class",
               fr: "Médicaments thyroïdiens (classe)",
+            },
+            {
+              slug: "digoxin",
+              en: "Digoxin (Lanoxin)",
+              fr: "Digoxine (Lanoxin)",
+            },
+            {
+              slug: "cyclosporine",
+              en: "Cyclosporine & Tacrolimus",
+              fr: "Cyclosporine et tacrolimus",
+            },
+            {
+              slug: "acetaminophen",
+              en: "Acetaminophen (Tylenol)",
+              fr: "Acétaminophène (Tylenol)",
+            },
+            {
+              slug: "aspirin",
+              en: "Aspirin & NSAIDs (Advil)",
+              fr: "Aspirine et AINS (Advil)",
+            },
+            {
+              slug: "antihypertensives",
+              en: "Blood Pressure & Diuretics",
+              fr: "Antihypertenseurs et diurétiques",
+            },
+            {
+              slug: "corticosteroids",
+              en: "Prednisone & Corticosteroids",
+              fr: "Prednisone et corticostéroïdes",
+            },
+            {
+              slug: "oral-contraceptives",
+              en: "Oral Contraceptives & HRT",
+              fr: "Contraceptifs oraux et THS",
             },
           ].map((hub) => (
             <li key={hub.slug}>

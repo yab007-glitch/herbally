@@ -343,6 +343,387 @@ const HUB_ENTRIES: readonly MedicationHubGuidance[] = [
       },
     ],
   },
+  {
+    slugs: ["digoxin", "oral-medications-and-digoxin"],
+    en: {
+      title: "Clinical Context: Digoxin Narrow Margin, Potassium & P-gp",
+      mechanismOverview:
+        "Digoxin has a narrow therapeutic window tightly sensitive to both intestinal/renal P-glycoprotein transport and serum potassium/calcium balance. Potassium-wasting botanicals (non-DGL licorice root, stimulant senna/cascara laxatives) increase digoxin toxicity risk, while St. John's wort lowers serum digoxin levels via P-gp induction and hawthorn adds pharmacodynamic cautions.",
+      whatToMonitor: [
+        "Early toxicity signs: nausea, appetite loss, yellow-green visual halos, unusual fatigue, or palpitations.",
+        "Serum potassium and digoxin concentrations if taking licorice, laxative teas, hawthorn, or P-gp modulators.",
+        "Also verify lab immunoassay interference cautions (e.g., hawthorn or chan su cross-reactivity reports).",
+      ],
+      pharmacistQuestions: [
+        "Could this herbal tea or laxative alter potassium or P-glycoprotein transport around my digoxin dose?",
+        "Should I report hawthorn or botanical extracts to the laboratory before my next serum digoxin level?",
+      ],
+    },
+    fr: {
+      title: "Repères cliniques : digoxine, potassium et glycoprotéine P",
+      mechanismOverview:
+        "La digoxine possède une marge thérapeutique étroite très sensible à la glycoprotéine P et au taux de potassium sanguin. Les plantes hypokaliémiantes (réglisse entière, séné ou cascara répétés) exposent à une toxicité digitalique, le millepertuis diminue l'absorption de digoxine par induction P-gp et l'aubépine impose une surveillance cardiaque.",
+      whatToMonitor: [
+        "Signes d'alerte : nausées, perte d'appétit, troubles visuels jaune-vert, fatigue inhabituelle ou palpitations.",
+        "Kaliémie et digoxinémie lors de la prise ou de l'arrêt de plantes laxatives, réglisse, aubépine ou millepertuis.",
+        "Signaler toute prise d'aubépine au laboratoire avant un dosage sanguin de digoxine.",
+      ],
+      pharmacistQuestions: [
+        "Cette plante ou tisane laxative risque-t-elle de faire baisser mon potassium sous digoxine ?",
+        "Un contrôle de digoxinémie ou d'ionogramme est-il requis après arrêt ou introduction de ce produit ?",
+      ],
+    },
+    sources: [
+      {
+        label: "NIH MedlinePlus — Digoxin Drug Information",
+        url: "https://medlineplus.gov/druginfo/meds/a682301.html",
+      },
+      {
+        label: "NIH NCCIH — Herb–Drug Interactions & Using Supplements Wisely",
+        url: "https://www.nccih.nih.gov/health/using-dietary-supplements-wisely",
+      },
+    ],
+  },
+  {
+    slugs: ["cyclosporine", "tacrolimus", "immunosuppressants"],
+    en: {
+      title:
+        "Clinical Context: Calcineurin Inhibitors & Immunosuppressant Alerts",
+      mechanismOverview:
+        "Cyclosporine and tacrolimus depend on narrow CYP3A4 and P-glycoprotein steady-state blood levels to prevent organ transplant rejection and limit nephrotoxicity. CYP3A4/P-gp inducers (St. John's wort) have documented transplant rejection cases, while inhibitors (grapefruit, berberine, goldenseal, concentrated resveratrol/cannabidiol) spike blood levels and toxicity; immunostimulatory herbs (echinacea, astragalus) raise theoretical antagonism concerns.",
+      whatToMonitor: [
+        "Do NOT start any St. John's wort, grapefruit/pomelo extract, berberine, goldenseal, or CBD product without transplant team clearance.",
+        "Watch trough drug levels, creatinine, blood pressure, or tremors whenever diet/supplement formulations change.",
+        "Verify exact extract composition in multivitamins, energy blends, or NPN weight-loss capsules.",
+      ],
+      pharmacistQuestions: [
+        "Has my transplant pharmacist screened every ingredient in this supplement for CYP3A4/P-gp interference?",
+        "Will I need extra cyclosporine or tacrolimus trough monitoring if I take or discontinue this botanical?",
+      ],
+    },
+    fr: {
+      title:
+        "Repères cliniques : cyclosporine, tacrolimus et immunosuppresseurs",
+      mechanismOverview:
+        "La cyclosporine et le tacrolimus exigent des concentrations sanguines stables régulées par le CYP3A4 et la P-gp pour prévenir le rejet de greffe sans néphrotoxicité. Les inducteurs (millepertuis) peuvent faire chuter le taux sanguin jusqu'au rejet, tandis que le pamplemousse, la berbérine, l'hydraste ou le CBD exposent au surdosage.",
+      whatToMonitor: [
+        "Ne prenez JAMAIS de millepertuis, pamplemousse, berbérine, hydraste ou CBD sans validation de l'équipe de greffe.",
+        "Surveillez créatinine, pression artérielle, tremblements et creux sanguins lors de tout changement.",
+        "Vérifiez les mélanges polyvalents (thé vert concentré, capsules énergie ou immunitaire).",
+      ],
+      pharmacistQuestions: [
+        "Le pharmacien de ma clinique de greffe a-t-il vérifié chaque ingrédient sur le CYP3A4 et la P-gp ?",
+        "Un dosage rapproché du tacrolimus ou de la cyclosporine est-il nécessaire en cas d'ajustement ?",
+      ],
+    },
+    sources: [
+      {
+        label: "NIH MedlinePlus — Cyclosporine Drug Information",
+        url: "https://medlineplus.gov/druginfo/meds/a601207.html",
+      },
+      {
+        label: "NIH MedlinePlus — Tacrolimus Drug Information",
+        url: "https://medlineplus.gov/druginfo/meds/a601117.html",
+      },
+    ],
+  },
+  {
+    slugs: [
+      "aspirin",
+      "acetaminophen",
+      "acetaminophen-and-hepatotoxic-drugs",
+      "ibuprofen",
+      "ibuprofen-and-nsaids",
+      "nsaids",
+    ],
+    en: {
+      title:
+        "Clinical Context: Analgesics, NSAIDs & Liver / Bleeding Safety Overlap",
+      mechanismOverview:
+        "OTC and prescription analgesics split across two distinct botanical risks: aspirin and NSAIDs (ibuprofen, naproxen) face additive GI irritation and platelet inhibition when paired with salicin herbs (white willow, meadowsweet), ginkgo, concentrated garlic, ginger, or turmeric; acetaminophen shares hepatic metabolic stress with hepatotoxic botanicals such as kava, concentrated EGCG green tea extract, or comfrey/chapparal toxins.",
+      whatToMonitor: [
+        "Right upper quadrant abdominal pain, dark urine, jaundice, or unexplained fatigue when combining acetaminophen with hepatotoxic supplements.",
+        "Stomach pain, heartburn, black stools, or prolonged bruising with NSAID/aspirin and antiplatelet herbs.",
+        "Always check total acetaminophen daily dose alongside combination cold/flu supplements.",
+      ],
+      pharmacistQuestions: [
+        "Does this botanical carry liver-injury cautions alongside daily acetaminophen or hepatotoxic medications?",
+        "Could salicin-containing or antiplatelet herbs raise my stomach ulcer or bleeding risk with NSAIDs or aspirin?",
+      ],
+    },
+    fr: {
+      title:
+        "Repères cliniques : acétaminophène, aspirine, AINS et risques hépatiques/hémorragiques",
+      mechanismOverview:
+        "Les analgésiques présentent deux risques botaniques distincts : l'aspirine et les AINS (ibuprofène, naproxène) cumulent l'irritation gastrique et le risque hémorragique avec les salicylés végétaux (saule blanc, reine-des-prés), ginkgo, ail, gingembre ou curcuma ; l'acétaminophène ajoute une charge hépatique avec le kava ou les extraits concentrés de thé vert (EGCG).",
+      whatToMonitor: [
+        "Douleur abdominale haute, urine foncée, jaunisse ou fatigue marquée sous acétaminophène et suppléments.",
+        "Brûlures d'estomac, selles noires ou saignements prolongés avec aspirine/AINS et plantes antiplaquettaires.",
+        "Vérifiez la dose totale d'acétaminophène si vous utilisez aussi des remèdes contre le rhume.",
+      ],
+      pharmacistQuestions: [
+        "Ce supplément comporte-t-il un risque hépatique cumulatif avec l'acétaminophène ?",
+        "Ces plantes salicylées ou antiplaquettaires majorent-elles le risque digestif ou de saignement avec mes AINS ?",
+      ],
+    },
+    sources: [
+      {
+        label: "NIH MedlinePlus — Acetaminophen Drug Information",
+        url: "https://medlineplus.gov/druginfo/meds/a681004.html",
+      },
+      {
+        label: "NIH MedlinePlus — Aspirin & Ibuprofen Information",
+        url: "https://medlineplus.gov/druginfo/meds/a682878.html",
+      },
+    ],
+  },
+  {
+    slugs: [
+      "antihypertensives",
+      "antihypertensive-medications",
+      "antihypertensives-and-diuretics",
+      "antihypertensives-and-beta-blockers",
+      "antihypertensives-and-nitrates",
+      "diuretics",
+      "thiazide-and-loop-diuretics",
+      "furosemide",
+      "hydrochlorothiazide",
+      "losartan",
+      "lisinopril",
+      "amlodipine-and-calcium-channel-blockers",
+    ],
+    en: {
+      title:
+        "Clinical Context: Blood Pressure Meds, Diuretics & Electrolyte/CYP Shifts",
+      mechanismOverview:
+        "Herbs can either antagonize blood-pressure control (non-DGL licorice causing sodium retention and hypokalemia; ephedra/bitter orange raising blood pressure) or add excessive hypotension and electrolyte shifts (hawthorn, hibiscus, beetroot nitrates, high-dose garlic, diuretic dandelion/horsetail). Grapefruit and bergamot also inhibit intestinal CYP3A4, sharply raising systemic exposure to dihydropyridine calcium channel blockers such as felodipine and nifedipine.",
+      whatToMonitor: [
+        "Dizziness upon standing (orthostatic hypotension), weakness, cramps, or palpitations.",
+        "Avoid grapefruit/pomelo with felodipine or nifedipine; check potassium if pairing diuretics with licorice or laxative teas.",
+        "Log home blood-pressure readings before and after introducing concentrated vasodilator herbs.",
+      ],
+      pharmacistQuestions: [
+        "Does my calcium channel blocker or beta-blocker interact with grapefruit, concentrated green tea (nadolol), or hawthorn?",
+        "Could this herbal tea upset potassium balance alongside my thiazide or loop diuretic?",
+      ],
+    },
+    fr: {
+      title:
+        "Repères cliniques : antihypertenseurs, diurétiques, tension et potassium",
+      mechanismOverview:
+        "Certaines plantes contrarient les antihypertenseurs (réglisse entière provoquant rétention sodée et perte de potassium ; orange amère hypertensive) ou ajoutent une hypotension (aubépine, hibiscus, betterave nitrée, ail, plantes diurétiques). Le pamplemousse bloque aussi le CYP3A4 intestinal et élève fortement l'exposition à la félodipine et à la nifédipine.",
+      whatToMonitor: [
+        "Étourdissements au lever, faiblesse musculaire, crampes ou palpitations.",
+        "Évitez pamplemousse/pomélo avec certains inhibiteurs calciques ; surveillez la kaliémie avec les diurétiques.",
+        "Mesurez votre tension à domicile avant et après l'ajout d'un supplément concentré.",
+      ],
+      pharmacistQuestions: [
+        "Mon antihypertenseur (inhibiteur calcique, nadolol, IEC) interagit-il avec le pamplemousse, le thé vert ou l'aubépine ?",
+        "Cette plante diurétique ou la réglisse peut-elle perturber mon potassium avec mon diurétique ?",
+      ],
+    },
+    sources: [
+      {
+        label: "NIH MedlinePlus — Furosemide Drug Information",
+        url: "https://medlineplus.gov/druginfo/meds/a682858.html",
+      },
+      {
+        label: "FDA — Grapefruit & Medications Consumer Update",
+        url: "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix",
+      },
+    ],
+  },
+  {
+    slugs: ["corticosteroids", "prednisone", "methotrexate"],
+    en: {
+      title:
+        "Clinical Context: Corticosteroids & Methotrexate Clearance/Electrolyte Cautions",
+      mechanismOverview:
+        "Systemic corticosteroids (prednisone) increase urinary potassium excretion, so combining them with glycyrrhizin (whole licorice root) or stimulant laxatives (senna, cascara, aloe latex) accelerates clinically significant hypokalemia; oral corticosteroids also rely on CYP3A4 clearance affected by strong inducers like St. John's wort. Methotrexate requires careful liver, renal, and salicylate-displacement review.",
+      whatToMonitor: [
+        "Muscle weakness, leg cramps, or irregular heartbeat from additive potassium depletion.",
+        "Liver enzyme and renal monitoring if considering herbal concentrates or salicylic botanicals alongside methotrexate.",
+        "Clarify whether immunostimulant blends are appropriate alongside chronic immunosuppressive steroids.",
+      ],
+      pharmacistQuestions: [
+        "Does licorice or a stimulant herbal laxative add dangerous potassium loss to my prednisone course?",
+        "Could salicin herbs, green tea EGCG, or echinacea interfere with my methotrexate or steroid plan?",
+      ],
+    },
+    fr: {
+      title: "Repères cliniques : corticoïdes, prednisone et méthotrexate",
+      mechanismOverview:
+        "Les corticoïdes oraux (prednisone) augmentent la fuite urinaire de potassium ; l'association avec la réglisse entière (glycyrrhizine) ou des laxatifs stimulants (séné, cascara) accélère l'hypokaliémie, tandis que le millepertuis modifie le métabolisme CYP3A4. Le méthotrexate exige une prudence stricte sur le foie, les reins et les dérivés salicylés.",
+      whatToMonitor: [
+        "Faiblesse musculaire, crampes ou troubles du rythme liés à une baisse de potassium.",
+        "Bilans hépatique et rénal avec le méthotrexate avant toute prise d'extraits concentrés.",
+        "Discuter de l'usage de plantes immunostimulantes si vous prenez un traitement immunosuppresseur.",
+      ],
+      pharmacistQuestions: [
+        "Cette tisane laxative ou à base de réglisse augmente-t-elle la perte de potassium avec ma prednisone ?",
+        "Ces extraits concentrés sont-ils compatibles avec mon suivi hépatique et rénal sous méthotrexate ?",
+      ],
+    },
+    sources: [
+      {
+        label: "NIH MedlinePlus — Prednisone Drug Information",
+        url: "https://medlineplus.gov/druginfo/meds/a601102.html",
+      },
+      {
+        label: "NIH MedlinePlus — Methotrexate Drug Information",
+        url: "https://medlineplus.gov/druginfo/meds/a682019.html",
+      },
+    ],
+  },
+  {
+    slugs: [
+      "sedatives-and-cns-depressants",
+      "sedatives-and-benzodiazepines",
+      "cns-depressants-and-sedatives",
+      "sedatives-and-barbiturates",
+      "sedatives-opioids-and-alcohol",
+      "alprazolam",
+      "lorazepam",
+      "zolpidem",
+      "alcohol",
+    ],
+    en: {
+      title:
+        "Clinical Context: Sedatives, Benzodiazepines & CNS / Liver Overlap",
+      mechanismOverview:
+        "GABAergic and sedative botanicals (valerian, kava, passionflower, California poppy, hops, high-dose lemon balm or ashwagandha) can potentiate benzodiazepines, Z-drugs (zolpidem), opioids, barbiturates, and alcohol, impairing daytime alertness and driving safety. Kava additionally carries severe hepatotoxicity warnings with alcohol or hepatic substrates, and St. John's wort reduces alprazolam blood levels via CYP3A4 induction.",
+      whatToMonitor: [
+        "Excessive drowsiness, slowed reaction time, confusion, fall risk (especially in older adults), or respiratory depression.",
+        "Jaundice, dark urine, or severe nausea if kava overlaps with alcohol or medications.",
+        "Do not stop prescribed benzodiazepines or long-term sedatives abruptly without prescriber guidance.",
+      ],
+      pharmacistQuestions: [
+        "Will adding valerian, passionflower, or melatonin/ashwagandha increase morning impairment or fall risk with my sedative?",
+        "Does St. John's wort or kava alter metabolism or liver risk alongside my alprazolam or lorazepam?",
+      ],
+    },
+    fr: {
+      title:
+        "Repères cliniques : sédatifs, benzodiazépines, zolpidem et alcool",
+      mechanismOverview:
+        "Les plantes sédatives (valériane, kava, passiflore, pavot de Californie, houblon, ashwagandha) additionnent leur effet dépresseur sur le système nerveux central avec les benzodiazépines (alprazolam, lorazépam), le zolpidem, les opioïdes et l'alcool. Le kava comporte aussi un avertissement majeur d'hépatotoxicité avec l'alcool, et le millepertuis réduit les taux d'alprazolam (CYP3A4).",
+      whatToMonitor: [
+        "Somnolence diurne marquée, baisse des réflexes au volant, risque de chute (surtout chez les aînés) ou confusion.",
+        "Jaunisse, urine foncée ou douleur hépatique en cas de prise antérieure de kava et d'alcool.",
+        "N'interrompez jamais brusquement une benzodiazépine ou un somnifère prescrit sans avis médical.",
+      ],
+      pharmacistQuestions: [
+        "Ce somnifère naturel majore-t-il le risque de somnolence ou de chute avec mon traitement ?",
+        "Le millepertuis ou un extrait enzymatique risque-t-il de modifier l'efficacité de mon alprazolam ?",
+      ],
+    },
+    sources: [
+      {
+        label: "NIH MedlinePlus — Alprazolam Drug Information",
+        url: "https://medlineplus.gov/druginfo/meds/a684001.html",
+      },
+      {
+        label: "NIH NCCIH — Kava Safety & Drug Interactions",
+        url: "https://www.nccih.nih.gov/health/kava",
+      },
+    ],
+  },
+  {
+    slugs: [
+      "oral-contraceptives",
+      "hormone-replacement-therapy",
+      "estrogen-therapy-and-oral-contraceptives",
+    ],
+    en: {
+      title:
+        "Clinical Context: Contraceptive Failure & Hormonal CYP Induction Cautions",
+      mechanismOverview:
+        "Potent CYP3A4 inducers — led by St. John's wort (Hypericum perforatum) — accelerate hepatic clearance of ethinyl estradiol and progestins, causing breakthrough bleeding and documented unintended pregnancies or emergency contraceptive failure. Phytoestrogenic herbs (red clover, soy isoflavones, dong quai, hops) require separate clinical evaluation in hormone-sensitive conditions.",
+      whatToMonitor: [
+        "Mid-cycle spotting/breakthrough bleeding when combining hormonal contraception with enzyme-inducing botanicals.",
+        "Use a reliable non-hormonal backup barrier method and consult a pharmacist promptly if St. John's wort was recently taken.",
+        "Disclose concentrated phytoestrogen extracts during menopause HRT or oncology hormone-therapy reviews.",
+      ],
+      pharmacistQuestions: [
+        "Does this herbal mood or PMS supplement induce CYP3A4 and weaken my oral contraceptive pill or implant?",
+        "Are phytoestrogens (red clover, dong quai, hops) appropriate alongside my HRT or endocrine regimen?",
+      ],
+    },
+    fr: {
+      title:
+        "Repères cliniques : contraceptifs oraux, hormonothérapie et induction CYP3A4",
+      mechanismOverview:
+        "Les inducteurs puissants du CYP3A4 — au premier rang le millepertuis (Hypericum perforatum) — accélèrent l'élimination de l'éthinylestradiol et des progestatifs, provoquant métrorragies et échecs contraceptifs documentés. Les plantes phytoestrogéniques (trèfle rouge, angélique chinoise, houblon) demandent aussi un avis en contexte d'hormonothérapie.",
+      whatToMonitor: [
+        "Saignements intermenstruels inhabituels après l'ajout d'une plante « contre la baisse de moral ».",
+        "Recourir à une contraception barrière de secours et consulter un pharmacien si du millepertuis a été pris.",
+        "Signaler tout extrait concentré en phytoestrogènes lors d'un traitement hormonal substitutif ou oncologique.",
+      ],
+      pharmacistQuestions: [
+        "Ce supplément agit-il sur le CYP3A4 et risque-t-il de diminuer l'efficacité de ma pilule ?",
+        "Ces phytoestrogènes sont-ils contre-indiqués avec mon hormonothérapie actuelle ?",
+      ],
+    },
+    sources: [
+      {
+        label: "NIH MedlinePlus — Oral Contraceptives Information",
+        url: "https://medlineplus.gov/druginfo/meds/a601050.html",
+      },
+      {
+        label: "NIH NCCIH — St. John's Wort Interactions",
+        url: "https://www.nccih.nih.gov/health/st-johns-wort",
+      },
+    ],
+  },
+  {
+    slugs: [
+      "anticonvulsants",
+      "phenytoin",
+      "carbamazepine",
+      "valproic-acid",
+      "chemotherapy",
+    ],
+    en: {
+      title:
+        "Clinical Context: Narrow-Margin Anticonvulsants & Oncology Chemotherapy",
+      mechanismOverview:
+        "Anticonvulsants (phenytoin, carbamazepine, valproic acid) and systemic chemotherapy regimens leave little tolerance for enzyme induction/inhibition or pro-convulsant toxins. Ginkgo biloba (ginkgotoxin in seeds/crude extracts), high-camphor essential oils (rosemary, sage), evening primrose/borage considerations, and St. John's wort or berberine CYP3A4/P-gp shifts can lower seizure control or alter chemotherapy exposure (e.g., green tea EGCG chelating bortezomib).",
+      whatToMonitor: [
+        "Any breakthrough aura, seizure recurrence, or abrupt anticonvulsant side effects (dizziness, ataxia, diplopia).",
+        "Obtain oncology pharmacist clearance BEFORE adding any high-dose antioxidant, green tea EGCG, turmeric, or St. John's wort during active chemotherapy.",
+        "Avoid all ginkgo seeds and oral essential oils with convulsant ketones/camphor.",
+      ],
+      pharmacistQuestions: [
+        "Could this herb lower seizure threshold or shift my phenytoin, carbamazepine, or valproate blood level?",
+        "Has my oncology team cleared every herbal extract against my chemotherapy protocol and kidney/liver labs?",
+      ],
+    },
+    fr: {
+      title:
+        "Repères cliniques : anticonvulsivants (épilepsie) et chimiothérapie oncologique",
+      mechanismOverview:
+        "Les anticonvulsivants à marge étroite (phénytoïne, carbamazépine, acide valproïque) et les chimiothérapies supportent mal les variations CYP3A4/P-gp ou les substances convulsivantes. Le ginkgo (ginkgotoxine), les huiles riches en camphre/thuyone (sauge, romarin) ou le millepertuis menacent l'équilibre antiépileptique ; l'EGCG du thé vert peut aussi bloquer directement le bortézomib.",
+      whatToMonitor: [
+        "Toute aura inhabituelle, crise, étourdissement, ataxie ou vision double sous antiépileptiques.",
+        "Validation obligatoire par le pharmacien d'oncologie avant tout extrait de thé vert, curcuma ou millepertuis durant une chimio.",
+        "Éviter absolument graines de ginkgo et ingestion d'huiles essentielles neurotoxiques.",
+      ],
+      pharmacistQuestions: [
+        "Cette plante risque-t-elle d'abaisser mon seuil épileptogène ou de modifier mon dosage de phénytoïne/carbamazépine ?",
+        "Mon équipe d'oncologie autorise-t-elle cet extrait ou supplément NPN pendant mon cycle de chimiothérapie ?",
+      ],
+    },
+    sources: [
+      {
+        label: "NIH MedlinePlus — Phenytoin & Carbamazepine Information",
+        url: "https://medlineplus.gov/druginfo/meds/a682022.html",
+      },
+      {
+        label: "NIH MedlinePlus — Valproic Acid & FDA Interaction Guide",
+        url: "https://medlineplus.gov/druginfo/meds/a682412.html",
+      },
+    ],
+  },
 ];
 
 const BY_SLUG = new Map<string, MedicationHubGuidance>();

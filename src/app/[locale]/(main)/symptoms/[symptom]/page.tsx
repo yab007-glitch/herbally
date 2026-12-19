@@ -35,6 +35,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PrintPageButton } from "@/components/shared/print-page-button";
 import { PrintSafetyFooter } from "@/components/shared/print-safety-footer";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 
 // ISR. The locale is a root param, so static generation no longer throws; the
 // slug set is finite (SYMPTOM_SLUGS), and unknown slugs still render notFound.
@@ -494,6 +495,43 @@ export default async function SymptomDetailPage({ params }: Props) {
       <div className="print-only mt-8">
         <PrintSafetyFooter locale={locale === "fr" ? "fr" : "en"} />
       </div>
+      <FaqSectionWithSchema
+        items={[
+          {
+            question:
+              locale === "fr"
+                ? `Comment choisir et vérifier une plante pour « ${pageTitle} » sans danger ?`
+                : `How should I safely evaluate herbs listed for ${pageTitle}?`,
+            answer:
+              locale === "fr"
+                ? `Cette page rassemble ${cardItems.length} fiches publiées citant « ${pageTitle} », en indiquant pour chacune le grade de preuve et les signaux de grossesse. Vérifiez toujours vos médicaments dans notre outil multi-interactions (/fr/herb-drug-interactions) avant toute prise.`
+                : `This hub indexes ${cardItems.length} published monographs associated with ${pageTitle}, displaying each herb's evidence badge and pregnancy status. Always screen all botanicals against your prescriptions in the Multi-Drug Interaction Checker.`,
+          },
+          {
+            question:
+              locale === "fr"
+                ? "Pourquoi certaines plantes célèbres n'apparaissent-elles pas comme recommandations pédiatriques ?"
+                : "Why are quarantined or pediatric dosing protocols excluded here?",
+            answer:
+              locale === "fr"
+                ? "HerbAlly exclut automatiquement les plantes toxiques en quarantaine (116 espèces) et réserve ses repères posologiques strictement aux adultes (18+)."
+                : "HerbAlly automatically excludes its 116 permanently quarantined toxic botanicals from symptom suggestions and restricts reference dosing guidance strictly to adults aged 18+.",
+          },
+          {
+            question:
+              locale === "fr"
+                ? "Puis-je vérifier un produit vendu au Canada avec son numéro NPN ?"
+                : "Can I verify a store-bought supplement NPN listed under this symptom?",
+            answer:
+              locale === "fr"
+                ? "Oui. Utilisez le décodeur NPN Santé Canada (/fr/npn-checker) pour vérifier si le produit est homologué et réellement commercialisé et tester chacun de ses ingrédients médicinaux."
+                : "Yes. Enter its 8-digit code in the Health Canada NPN Checker (/npn-checker) to confirm Licensed vs. Marketed status and screen every listed medicinal ingredient.",
+          },
+        ]}
+        locale={locale === "fr" ? "fr" : "en"}
+        headingId={`symptom-${symptom}-faq`}
+        className="mt-8"
+      />
     </div>
   );
 }

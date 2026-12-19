@@ -374,6 +374,126 @@ export const INTERACTION_HUB_SEO_OVERRIDES: Record<
         "Alerte hépatotoxicité et SNC : vérifiez les interactions graves du kava avec acétaminophène, alcool, alprazolam, sédatifs et lévodopa.",
     },
   },
+  "saw-palmetto": {
+    en: {
+      metaTitle: "Saw Palmetto Interactions: Finasteride, Warfarin",
+      metaDescription:
+        "Check Serenoa repens (Saw Palmetto) interaction cautions with finasteride, aspirin, warfarin, hormone therapy, and oral contraceptives.",
+    },
+    fr: {
+      metaTitle: "Palmier nain : interactions finastéride, warfarine",
+      metaDescription:
+        "Vérifiez les interactions du palmier nain (Serenoa repens) avec finastéride, aspirine, warfarine, hormonothérapie et contraceptifs.",
+    },
+  },
+  feverfew: {
+    en: {
+      metaTitle: "Feverfew Interactions: Warfarin, NSAIDs & CYP3A4",
+      metaDescription:
+        "Review Tanacetum parthenium (Feverfew) bleeding and enzyme interactions with warfarin, aspirin, ibuprofen, and CYP3A4 substrates.",
+    },
+    fr: {
+      metaTitle: "Grande camomille : interactions warfarine, AINS",
+      metaDescription:
+        "Consultez les interactions de la grande camomille avec warfarine, aspirine, AINS et substrats CYP3A4, avec références citées.",
+    },
+  },
+  "dong-quai": {
+    en: {
+      metaTitle: "Dong Quai Interactions: Warfarin, Clopidogrel, HRT",
+      metaDescription:
+        "Severe bleeding and hormonal alert: review Angelica sinensis (Dong Quai) interactions with warfarin, aspirin, clopidogrel, and estrogen meds.",
+    },
+    fr: {
+      metaTitle: "Angélique chinoise : warfarine et clopidogrel",
+      metaDescription:
+        "Risque hémorragique et hormonal : vérifiez les interactions d'Angelica sinensis avec warfarine, aspirine, clopidogrel et œstrogènes.",
+    },
+  },
+  astragalus: {
+    en: {
+      metaTitle: "Astragalus Interactions: Cyclosporine, Lithium",
+      metaDescription:
+        "Review Astragalus membranaceus interactions with immunosuppressants (cyclosporine, tacrolimus, prednisone) and lithium clearance cautions.",
+    },
+    fr: {
+      metaTitle: "Astragale : interactions cyclosporine, lithium",
+      metaDescription:
+        "Consultez les précautions de l'astragale avec immunosuppresseurs (cyclosporine, tacrolimus, prednisone) et lithium, sources citées.",
+    },
+  },
+  "devils-claw": {
+    en: {
+      metaTitle: "Devil's Claw Interactions: Warfarin, Digoxin, NSAIDs",
+      metaDescription:
+        "Screen Harpagophytum procumbens interactions with warfarin, NSAIDs (ibuprofen), digoxin, beta-blockers, insulin, and sulfonylureas.",
+    },
+    fr: {
+      metaTitle: "Griffe du diable : warfarine, digoxine, AINS",
+      metaDescription:
+        "Vérifiez les interactions de la griffe du diable avec warfarine, AINS, digoxine, bêtabloquants et antidiabétiques, références citées.",
+    },
+  },
+  boswellia: {
+    en: {
+      metaTitle: "Boswellia Drug Interactions: Warfarin & NSAIDs",
+      metaDescription:
+        "Review Boswellia serrata (Indian frankincense) interaction evidence with warfarin, ibuprofen, and NSAIDs alongside primary clinical links.",
+    },
+    fr: {
+      metaTitle: "Boswellia : interactions warfarine et AINS",
+      metaDescription:
+        "Consultez les interactions documentées du Boswellia serrata avec warfarine, ibuprofène et AINS, avec sources primaires.",
+    },
+  },
+  "lions-mane": {
+    en: {
+      metaTitle: "Lion's Mane Interactions: Anticoagulants & Diabetes",
+      metaDescription:
+        "Check Hericium erinaceus (Lion's Mane) cautions with warfarin, aspirin, antiplatelets, metformin, and insulin with cited references.",
+    },
+    fr: {
+      metaTitle: "Hydne hérisson : anticoagulants et diabète",
+      metaDescription:
+        "Vérifiez les précautions de l'hydne hérisson (crinière de lion) avec warfarine, aspirine, metformine et insuline, sources à l'appui.",
+    },
+  },
+  reishi: {
+    en: {
+      metaTitle: "Reishi Interactions: Chemo, Prednisone & Thinners",
+      metaDescription:
+        "Review Ganoderma lucidum (Reishi) interactions with anticoagulants, immunosuppressants, corticosteroids, chemotherapy, and BP medications.",
+    },
+    fr: {
+      metaTitle: "Reishi : interactions chimio, prednisone, cœur",
+      metaDescription:
+        "Consultez les interactions du reishi avec anticoagulants, immunosuppresseurs, prednisone, chimiothérapie et antihypertenseurs.",
+    },
+  },
+  cordyceps: {
+    en: {
+      metaTitle: "Cordyceps Interactions: Warfarin, Diabetes, Immune",
+      metaDescription:
+        "Screen Cordyceps interaction cautions with warfarin, heparin, aspirin, insulin, sulfonylureas, cyclosporine, and prednisone.",
+    },
+    fr: {
+      metaTitle: "Cordyceps : interactions warfarine et diabète",
+      metaDescription:
+        "Vérifiez les précautions du cordyceps avec warfarine, héparine, aspirine, insuline, cyclosporine et prednisone, sources citées.",
+    },
+  },
+  "holy-basil": {
+    en: {
+      metaTitle: "Holy Basil (Tulsi) Interactions: Levothyroxine, BP",
+      metaDescription:
+        "Review Ocimum tenuiflorum interactions with levothyroxine, warfarin, metformin, insulin, antihypertensives, and pentobarbital sedatives.",
+    },
+    fr: {
+      metaTitle: "Basilic sacré (tulsi) : thyroïde et warfarine",
+      metaDescription:
+        "Consultez les interactions du basilic sacré avec lévothyroxine, warfarine, metformine, insuline, antihypertenseurs et sédatifs.",
+    },
+  },
 };
 
 export function getInteractionHubSeoOverride(

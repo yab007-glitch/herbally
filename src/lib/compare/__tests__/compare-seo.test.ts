@@ -3,9 +3,9 @@ import { findPopularComparison } from "@/lib/data/popular-comparisons";
 import { COMPARE_SEO_OVERRIDES, getCompareSeoOverride } from "../compare-seo";
 
 describe("COMPARE_SEO_OVERRIDES", () => {
-  it("covers >= 30 canonical popular comparisons with tight EN/FR SERP bounds", () => {
+  it("covers >= 45 canonical popular comparisons with tight EN/FR SERP bounds", () => {
     const entries = Object.entries(COMPARE_SEO_OVERRIDES);
-    expect(entries.length).toBeGreaterThanOrEqual(30);
+    expect(entries.length).toBeGreaterThanOrEqual(45);
 
     for (const [key, localized] of entries) {
       const [slug1, sep, slug2] = key.split("/");

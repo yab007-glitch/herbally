@@ -160,6 +160,61 @@ describe("aggregateMedications", () => {
         drugName: "Antidiabetic Medications",
         drugSlug: "antidiabetic-medications",
       }),
+      makePair({
+        id: "m-acetaminophen",
+        drugName: "Acetaminophen (Tylenol)",
+        drugSlug: "acetaminophen",
+      }),
+      makePair({
+        id: "m-ibuprofen",
+        drugName: "Ibuprofen",
+        drugSlug: "ibuprofen",
+      }),
+      makePair({
+        id: "m-nsaids",
+        drugName: "NSAIDs",
+        drugSlug: "nsaids",
+      }),
+      makePair({
+        id: "m-alprazolam",
+        drugName: "Alprazolam (Xanax)",
+        drugSlug: "alprazolam",
+      }),
+      makePair({
+        id: "m-lorazepam",
+        drugName: "Lorazepam (Ativan)",
+        drugSlug: "lorazepam",
+      }),
+      makePair({
+        id: "m-digoxin",
+        drugName: "Digoxin (Lanoxin)",
+        drugSlug: "digoxin",
+      }),
+      makePair({
+        id: "m-furosemide",
+        drugName: "Furosemide (Lasix)",
+        drugSlug: "furosemide",
+      }),
+      makePair({
+        id: "m-corticosteroids",
+        drugName: "Corticosteroids (Prednisone)",
+        drugSlug: "corticosteroids",
+      }),
+      makePair({
+        id: "m-oral-contraceptives",
+        drugName: "Oral Contraceptives",
+        drugSlug: "oral-contraceptives",
+      }),
+      makePair({
+        id: "m-anticonvulsants",
+        drugName: "Anticonvulsants",
+        drugSlug: "anticonvulsants",
+      }),
+      makePair({
+        id: "m-chemotherapy",
+        drugName: "Chemotherapy",
+        drugSlug: "chemotherapy",
+      }),
     ];
 
     expect(resolveCanonicalDrugSlugFromPairs("statines", corpus)).toBe(
@@ -185,6 +240,40 @@ describe("aggregateMedications", () => {
     );
     expect(resolveCanonicalDrugSlugFromPairs("xarelto", corpus)).toBe(
       "rivaroxaban"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("tylenol", corpus)).toBe(
+      "acetaminophen"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("acétaminophène", corpus)).toBe(
+      "acetaminophen"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("advil", corpus)).toBe(
+      "ibuprofen"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("ains", corpus)).toBe("nsaids");
+    expect(resolveCanonicalDrugSlugFromPairs("xanax", corpus)).toBe(
+      "alprazolam"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("ativan", corpus)).toBe(
+      "lorazepam"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("lanoxin", corpus)).toBe(
+      "digoxin"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("lasix", corpus)).toBe(
+      "furosemide"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("corticoïdes", corpus)).toBe(
+      "corticosteroids"
+    );
+    expect(
+      resolveCanonicalDrugSlugFromPairs("pilule contraceptive", corpus)
+    ).toBe("oral-contraceptives");
+    expect(resolveCanonicalDrugSlugFromPairs("antiépileptiques", corpus)).toBe(
+      "anticonvulsants"
+    );
+    expect(resolveCanonicalDrugSlugFromPairs("chimiothérapie", corpus)).toBe(
+      "chemotherapy"
     );
   });
 });

@@ -19,6 +19,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { getGovernanceCoverageStats } from "@/lib/governance/coverage-stats";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 
 export const revalidate = 3600;
 
@@ -686,6 +687,44 @@ export default async function MethodologyPage() {
             compact
           />
         </section>
+
+        <FaqSectionWithSchema
+          items={[
+            {
+              question:
+                locale === "fr"
+                  ? "Que signifient les 9 niveaux de preuve d'HerbAlly ?"
+                  : "How does HerbAlly's 9-tier evidence grading hierarchy work?",
+              answer:
+                locale === "fr"
+                  ? "Les niveaux 1 à 4 distinguent les études cliniques humaines (revues systématiques/ECR, essais cliniques, cohortes, cas cliniques) ; le niveau 5 correspond aux extrapolations de monographies réglementaires (Santé Canada, EMA, NIH LiverTox/NCCIH) ; les niveaux 6 à 8 couvrent les données animales, in vitro ou théoriques ; le niveau 9 indique une paire non encore évaluée."
+                  : "Tiers 1–4 capture human clinical studies (systematic reviews/RCTs, clinical trials, cohorts, case reports), Tier 5 captures regulator/monograph extrapolations (Health Canada, EMA HMPC, NIH NCCIH/LiverTox), Tiers 6–8 separate animal, in vitro, and theoretical mechanisms, and Tier 9 marks unassessed items.",
+            },
+            {
+              question:
+                locale === "fr"
+                  ? "Quelle est la différence entre révision éditoriale MLT et validation par un clinicien ?"
+                  : "What is the difference between MLT editorial curation and clinician sign-off?",
+              answer:
+                locale === "fr"
+                  ? "La curation éditoriale (Yasser Bheekun, T.M. OPTMQ · SCSLM, ORCID 0009-0001-6688-8060) vérifie les liens vers les sources primaires, la séparation des espèces et le bilinguisme FR/EN. Actuellement, 0 sur 655 paires actives portent une signature externe de pharmacien ou médecin."
+                  : "Editorial curation (by Yasser Bheekun, MLT OPTMQ · CSMLS, ORCID 0009-0001-6688-8060) verifies primary citation links, species disambiguation, and EN/FR parity. Currently 0 / 655 active interaction pairs hold independent licensed pharmacist or physician sign-off.",
+            },
+            {
+              question:
+                locale === "fr"
+                  ? "Où consulter l'archive ouverte et la licence CC BY 4.0 ?"
+                  : "Where can researchers cite or download HerbAlly's open methodology dataset?",
+              answer:
+                locale === "fr"
+                  ? "Toutes les données ouvertes (655 interactions, 183 médicaments, 116 plantes en quarantaine toxique) sont publiées sous CC BY 4.0 sur /fr/open-data avec manifestes SHA-256 et DOI permanent Zenodo 10.5281/zenodo.25345309."
+                  : "All open datasets (655 cited pairs, 183 medication hubs, 116 quarantined toxic botanicals) are published under CC BY 4.0 at /open-data with SHA-256 checksums and permanent Zenodo DOI 10.5281/zenodo.25345309.",
+            },
+          ]}
+          locale={locale === "fr" ? "fr" : "en"}
+          headingId="methodology-faq"
+          className="mt-10"
+        />
 
         {/* CTA */}
         <div className="herbarium-card mt-12 p-6 text-center sm:p-8">
