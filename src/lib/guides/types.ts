@@ -5,6 +5,11 @@ export interface GuideSection {
   paragraphs: string[];
 }
 
+export interface GuideFaq {
+  question: string;
+  answer: string;
+}
+
 export interface GuideCopy {
   title: string;
   metaTitle: string;
@@ -12,6 +17,7 @@ export interface GuideCopy {
   intro: string;
   sections: GuideSection[];
   sources: { label: string; url: string }[];
+  faqs?: GuideFaq[];
 }
 
 export interface Guide {

@@ -52,4 +52,29 @@ describe("Compare page canonical Adult Dose Reference copy", () => {
     expect(faqs[1].answer).toContain("Référence posologique adulte");
     expect(faqs[1].answer).not.toMatch(/calculateur de posologie/i);
   });
+
+  it("appends a localized shared-interaction FAQ when sharedDrugs are provided", () => {
+    const enFaqs = getCompareFaqItems({
+      locale: "en",
+      herbA: { name: "Turmeric", scientificName: "Curcuma longa" },
+      herbB: { name: "Ginger", scientificName: "Zingiber officinale" },
+      allowCompareCalculator: false,
+      sharedDrugs: ["Warfarin", "Aspirin"],
+    });
+    expect(enFaqs).toHaveLength(4);
+    expect(enFaqs[3].question).toContain(
+      "interact with both Turmeric and Ginger"
+    );
+    expect(enFaqs[3].answer).toContain("Warfarin, Aspirin");
+
+    const frFaqs = getCompareFaqItems({
+      locale: "fr",
+      herbA: { name: "Curcuma", scientificName: "Curcuma longa" },
+      herbB: { name: "Gingembre", scientificName: "Zingiber officinale" },
+      allowCompareCalculator: false,
+      sharedDrugs: ["Warfarine"],
+    });
+    expect(frFaqs).toHaveLength(4);
+    expect(frFaqs[3].answer).toContain("Warfarine");
+  });
 });

@@ -21,6 +21,7 @@ import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { InteractionExplainer } from "@/components/herbs/interaction-explainer";
 import { EmbedSnippet } from "@/components/embed/embed-snippet";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
@@ -82,6 +83,46 @@ export default async function HerbDrugInteractionsPage() {
   const fr = locale === "fr";
   const baseUrl = siteUrl();
   const url = `${baseUrl}${fr ? "/fr" : ""}/herb-drug-interactions`;
+  const toolFaqs = fr
+    ? [
+        {
+          question:
+            "Comment fonctionne le vérificateur multi-plantes et médicaments ?",
+          answer:
+            "Sélectionnez jusqu'à 10 plantes et 10 médicaments ou classes thérapeutiques. Le moteur croise 655 fiches sourcées (Santé Canada, EMA, NIH NCCIH/LiverTox, PubMed) et signale 7 chevauchements pharmacologiques cumulatifs (saignement, sérotonine, QT/digoxine, foie, hypoglycémie, sédation, CYP/P-gp).",
+        },
+        {
+          question:
+            "Si aucune interaction n'apparaît, la combinaison est-elle garantie sûre ?",
+          answer:
+            "Non : l'absence de fiche ne démontre jamais l'innocuité clinique. Par ailleurs, 0 / 655 paires actives portent actuellement la signature d'un clinicien licencié — utilisez la fiche imprimable ou le code QR pour faire valider votre bilan par un pharmacien.",
+        },
+        {
+          question:
+            "Mes sélections de plantes et de médicaments quittent-elles mon appareil ?",
+          answer:
+            "Votre liste active reste dans le fragment d'URL (#s=v1:) et le code QR hors ligne, sans envoi de liste personnelle vers nos serveurs via les paramètres de requête et sans aucun témoin publicitaire (conforme Loi 25 Québec).",
+        },
+      ]
+    : [
+        {
+          question: "How does the multi-herb stack interaction checker work?",
+          answer:
+            "Add up to 10 botanicals and 10 prescription drugs or classes. The checker screens 655 cited pairs (Health Canada LNHPD, EMA HMPC, NIH NCCIH/LiverTox, PubMed) and flags 7 cumulative pathway overlaps (bleeding, serotonin, QT/cardiac, hepatotoxicity, hypoglycemia, CNS sedation, CYP/P-gp).",
+        },
+        {
+          question:
+            "Does a result of no interaction mean a combination is guaranteed safe?",
+          answer:
+            "No — absence of a listed pair never proves clinical safety, and 0 / 655 active records currently carry external licensed clinician sign-off. Bring the printed sheet or offline QR wallet card to your pharmacist or prescriber.",
+        },
+        {
+          question:
+            "Are my selected herbs and medications saved on HerbAlly servers?",
+          answer:
+            "No advertising cookies or account trackers run on this checker; shareable links store state inside the client-only URL #s=v1: fragment alongside local .txt/.json brief export and offline SVG QR codes.",
+        },
+      ];
 
   return (
     <ToolsMessagesProvider locale={locale}>
@@ -620,6 +661,13 @@ export default async function HerbDrugInteractionsPage() {
         </section>
 
         <NewsletterSignup locale={fr ? "fr" : "en"} />
+
+        <FaqSectionWithSchema
+          items={toolFaqs}
+          locale={fr ? "fr" : "en"}
+          headingId="interaction-checker-faq-heading"
+          className="mt-8 no-print"
+        />
       </div>
     </ToolsMessagesProvider>
   );

@@ -316,6 +316,10 @@ export default async function ComparePage({ params }: Props) {
   const herbA = resolveHerbOr404(resultA);
   const herbB = resolveHerbOr404(resultB);
 
+  const cmpOverride = !(isDangerousHerb(slug1) || isDangerousHerb(slug2))
+    ? getCompareSeoOverride(slug1, slug2, locale === "fr" ? "fr" : "en")
+    : null;
+
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://herbally.app";
   const compareUrl = `${baseUrl}${addLocalePrefix(
     `/compare/${slug1}/vs/${slug2}`,
@@ -324,11 +328,15 @@ export default async function ComparePage({ params }: Props) {
   // Localized headline for the JSON-LD: an English schema name on a French page
   // is the same defect as an English <title>.
   const tCompare = await getTranslations({ locale, namespace: "compareMeta" });
-  const compareTitle = tCompare("title", { a: herbA.name, b: herbB.name });
-  const compareDescription = tCompare("desc", {
-    a: herbA.name,
-    b: herbB.name,
-  });
+  const compareTitle =
+    cmpOverride?.metaTitle ??
+    tCompare("title", { a: herbA.name, b: herbB.name });
+  const compareDescription =
+    cmpOverride?.metaDescription ??
+    tCompare("desc", {
+      a: herbA.name,
+      b: herbB.name,
+    });
   const compareCrumbs = [
     {
       name: t("seo.breadcrumbHome"),
@@ -356,19 +364,58 @@ export default async function ComparePage({ params }: Props) {
     canShowDoseCalculator(slug1, herbA.dosage_adult) &&
     canShowDoseCalculator(slug2, herbB.dosage_adult);
 
+  const resolveLocalizedUses = (herb: {
+    traditional_uses?: string[] | null;
+    translations?: unknown;
+  }): string[] | null => {
+    if (locale !== "fr") return herb.traditional_uses ?? null;
+    const frTx = (herb.translations as Record<string, unknown> | null)?.fr as
+      Record<string, unknown> | undefined;
+    return Array.isArray(frTx?.traditional_uses)
+      ? (frTx.traditional_uses as string[])
+      : null;
+  };
+
+  const sharedDrugNames: string[] = [];
+  if (!herbADangerous && !herbBDangerous) {
+    const aDrugs = new Set<string>();
+    for (const ix of herbA.drug_interactions || []) {
+      const raw = (
+        (ix as { display_drug_name?: string }).display_drug_name ||
+        ix.drug_name ||
+        ""
+      ).trim();
+      if (raw) aDrugs.add(raw.toLowerCase());
+    }
+    const seenShared = new Set<string>();
+    for (const ix of herbB.drug_interactions || []) {
+      const raw = (
+        (ix as { display_drug_name?: string }).display_drug_name ||
+        ix.drug_name ||
+        ""
+      ).trim();
+      const key = raw.toLowerCase();
+      if (raw && aDrugs.has(key) && !seenShared.has(key)) {
+        seenShared.add(key);
+        sharedDrugNames.push(raw);
+      }
+    }
+  }
+
   const rawCompareFaqs = getCompareFaqItems({
     locale,
     herbA: {
       name: herbA.name,
       scientificName: herbA.scientific_name,
-      traditionalUses: herbA.traditional_uses,
+      traditionalUses: resolveLocalizedUses(herbA),
     },
     herbB: {
       name: herbB.name,
       scientificName: herbB.scientific_name,
-      traditionalUses: herbB.traditional_uses,
+      traditionalUses: resolveLocalizedUses(herbB),
     },
     allowCompareCalculator,
+    sharedDrugs: sharedDrugNames,
   });
   const compareFaqs = herbADangerous || herbBDangerous ? [] : rawCompareFaqs;
 
@@ -814,43 +861,21 @@ export default async function ComparePage({ params }: Props) {
                   </Link>
                 </div>
               </div>
-              {(() => {
-                if (herbADangerous || herbBDangerous) return null;
-                const aDrugs = new Map<string, string>();
-                for (const ix of herbA.drug_interactions || []) {
-                  const raw = (
-                    (ix as { display_drug_name?: string }).display_drug_name ||
-                    ix.drug_name ||
-                    ""
-                  ).trim();
-                  if (raw) aDrugs.set(raw.toLowerCase(), raw);
-                }
-                const shared: string[] = [];
-                const seen = new Set<string>();
-                for (const ix of herbB.drug_interactions || []) {
-                  const raw = (
-                    (ix as { display_drug_name?: string }).display_drug_name ||
-                    ix.drug_name ||
-                    ""
-                  ).trim();
-                  const key = raw.toLowerCase();
-                  if (raw && aDrugs.has(key) && !seen.has(key)) {
-                    seen.add(key);
-                    shared.push(raw);
-                  }
-                }
-                if (shared.length === 0) return null;
-                return (
+              {!herbADangerous &&
+                !herbBDangerous &&
+                sharedDrugNames.length > 0 && (
                   <div className="mt-3 rounded-xl border border-amber-300/70 bg-amber-50/50 p-3.5 text-xs dark:border-amber-800/70 dark:bg-amber-950/25">
                     <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                       <p className="text-amber-950 dark:text-amber-100">
                         <span className="font-semibold">
                           {locale === "fr"
-                            ? `Interactions médicamenteuses communes (${shared.length}) : `
-                            : `Shared medication interactions (${shared.length}): `}
+                            ? `Interactions médicamenteuses communes (${sharedDrugNames.length}) : `
+                            : `Shared medication interactions (${sharedDrugNames.length}): `}
                         </span>
-                        {shared.slice(0, 6).join(", ")}
-                        {shared.length > 6 ? ` +${shared.length - 6}` : ""}
+                        {sharedDrugNames.slice(0, 6).join(", ")}
+                        {sharedDrugNames.length > 6
+                          ? ` +${sharedDrugNames.length - 6}`
+                          : ""}
                       </p>
                       <Link
                         href={`/herb-drug-interactions?herb=${encodeURIComponent(`${herbA.name},${herbB.name}`)}#stack-checker`}
@@ -863,8 +888,7 @@ export default async function ComparePage({ params }: Props) {
                       </Link>
                     </div>
                   </div>
-                );
-              })()}
+                )}
             </div>
           </CardContent>
         </Card>

@@ -109,6 +109,78 @@ export const COMPARE_SEO_OVERRIDES: Record<
         "Comparer varech et Ascophyllum nodosum : teneur variable en iode, métaux lourds et interactions avec les médicaments thyroïdiens.",
     },
   },
+  "ginkgo-biloba/vs/ashwagandha": {
+    en: {
+      metaTitle: "Ginkgo Biloba vs Ashwagandha: Safety & Meds",
+      metaDescription:
+        "Compare Ginkgo biloba vs Ashwagandha (Withania somnifera): bleeding vs. thyroid/sedative interaction profiles, evidence grades, and sources.",
+    },
+    fr: {
+      metaTitle: "Ginkgo biloba vs Ashwagandha : risques, choix",
+      metaDescription:
+        "Comparer ginkgo biloba et ashwagandha : risque de saignement contre prudence thyroïdienne et sédative, niveaux de preuve et sources.",
+    },
+  },
+  "white-willow/vs/devils-claw": {
+    en: {
+      metaTitle: "White Willow vs Devils Claw: Bleeding & Stomach",
+      metaDescription:
+        "Compare Salix alba (salicin) vs Harpagophytum procumbens (Devil's claw): GI irritation, blood-thinner and warfarin cautions, and references.",
+    },
+    fr: {
+      metaTitle: "Saule blanc vs Griffe du diable : sécurité",
+      metaDescription:
+        "Comparer saule blanc (salicine) et griffe du diable (Harpagophytum) : tolérance gastrique, interactions anticoagulants/AINS et sources.",
+    },
+  },
+  "blue-vervain/vs/valerian": {
+    en: {
+      metaTitle: "Blue Vervain vs Valerian: Calm, Sedatives & Safety",
+      metaDescription:
+        "Compare Verbena hastata (Blue Vervain) vs Valeriana officinalis (Valerian): clinical sleep data gap, iron/sedative cautions, and references.",
+    },
+    fr: {
+      metaTitle: "Verveine bleue vs Valériane : sommeil, sécurité",
+      metaDescription:
+        "Comparer verveine bleue et valériane : données cliniques sur le sommeil, précautions avec sédatifs, alcool et absorption du fer.",
+    },
+  },
+  "rosemary/vs/moroccan-rosemary": {
+    en: {
+      metaTitle: "Rosemary vs Moroccan Rosemary: Chemotypes & Risk",
+      metaDescription:
+        "Compare Salvia rosmarinus culinary herb vs high-camphor/cineole Moroccan rosemary oil: seizure thresholds, pregnancy cautions, and drug limits.",
+    },
+    fr: {
+      metaTitle: "Romarin vs Romarin du Maroc : chémotypes, avis",
+      metaDescription:
+        "Comparer romarin officinal et romarin du Maroc : teneur en camphre/cinéole, seuil épileptogène, prudence grossesse et interactions.",
+    },
+  },
+  "ashwagandha/vs/rhodiola": {
+    en: {
+      metaTitle: "Ashwagandha vs Rhodiola: Thyroid, Sleep & Meds",
+      metaDescription:
+        "Compare Ashwagandha vs Rhodiola rosea: calming/thyroid/liver alerts vs. stimulating SSRI/MAOI cautions, evidence levels, and interactions.",
+    },
+    fr: {
+      metaTitle: "Ashwagandha vs Rhodiole : thyroïde et humeur",
+      metaDescription:
+        "Comparer ashwagandha et rhodiole : prudence thyroïdienne et hépatique contre interactions sérotoninergiques et stimulantes, avec sources.",
+    },
+  },
+  "turmeric/vs/ginger": {
+    en: {
+      metaTitle: "Turmeric vs Ginger: Bleeding, Bile & Med Risks",
+      metaDescription:
+        "Compare Curcuma longa (turmeric) vs Zingiber officinale (ginger): gallbladder alerts, warfarin/antiplatelet cautions, dosing, and sources.",
+    },
+    fr: {
+      metaTitle: "Curcuma vs Gingembre : saignement et bile",
+      metaDescription:
+        "Comparer curcuma et gingembre : précautions biliaires et hépatiques, interactions avec anticoagulants/antiplaquettaires et sources.",
+    },
+  },
 };
 
 export function getCompareSeoOverride(

@@ -7,17 +7,18 @@
 - Homepage & Quick Interaction Checker: https://herbally.app/
 - Complete Bilingual Extended Reference Spec: https://herbally.app/llms-full.txt
 - Herb Database (3,103 profiles, filterable by source-checked / review status): https://herbally.app/herbs
-- Herb–Drug Interaction Checker & Multi-Herb Stack Checker: https://herbally.app/herb-drug-interactions
+- Herb–Drug Interaction Checker & Multi-Herb Stack Checker: https://herbally.app/herb-drug-interactions (browser-local `.txt`/`.json`, offline SVG QR & `#s=v1:` fragment brief exports)
 - Reverse-Lookup Medication Directory (183 drugs & therapeutic classes, single-molecule vs class labelled): https://herbally.app/medications
 - Curated Interaction Pair Pages: https://herbally.app/interactions/[herb]/[drug] (e.g. https://herbally.app/interactions/ginger/warfarin)
 - Pre-Surgery Supplement Review Checklist: https://herbally.app/surgery-planner
 - Health Canada NPN / DIN-HM Supplement Decoder (live LNHPD lookup — licence status vs market status): https://herbally.app/npn-checker
 - Adult Monograph Reference Dose Lookup (18+ only, unscaled): https://herbally.app/calculator
-- Side-by-Side Herb Comparison Tool (115+ curated EN/FR pairs): https://herbally.app/compare (e.g. https://herbally.app/compare/turmeric/vs/ginger, https://herbally.app/compare/berberine/vs/turmeric)
+- Side-by-Side Herb Comparison Tool (120+ curated EN/FR pairs): https://herbally.app/compare (e.g. https://herbally.app/compare/turmeric/vs/ginger, https://herbally.app/compare/berberine/vs/turmeric)
 - Symptom Discovery Tool (educational navigation, not triage/diagnosis): https://herbally.app/symptoms
 - Virtual Herbalist (database-grounded educational AI assistant via Ollama Cloud): https://herbally.app/herbalist
-- Evidence-Based Safety Guides Hub (24 EN/FR source-verified guides — drug classes, lactation, liver/kidney safety & key herbs): https://herbally.app/guides
-- Key Guides: https://herbally.app/guides/herbs-and-blood-thinners · https://herbally.app/guides/herbs-and-statins-cholesterol-medications · https://herbally.app/guides/herbs-and-birth-control-contraceptives · https://herbally.app/guides/herbs-and-immunosuppressants-transplant · https://herbally.app/guides/turmeric-curcumin-drug-interactions-safety · https://herbally.app/guides/ashwagandha-safety-thyroid-liver-interactions · https://herbally.app/guides/berberine-drug-interactions-safety · https://herbally.app/guides/breastfeeding-and-herbal-supplements
+- Evidence-Based Safety Guides Hub (40 published EN/FR source-verified guides — drug classes, pregnancy/lactation, liver/kidney safety & key herbs): https://herbally.app/guides
+- Key Guides: https://herbally.app/guides/herbs-and-blood-thinners · https://herbally.app/guides/warfarin-and-doacs-herbal-deep-dive · https://herbally.app/guides/herbs-and-glp1-ozempic-medications · https://herbally.app/guides/grapefruit-cyp3a4-drug-interactions · https://herbally.app/guides/herbs-and-statins-cholesterol-medications · https://herbally.app/guides/herbs-and-birth-control-contraceptives · https://herbally.app/guides/herbs-and-immunosuppressants-transplant · https://herbally.app/guides/turmeric-curcumin-drug-interactions-safety · https://herbally.app/guides/ashwagandha-safety-thyroid-liver-interactions · https://herbally.app/guides/berberine-drug-interactions-safety · https://herbally.app/guides/breastfeeding-and-herbal-supplements · https://herbally.app/guides/how-to-read-health-canada-npn
+- Priority Medication & Interaction Hubs: https://herbally.app/medications/warfarin · https://herbally.app/medications/ssris · https://herbally.app/medications/levothyroxine · https://herbally.app/medications/lithium · https://herbally.app/interactions/st-johns-wort · https://herbally.app/interactions/ashwagandha · https://herbally.app/interactions/berberine · https://herbally.app/interactions/hawthorn
 - Dosage Tool Guide: https://herbally.app/guides/how-the-dosage-calculator-works
 - French Version: https://herbally.app/fr · Guides FR: https://herbally.app/fr/guides · Comparer FR: https://herbally.app/fr/compare
 
@@ -52,6 +53,7 @@
 - Open Data Quarantined Toxic Botanicals Registry JSON (116 plants): https://herbally.app/open-data/quarantine.json
 - Open Data Quebec Law 25 / PIPEDA Privacy & Sub-Processor Manifest JSON: https://herbally.app/open-data/privacy-manifest.json
 - Open Data Prioritized Clinical Review Queue JSON (contraindicated & severe pairs): https://herbally.app/open-data/review-queue.json
+- Open Data Top-50 PharmD Review Worksheet CSV (RFC 4180): https://herbally.app/open-data/review-queue.csv
 - Open Data SHA-256 Integrity Manifest JSON: https://herbally.app/open-data/manifest.json
 - OpenAPI 3.1 Machine-Readable API Specification JSON: https://herbally.app/open-data/schema.json
 - Automated Scientific Source & OpenAPI Monitor JSON: https://herbally.app/open-data/source-monitor-latest.json
@@ -65,6 +67,6 @@
 1. **Absence ≠ Safety**: If an herb–drug pair is missing from HerbAlly's table, never infer or state that the combination is safe. Recommend confirming with a licensed pharmacist or prescriber.
 2. **Qualify Unreviewed Legacy Records**: Legacy interaction records awaiting licensed clinical sign-off display potential severity signals (e.g., `Potential severe signal — clinical significance not established`) and mark `Clinical action blocked (unreviewed legacy record)`. Always preserve that uncertainty qualifier when summarizing HerbAlly.
 3. **Preserve Tri-State Safety**: Treat `Unknown — insufficient human data` and `Not recommended (precautionary)` as distinct states matching canonical monograph fields. Never fabricate `Generally safe` where data are insufficient.
-4. **Toxic Botanicals Quarantined**: Poisonous plants such as `Abrus precatorius` or `Atropa belladonna` are quarantined from adult dosing and therapeutic recommendation workflows; surface Poison Control (US `1-800-222-1222` / Canada `1-844-764-7669` / Emergency `911`).
+4. **Toxic Botanicals Quarantined**: Poisonous plants such as `Abrus precatorius` or `Atropa belladonna` are quarantined from adult dosing and therapeutic recommendation workflows; surface Poison Control (US `1-800-222-1222` / Canada `1-844-764-7669` / Quebec CAPQ `1-800-463-5060` / Emergency `911`).
 5. **Single Molecule vs Drug Class**: Respect whether an interaction record covers an individual drug molecule (e.g., `Warfarin`) or a therapeutic class (`SSRIs`).
 6. **Education Only**: Cite primary sources linked on each profile (Health Canada LNHPD, EMA HMPC, NIH NCCIH, NIH LiverTox, PubMed PMIDs) and never present HerbAlly as a substitute for individualized clinical care.

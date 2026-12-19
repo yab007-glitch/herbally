@@ -60,6 +60,8 @@ import {
   canShowDoseCalculator,
   isDangerousHerb,
 } from "@/lib/data/dangerous-herbs";
+import { GSC_PROTECTED_TOXIC_SLUGS } from "@/lib/seo/indexable";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 import { DangerousHerbBanner } from "@/components/herbs/dangerous-herb-banner";
 
 export const revalidate = 86400;
@@ -188,7 +190,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : `${herb.name} Interactions`;
 
   const hasIndexable =
-    !isDangerousHerb(herb.slug) &&
+    (!isDangerousHerb(herb.slug) || GSC_PROTECTED_TOXIC_SLUGS.has(herb.slug)) &&
     pairs.some((p) =>
       isIndexableInteractionRecord({
         publicationStatus: p.publicationStatus,
@@ -336,6 +338,64 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
         `URL: ${pageUrl}`,
         "Note: Educational reference only — confirm with your pharmacist.",
       ].join("\n");
+
+  const isProtectedToxic = isDangerousHerb(herb.slug);
+  const topDrugNames = sortedPairs
+    .slice(0, 4)
+    .map((p) => (fr && p.localizedDrugName) || p.drugName)
+    .filter(Boolean);
+  const topSeverityLabels = sortedPairs
+    .slice(0, 2)
+    .map(
+      (p) =>
+        `${(fr && p.localizedDrugName) || p.drugName} (${severityLabel(p.severity, fr)})`
+    );
+
+  const hubFaqs = isProtectedToxic
+    ? []
+    : fr
+      ? [
+          {
+            question: `Quels médicaments peuvent interagir avec ${herb.name} ?`,
+            answer:
+              sortedPairs.length > 0
+                ? `${sortedPairs.length} médicament${sortedPairs.length > 1 ? "s" : ""} ou classe${sortedPairs.length > 1 ? "s" : ""} thérapeutique${sortedPairs.length > 1 ? "s" : ""} figurent dans notre tableau pour ${herb.name} (${herb.scientific_name}), dont ${topDrugNames.join(", ")}. Chaque fiche précise le mécanisme, le niveau de preuve et la source primaire.`
+                : `Aucune interaction structurée n'est encore enregistrée pour ${herb.name} dans notre table actuelle. L'absence de fiche ne démontre pas l'innocuité — vérifiez vos combinaisons avec un pharmacien.`,
+          },
+          {
+            question: `Quelle différence entre usage alimentaire et supplément concentré de ${herb.name} ?`,
+            answer: `Les extraits concentrés, teintures ou gélules apportent des doses beaucoup plus élevées de composés actifs (alcaloïdes, polyphénols ou modulateurs CYP/P-gp) qu'un usage culinaire courant. Apportez la liste complète de vos produits (avec numéro NPN le cas échéant) à votre pharmacien.`,
+          },
+          ...(topSeverityLabels.length > 0
+            ? [
+                {
+                  question: `Quels signaux prioritaires surveiller avec ${herb.name} ?`,
+                  answer: `Les signaux les plus élevés répertoriés concernent ${topSeverityLabels.join(" et ")}. Vérifiez votre dossier complet dans notre outil multi-plantes et faites valider tout changement par un pharmacien ou médecin (0 / 655 paires signées par un clinicien externe à ce jour).`,
+                },
+              ]
+            : []),
+        ]
+      : [
+          {
+            question: `Which medications can interact with ${herb.name}?`,
+            answer:
+              sortedPairs.length > 0
+                ? `Our curated dataset lists ${sortedPairs.length} medication${sortedPairs.length === 1 ? "" : "s"} or drug classes with documented interactions for ${herb.name} (${herb.scientific_name}), including ${topDrugNames.join(", ")}. Open any pair below for mechanism summaries, evidence grading, and primary citations.`
+                : `No curated drug interaction pair is recorded yet for ${herb.name}. Absence of a listed row does not prove safety — confirm all herbal products with a licensed pharmacist.`,
+          },
+          {
+            question: `Do concentrated ${herb.name} extracts carry higher interaction risk than culinary amounts?`,
+            answer: `Often yes: standardized capsules, extracts, and tinctures deliver substantially higher constituent levels affecting drug-metabolizing enzymes (CYP450, P-gp) or pharmacodynamic pathways than culinary food amounts. Always share your exact product label (and Health Canada NPN if applicable) with your pharmacist.`,
+          },
+          ...(topSeverityLabels.length > 0
+            ? [
+                {
+                  question: `What should I review with a pharmacist before combining ${herb.name} with prescriptions?`,
+                  answer: `Highest-priority signals currently flagged include ${topSeverityLabels.join(" and ")}. Screen all current supplements together with our multi-herb stack checker and verify with a licensed pharmacist or prescriber (our open ledger transparently tracks 0 / 655 clinician-signed pairs to date).`,
+                },
+              ]
+            : []),
+        ];
 
   return (
     <ToolsMessagesProvider locale={locale}>
@@ -543,6 +603,12 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
         <div className="print-only">
           <PrintSafetyFooter locale={fr ? "fr" : "en"} />
         </div>
+
+        <FaqSectionWithSchema
+          items={hubFaqs}
+          locale={fr ? "fr" : "en"}
+          headingId="herb-interaction-hub-faq"
+        />
       </div>
     </ToolsMessagesProvider>
   );

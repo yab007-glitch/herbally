@@ -11,7 +11,8 @@ describe("herb indexability", () => {
     expect(isHerbIndexable("abrus-precatorius")).toBe(false);
     expect(isHerbIndexable("monkshood")).toBe(false);
 
-    expect(GSC_PROTECTED_TOXIC_SLUGS.size).toBe(12);
+    expect(GSC_PROTECTED_TOXIC_SLUGS.size).toBe(13);
+    expect(isHerbIndexable("mandragora-officinarum-herb")).toBe(true);
     for (const slug of GSC_PROTECTED_TOXIC_SLUGS) {
       expect(isHerbIndexable(slug), `${slug} should stay indexable`).toBe(true);
     }

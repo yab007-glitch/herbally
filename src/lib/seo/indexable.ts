@@ -23,6 +23,7 @@ export const GSC_PROTECTED_TOXIC_SLUGS: ReadonlySet<string> = new Set([
   "khat",
   "chuan-wu-analgesic",
   "cao-wu-analgesic",
+  "mandragora-officinarum-herb",
 ]);
 
 export const GSC_PROTECTED_ZERO_CITATION_SLUGS: ReadonlySet<string> = new Set([

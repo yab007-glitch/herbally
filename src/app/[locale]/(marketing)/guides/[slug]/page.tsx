@@ -30,6 +30,8 @@ import {
 } from "@/lib/guides/guides";
 import { getReviewer } from "@/lib/data/reviewers";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
+import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
+import { buildGuideFaqs } from "@/lib/guides/guide-faqs";
 import { buttonVariants } from "@/components/ui/button-variants";
 
 /**
@@ -199,6 +201,8 @@ export default async function GuidePage({ params }: Props) {
 
   const relatedHrefs = new Set(guide.related.map((r) => r.href));
   const siblingGuides = selectSiblingGuides(guide.slug, relatedHrefs, 3);
+  const guideFaqs =
+    guide.status === "draft" ? [] : buildGuideFaqs(guide, locale);
 
   return (
     <article className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
@@ -525,6 +529,12 @@ export default async function GuidePage({ params }: Props) {
           </section>
 
           <NewsletterSignup locale={locale} />
+
+          <FaqSectionWithSchema
+            items={guideFaqs}
+            locale={locale}
+            headingId="guide-faq-heading"
+          />
 
           <p className="rounded-2xl border border-border/60 bg-[var(--glass-bg)] px-5 py-4 text-xs leading-relaxed text-muted-foreground">
             {ui.disclaimer}

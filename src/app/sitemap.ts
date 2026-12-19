@@ -16,7 +16,10 @@ import {
 } from "@/lib/interactions/pair-url";
 import { isIndexableInteractionRecord } from "@/lib/interactions/evidence";
 import { isDangerousHerb } from "@/lib/data/dangerous-herb-slugs";
-import { isHerbIndexable } from "@/lib/seo/indexable";
+import {
+  GSC_PROTECTED_TOXIC_SLUGS,
+  isHerbIndexable,
+} from "@/lib/seo/indexable";
 import { withTimeout } from "@/lib/utils/with-timeout";
 import { publishedGuides } from "@/lib/guides/guides";
 
@@ -785,7 +788,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { hasFr: boolean; updatedAt: string | null }
     >();
     for (const pair of indexablePairs) {
-      if (isDangerousHerb(pair.herbSlug)) continue;
+      if (
+        isDangerousHerb(pair.herbSlug) &&
+        !GSC_PROTECTED_TOXIC_SLUGS.has(pair.herbSlug)
+      ) {
+        continue;
+      }
       const prev = interactionHerbMap.get(pair.herbSlug);
       const updated =
         pair.updatedAt && (!prev?.updatedAt || pair.updatedAt > prev.updatedAt)

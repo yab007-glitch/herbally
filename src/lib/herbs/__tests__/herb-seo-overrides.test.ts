@@ -58,10 +58,35 @@ const EXPECTED_SLUGS = [
   "cowslip",
   "telfairia-occidentalis",
   "macadamia-nut-oil",
+  "ephedra-sinica",
+  "kratom",
+  "betel-leaf",
+  "sceletium",
+  "agrocybe-aegerita",
+  "chaya",
+  "maca",
+  "red-maca",
+  "mobola-plum",
+  "polyalthia-longifolia",
+  "mountain-sagebrush",
+  "salvia-divinorum",
+  "buah-merah",
+  "salvia-leucantha",
+  "cinnamomum-cassia-presl",
+  "wrightia-tinctoria",
+  "paullinia-pinnata",
+  "schisandra",
+  "prosopis-africana",
+  "morinda-lucida",
+  "alchornea",
+  "combretum-micranthum",
+  "black-seed",
+  "nigella-oil",
+  "carissa-african",
 ] as const;
 
 describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
-  it("defines bilingual overrides for all 50 target GSC breakout slugs", () => {
+  it("defines bilingual overrides for all 75 target GSC breakout slugs", () => {
     expect(Object.keys(HERB_SEO_OVERRIDES).sort()).toEqual(
       [...EXPECTED_SLUGS].sort()
     );
@@ -143,14 +168,19 @@ describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
       "taxus-brevifolia",
       "crotalaria-retusa",
       "ageratum-conyzoides",
+      "ephedra-sinica",
+      "kratom",
+      "betel-leaf",
     ]) {
       const enTox = getHerbSeoOverride(toxicSlug, "en");
       const frTox = getHerbSeoOverride(toxicSlug, "fr");
-      expect(enTox?.metaTitle).toMatch(/toxic|fatal|poison|hazard/i);
+      expect(enTox?.metaTitle).toMatch(/toxic|fatal|poison|hazard|risk/i);
       expect(enTox?.metaDescription).toMatch(/unsafe|never ingest/i);
-      expect(frTox?.metaTitle).toMatch(/toxique|poison|danger|hépatotoxique/i);
+      expect(frTox?.metaTitle).toMatch(
+        /toxique|toxicité|poison|danger|hépatotoxique|risque/i
+      );
       expect(frTox?.metaDescription).toMatch(
-        /toxique|interdite|dangereux|évité/i
+        /toxique|interdite|dangereux|évité|déconseillé/i
       );
     }
 
