@@ -74,7 +74,7 @@ export function HerbFaqSection({
     <section
       id="faq"
       aria-labelledby="herb-faq-heading"
-      className="scroll-mt-28 pt-4"
+      className="cv-auto scroll-mt-28 pt-4"
     >
       <h2
         id="herb-faq-heading"

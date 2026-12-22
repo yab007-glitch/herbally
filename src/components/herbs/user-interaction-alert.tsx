@@ -188,7 +188,7 @@ export function UserInteractionAlert({
     <SafetyAlert
       severity={hasCritical ? "critical" : "warning"}
       title={title}
-      className="backdrop-blur-md"
+      className="md:backdrop-blur-md"
     >
       <p className="mb-2">{subtitle}</p>
       <ul className="space-y-1.5">

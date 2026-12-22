@@ -1214,7 +1214,7 @@ export default async function HerbDetailPage({ params }: Props) {
             />
           )}
 
-          <section id="sources" className="scroll-mt-28 pt-4">
+          <section id="sources" className="cv-auto scroll-mt-28 pt-4">
             <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
               {t("herbDetail.sourcesAndCitations")}
             </h2>
@@ -1236,7 +1236,7 @@ export default async function HerbDetailPage({ params }: Props) {
                 isHomeopathic={compactRegulatory?.isHomeopathic}
                 locale={copyLocale}
                 isDangerous={isDangerous}
-                className="mt-4"
+                className="cv-auto mt-4"
               />
 
               <GovSources

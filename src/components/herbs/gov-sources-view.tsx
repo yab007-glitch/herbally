@@ -17,7 +17,7 @@ export function GovSourcesView({
   items: GovSourceViewItem[];
 }) {
   return (
-    <section className="rounded-lg border bg-muted/30 p-4 text-sm">
+    <section className="cv-auto rounded-lg border bg-muted/30 p-4 text-sm">
       <h3 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
         <Landmark className="size-4 text-primary" aria-hidden="true" />
         {title}

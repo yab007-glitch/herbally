@@ -159,7 +159,7 @@ export function SeverityMatrix({
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-10 rounded-lg bg-background/95 px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground backdrop-blur-xs"
+                className="sticky left-0 z-10 rounded-lg bg-background/95 px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:backdrop-blur-xs"
               >
                 {fr ? "Plante \\ Méd." : "Herb \\ Med"}
               </th>
@@ -179,7 +179,7 @@ export function SeverityMatrix({
               <tr key={herb.input}>
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 max-w-[10rem] truncate rounded-lg bg-background/95 px-2.5 py-2 font-medium text-foreground backdrop-blur-xs"
+                  className="sticky left-0 z-10 max-w-[10rem] truncate rounded-lg bg-background/95 px-2.5 py-2 font-medium text-foreground md:backdrop-blur-xs"
                 >
                   {herb.name ?? herb.input}
                 </th>

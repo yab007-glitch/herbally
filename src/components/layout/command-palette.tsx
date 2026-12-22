@@ -711,7 +711,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/45 px-4 pt-16 backdrop-blur-xs sm:pt-24"
+      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/45 px-4 pt-16 md:backdrop-blur-xs sm:pt-24"
       onClick={closePalette}
       role="presentation"
     >

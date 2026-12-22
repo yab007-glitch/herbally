@@ -18,6 +18,7 @@ import { getTranslations } from "next-intl/server";
 import { POPULAR_COMPARISONS } from "./[slug1]/vs/[slug2]/page";
 import { getCompareSeoOverride } from "@/lib/compare/compare-seo";
 import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 /**
  * Hub for the herb-vs-herb comparisons.
@@ -324,6 +325,21 @@ export default async function CompareHubPage() {
       <HerbsMessagesProvider locale={locale}>
         <CompareBuilderClient pairs={pairs} />
       </HerbsMessagesProvider>
+
+      <BotanicalSpecimenStage
+        src="/media/hero-compare-botanical-specimens.webp"
+        alt={
+          locale === "fr"
+            ? "Planche comparative en studio montrant curcuma et gingembre tranchés face à des fleurs de passiflore et racines de valériane, séparés par un compas en laiton sur papier coton"
+            : "Overhead comparative studio specimen plate showing sliced turmeric and ginger rhizomes opposite passionflower blossoms and dried valerian rootlets separated by a brass divider on cotton paper"
+        }
+        caption="Fig. VIII — Curcuma longa & Zingiber officinale vs. Passiflora incarnata & Valeriana officinalis"
+        variant="studio"
+        width={1200}
+        height={520}
+        sizes="(max-width: 768px) 100vw, 1024px"
+        aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+      />
 
       <FaqSectionWithSchema
         headingId="compare-hub-faq"

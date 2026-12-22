@@ -719,37 +719,66 @@ body {
   }
 }
 
+@keyframes botanical-dew-glint {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: translate3d(-2%, 2%, 0) scale(0.98);
+  }
+  50% {
+    opacity: 0.28;
+    transform: translate3d(2%, -2%, 0) scale(1.02);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .botanical-float {
-    animation: botanical-float 9s ease-in-out infinite;
-    will-change: transform;
-  }
+  @media (min-width: 768px) {
+    .botanical-float {
+      animation: botanical-float 9s ease-in-out infinite;
+      will-change: transform;
+    }
 
-  .botanical-breathe {
-    transform-origin: 54% 52%;
-    animation: botanical-breathe 22s ease-in-out infinite;
-    will-change: transform;
-  }
+    .botanical-breathe {
+      transform-origin: 54% 52%;
+      animation: botanical-breathe 22s ease-in-out infinite;
+      will-change: transform;
+    }
 
-  .botanical-caustics {
-    background: radial-gradient(
-      ellipse 70% 55% at 28% 24%,
-      oklch(0.99 0.03 85 / 0.26),
-      transparent 68%
-    );
-    animation: botanical-caustics 16s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
+    .botanical-caustics {
+      background: radial-gradient(
+        ellipse 70% 55% at 28% 24%,
+        oklch(0.99 0.03 85 / 0.26),
+        transparent 68%
+      );
+      animation: botanical-caustics 16s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
 
-  .botanical-sunbeam {
-    background: linear-gradient(
-      115deg,
-      transparent 22%,
-      oklch(0.99 0.035 88 / 0.18) 48%,
-      transparent 74%
-    );
-    animation: botanical-sunbeam 20s ease-in-out infinite;
-    will-change: transform, opacity;
+    .botanical-sunbeam {
+      background: linear-gradient(
+        115deg,
+        transparent 22%,
+        oklch(0.99 0.035 88 / 0.18) 48%,
+        transparent 74%
+      );
+      animation: botanical-sunbeam 20s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    .botanical-dew-glint {
+      background: radial-gradient(
+        circle at 68% 36%,
+        oklch(0.99 0.02 95 / 0.22),
+        transparent 52%
+      );
+      animation: botanical-dew-glint 18s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    .aura-breathe {
+      animation: aura-breathe 4.4s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -777,11 +806,6 @@ body {
   .pathway-flow {
     stroke-dasharray: 6 10;
     animation: pathway-dash-flow 1.8s linear infinite;
-  }
-
-  .aura-breathe {
-    animation: aura-breathe 4.4s ease-in-out infinite;
-    will-change: transform, opacity;
   }
 
   .bar-grow {
@@ -881,9 +905,6 @@ body {
 }
 
 /* ─── Print: a monograph is a reference document ──────────────────── */
-.cv-auto {
-  contain: layout style;
-}
 
 .print-only {
   display: none;
@@ -1084,6 +1105,7 @@ body {
   .botanical-breathe,
   .botanical-caustics,
   .botanical-sunbeam,
+  .botanical-dew-glint,
   .specimen-depth-card,
   .specimen-depth-card:hover,
   .specimen-sheen,
@@ -1113,6 +1135,7 @@ body {
 /* Skip off-screen layout/paint for heavy collapsible/secondary sections to
    improve LCP and INP without affecting SSR HTML or accessibility. */
 .cv-auto {
+  contain: layout style;
   content-visibility: auto;
   contain-intrinsic-size: auto 480px;
 }

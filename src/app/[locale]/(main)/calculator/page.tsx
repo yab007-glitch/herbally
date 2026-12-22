@@ -13,6 +13,7 @@ import { getLocale } from "@/lib/i18n/page-locale";
 import { ToolsMessagesProvider } from "@/components/i18n/tools-messages-provider";
 import { ChevronDown } from "lucide-react";
 import { ContinueExploring } from "@/components/shared/continue-exploring";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 export const revalidate = 86400;
 
@@ -98,6 +99,20 @@ export default async function CalculatorPage() {
         <Suspense fallback={<DoseCalculatorForm />}>
           <CalculatorPrefillShell locale={copyLocale} />
         </Suspense>
+        <BotanicalSpecimenStage
+          src="/media/hero-calculator-apothecary-scales.webp"
+          alt={
+            locale === "fr"
+              ? "Balance d'apothicaire ancienne en laiton posée sur lin naturel, portant des fleurs séchées d'échinacée et des racines séchées de ginseng en lumière du jour"
+              : "Natural-light photograph of an antique brass apothecary balance scale on unbleached linen holding dried purple Echinacea purpurea blossoms and Panax ginseng roots beside ceramic bowls"
+          }
+          caption="Fig. X — Echinacea purpurea & Panax ginseng · Apothecary Gravimetric Plate"
+          variant="studio"
+          width={1200}
+          height={520}
+          sizes="(max-width: 768px) 100vw, 960px"
+          aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+        />
         <section
           aria-labelledby="calculator-faq-heading"
           className="pt-4 no-print"
