@@ -411,4 +411,37 @@ export const GUIDE_SEARCH_INDEX: readonly GuideSearchEntry[] = [
     keywords:
       "seniors aines elderly polypharmacy polypharmacie deprescribing falls bleeding kidney quebec",
   },
+  {
+    slug: "iron-calcium-magnesium-herbs-absorption-spacing",
+    titleEn: "Iron, calcium, magnesium & tea absorption spacing",
+    titleFr: "Fer, calcium, magnésium et tisanes : espacement",
+    subEn:
+      "4-hour levothyroxine & antibiotic chelation rules + tea polyphenol iron blocking",
+    subFr:
+      "Règle des 4 h sous lévothyroxine ou antibiotiques et tanins du thé avec le fer",
+    keywords:
+      "iron fer calcium magnesium levothyroxine synthroid fluoroquinolone ciprofloxacin tetracycline doxycycline green tea polyphenols tannins spacing chelation",
+  },
+  {
+    slug: "seasonal-cold-flu-herbs-echinacea-elderberry-quebec",
+    titleEn: "Cold & flu herbs in Quebec: echinacea & elderberry",
+    titleFr: "Rhume et grippe au Québec : échinacée et sureau noir",
+    subEn:
+      "Autoimmune & transplant limits, ragweed allergies, raw Sambucus toxicity & NPN",
+    subFr:
+      "Limites auto-immunes ou greffe, allergie ambroisie, sureau cru toxique et NPN",
+    keywords:
+      "cold flu rhume grippe echinacea echinee elderberry sureau sambucus autoimmune transplant ragweed ambroisie npn capq",
+  },
+  {
+    slug: "digestive-herbs-peppermint-ginger-senna-laxative-safety",
+    titleEn: "Digestive herbs: peppermint, ginger & senna safety",
+    titleFr: "Plantes digestives : menthe poivrée, gingembre et séné",
+    subEn:
+      "Enteric peppermint oil vs PPIs & reflux, ginger bleeding & senna potassium loss",
+    subFr:
+      "Capsule menthe et IPP ou reflux, gingembre warfarine et hypokaliémie au séné",
+    keywords:
+      "digestive digestif peppermint menthe poivree ibs sii reflux gerd ppi ipp ginger gingembre warfarin senna sene laxative potassium digoxin",
+  },
 ];

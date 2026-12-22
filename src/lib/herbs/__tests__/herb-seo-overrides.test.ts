@@ -98,10 +98,25 @@ const EXPECTED_SLUGS = [
   "lavender",
   "rhodiola",
   "berberine",
+  "echinacea",
+  "peppermint",
+  "hawthorn",
+  "black-cohosh",
+  "saw-palmetto",
+  "feverfew",
+  "elderberry",
+  "passionflower",
+  "kava",
+  "goldenseal",
+  "dong-quai",
+  "astragalus",
+  "boswellia",
+  "lions-mane",
+  "reishi",
 ] as const;
 
 describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
-  it("defines bilingual overrides for all 90 target GSC breakout slugs", () => {
+  it("defines bilingual overrides for all 105 target GSC breakout slugs", () => {
     expect(Object.keys(HERB_SEO_OVERRIDES).sort()).toEqual(
       [...EXPECTED_SLUGS].sort()
     );

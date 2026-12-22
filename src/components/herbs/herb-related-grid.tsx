@@ -100,6 +100,69 @@ export function HerbRelatedSection({
         />
       </section>
 
+      <section
+        aria-labelledby="clinical-hubs-heading"
+        className="pt-2 no-print"
+      >
+        <h2
+          id="clinical-hubs-heading"
+          className="mb-2.5 text-sm font-medium text-muted-foreground"
+        >
+          {locale === "fr"
+            ? "Outils cliniques et répertoires de médicaments"
+            : "Clinical tools & medication hubs"}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {[
+            {
+              href: "/herb-drug-interactions#stack-checker",
+              label:
+                locale === "fr"
+                  ? "Vérificateur multi-plantes"
+                  : "Stack Checker",
+            },
+            {
+              href: "/npn-checker",
+              label: locale === "fr" ? "Décodeur NPN" : "NPN Decoder",
+            },
+            {
+              href: "/surgery-planner",
+              label: locale === "fr" ? "Plan préopératoire" : "Surgery Planner",
+            },
+            {
+              href: "/pregnancy",
+              label:
+                locale === "fr" ? "Grossesse et plantes" : "Pregnancy Checker",
+            },
+            {
+              href: "/medications/warfarin",
+              label: locale === "fr" ? "Hub Warfarine" : "Warfarin Hub",
+            },
+            {
+              href: "/medications/levothyroxine-and-thyroid-medications",
+              label: locale === "fr" ? "Lévothyroxine" : "Levothyroxine Hub",
+            },
+            {
+              href: "/guides",
+              label: locale === "fr" ? "Guides de sécurité" : "Safety Guides",
+            },
+            {
+              href: "/compare",
+              label:
+                locale === "fr" ? "Comparer deux plantes" : "Compare Herbs",
+            },
+          ].map((hub) => (
+            <Link
+              key={hub.href}
+              href={hub.href}
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:min-h-8"
+            >
+              {hub.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {relatedGuides.length > 0 && (
         <section
           aria-labelledby="related-guides-heading"
