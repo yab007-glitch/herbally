@@ -466,4 +466,37 @@ export const GUIDE_SEARCH_INDEX: readonly GuideSearchEntry[] = [
     keywords:
       "adaptogens adaptogenes mushrooms champignons reishi ganoderma chaga inonotus oxalate kidney nephrolithiasis lions mane hericium rhodiola cordyceps warfarin liver",
   },
+  {
+    slug: "biotin-horsetail-lab-test-interference-safety",
+    titleEn: "Biotin, horsetail & lab-test interference alerts",
+    titleFr: "Biotine, prêle et interférences de laboratoire",
+    subEn:
+      "False cardiac troponin & TSH immunoassay distortions + horsetail lithium/potassium limits",
+    subFr:
+      "Troponine ou TSH faussées par la biotine et vigilance lithium/potassium avec la prêle",
+    keywords:
+      "biotin biotine vitamin b7 troponin tsh thyroid immunoassay lab test interference hair skin nails horsetail prele equisetum thiaminase lithium",
+  },
+  {
+    slug: "prostate-bph-herbs-saw-palmetto-nettle-pygeum-safety",
+    titleEn: "Prostate & BPH herbs: saw palmetto, nettle & pygeum",
+    titleFr: "Prostate et HBP : palmier nain, ortie et pygeum",
+    subEn:
+      "Cochrane null LUTS evidence, urology workup rules, PSA context & bleed checks",
+    subFr:
+      "Revue Cochrane négative sur le palmier nain, bilan urologique, APS et saignements",
+    keywords:
+      "prostate bph hbp luts saw palmetto palmier nain serenoa repens stinging nettle root ortie urtica pygeum prunus africana psa aps cochrane",
+  },
+  {
+    slug: "joint-arthritis-herbs-boswellia-devils-claw-turmeric-safety",
+    titleEn: "Joint & osteoarthritis herbs: boswellia & devil's claw",
+    titleFr: "Articulations et arthrose : boswellia et harpagophytum",
+    subEn:
+      "EMA ulcer/gallstone bans, curcumin LiverTox alerts & willow bark salicylate checks",
+    subFr:
+      "Ulcère ou calculs avec harpagophytum, foie LiverTox curcumine et salicylés du saule",
+    keywords:
+      "joint arthritis arthrose osteoarthritis boswellia serrata devils claw harpagophytum griffe du diable turmeric curcuma piperine livertox white willow saule salicin",
+  },
 ];

@@ -1056,6 +1056,24 @@ export default async function ComparePage({ params }: Props) {
                   : "Pregnancy & Lactation"}
               </Link>
               <Link
+                href="/surgery-planner"
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {locale === "fr"
+                  ? "Planificateur préopératoire"
+                  : "Pre-Surgery Hold Planner"}
+              </Link>
+              <Link
+                href="/npn-checker"
+                prefetch={false}
+                className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+              >
+                {locale === "fr"
+                  ? "Décodeur NPN Santé Canada"
+                  : "Health Canada NPN Checker"}
+              </Link>
+              <Link
                 href="/guides"
                 prefetch={false}
                 className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"

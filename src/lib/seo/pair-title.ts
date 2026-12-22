@@ -24,13 +24,13 @@ function pairTitleCandidates(
     return [
       `${herbName} et ${drugName} : interaction, gravité et conseils`,
       `${herbName} et ${drugName} : interaction`,
-      `${herbName} et ${drugName}`,
       ...(hasParen
         ? [
             `${herbName} et ${shortDrug} : interaction`,
+            `${herbName} et ${drugName}`,
             `${herbName} et ${shortDrug}`,
           ]
-        : []),
+        : [`${herbName} et ${drugName}`]),
     ];
   }
   return [

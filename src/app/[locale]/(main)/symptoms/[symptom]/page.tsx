@@ -459,6 +459,11 @@ export default async function SymptomDetailPage({ params }: Props) {
               fr: "Comparateur de plantes",
             },
             {
+              href: "/herb-drug-interactions",
+              en: "Interaction & Stack Checker",
+              fr: "Vérificateur d’interactions",
+            },
+            {
               href: "/guides",
               en: "Safety Guides",
               fr: "Guides de sécurité",

@@ -689,7 +689,7 @@
   "compareMeta": {
     "title": "{a} vs {b} : usages, sécurité et interactions",
     "shortTitle": "{a} vs {b} : sécurité et effets",
-    "desc": "Comparer {a} et {b} : usages, référence posologique adulte, grossesse, effets secondaires et interactions médicamenteuses avec sources primaires."
+    "desc": "Comparer {a} et {b} : usages, sécurité, grossesse et interactions avec sources primaires."
   },
   "seo": {
     "safePregnancy": "Généralement sûr pendant la grossesse",

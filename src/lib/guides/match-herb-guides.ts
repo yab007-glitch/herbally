@@ -82,6 +82,16 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (input.slug === "ashwagandha") {
     push("ashwagandha-safety-thyroid-liver-interactions");
   }
+  if (
+    input.slug === "saw-palmetto" ||
+    input.slug === "pygeum" ||
+    input.slug === "nettle"
+  ) {
+    push("prostate-bph-herbs-saw-palmetto-nettle-pygeum-safety");
+  }
+  if (input.slug === "boswellia" || input.slug === "devils-claw") {
+    push("joint-arthritis-herbs-boswellia-devils-claw-turmeric-safety");
+  }
   if (input.slug === "berberine") {
     push("berberine-drug-interactions-safety");
   }
@@ -179,6 +189,7 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
     input.slug === "meadowsweet"
   ) {
     push("herbs-and-nsaids-acetaminophen");
+    push("joint-arthritis-herbs-boswellia-devils-claw-turmeric-safety");
   }
   if (input.slug === "feverfew") {
     push("migraine-herbs-feverfew-and-butterbur");
@@ -197,6 +208,9 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
     input.slug === "sage"
   ) {
     push("herbs-and-lithium-mood-stabilizers-anticonvulsants");
+    if (input.slug === "horsetail" || input.slug === "horsetail-equisetum") {
+      push("biotin-horsetail-lab-test-interference-safety");
+    }
   }
   if (
     input.slug === "valerian" ||
@@ -302,6 +316,7 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (input.slug === "turmeric" || input.slug === "curcumin") {
     push("turmeric-curcumin-drug-interactions-safety");
     push("herbal-supplement-quality-heavy-metals-adulteration");
+    push("joint-arthritis-herbs-boswellia-devils-claw-turmeric-safety");
   }
   if (input.slug === "ashwagandha") {
     push("herbal-supplement-quality-heavy-metals-adulteration");
@@ -399,6 +414,7 @@ export function matchGuidesForMedication(drugName: string): Guide[] {
   if (THYROID_RE.test(drugName)) {
     push("herbs-and-thyroid-medications");
     push("iron-calcium-magnesium-herbs-absorption-spacing");
+    push("biotin-horsetail-lab-test-interference-safety");
   }
   if (KIDNEY_RE.test(drugName) || /\blithium\b/i.test(drugName)) {
     push("herbs-and-kidney-safety");

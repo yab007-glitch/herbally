@@ -133,10 +133,30 @@ const EXPECTED_SLUGS = [
   "bacopa",
   "cordyceps",
   "chaga",
+  "chicory",
+  "stillingia-root",
+  "iberis-amara-herb",
+  "liriope-spicata",
+  "waltheria-indica",
+  "lippia-multiflora",
+  "detarium-microcarpum",
+  "bridelia-ferruginea",
+  "artemisia-californica",
+  "crateva-nurvala",
+  "securidaca-longipedunculata",
+  "devils-claw",
+  "pygeum",
+  "horsetail-equisetum",
+  "uva-ursi",
+  "white-willow",
+  "meadowsweet",
+  "skullcap",
+  "hops",
+  "turkey-tail",
 ] as const;
 
 describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
-  it("defines bilingual overrides for all 125 target GSC breakout slugs", () => {
+  it("defines bilingual overrides for all 145 target GSC breakout slugs", () => {
     expect(Object.keys(HERB_SEO_OVERRIDES).sort()).toEqual(
       [...EXPECTED_SLUGS].sort()
     );
@@ -221,6 +241,7 @@ describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
       "ephedra-sinica",
       "kratom",
       "betel-leaf",
+      "stillingia-root",
     ]) {
       const enTox = getHerbSeoOverride(toxicSlug, "en");
       const frTox = getHerbSeoOverride(toxicSlug, "fr");

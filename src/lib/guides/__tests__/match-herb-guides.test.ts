@@ -361,15 +361,43 @@ describe("matchGuidesForHerb", () => {
         "adaptogens-and-medicinal-mushrooms-reishi-chaga-lions-mane-safety"
       );
     }
+
+    expect(
+      matchGuidesForHerb({
+        slug: "horsetail-equisetum",
+        interactions: [{ drug_name: "Lithium" }],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("biotin-horsetail-lab-test-interference-safety");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "saw-palmetto",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("prostate-bph-herbs-saw-palmetto-nettle-pygeum-safety");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "boswellia",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("joint-arthritis-herbs-boswellia-devils-claw-turmeric-safety");
+
+    expect(
+      matchGuidesForMedication("Levothyroxine (Synthroid)").map((g) => g.slug)
+    ).toContain("biotin-horsetail-lab-test-interference-safety");
   });
 });
 
 describe("published guides registry", () => {
-  it("exposes 50 published bilingual guides with complete metadata, sources, and links", () => {
+  it("exposes 53 published bilingual guides with complete metadata, sources, and links", () => {
     const published = publishedGuides();
-    expect(published.length).toBe(50);
-    expect(GUIDES.length).toBe(50);
-    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(50);
+    expect(published.length).toBe(53);
+    expect(GUIDES.length).toBe(53);
+    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(53);
 
     for (const guide of published) {
       for (const locale of ["en", "fr"] as const) {
@@ -415,7 +443,7 @@ describe("published guides registry", () => {
     expect(ADVANCED_DRUG_CLASS_GUIDES).toHaveLength(5);
     expect(FOUNDATIONAL_SAFETY_GUIDES).toHaveLength(3);
     expect(ADVANCED_SAFETY_GUIDES).toHaveLength(8);
-    expect(QUEBEC_CANADA_SAFETY_GUIDES).toHaveLength(10);
+    expect(QUEBEC_CANADA_SAFETY_GUIDES).toHaveLength(13);
     for (const guide of QUEBEC_CANADA_SAFETY_GUIDES) {
       expect(guide.status).toBe("published");
       expect(guide.reviewedBy).toBe("yasser-bheekun");
