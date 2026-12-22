@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface HerbImageProps {
   name: string;
+  alt?: string;
   imageUrl?: string | null;
   className?: string;
   /** Fixed square thumbnail size in CSS px; avoids oversized 9-entry fill srcSets. */
@@ -67,6 +68,7 @@ const BOTANICAL_MOTIFS = [
  */
 export function HerbImage({
   name,
+  alt,
   imageUrl,
   className,
   sizePx,
@@ -76,7 +78,9 @@ export function HerbImage({
   priority,
 }: HerbImageProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const vignetteId = useId();
   const safeName = typeof name === "string" && name ? name : "herb";
+  const resolvedAlt = alt || safeName;
   const motif = BOTANICAL_MOTIFS[motifIndex(safeName)];
 
   const resolvedFetchPriority =
@@ -88,7 +92,7 @@ export function HerbImage({
         {sizePx ? (
           <Image
             src={imageUrl}
-            alt={safeName}
+            alt={resolvedAlt}
             width={sizePx}
             height={sizePx}
             loading={loading}
@@ -100,7 +104,7 @@ export function HerbImage({
         ) : (
           <Image
             src={imageUrl}
-            alt={safeName}
+            alt={resolvedAlt}
             fill
             sizes={sizes ?? "(max-width: 768px) 100vw, 448px"}
             loading={loading}
@@ -118,7 +122,7 @@ export function HerbImage({
     <div
       aria-hidden="true"
       className={cn(
-        "relative flex items-center justify-center overflow-hidden border border-border bg-accent text-primary",
+        "relative flex items-center justify-center overflow-hidden border border-border bg-gradient-to-br from-accent via-card to-secondary/60 text-primary",
         className
       )}
     >
@@ -128,7 +132,20 @@ export function HerbImage({
         aria-hidden="true"
         focusable="false"
       >
-        {/* Specimen rule, inset like a plate border */}
+        <defs>
+          <radialGradient id={vignetteId} cx="50%" cy="46%" r="58%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.02" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.11" />
+          </radialGradient>
+        </defs>
+        <rect
+          x="0"
+          y="0"
+          width="100"
+          height="100"
+          fill={`url(#${vignetteId})`}
+        />
+        {/* Double copperplate folio frame + archival corner marks */}
         <rect
           x="6"
           y="6"
@@ -136,19 +153,38 @@ export function HerbImage({
           height="88"
           fill="none"
           stroke="currentColor"
-          strokeOpacity="0.14"
-          strokeWidth="0.8"
+          strokeOpacity="0.18"
+          strokeWidth="0.9"
         />
+        <rect
+          x="9.5"
+          y="9.5"
+          width="81"
+          height="81"
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity="0.09"
+          strokeWidth="0.5"
+        />
+        {/* Soft cast paper shadow behind engraving for depth without claiming photo species */}
+        <g
+          fill="currentColor"
+          fillOpacity="0.07"
+          stroke="none"
+          transform="translate(12.2 10.6) scale(0.78)"
+        >
+          <path d={motif} />
+        </g>
         {/* Fill as well as stroke: at a 44 px card the stroke alone is under
             a pixel wide and the mark disappears; the translucent fill carries
             the silhouette at small sizes while the stroke keeps it crisp at
             the 112 px hero size. */}
         <g
           fill="currentColor"
-          fillOpacity="0.14"
+          fillOpacity="0.16"
           stroke="currentColor"
-          strokeOpacity="0.95"
-          strokeWidth="2"
+          strokeOpacity="0.92"
+          strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"
           transform="translate(11 9) scale(0.78)"

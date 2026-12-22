@@ -33,6 +33,7 @@ import { getTranslations } from "next-intl/server";
 import { getLocale } from "@/lib/i18n/page-locale";
 import { addLocalePrefix } from "@/lib/i18n/routing";
 import { HerbsMessagesProvider } from "@/components/i18n/herbs-messages-provider";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 import { redirect } from "next/navigation";
 
 export const generateMetadata = async ({
@@ -382,6 +383,24 @@ export default async function HerbsPage({
             {t("herbs.subtitle")}
           </p>
         </header>
+
+        {!query && !category && !evidence && !review && (
+          <BotanicalSpecimenStage
+            src="/media/hero-herbs-botanicals.webp"
+            alt={
+              locale === "fr"
+                ? "Spécimens botaniques frais sur ardoise : fleur d'Echinacea purpurea, feuille veloutée de Salvia officinalis et feuilles de Mentha piperita"
+                : "Close-up botanical specimens on natural slate showing Echinacea purpurea blossom, velvety Salvia officinalis sage leaf, and Mentha piperita peppermint leaves"
+            }
+            caption="Fig. II — Echinacea purpurea, Salvia officinalis & Mentha × piperita"
+            width={1200}
+            height={520}
+            sizes="(max-width: 768px) 100vw, 1024px"
+            aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+            loading="eager"
+            className="mb-6"
+          />
+        )}
 
         {/* Search. SmartSearch reads `useSearchParams()`, which needs an ancestor
           Suspense boundary during prerendering. The boundary used to come from

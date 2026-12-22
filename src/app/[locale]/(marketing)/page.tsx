@@ -347,7 +347,7 @@ export default async function HomePage() {
       </ScrollReveal>
 
       <ScrollReveal delayMs={60}>
-        <HeroVisual />
+        <HeroVisual locale={fr ? "fr" : "en"} />
       </ScrollReveal>
 
       {/* Phase 2 explainer — library overview, 4 flagship tools, and Botanical Specimen Gallery */}
@@ -450,11 +450,15 @@ export default async function HomePage() {
                       prefetch={false}
                       className="herbarium-card glass-card-interactive group flex h-full flex-col overflow-hidden"
                     >
-                      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-border/60 bg-accent">
+                      <div className="specimen-sheen relative aspect-[4/3] w-full overflow-hidden border-b border-border/60 bg-accent">
                         {photo ? (
                           <Image
                             src={photo.src}
-                            alt=""
+                            alt={
+                              fr
+                                ? `Photographie botanique : ${herbLabel} (${h.binomial})`
+                                : `Botanical photograph of ${herbLabel} (${h.binomial})`
+                            }
                             fill
                             sizes="(max-width: 640px) 46vw, 240px"
                             className="object-cover transition-transform duration-500 group-hover:scale-105 dark:brightness-[0.88] dark:contrast-[1.06]"

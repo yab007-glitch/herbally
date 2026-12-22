@@ -33,6 +33,7 @@ import {
   type GuideCategoryId,
   type GuideSummaryItem,
 } from "@/components/guides/guides-browser-client";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 function estimateReadMinutes(copy: GuideCopy): number {
   const words = [
@@ -331,6 +332,21 @@ export default async function GuidesIndexPage() {
           {c.provenanceNotice}
         </p>
       </header>
+
+      <BotanicalSpecimenStage
+        src="/media/hero-guides-herbarium.webp"
+        alt={
+          locale === "fr"
+            ? "Feuillet d'herbier en papier coton avec spécimens séchés de Melissa officinalis, inflorescences de Valeriana et loupe en laiton"
+            : "Archival herbarium folio on cotton paper showing pressed Melissa officinalis lemon balm leaves, Valeriana blossoms, and a brass magnifier"
+        }
+        caption="Fig. III — Melissa officinalis & Valeriana officinalis · Herbarium"
+        width={1200}
+        height={520}
+        sizes="(max-width: 768px) 100vw, 1024px"
+        aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+        className="mt-6"
+      />
 
       {/* Featured editorial guide spotlight */}
       {featured && featuredCopy && (
