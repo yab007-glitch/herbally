@@ -25,13 +25,17 @@ export type ScrubbableEvent = {
   exception?: {
     values?: Array<{
       value?: string;
+      mechanism?: {
+        type?: string;
+        handled?: boolean;
+      };
       stacktrace?: {
         frames?: Array<{
           function?: string;
           filename?: string;
           module?: string;
         }>;
-      };
+      } | null;
     }>;
   };
 };
@@ -57,6 +61,34 @@ export function isAbortedHttpIncoming(event: ScrubbableEvent): boolean {
   });
 }
 
+/**
+ * True when an anonymous browser global `onunhandledrejection` handler fires
+ * `"invalid origin"` with an empty/missing stack trace (HERBALLY-1W), typically
+ * injected by third-party browser extensions, wallets, or password managers.
+ * Genuine application errors carrying stack frames are still reported.
+ */
+export function isUnactionableClientExtensionError(
+  event: ScrubbableEvent
+): boolean {
+  const values = event.exception?.values;
+  if (!Array.isArray(values)) return false;
+  return values.some((ex) => {
+    if (
+      typeof ex?.value !== "string" ||
+      !/^invalid origin$/i.test(ex.value.trim())
+    ) {
+      return false;
+    }
+    if (
+      ex.mechanism?.type !== "auto.browser.global_handlers.onunhandledrejection"
+    ) {
+      return false;
+    }
+    const frames = ex.stacktrace?.frames;
+    return !Array.isArray(frames) || frames.length === 0;
+  });
+}
+
 export const CLIENT_IGNORE_ERRORS: (string | RegExp)[] = [
   // Unactionable rejections injected by embedded Chromium (CEF/.NET) clients
   // and browser extensions — e.g.
@@ -65,13 +97,17 @@ export const CLIENT_IGNORE_ERRORS: (string | RegExp)[] = [
   // so drop them instead of alerting.
   /Object Not Found Matching Id:/,
   /MethodName:\w+,\s*ParamCount:/,
+  // Browser extension messaging error from content/popup scripts when a tab
+  // closes mid-flight (HERBALLY-1M).
+  /Invalid call to runtime\.sendMessage\(\)/,
   // Browser <head> > <link> stylesheet/preload network blip rejected with raw DOM Event (HERBALLY-S).
   /Event `Event` \(type=error\) captured as promise rejection/,
 ];
 
 /**
  * Best available non-concrete route: the Next.js router template when present,
- * otherwise a "[param]" template recovered from the transaction name.
+ * otherwise a parameterized "[param]" or ":param" template recovered from
+ * the transaction name.
  */
 function routeTemplate(event: ScrubbableEvent): string | undefined {
   const fromContext = (
@@ -80,8 +116,12 @@ function routeTemplate(event: ScrubbableEvent): string | undefined {
   if (typeof fromContext === "string" && fromContext.startsWith("/"))
     return fromContext;
   if (typeof event.transaction === "string") {
-    const match = event.transaction.match(/(\/\S*\[[^\]]+\]\S*)$/);
-    if (match) return match[1];
+    const bracketMatch = event.transaction.match(/(\/\S*\[[^\]]+\]\S*)$/);
+    if (bracketMatch) return bracketMatch[1];
+    const colonMatch = event.transaction.match(
+      /(?:^|\s)(\/(?:(?:[^\s/?#:]+|:[A-Za-z_]\w*)\/)*:[A-Za-z_]\w*(?:\/(?:[^\s/?#:]+|:[A-Za-z_]\w*))*)$/
+    );
+    if (colonMatch) return colonMatch[1];
   }
   return undefined;
 }
