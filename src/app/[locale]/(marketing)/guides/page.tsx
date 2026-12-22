@@ -211,6 +211,9 @@ export default async function GuidesIndexPage() {
         g.slug === "menopause-herbs-black-cohosh-and-red-clover" ||
         g.slug === "migraine-herbs-feverfew-and-butterbur"
     ).map((g) => serializeGuideItem(g, "condition", locale)),
+    ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
+      (g) => g.slug === "iron-calcium-magnesium-herbs-absorption-spacing"
+    ).map((g) => serializeGuideItem(g, "condition", locale)),
     ...HERB_SAFETY_GUIDES.map((g) => serializeGuideItem(g, "herb", locale)),
     ...DRUG_CLASS_SAFETY_GUIDES.map((g) =>
       serializeGuideItem(g, "herb", locale)
@@ -219,7 +222,10 @@ export default async function GuidesIndexPage() {
       serializeGuideItem(g, "herb", locale)
     ),
     ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
-      (g) => g.slug === "concentrated-green-tea-egcg-and-iron-liver-safety"
+      (g) =>
+        g.slug === "concentrated-green-tea-egcg-and-iron-liver-safety" ||
+        g.slug === "seasonal-cold-flu-herbs-echinacea-elderberry-quebec" ||
+        g.slug === "digestive-herbs-peppermint-ginger-senna-laxative-safety"
     ).map((g) => serializeGuideItem(g, "herb", locale)),
   ];
 

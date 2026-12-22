@@ -91,6 +91,7 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (input.slug === "green-tea") {
     push("concentrated-green-tea-egcg-and-iron-liver-safety");
     push("herbal-teas-vs-standardized-extracts");
+    push("iron-calcium-magnesium-herbs-absorption-spacing");
   }
   if (input.slug === "black-cohosh" || input.slug === "red-clover") {
     push("menopause-herbs-black-cohosh-and-red-clover");
@@ -118,6 +119,12 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   ) {
     push("herbs-and-immunosuppressants-transplant");
     push("herbs-and-corticosteroids-autoimmune-medications");
+    if (input.slug === "echinacea") {
+      push("seasonal-cold-flu-herbs-echinacea-elderberry-quebec");
+    }
+  }
+  if (input.slug === "elderberry" || input.slug === "andrographis") {
+    push("seasonal-cold-flu-herbs-echinacea-elderberry-quebec");
   }
   if (input.slug === "citrus-paradisi") {
     push("grapefruit-cyp3a4-drug-interactions");
@@ -149,6 +156,9 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
     input.slug === "marshmallow-root"
   ) {
     push("herbs-and-ppi-acid-reducers");
+    if (input.slug === "peppermint") {
+      push("digestive-herbs-peppermint-ginger-senna-laxative-safety");
+    }
   }
   if (
     input.slug === "willow-bark" ||
@@ -192,6 +202,12 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
     input.slug === "senna-pods"
   ) {
     push("herbs-and-heart-rhythm-digoxin-beta-blockers");
+    if (input.slug !== "hawthorn") {
+      push("digestive-herbs-peppermint-ginger-senna-laxative-safety");
+    }
+  }
+  if (input.slug === "ginger") {
+    push("digestive-herbs-peppermint-ginger-senna-laxative-safety");
   }
   if (input.slug === "goldenseal" || input.slug === "black-pepper") {
     push("cyp450-and-p-glycoprotein-herb-interactions");
@@ -263,7 +279,10 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
     push("herbs-and-glp1-ozempic-medications");
   }
   if (BP_RE.test(drugText)) push("herbs-and-blood-pressure-medications");
-  if (THYROID_RE.test(drugText)) push("herbs-and-thyroid-medications");
+  if (THYROID_RE.test(drugText)) {
+    push("herbs-and-thyroid-medications");
+    push("iron-calcium-magnesium-herbs-absorption-spacing");
+  }
   if (KIDNEY_RE.test(drugText)) push("herbs-and-kidney-safety");
 
   if (hasLiverTox) push("liver-safety-and-herbal-supplements");
@@ -351,7 +370,10 @@ export function matchGuidesForMedication(drugName: string): Guide[] {
   if (ADHD_STIMULANT_RE.test(drugName)) push("herbs-and-adhd-stimulants");
   if (NSAID_APAP_RE.test(drugName)) push("herbs-and-nsaids-acetaminophen");
   if (PPI_RE.test(drugName)) push("herbs-and-ppi-acid-reducers");
-  if (ANTIBIOTIC_RE.test(drugName)) push("herbs-and-antibiotics");
+  if (ANTIBIOTIC_RE.test(drugName)) {
+    push("herbs-and-antibiotics");
+    push("iron-calcium-magnesium-herbs-absorption-spacing");
+  }
   if (GRAPEFRUIT_DRUG_RE.test(drugName)) {
     push("grapefruit-cyp3a4-drug-interactions");
   }
@@ -361,7 +383,10 @@ export function matchGuidesForMedication(drugName: string): Guide[] {
     push("herbs-and-glp1-ozempic-medications");
   }
   if (BP_RE.test(drugName)) push("herbs-and-blood-pressure-medications");
-  if (THYROID_RE.test(drugName)) push("herbs-and-thyroid-medications");
+  if (THYROID_RE.test(drugName)) {
+    push("herbs-and-thyroid-medications");
+    push("iron-calcium-magnesium-herbs-absorption-spacing");
+  }
   if (KIDNEY_RE.test(drugName) || /\blithium\b/i.test(drugName)) {
     push("herbs-and-kidney-safety");
   }

@@ -1187,6 +1187,201 @@ export const HERB_SEO_OVERRIDES: Record<
         "Monographie berbérine : essais lipides et glycémie, contre-indication formelle grossesse/nouveau-né, prudence cyclosporine, metformine et CYP.",
     },
   },
+
+  echinacea: {
+    en: {
+      metaTitle: "Echinacea (E. purpurea): Cold Trials, Immune Risks",
+      metaDescription:
+        "Echinacea monograph: upper respiratory clinical trials vs limits, autoimmune and immunosuppressant cautions, allergy risks, NPN checks, and PubMed.",
+    },
+    fr: {
+      metaTitle: "Échinacée (Echinacea) : rhume, immunité et risques",
+      metaDescription:
+        "Échinacée (Echinacea purpurea) : essais cliniques contre le rhume, prudence immunodépresseurs et maladies auto-immunes, allergies et sources.",
+    },
+  },
+
+  peppermint: {
+    en: {
+      metaTitle: "Peppermint (Mentha piperita): IBS, Reflux & Med Risks",
+      metaDescription:
+        "Peppermint oil & tea monograph: enteric-coated IBS evidence, GERD and acid-reflux worsening, PPI coating timing, infant toxicity, and EMA citations.",
+    },
+    fr: {
+      metaTitle: "Menthe poivrée : SII, reflux, IPP et sécurité",
+      metaDescription:
+        "Menthe poivrée (Mentha x piperita) : huile gastro-résistante dans le SII, reflux aggravé, dissolution précoce sous IPP, prudence nourrisson et EMA.",
+    },
+  },
+
+  hawthorn: {
+    en: {
+      metaTitle: "Hawthorn (Crataegus): Heart Failure, Digoxin & Risks",
+      metaDescription:
+        "Hawthorn (Crataegus) monograph: heart failure adjunct trials, blood pressure drops, digoxin and beta-blocker potentiation alerts, and NCCIH sources.",
+    },
+    fr: {
+      metaTitle: "Aubépine (Crataegus) : cœur, digoxine et tension",
+      metaDescription:
+        "Monographie aubépine : essais en insuffisance cardiaque, baisse de tension, prudence avec digoxine et bêtabloquants, limites cliniques et sources.",
+    },
+  },
+
+  "black-cohosh": {
+    en: {
+      metaTitle: "Black Cohosh (Actaea): Hot Flashes & Liver Warnings",
+      metaDescription:
+        "Black cohosh monograph: menopausal hot-flash trial evidence, rare NIH LiverTox hepatotoxicity alerts, breast cancer and tamoxifen cautions, EMA data.",
+    },
+    fr: {
+      metaTitle: "Actée à grappes noires : ménopause et foie",
+      metaDescription:
+        "Actée noire (Actaea racemosa) : preuves bouffées de chaleur, alertes hépatiques LiverTox et EMA, prudence cancer hormonodépendant et tamoxifène.",
+    },
+  },
+
+  "saw-palmetto": {
+    en: {
+      metaTitle: "Saw Palmetto (Serenoa): BPH Trials, PSA & Meds",
+      metaDescription:
+        "Saw palmetto monograph: large Cochrane and NIH BPH urine-flow findings, hormone-pathway cautions, anticoagulant alerts, and surgery timing notes.",
+    },
+    fr: {
+      metaTitle: "Palmier nain (Serenoa) : prostate HBP et risques",
+      metaDescription:
+        "Palmier nain (Serenoa repens) : essais négatifs dans l’HBP urinaire, interférence hormonale potentielle, anticoagulants, chirurgie et sources NCCIH.",
+    },
+  },
+
+  feverfew: {
+    en: {
+      metaTitle: "Feverfew (Tanacetum): Migraine, NSAIDs & Pregnancy",
+      metaDescription:
+        "Feverfew monograph: migraine prevention trial data, platelet and NSAID/warfarin bleeding risks, pregnancy avoidance, rebound headaches, and EMA data.",
+    },
+    fr: {
+      metaTitle: "Grande camomille (Feverfew) : migraine et risques",
+      metaDescription:
+        "Grande camomille (Tanacetum parthenium) : preuves migraine, risque de saignement avec AINS ou warfarine, contre-indication grossesse et sources EMA.",
+    },
+  },
+
+  elderberry: {
+    en: {
+      metaTitle: "Elderberry (Sambucus): Cold Studies, Poison & Immune",
+      metaDescription:
+        "Elderberry monograph: short-term viral symptom trials, cyanogenic raw bark and berry toxicity warnings, immunosuppressant cautions, and NCCIH links.",
+    },
+    fr: {
+      metaTitle: "Sureau noir (Sambucus) : rhume, toxicité crue",
+      metaDescription:
+        "Sureau noir (Sambucus nigra) : essais respiratoires viraux, toxicité cyanogène des baies et feuilles crues, prudence immunitaire et monographie EMA.",
+    },
+  },
+
+  passionflower: {
+    en: {
+      metaTitle: "Passionflower (Passiflora): Anxiety & Sedative Risks",
+      metaDescription:
+        "Passionflower monograph: limited anxiety and sleep data, additive drowsiness with benzodiazepines and opioids, pregnancy cautions, and EMA monographs.",
+    },
+    fr: {
+      metaTitle: "Passiflore (Passiflora) : anxiété et sédatifs",
+      metaDescription:
+        "Passiflore (Passiflora incarnata) : usage traditionnel sommeil, sédation accrue avec benzodiazépines et opioïdes, prudence grossesse et EMA HMPC.",
+    },
+  },
+
+  kava: {
+    en: {
+      metaTitle: "Kava (Piper methysticum): Liver Toxicity & Drug Risk",
+      metaDescription:
+        "Kava safety alert: severe NIH LiverTox and Health Canada hepatotoxicity risk; unsafe with alcohol, acetaminophen, sedatives, or liver disease.",
+    },
+    fr: {
+      metaTitle: "Kava (Piper methysticum) : risque hépatique grave",
+      metaDescription:
+        "Alerte kava : risque documenté d’hépatotoxicité grave (LiverTox et Santé Canada) ; évité avec alcool, acétaminophène, sédatifs et maladie du foie.",
+    },
+  },
+
+  goldenseal: {
+    en: {
+      metaTitle: "Goldenseal (Hydrastis): Strong CYP3A4 & CYP2D6 Risks",
+      metaDescription:
+        "Goldenseal monograph: clinically proven human CYP2D6 and CYP3A4 enzyme inhibition by berberine/hydrastine, prescription spikes, and pregnancy risks.",
+    },
+    fr: {
+      metaTitle: "Hydraste du Canada : blocage CYP3A4 et CYP2D6",
+      metaDescription:
+        "Hydraste du Canada (Hydrastis) : inhibition humaine prouvée des enzymes CYP2D6 et CYP3A4, hausse de médicaments critiques, grossesse interdite et NIH.",
+    },
+  },
+
+  "dong-quai": {
+    en: {
+      metaTitle: "Dong Quai (Angelica sinensis): Warfarin & Bleed Risk",
+      metaDescription:
+        "Dong quai monograph: weak menopausal evidence, coumarin-linked warfarin INR and DOAC bleeding risks, photosensitivity, and pregnancy contraindications.",
+    },
+    fr: {
+      metaTitle: "Dong quai (Angélique chinoise) : warfarine et risques",
+      metaDescription:
+        "Dong quai (Angelica sinensis) : preuves limitées en ménopause, hausse du risque hémorragique avec warfarine et AOD, photosensibilité et grossesse.",
+    },
+  },
+
+  astragalus: {
+    en: {
+      metaTitle: "Astragalus (A. membranaceus): Immune & Drug Checks",
+      metaDescription:
+        "Astragalus monograph: immune-modulation claims vs limited human trials, transplant immunosuppressant and lithium cautions, and NCCIH citations.",
+    },
+    fr: {
+      metaTitle: "Astragale (Astragalus) : immunité et médicaments",
+      metaDescription:
+        "Astragale (Astragalus membranaceus) : limites des essais humains, prudence avec immunosuppresseurs, corticostéroïdes et lithium, et sources NCCIH.",
+    },
+  },
+
+  boswellia: {
+    en: {
+      metaTitle: "Boswellia serrata: Joint Trials, NSAIDs & CYP Checks",
+      metaDescription:
+        "Boswellia serrata monograph: short osteoarthritis trials, GI side effects, CYP/P-gp and anticoagulant or NSAID drug checks, plus quality limits.",
+    },
+    fr: {
+      metaTitle: "Boswellia serrata : articulations, AINS et CYP",
+      metaDescription:
+        "Boswellia serrata : essais courts sur l’arthrose, tolérance digestive, vérification CYP et prudence avec anticoagulants ou AINS, avec sources.",
+    },
+  },
+
+  "lions-mane": {
+    en: {
+      metaTitle: "Lion’s Mane (Hericium): Cognition Data & Med Checks",
+      metaDescription:
+        "Lion’s mane monograph: small cognition and mood trials vs hype, theoretical glycemic and antiplatelet overlap, hypersensitivity alerts, and PubMed.",
+    },
+    fr: {
+      metaTitle: "Crinière de lion (Hericium) : cognition et risques",
+      metaDescription:
+        "Crinière de lion (Hericium erinaceus) : petits essais sur la cognition, prudence théorique hypoglycémie et plaquettes, allergies et sources PubMed.",
+    },
+  },
+
+  reishi: {
+    en: {
+      metaTitle: "Reishi (Ganoderma lucidum): Chemo, Liver & Bleeds",
+      metaDescription:
+        "Reishi mushroom monograph: weak oncology trial evidence, rare powdered liver-injury cases, antiplatelet/warfarin bleed cautions, and MSKCC data.",
+    },
+    fr: {
+      metaTitle: "Reishi (Ganoderma lucidum) : foie et anticoagulants",
+      metaDescription:
+        "Champignon reishi (Ganoderma) : preuves limitées en oncologie, rares atteintes hépatiques signalées sur poudres, prudence saignement et MSKCC.",
+    },
+  },
 };
 
 export function getHerbSeoOverride(

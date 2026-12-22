@@ -297,15 +297,39 @@ describe("matchGuidesForHerb", () => {
         expect(publishedSet.has(g.slug)).toBe(true);
       }
     }
+    expect(
+      matchGuidesForHerb({
+        slug: "echinacea",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("seasonal-cold-flu-herbs-echinacea-elderberry-quebec");
+
+    expect(
+      matchGuidesForHerb({
+        slug: "ginger",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("digestive-herbs-peppermint-ginger-senna-laxative-safety");
+
+    expect(
+      matchGuidesForMedication("Levothyroxine (Synthroid)").map((g) => g.slug)
+    ).toEqual(
+      expect.arrayContaining([
+        "herbs-and-thyroid-medications",
+        "iron-calcium-magnesium-herbs-absorption-spacing",
+      ])
+    );
   });
 });
 
 describe("published guides registry", () => {
-  it("exposes 45 published bilingual guides with complete metadata, sources, and links", () => {
+  it("exposes 48 published bilingual guides with complete metadata, sources, and links", () => {
     const published = publishedGuides();
-    expect(published.length).toBe(45);
-    expect(GUIDES.length).toBe(45);
-    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(45);
+    expect(published.length).toBe(48);
+    expect(GUIDES.length).toBe(48);
+    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(48);
 
     for (const guide of published) {
       for (const locale of ["en", "fr"] as const) {
@@ -351,7 +375,7 @@ describe("published guides registry", () => {
     expect(ADVANCED_DRUG_CLASS_GUIDES).toHaveLength(5);
     expect(FOUNDATIONAL_SAFETY_GUIDES).toHaveLength(3);
     expect(ADVANCED_SAFETY_GUIDES).toHaveLength(8);
-    expect(QUEBEC_CANADA_SAFETY_GUIDES).toHaveLength(5);
+    expect(QUEBEC_CANADA_SAFETY_GUIDES).toHaveLength(8);
     for (const guide of QUEBEC_CANADA_SAFETY_GUIDES) {
       expect(guide.status).toBe("published");
       expect(guide.reviewedBy).toBe("yasser-bheekun");

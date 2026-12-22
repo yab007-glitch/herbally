@@ -435,10 +435,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // 133 of 174 pairs carry no citation; the old description promised sources
   // on every one of them while the body said "no primary citation recorded".
   const hasCitation = Boolean(pair.source || pair.sourceUrl);
+  const evidenceCopy = pair.evidenceLevel
+    ? evidenceLabel(pair.evidenceLevel, fr)
+    : null;
+  const severityCopy = evidenceCopy
+    ? `${severityLabel(pair.severity, fr).toLowerCase()} (${evidenceCopy})`
+    : severityLabel(pair.severity, fr).toLowerCase();
   const description = truncateDescription(
     fr
-      ? `Peut-on associer ${pair.herbName} (${pair.herbScientificName}) et ${displayDrug} ? Gravité ${severityLabel(pair.severity, true).toLowerCase()}, mécanisme et conduite à tenir${hasCitation ? ", avec sources." : "."}`
-      : `Can you take ${pair.herbName} (${pair.herbScientificName}) with ${displayDrug}? ${severityLabel(pair.severity, false)} interaction — mechanism, evidence and what to do${hasCitation ? ", with sources." : "."}`,
+      ? `Associer ${pair.herbName} et ${displayDrug} ? Signal ${severityCopy} — mécanisme et vérification pharmacien${hasCitation ? ", sources citées." : "."}`
+      : `Can you take ${pair.herbName} with ${displayDrug}? ${severityLabel(pair.severity, false)}${evidenceCopy ? ` (${evidenceCopy})` : ""} interaction — mechanism & pharmacist check${hasCitation ? ", with primary citations." : "."}`,
     155
   );
   const path = `/interactions/${pair.herbSlug}/${pair.drugSlug}`;
@@ -1384,6 +1390,68 @@ export default async function InteractionPairPage({ params }: Props) {
           </div>
         </section>
       )}
+
+      {/* Core safety & medication hub links for orphan-page crawlability */}
+      <section aria-labelledby="interaction-hubs-heading" className="no-print">
+        <h2
+          id="interaction-hubs-heading"
+          className="mb-3 text-xl font-semibold text-foreground"
+        >
+          {fr
+            ? "Outils et répertoires associés"
+            : "Related Safety Hubs & Tools"}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {[
+            {
+              href: "/herb-drug-interactions#stack-checker",
+              label: fr
+                ? "Vérificateur multi-plantes"
+                : "Multi-Herb Stack Checker",
+            },
+            {
+              href: "/medications/warfarin",
+              label: fr ? "Hub Warfarine" : "Warfarin Hub",
+            },
+            {
+              href: "/medications/levothyroxine-and-thyroid-medications",
+              label: fr
+                ? "Lévothyroxine et thyroïde"
+                : "Levothyroxine & Thyroid Hub",
+            },
+            {
+              href: "/medications/ssris-snris-and-maois",
+              label: fr
+                ? "Antidépresseurs (ISRS / IRSN)"
+                : "SSRIs, SNRIs & MAOIs Hub",
+            },
+            {
+              href: "/medications/prescription-statins",
+              label: fr
+                ? "Statines et cholestérol"
+                : "Statins & Cholesterol Hub",
+            },
+            {
+              href: "/npn-checker",
+              label: fr
+                ? "Décodeur NPN Santé Canada"
+                : "Health Canada NPN Decoder",
+            },
+            {
+              href: "/guides",
+              label: fr ? "Guides de sécurité" : "Safety Guides",
+            },
+          ].map((hub) => (
+            <Link
+              key={hub.href}
+              href={hub.href}
+              className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground sm:min-h-8"
+            >
+              {hub.label}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* FAQ */}
       <section className="space-y-4">

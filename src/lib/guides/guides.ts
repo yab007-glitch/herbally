@@ -50,38 +50,18 @@ export function publishedGuides(): Guide[] {
 }
 
 const GUIDE_GROUPS: ReadonlyArray<ReadonlySet<string>> = [
+  new Set([...SAFETY_GUIDES, ...FOUNDATIONAL_SAFETY_GUIDES].map((g) => g.slug)),
   new Set(
-    [
-      ...SAFETY_GUIDES,
-      ...FOUNDATIONAL_SAFETY_GUIDES,
-      ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
-        (g) =>
-          g.slug === "quebec-npn-and-pharmacist-consultations" ||
-          g.slug === "polypharmacy-seniors-herbs-and-deprescribing-quebec"
-      ),
-    ].map((g) => g.slug)
-  ),
-  new Set(
-    [
-      ...CONDITION_GUIDES,
-      ...LIVER_DETOX_SAFETY_GUIDES,
-      ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
-        (g) =>
-          g.slug === "menopause-herbs-black-cohosh-and-red-clover" ||
-          g.slug === "migraine-herbs-feverfew-and-butterbur"
-      ),
-    ].map((g) => g.slug)
+    [...CONDITION_GUIDES, ...LIVER_DETOX_SAFETY_GUIDES].map((g) => g.slug)
   ),
   new Set(
     [
       ...HERB_SAFETY_GUIDES,
       ...DRUG_CLASS_SAFETY_GUIDES,
       ...ADVANCED_DRUG_CLASS_GUIDES,
-      ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
-        (g) => g.slug === "concentrated-green-tea-egcg-and-iron-liver-safety"
-      ),
     ].map((g) => g.slug)
   ),
+  new Set(QUEBEC_CANADA_SAFETY_GUIDES.map((g) => g.slug)),
 ];
 
 function stableSlugHash(slug: string): number {
@@ -93,14 +73,32 @@ function stableSlugHash(slug: string): number {
   return hash >>> 0;
 }
 
-function rotateArray<T>(items: readonly T[], offset: number): T[] {
-  if (items.length <= 1) return [...items];
-  const shift = ((offset % items.length) + items.length) % items.length;
-  return [...items.slice(shift), ...items.slice(0, shift)];
+function pickStridedItems<T>(
+  items: readonly T[],
+  seed: number,
+  limit: number
+): T[] {
+  if (items.length <= limit) return [...items];
+  const picked: T[] = [];
+  const maxStep = Math.max(1, Math.min(5, items.length - 1));
+  const step = 1 + (Math.floor(seed / items.length) % maxStep);
+  let idx = seed % items.length;
+  for (let i = 0; i < items.length && picked.length < limit; i += 1) {
+    const candidate = items[idx];
+    if (!picked.includes(candidate)) picked.push(candidate);
+    idx = (idx + step) % items.length;
+  }
+  if (picked.length < limit) {
+    for (const candidate of items) {
+      if (picked.length >= limit) break;
+      if (!picked.includes(candidate)) picked.push(candidate);
+    }
+  }
+  return picked;
 }
 
 /**
- * Deterministically rotate sibling guides by `currentSlug` — preferring
+ * Deterministically select sibling guides by `currentSlug` — preferring
  * same-category peers first, then cross-category peers — so "More guides"
  * distributes internal links across the full guide library instead of
  * repeating the same 3 slugs on every page.
@@ -126,7 +124,11 @@ export function selectSiblingGuides(
       : candidates;
 
   const seed = stableSlugHash(currentSlug);
-  const rotatedPeers = rotateArray(sameCategory, seed);
-  const rotatedOthers = rotateArray(otherCategories, seed);
-  return [...rotatedPeers, ...rotatedOthers].slice(0, limit);
+  const pickedPeers = pickStridedItems(sameCategory, seed, limit);
+  if (pickedPeers.length >= limit) return pickedPeers;
+  const remaining = limit - pickedPeers.length;
+  return [
+    ...pickedPeers,
+    ...pickStridedItems(otherCategories, seed, remaining),
+  ];
 }

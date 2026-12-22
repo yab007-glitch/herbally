@@ -500,6 +500,80 @@ export default async function GuidePage({ params }: Props) {
             </section>
           )}
 
+          <section
+            aria-labelledby="guide-hubs-heading"
+            className="no-print space-y-2.5"
+          >
+            <h2
+              id="guide-hubs-heading"
+              className="text-sm font-medium text-muted-foreground"
+            >
+              {locale === "fr"
+                ? "Répertoires de médicaments et outils associés"
+                : "Medication hubs & screening tools"}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {[
+                {
+                  href: "/medications/levothyroxine-and-thyroid-medications",
+                  label:
+                    locale === "fr"
+                      ? "Lévothyroxine et thyroïde"
+                      : "Levothyroxine & Thyroid Hub",
+                },
+                {
+                  href: "/medications/warfarin",
+                  label: locale === "fr" ? "Hub Warfarine" : "Warfarin Hub",
+                },
+                {
+                  href: "/medications/ssris-snris-and-maois",
+                  label:
+                    locale === "fr"
+                      ? "Antidépresseurs (ISRS / IRSN)"
+                      : "SSRIs, SNRIs & MAOIs Hub",
+                },
+                {
+                  href: "/npn-checker",
+                  label:
+                    locale === "fr"
+                      ? "Décodeur NPN Santé Canada"
+                      : "Health Canada NPN Decoder",
+                },
+                {
+                  href: "/surgery-planner",
+                  label:
+                    locale === "fr" ? "Plan préopératoire" : "Surgery Planner",
+                },
+                {
+                  href: "/pregnancy",
+                  label:
+                    locale === "fr"
+                      ? "Grossesse et plantes"
+                      : "Pregnancy Checker",
+                },
+                {
+                  href: "/herbs",
+                  label:
+                    locale === "fr"
+                      ? "Base des plantes (3 103 fiches)"
+                      : "Herb Database (3,103 herbs)",
+                },
+              ]
+                .filter(
+                  (hub) => !guide.related.some((r) => r.href === hub.href)
+                )
+                .map((hub) => (
+                  <Link
+                    key={hub.href}
+                    href={hub.href}
+                    className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:min-h-8"
+                  >
+                    {hub.label}
+                  </Link>
+                ))}
+            </div>
+          </section>
+
           {/* Mobile & reader conversion CTA */}
           <section className="herbarium-card flex flex-col justify-between gap-3 border-l-4 border-l-primary p-5 sm:flex-row sm:items-center no-print">
             <div className="space-y-1">

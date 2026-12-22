@@ -1,5 +1,8 @@
 import type { Guide } from "./types";
 import {
+  EMA_ECHINACEA,
+  EMA_PEPPERMINT_OIL,
+  EMA_SENNA,
   HC_LNHPD,
   HC_LNHPD_FR,
   HC_NHP,
@@ -10,9 +13,46 @@ import {
   LIVERTOX_HOME,
   NCCIH_BLACK_COHOSH,
   NCCIH_DRUG_INTERACTIONS,
+  NCCIH_ECHINACEA,
   NCCIH_GREEN_TEA,
+  NCCIH_PEPPERMINT,
   QUEBEC_CAPQ,
 } from "./shared-sources";
+
+const EMA_SAMBUCI_FLOS = {
+  label: "EMA HMPC — Sambuci flos (Elder flower / Elderberry)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/sambuci-flos",
+};
+
+const EMA_ZINGIBERIS = {
+  label: "EMA HMPC — Zingiberis rhizoma (Ginger root)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/zingiberis-rhizoma",
+};
+
+const NCCIH_ELDERBERRY = {
+  label: "NCCIH — Elderberry: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/elderberry",
+};
+
+const NCCIH_GINGER = {
+  label: "NCCIH — Ginger: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/ginger",
+};
+
+const MEDLINEPLUS_LEVOTHYROXINE = {
+  label: "MedlinePlus — Levothyroxine (Multivalent Cation Separation)",
+  url: "https://medlineplus.gov/druginfo/meds/a682461.html",
+};
+
+const HC_NHPID_IRON = {
+  label: "Health Canada NHPID — Iron Monograph",
+  url: "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=iron&lang=eng",
+};
+
+const HC_NHPID_SENNA = {
+  label: "Health Canada NHPID — Senna Monograph",
+  url: "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=senna&lang=eng",
+};
 
 const OPQ_NOUVELLES_ACTIVITES = {
   label:
@@ -782,6 +822,534 @@ export const QUEBEC_CANADA_SAFETY_GUIDES: Guide[] = [
         href: "/medications/warfarin",
         en: "Warfarin & Herbal Interactions Hub",
         fr: "Fiche interactions Warfarine",
+      },
+    ],
+  },
+  {
+    slug: "iron-calcium-magnesium-herbs-absorption-spacing",
+    status: "published",
+    updated: "2026-12-21",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-21",
+    en: {
+      title:
+        "Iron, calcium, magnesium & teas: preventing absorption spacing failures",
+      metaTitle: "Iron, Calcium, Tea & Medication Spacing Safety",
+      metaDescription:
+        "Why calcium, iron, magnesium and tea polyphenols block levothyroxine, fluoroquinolones or iron supplements, and when pharmacist 4-hour spacing fits.",
+      intro:
+        "Many herb–drug problems happen inside the stomach before a medication ever enters the bloodstream: polyvalent minerals (iron, calcium, magnesium, zinc) bind thyroid hormone and selected antibiotics into insoluble complexes (PMID 10838651, 21595516), while green or black tea tannins bind non-heme iron and lower mineral uptake by more than half when consumed together (PMID 11029010, 35755397).",
+      sections: [
+        {
+          heading:
+            "Levothyroxine (Synthroid) and the 4-hour calcium, iron & coffee gap",
+          paragraphs: [
+            "Levothyroxine has a narrow therapeutic window, and controlled human trials show calcium carbonate (PMID 10838651, 21595516) and ferrous sulfate significantly reduce thyroxine absorption when taken together, pushing TSH upward and mimicking hypothyroid worsening.",
+            "Canadian pharmacists generally advise taking levothyroxine on an empty stomach with plain water, spaced at least 4 hours apart from calcium, iron, magnesium, antacids, or multivitamins bearing a Health Canada NPN — never adjusting thyroid tablet strength without lab monitoring.",
+          ],
+        },
+        {
+          heading:
+            "Antibiotics vs. green tea polyphenols, horsetail and mineral NPNs",
+          paragraphs: [
+            "Fluoroquinolones (ciprofloxacin, levofloxacin) and tetracyclines (doxycycline, minocycline) chelate calcium, magnesium, aluminum, and iron supplements in the gut, sharply lowering antibiotic blood concentrations and risking treatment failure.",
+            "Conversely, tannin-rich beverages (green tea, black tea, hibiscus/rosehip blends, oak bark, and grape-seed polyphenols) bind dietary or supplemental non-heme iron (PMID 11029010, 35755397). Keeping tea and polyphenol extracts 1 to 2 hours away from therapeutic iron preserves expected iron recovery.",
+          ],
+        },
+        {
+          heading:
+            "Enzyme-inducing herbs cannot be fixed by timing spacing alone",
+          paragraphs: [
+            "Important distinction: separating doses by 4 hours solves physical gut binding, NOT liver enzyme induction or inhibition (such as St. John's wort induction of CYP3A4 or goldenseal inhibition of CYP2D6). Check any full regimen with an OPQ pharmacist before changing timing.",
+          ],
+        },
+      ],
+      sources: [
+        MEDLINEPLUS_LEVOTHYROXINE,
+        HC_NHPID_IRON,
+        NCCIH_GREEN_TEA,
+        NCCIH_DRUG_INTERACTIONS,
+        OPQ_NOUVELLES_ACTIVITES,
+        {
+          label:
+            "PubMed — Effect of Calcium Carbonate on Levothyroxine Absorption (JAMA 2000, PMID 10838651)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/10838651/",
+        },
+        {
+          label:
+            "PubMed — Tea & Dietary Factors Inhibiting Non-Heme Iron Absorption (PMID 11029010)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/11029010/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "How far apart should calcium, iron, or magnesium NPN supplements be taken from levothyroxine?",
+          answer:
+            "Standard clinical counseling separates levothyroxine from calcium, iron, magnesium, and antacids by at least 4 hours so gastric chelation does not block thyroid hormone absorption.",
+        },
+        {
+          question:
+            "Does drinking green tea or herbal tea with meals affect iron supplements?",
+          answer:
+            "Yes. Tea polyphenols and tannins strongly inhibit non-heme iron absorption in the gut (PMID 11029010), so spacing tea 1–2 hours away from prescribed or NPN iron tablets is commonly advised.",
+        },
+        {
+          question:
+            "Does separating pills by 4 hours prevent St. John's wort or grapefruit drug interactions?",
+          answer:
+            "No. Metabolic interactions involving CYP450 enzymes or P-gp transporters persist across 24 hours or longer and cannot be solved by simple pill spacing.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Fer, calcium, magnésium et tisanes : éviter les pertes d'absorption",
+      metaTitle: "Fer, calcium, thé et espacement des médicaments",
+      metaDescription:
+        "Pourquoi calcium, fer, magnésium et polyphénols du thé bloquent la lévothyroxine ou certains antibiotiques, et l'espacement conseillé en pharmacie.",
+      intro:
+        "Plusieurs échecs thérapeutiques surviennent directement dans le tube digestif avant même l'entrée du médicament dans le sang : les cations polyvalents (calcium, fer, magnésium) complexent la lévothyroxine et certains antibiotiques (PMID 10838651, 21595516), tandis que les tanins du thé vert ou noir freinent nettement l'absorption du fer non héminique (PMID 11029010, 35755397).",
+      sections: [
+        {
+          heading: "Lévothyroxine (Synthroid) et règle pratique des 4 heures",
+          paragraphs: [
+            "Des essais cliniques démontrent que le carbonate de calcium (PMID 10838651, 21595516) et les sels de fer réduisent sensiblement l'absorption de la lévothyroxine lorsqu'ils sont avalés ensemble, entraînant une hausse de la TSH.",
+            "Au Québec, les pharmaciens recommandent habituellement de prendre la lévothyroxine à jeun avec un grand verre d'eau et de séparer d'au moins 4 heures tout produit NPN contenant du calcium, du fer, du magnésium ou des antiacides.",
+          ],
+        },
+        {
+          heading:
+            "Antibiotiques chélatés vs polyphénols du thé et suppléments de fer",
+          paragraphs: [
+            "Les fluoroquinolones (ciprofloxacine, lévofloxacine) et les tétracyclines (doxycycline) forment des complexes insolubles avec le fer, le calcium et le magnésium, exposant à un sous-dosage infectieux.",
+            "À l'inverse, les polyphénols et tanins du thé vert, du thé noir ou de certains extraits végétaux diminuent fortement l'absorption intestinale du fer (PMID 11029010, 35755397) ; un écart de 1 à 2 heures protège la supplémentation.",
+          ],
+        },
+        {
+          heading: "Quand l'espacement ne suffit pas (enzymes CYP450)",
+          paragraphs: [
+            "Espacer les prises règle uniquement la chélation gastrique, jamais l'induction enzymatique durable comme celle du millepertuis ni l'inhibition du CYP3A4 ou du CYP2D6. Faites réviser votre horaire complet par votre pharmacien.",
+          ],
+        },
+      ],
+      sources: [
+        MEDLINEPLUS_LEVOTHYROXINE,
+        HC_NHPID_IRON,
+        HC_LNHPD_FR,
+        NCCIH_GREEN_TEA,
+        OPQ_NOUVELLES_ACTIVITES,
+        {
+          label:
+            "PubMed — Carbonate de calcium et absorption de la lévothyroxine (JAMA 2000, PMID 10838651)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/10838651/",
+        },
+        {
+          label:
+            "PubMed — Polyphénols du thé et absorption du fer non héminique (PMID 11029010)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/11029010/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Quel délai garder entre calcium, fer ou magnésium et lévothyroxine ?",
+          answer:
+            "Un intervalle d'au moins 4 heures entre la lévothyroxine et les minéraux (calcium, fer, magnésium) est généralement recommandé pour préserver l'absorption hormonale.",
+        },
+        {
+          question: "Le thé vert ou noir empêche-t-il bien d'absorber le fer ?",
+          answer:
+            "Oui : les polyphénols du thé chélatent le fer non héminique dans l'intestin (PMID 11029010) ; éloigner le thé d'environ 1 à 2 heures évite cette perte.",
+        },
+        {
+          question:
+            "L'espacement de 4 heures élimine-t-il toutes les interactions plantes-médicaments ?",
+          answer:
+            "Non : les interactions métaboliques (CYP450, P-gp) comme avec le millepertuis ou l'hydraste persistent toute la journée et nécessitent l'avis du pharmacien.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/medications/levothyroxine-and-thyroid-medications",
+        en: "Levothyroxine & Thyroid Medications Hub",
+        fr: "Hub Lévothyroxine et thyroïde",
+      },
+      {
+        href: "/guides/herbs-and-thyroid-medications",
+        en: "Herbs & Thyroid Medications Guide",
+        fr: "Guide plantes et médicaments thyroïdiens",
+      },
+      {
+        href: "/guides/herbs-and-antibiotics",
+        en: "Herbs & Antibiotics Spacing Guide",
+        fr: "Guide plantes et antibiotiques",
+      },
+      {
+        href: "/guides/concentrated-green-tea-egcg-and-iron-liver-safety",
+        en: "Green Tea EGCG & Iron Guide",
+        fr: "Guide thé vert EGCG et fer",
+      },
+      {
+        href: "/herb-drug-interactions#stack-checker",
+        en: "Check Full Supplement Timing in Stack Checker",
+        fr: "Vérifier votre liste dans le Stack Checker",
+      },
+    ],
+  },
+  {
+    slug: "seasonal-cold-flu-herbs-echinacea-elderberry-quebec",
+    status: "published",
+    updated: "2026-12-21",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-21",
+    en: {
+      title:
+        "Cold & flu herbs in Quebec: echinacea, elderberry & immune medication checks",
+      metaTitle: "Cold & Flu Herbs: Echinacea, Elderberry Safety",
+      metaDescription:
+        "Evidence limits for echinacea and elderberry in winter viral infections, autoimmune and transplant cautions, raw elderberry toxicity, and NPN verification.",
+      intro:
+        "During Canadian cold and influenza season, echinacea (Echinacea purpurea / angustifolia) and black elderberry (Sambucus nigra) syrups are among the highest-selling OTC Natural Health Products. While small trials examine symptom duration (PMID 30670267, 26840418), concentrated extracts still carry transplant, autoimmune, allergy, and raw-plant toxicity rules worth verifying before purchase.",
+      sections: [
+        {
+          heading:
+            "What randomized cold trials show — and where evidence stops",
+          paragraphs: [
+            "NCCIH and EMA HMPC summarize mixed clinical findings for echinacea across different root vs. aerial extracts: minor cold symptom reduction appears inconsistently, and routine preventive use shows weak or no benefit. For black elderberry, a 2019 meta-analysis of small controlled studies noted shorter upper-respiratory symptom scores (PMID 30670267), but overall sample sizes remain modest.",
+            "Neither herb replaces prescribed antivirals, asthma inhalers, or fever evaluation when breathing shortness or prolonged high fever develops.",
+          ],
+        },
+        {
+          heading:
+            "Transplant drugs, corticosteroids, autoimmune conditions & Asteraceae allergy",
+          paragraphs: [
+            "Health Canada and EMA cautions advise avoiding immunostimulating botanicals (echinacea, astragalus, cat's claw) in progressive systemic or autoimmune conditions or alongside transplant immunosuppressants (cyclosporine, tacrolimus, mycophenolate) and systemic corticosteroids unless explicitly cleared by a specialist.",
+            "People allergic to ragweed (ambroisie), chamomile, chrysanthemums, or marigolds carry higher Asteraceae cross-sensitivity risk with echinacea, ranging from oral itching to rare hives or bronchospasm.",
+          ],
+        },
+        {
+          heading:
+            "Raw elderberry cyanogenic toxicity & verifying an 8-digit Health Canada NPN",
+          paragraphs: [
+            "Important Quebec foraging & kitchen rule: unripe berries, leaves, stems, roots, and bark of Sambucus contain cyanogenic glycosides (sambunigrin) that cause acute nausea, vomiting, and diarrhea if consumed raw or improperly steeped. Use only heat-processed commercial berries verified with an 8-digit NPN (or contact Quebec Poison Control CAPQ: 1-800-463-5060).",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_ECHINACEA,
+        NCCIH_ELDERBERRY,
+        EMA_ECHINACEA,
+        EMA_SAMBUCI_FLOS,
+        OPQ_NOUVELLES_ACTIVITES,
+        QUEBEC_CAPQ,
+        {
+          label:
+            "PubMed — Black Elderberry & Upper Respiratory Symptoms Meta-Analysis (PMID 30670267)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/30670267/",
+        },
+        {
+          label:
+            "PubMed — Herbal Medicine for Cough Systematic Review (PMID 26840418)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/26840418/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Can organ-transplant or autoimmune patients safely take echinacea or elderberry syrups?",
+          answer:
+            "Echinacea is generally contraindicated or discouraged in transplant recipients and people taking systemic immunosuppressants or with progressive autoimmune disorders; always check first with your specialist team or pharmacist.",
+        },
+        {
+          question: "Are raw homemade elderberry preparations safe?",
+          answer:
+            "No. Unripe Sambucus berries, bark, leaves, and seeds contain cyanogenic compounds that trigger acute gastrointestinal poisoning unless properly cooked or regulated through licensed commercial extraction.",
+        },
+        {
+          question:
+            "Does an 8-digit NPN prove a seasonal cold syrup is safe with all prescriptions?",
+          answer:
+            "An NPN verifies product identity and quality under Health Canada standards, not personal drug safety against multi-drug syrups containing caffeine, willow bark, or decongestants.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Plantes du rhume et de la grippe au Québec : échinacée, sureau et prudence",
+      metaTitle: "Rhume : échinacée, sureau noir et risques NPN",
+      metaDescription:
+        "Limites cliniques de l'échinacée et du sureau noir en saison froide, risques auto-immuns ou greffe, toxicité des baies crues et vérification du NPN.",
+      intro:
+        "À l'automne et à l'hiver au Québec, l'échinacée et le sureau noir (Sambucus nigra) comptent parmi les produits NPN les plus achetés en pharmacie. Si certaines études examinent la durée des symptômes viraux légers (PMID 30670267, 26840418), ces extraits exigent des précautions nettes en présence d'immunosuppresseurs, de maladies auto-immunes ou de préparation artisanale crue.",
+      sections: [
+        {
+          heading:
+            "Ce que montrent les essais cliniques — et leurs limites réelles",
+          paragraphs: [
+            "Le NCCIH et l'EMA relèvent des résultats hétérogènes selon les parties d'échinacée et les extraits employés, sans démonstration solide de prévention du rhume. Pour le sureau noir, une méta-analyse de petits essais contrôlés rapporte un soulagement symptomatique modéré sur les infections respiratoires supérieures (PMID 30670267).",
+            "Ces produits ne remplacent jamais les antiviraux prescrits, les inhalateurs ni une évaluation médicale rapide en cas de fièvre persistante ou d'essoufflement.",
+          ],
+        },
+        {
+          heading:
+            "Greffe, corticostéroïdes, auto-immunité et allergie à l'herbe à poux",
+          paragraphs: [
+            "Par prudence réglementaire (EMA HMPC, Santé Canada), l'échinacée est déconseillée en présence de maladie auto-immune évolutive ou chez les personnes recevant des immunosuppresseurs de greffe (cyclosporine, tacrolimus) ou certains corticostéroïdes systémiques.",
+            "Les personnes allergiques aux Astéracées (herbe à poux / ambroisie, camomille, marguerite) présentent un risque accru de réaction croisée avec l'échinacée.",
+          ],
+        },
+        {
+          heading:
+            "Toxicité cyanogène du sureau cru et contrôle du NPN à 8 chiffres",
+          paragraphs: [
+            "Règle essentielle au Québec : les feuilles, tiges, écorces, racines et baies vertes ou crues de Sambucus renferment des hétérosides cyanogènes provoquant vomissements et diarrhées aiguës sans cuisson appropriée. Privilégiez un produit fini homologué avec NPN sur le Décodeur BDPSNH, et appelez le CAPQ (1-800-463-5060) en cas d'ingestion crue.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_ECHINACEA,
+        NCCIH_ELDERBERRY,
+        EMA_ECHINACEA,
+        EMA_SAMBUCI_FLOS,
+        HC_LNHPD_FR,
+        OPQ_NOUVELLES_ACTIVITES,
+        QUEBEC_CAPQ,
+        {
+          label:
+            "PubMed — Méta-analyse sureau noir et symptômes respiratoires (PMID 30670267)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/30670267/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Une personne greffée ou atteinte d'une maladie auto-immune peut-elle prendre de l'échinacée ?",
+          answer:
+            "Non en règle générale : les extraits d'échinacée sont déconseillés en cas d'immunosuppression post-greffe ou de pathologie auto-immune évolutive sans feu vert du spécialiste.",
+        },
+        {
+          question:
+            "Pourquoi faut-il cuire ou éviter les baies et feuilles crues de sureau ?",
+          answer:
+            "Les parties crues et non mûres de Sambucus contiennent des composés cyanogènes irritants et potentiellement toxiques sur le plan digestif.",
+        },
+        {
+          question:
+            "Pourquoi vérifier l'étiquette complète d'un sirop NPN contre le rhume ?",
+          answer:
+            "Plusieurs formules hivernales combinent échinacée, écorce de saule (salicylates) ou caféine ; le vérificateur multi-plantes aide à repérer ces ajouts avant la caisse.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/herbs/echinacea",
+        en: "Echinacea Clinical Monograph & Interactions",
+        fr: "Fiche Échinacée et interactions",
+      },
+      {
+        href: "/herbs/elderberry",
+        en: "Elderberry Clinical Monograph & Toxicity",
+        fr: "Fiche Sureau noir et toxicité",
+      },
+      {
+        href: "/guides/herbs-and-immunosuppressants-transplant",
+        en: "Herbs & Transplant Immunosuppressants Guide",
+        fr: "Guide plantes et immunosuppresseurs",
+      },
+      {
+        href: "/guides/quebec-npn-and-pharmacist-consultations",
+        en: "Quebec Pharmacists & NPN Labels",
+        fr: "Pharmaciens du Québec et étiquettes NPN",
+      },
+      {
+        href: "/npn-checker",
+        en: "Decode an 8-digit NPN Status",
+        fr: "Vérifier un numéro NPN à 8 chiffres",
+      },
+    ],
+  },
+  {
+    slug: "digestive-herbs-peppermint-ginger-senna-laxative-safety",
+    status: "published",
+    updated: "2026-12-21",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-21",
+    en: {
+      title:
+        "Digestive herbs: peppermint oil, ginger & senna laxative safety with prescriptions",
+      metaTitle: "Digestive Herbs: Peppermint, Ginger & Senna Risks",
+      metaDescription:
+        "Peppermint oil enteric-coating failures with PPIs, ginger antiplatelet and warfarin checks, and senna stimulant-laxative potassium loss with digoxin.",
+      intro:
+        "Peppermint, ginger, and senna sit in almost every household medicine drawer for bloating, nausea, or occasional constipation — yet they behave very differently alongside acid reducers, anticoagulants, or heart medications (PMID 35942669, 32478963, 37211380).",
+      sections: [
+        {
+          heading:
+            "Enteric-coated peppermint oil vs. GERD reflux and PPI/antacid timing",
+          paragraphs: [
+            "Meta-analyses show enteric-coated peppermint oil helps global symptoms and abdominal pain in adults with irritable bowel syndrome (PMID 35942669, 29372567), because delayed release carries menthol past the stomach to relax intestinal smooth muscle.",
+            "Two safety pitfalls arise routinely: peppermint relaxes the lower esophageal sphincter — worsening heartburn or GERD if uncoated capsules or strong mint tea are taken — and taking enteric capsules too close to proton pump inhibitors (omeprazole, pantoprazole) or antacids raises stomach pH, dissolving the protective coating prematurely and causing sharp gastric burning.",
+          ],
+        },
+        {
+          heading: "Ginger extracts, blood thinners & blood-sugar monitoring",
+          paragraphs: [
+            "EMA HMPC recognizes culinary/moderate ginger rhizome for mild motion sickness and digestive comfort, whereas concentrated dry extracts paired with warfarin, apixaban, aspirin, clopidogrel, or NSAIDs appear in bleeding pharmacovigilance reviews requiring cautious INR and bruising checks (PMID 32478963, 39288907).",
+          ],
+        },
+        {
+          heading:
+            "Senna stimulant teas: potassium depletion, digoxin, diuretics & lithium",
+          paragraphs: [
+            "Chronic or repeated overuse of senna leaf or pod laxatives (sennosides) beyond short-term guidelines (7–10 days without medical review; PMID 37211380, 33767108) depletes serum potassium (hypokalemia). Low potassium sharply precipitates life-threatening digoxin arrhythmia toxicity, amplifies loop/thiazide diuretic dehydration, and risks lithium retention spikes.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_PEPPERMINT,
+        EMA_PEPPERMINT_OIL,
+        NCCIH_GINGER,
+        EMA_ZINGIBERIS,
+        EMA_SENNA,
+        HC_NHPID_SENNA,
+        OPQ_NOUVELLES_ACTIVITES,
+        {
+          label:
+            "PubMed — Peppermint Oil Meta-Analysis in Irritable Bowel Syndrome (PMID 35942669)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/35942669/",
+        },
+        {
+          label:
+            "PubMed — Warfarin and Herbal Supplement Interactions Systematic Review (PMID 32478963)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/32478963/",
+        },
+        {
+          label:
+            "PubMed — AGA-ACG Guideline on Pharmacological Management of Constipation (PMID 37211380)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/37211380/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Why should enteric-coated peppermint oil capsules stay spaced from antacids or crushed differently?",
+          answer:
+            "Higher gastric pH from antacids or acid-suppressing drugs can cause the pH-sensitive enteric coating to dissolve too early in the stomach, triggering heartburn, belching, and reflux irritation.",
+        },
+        {
+          question:
+            "Why is senna laxative tea risky alongside digoxin or furosemide?",
+          answer:
+            "Repeated stimulant-laxative fluid and potassium losses lower blood potassium (hypokalemia), which increases heart sensitivity to digoxin toxicity and destabilizes blood-pressure or lithium regimens.",
+        },
+        {
+          question:
+            "Does culinary ginger tea pose the same bleeding risk as high-dose ginger capsules?",
+          answer:
+            "Small culinary food amounts usually stay low risk, while concentrated pill extracts stacked onto warfarin, DOACs, or daily NSAIDs should be checked with a pharmacist before use.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Plantes digestives : menthe poivrée, gingembre et séné avec vos médicaments",
+      metaTitle: "Plantes digestives : menthe, gingembre et séné",
+      metaDescription:
+        "Huile de menthe et IPP ou reflux, gingembre avec warfarine ou antiplaquettaires, et perte de potassium des tisanes au séné sous digoxine ou diurétiques.",
+      intro:
+        "Menthe poivrée, gingembre et tisanes laxatives au séné sont utilisés quotidiennement contre ballonnements, nausées ou constipation passagère — mais leurs effets sur l'œsophage, la coagulation et les électrolytes varient fortement avec les IPP, les anticoagulants ou les traitements cardiaques (PMID 35942669, 32478963, 37211380).",
+      sections: [
+        {
+          heading:
+            "Huile de menthe gastro-résistante : SII vs reflux et prise d'IPP",
+          paragraphs: [
+            "Des méta-analyses soutiennent l'huile de menthe poivrée en capsules gastro-résistantes dans le syndrome de l'intestin irritable (PMID 35942669, 29372567), car l'enrobage cible le relargage dans l'intestin grêle.",
+            "Deux écueils cliniques sont fréquents : le menthol relâche le sphincter œsophagien inférieur (aggravant le reflux gastrique), et l'association rapprochée avec des antiacides ou inhibiteurs de pompe à protons (oméprazole, pantoprazole) peut dissoudre la capsule trop tôt dans l'estomac.",
+          ],
+        },
+        {
+          heading: "Gingembre concentré, warfarine, AOD et antiplaquettaires",
+          paragraphs: [
+            "Alors qu'un usage culinaire habituel reste généralement bien toléré, les extraits secs concentrés de gingembre pris avec warfarine, apixaban, rivaroxaban, aspirine ou clopidogrel exigent une surveillance accrue des ecchymoses et de l'INR (PMID 32478963, 39288907).",
+          ],
+        },
+        {
+          heading:
+            "Tisanes au séné : baisse du potassium, digoxine, diurétiques et lithium",
+          paragraphs: [
+            "Le séné (sennosides) est un laxatif stimulant prévu pour un usage de courte durée (au maximum quelques jours sans avis médical ; PMID 37211380, 33767108). Un usage répété entraîne une hypokaliémie et une déshydratation qui exposent directement à une toxicité arythmique grave de la digoxine et à une rétention du lithium.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_PEPPERMINT,
+        EMA_PEPPERMINT_OIL,
+        NCCIH_GINGER,
+        EMA_ZINGIBERIS,
+        EMA_SENNA,
+        HC_NHPID_SENNA,
+        HC_LNHPD_FR,
+        OPQ_NOUVELLES_ACTIVITES,
+        {
+          label:
+            "PubMed — Huile de menthe poivrée et SII (méta-analyse, PMID 35942669)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/35942669/",
+        },
+        {
+          label:
+            "PubMed — Warfarine et suppléments végétaux (revue systématique, PMID 32478963)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/32478963/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Pourquoi l'huile de menthe en gélule irrite-t-elle parfois l'estomac sous IPP ou antiacides ?",
+          answer:
+            "Un pH gastrique moins acide dissout prématurément la pellicule gastro-résistante dans l'estomac au lieu de l'intestin, causant brûlures épigastriques et reflux mentholé.",
+        },
+        {
+          question:
+            "Pourquoi éviter les tisanes au séné à long terme avec digoxine ou furosémide ?",
+          answer:
+            "La perte fécale de potassium provoquée par le séné sensibilise le cœur aux effets toxiques de la digoxine et accentue le déséquilibre électrolytique des diurétiques.",
+        },
+        {
+          question:
+            "Le gingembre en cuisine pose-t-il le même problème qu'en gélules concentrées ?",
+          answer:
+            "L'usage alimentaire courant reste faiblement dosé, contrairement aux extraits standardisés concentrés dont l'ajout aux anticoagulants doit être validé en pharmacie.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/herbs/peppermint",
+        en: "Peppermint Monograph & Interactions",
+        fr: "Fiche Menthe poivrée et interactions",
+      },
+      {
+        href: "/herbs/ginger",
+        en: "Ginger Monograph & Warfarin Alerts",
+        fr: "Fiche Gingembre et warfarine",
+      },
+      {
+        href: "/guides/herbs-and-ppi-acid-reducers",
+        en: "Herbs & PPI Acid Reducers Guide",
+        fr: "Guide plantes et IPP",
+      },
+      {
+        href: "/guides/herbs-and-heart-rhythm-digoxin-beta-blockers",
+        en: "Herbs, Digoxin & Heart Rhythm Guide",
+        fr: "Guide plantes, digoxine et rythme cardiaque",
+      },
+      {
+        href: "/medications/warfarin",
+        en: "Warfarin & Herbal Interactions Hub",
+        fr: "Hub Warfarine et interactions",
       },
     ],
   },
