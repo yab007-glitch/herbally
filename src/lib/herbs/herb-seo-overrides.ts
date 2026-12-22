@@ -1382,6 +1382,266 @@ export const HERB_SEO_OVERRIDES: Record<
         "Champignon reishi (Ganoderma) : preuves limitées en oncologie, rares atteintes hépatiques signalées sur poudres, prudence saignement et MSKCC.",
     },
   },
+
+  "lemon-balm": {
+    en: {
+      metaTitle: "Lemon Balm (Melissa): Sleep, Thyroid & Sedatives",
+      metaDescription:
+        "Lemon balm monograph: small sleep and anxiety trials, sedative additive drowsiness, thyroid medication monitoring, and EMA HMPC safety notes.",
+    },
+    fr: {
+      metaTitle: "Mélisse (Melissa) : sommeil, thyroïde, sédatifs",
+      metaDescription:
+        "Mélisse officinale : essais sur la nervosité, somnolence avec sédatifs ou alcool, vigilance avec les médicaments thyroïdiens et données EMA.",
+    },
+  },
+
+  nettle: {
+    en: {
+      metaTitle: "Stinging Nettle: BPH, Diuretics, Warfarin & Sugar",
+      metaDescription:
+        "Nettle root vs leaf monograph: urinary symptom trials, vitamin K warfarin checks, blood pressure and diabetes drug overlap, plus EMA limits.",
+    },
+    fr: {
+      metaTitle: "Ortie (Urtica dioica) : prostate et médicaments",
+      metaDescription:
+        "Ortie racine et feuille : essais urinaires, vitamine K avec la warfarine, surveillance glycémie ou tension avec traitements, et données EMA.",
+    },
+  },
+
+  cranberry: {
+    en: {
+      metaTitle: "Cranberry: UTI Trials, Warfarin INR & Kidney Stones",
+      metaDescription:
+        "Cranberry monograph: Cochrane recurrent UTI evidence vs acute infection care, concentrated extract warfarin INR cautions, and oxalate stone limits.",
+    },
+    fr: {
+      metaTitle: "Canneberge : prévention IVU, warfarine et calculs",
+      metaDescription:
+        "Canneberge (Vaccinium macrocarpon) : revue Cochrane sur les infections urinaires, vigilance INR sous warfarine et oxalates, avec sources PubMed.",
+    },
+  },
+
+  cinnamon: {
+    en: {
+      metaTitle: "Cinnamon: Cassia Coumarin Liver Limits & Glycemia",
+      metaDescription:
+        "Cinnamon monograph: Ceylon vs cassia coumarin liver safety, modest glycemia data, additive hypoglycemia with diabetes drugs, and NCCIH guidance.",
+    },
+    fr: {
+      metaTitle: "Cannelle : coumarine hépatique et antidiabétiques",
+      metaDescription:
+        "Cannelle de Ceylan vs casse : limites de coumarine pour le foie, risque hypoglycémique avec antidiabétiques, hépatotoxicité rare et sources NCCIH.",
+    },
+  },
+
+  fenugreek: {
+    en: {
+      metaTitle: "Fenugreek: Glycemia, Bleeding, Allergy & Pregnancy",
+      metaDescription:
+        "Fenugreek seed monograph: lactation and glycemic trials vs uterine pregnancy caution, warfarin bleeding checks, peanut cross-allergy, and NCCIH.",
+    },
+    fr: {
+      metaTitle: "Fenugrec : glycémie, grossesse et anticoagulants",
+      metaDescription:
+        "Graines de fenugrec : prudence pendant la grossesse, risque hypoglycémique ou hémorragique avec médicaments, allergie arachide et sources NCCIH.",
+    },
+  },
+
+  moringa: {
+    en: {
+      metaTitle: "Moringa oleifera: Drug CYP, Thyroid & Root Risk",
+      metaDescription:
+        "Moringa monograph: weak human clinical trials for leaf powder, toxic root and bark alkaloid avoidance, CYP and levothyroxine checks, and LactMed.",
+    },
+    fr: {
+      metaTitle: "Moringa oleifera : données, thyroïde et racines",
+      metaDescription:
+        "Moringa : essais humains limités pour la feuille, éviction des racines ou écorces toxiques, prudence lévothyroxine ou hypoglycémie et sources.",
+    },
+  },
+
+  "holy-basil": {
+    en: {
+      metaTitle: "Holy Basil (Tulsi): Blood Sugar, Bleeds & Fertility",
+      metaDescription:
+        "Holy basil (Ocimum tenuiflorum) monograph: preliminary stress and glycemia studies, antiplatelet bleed caution, pregnancy avoidance, and PubMed.",
+    },
+    fr: {
+      metaTitle: "Basilic sacré (Tulsi) : glycémie et grossesse",
+      metaDescription:
+        "Basilic sacré (Tulsi) : essais préliminaires sur stress et glycémie, prudence saignement ou grossesse et interactions médicamenteuses sourcées.",
+    },
+  },
+
+  "marshmallow-root": {
+    en: {
+      metaTitle: "Marshmallow Root: Mucilage, 2-Hour Drug Spacing",
+      metaDescription:
+        "Marshmallow root (Althaea) monograph: traditional cough and throat soothing, slowed oral medication and lithium absorption, plus EMA spacing advice.",
+    },
+    fr: {
+      metaTitle: "Racine de guimauve : gorge et espacement doses",
+      metaDescription:
+        "Guimauve (Althaea officinalis) : mucilages adoucissants, freinage possible de l’absorption des comprimés et règle d’espacement de 2 heures EMA.",
+    },
+  },
+
+  "slippery-elm": {
+    en: {
+      metaTitle: "Slippery Elm: Mucilage Absorption Spacing & Alerts",
+      metaDescription:
+        "Slippery elm bark monograph: soothing throat and reflux demulcent, 2-hour pill absorption separation rule, outer-bark caution, and NCCIH sources.",
+    },
+    fr: {
+      metaTitle: "Orme rouge (Ulmus rubra) : reflux et espacement",
+      metaDescription:
+        "Écorce interne d’orme rouge : mucilages protecteurs, espacement obligatoire de 2 heures avec les médicaments oraux et avertissements NCCIH.",
+    },
+  },
+
+  mullein: {
+    en: {
+      metaTitle: "Mullein (Verbascum): Cough Use & Fine-Hair Filter",
+      metaDescription:
+        "Mullein flower and leaf monograph: traditional bronchial soothing, straining irritating leaf hairs from teas, otitis cautions, and EMA HMPC data.",
+    },
+    fr: {
+      metaTitle: "Molène (Verbascum) : toux, filtration et EMA",
+      metaDescription:
+        "Fleurs et feuilles de molène (bouillon-blanc) : usage respiratoire traditionnel, filtration des poils irritants en tisane et prudence otite EMA.",
+    },
+  },
+
+  oregano: {
+    en: {
+      metaTitle: "Oregano Oil vs Leaf: Warfarin, Lithium & Sugar",
+      metaDescription:
+        "Oregano monograph: culinary leaf vs concentrated essential oil toxicity, GI burns, warfarin or lithium interaction risks, and pregnancy limits.",
+    },
+    fr: {
+      metaTitle: "Origan : huile essentielle, warfarine et lithium",
+      metaDescription:
+        "Feuille culinaire vs huile essentielle d’origan concentrée : brûlures digestives, prudence anticoagulants, lithium ou grossesse et données PubMed.",
+    },
+  },
+
+  rosemary: {
+    en: {
+      metaTitle: "Rosemary: Essential Oil Hazards, Iron & Diuretics",
+      metaDescription:
+        "Rosemary monograph: culinary safety vs concentrated camphor seizure toxicity, polyphenol non-heme iron interference, and EMA pregnancy guidance.",
+    },
+    fr: {
+      metaTitle: "Romarin : huile camphrée, fer et grossesse EMA",
+      metaDescription:
+        "Romarin : usage alimentaire sûr vs toxicité convulsive de l’huile essentielle, frein au fer non héminique et précautions de grossesse EMA HMPC.",
+    },
+  },
+
+  thyme: {
+    en: {
+      metaTitle: "Thyme (Thymus): Cough Trials, Clotting & Thyroxine",
+      metaDescription:
+        "Thyme herb monograph: bronchitis relief combinations vs pure oil toxicity, theoretical thyroid and antiplatelet overlap, allergy and EMA limits.",
+    },
+    fr: {
+      metaTitle: "Thym (Thymus vulgaris) : toux et huile pure",
+      metaDescription:
+        "Thym : extraits secs respiratoires étudiés vs toxicité de l’huile essentielle pure, prudence allergie Lamiacées, coagulation et données EMA.",
+    },
+  },
+
+  sage: {
+    en: {
+      metaTitle: "Sage (Salvia): Thujone Seizures & Lactation Dry-Up",
+      metaDescription:
+        "Garden sage monograph: thujone neurotoxicity in concentrated oils or prolonged extracts, seizure and pregnancy limits, lactation suppression, EMA.",
+    },
+    fr: {
+      metaTitle: "Sauge officinale : thuyone, épilepsie et allaitement",
+      metaDescription:
+        "Sauge (Salvia officinalis) : neurotoxicité de la thuyone en extraits ou huile essentielle, prudence épilepsie ou grossesse, et données EMA.",
+    },
+  },
+
+  "evening-primrose": {
+    en: {
+      metaTitle: "Evening Primrose Oil: Bleeds & Seizure Threshold",
+      metaDescription:
+        "Evening primrose oil monograph: limited eczema and breast-pain evidence, antiplatelet bleeding cautions, phenothiazine checks, and NCCIH sources.",
+    },
+    fr: {
+      metaTitle: "Huile d’onagre : saignements et seuil épileptique",
+      metaDescription:
+        "Huile d’onagre : preuves limitées en dermatologie, prudence avec anticoagulants ou phénothiazines, risque épileptique et sources NCCIH.",
+    },
+  },
+
+  "red-clover": {
+    en: {
+      metaTitle: "Red Clover: Phytoestrogens, Tamoxifen & Bleeds",
+      metaDescription:
+        "Red clover isoflavone monograph: modest menopause data, coumarin and estrogenic caution with tamoxifen, HRT, or warfarin, and NCCIH sources.",
+    },
+    fr: {
+      metaTitle: "Trèfle rouge : phytoœstrogènes et tamoxifène",
+      metaDescription:
+        "Isoflavones de trèfle rouge : effets modérés à la ménopause, prudence avec tamoxifène, hormonothérapie ou anticoagulants et données NCCIH.",
+    },
+  },
+
+  "cats-claw": {
+    en: {
+      metaTitle: "Cat’s Claw (Uncaria): CYP3A4, Autoimmune & Bleeds",
+      metaDescription:
+        "Cat’s claw (Uncaria tomentosa) monograph: CYP3A4 and blood-pressure drug cautions, autoimmune flare risk, antiplatelet overlap, and NCCIH data.",
+    },
+    fr: {
+      metaTitle: "Griffe du chat : CYP3A4, auto-immunité et saignement",
+      metaDescription:
+        "Griffe du chat (Uncaria tomentosa) : prudence CYP3A4, maladies auto-immunes, anticoagulants ou hypotension, éviction en grossesse et NCCIH.",
+    },
+  },
+
+  bacopa: {
+    en: {
+      metaTitle: "Bacopa monnieri: Cognition Data, Thyroid & Gut",
+      metaDescription:
+        "Bacopa monograph: small memory trial gains vs cholinergic GI upset, thyroid hormone elevation reports, sedative overlap, and PubMed citations.",
+    },
+    fr: {
+      metaTitle: "Bacopa monnieri : mémoire, thyroïde et digestion",
+      metaDescription:
+        "Bacopa monnieri : petits essais cognitifs, nausées ou crampes fréquentes, prudence avec hormones thyroïdiennes ou sédatifs et sources PubMed.",
+    },
+  },
+
+  cordyceps: {
+    en: {
+      metaTitle: "Cordyceps: Autoimmune, Bleeds & Hypoglycemia Checks",
+      metaDescription:
+        "Cordyceps monograph: sparse clinical endurance data, immune stimulant cautions with biologics or transplants, bleeding and glucose checks, MSKCC.",
+    },
+    fr: {
+      metaTitle: "Cordyceps : immunité, saignements et glycémie",
+      metaDescription:
+        "Cordyceps : essais humains limités sur l’endurance, prudence greffe, maladies auto-immunes, anticoagulants ou antidiabétiques et sources MSKCC.",
+    },
+  },
+
+  chaga: {
+    en: {
+      metaTitle: "Chaga Mushroom: Oxalate Kidney Risk & Warfarin",
+      metaDescription:
+        "Chaga (Inonotus obliquus) monograph: high soluble oxalate kidney-stone and nephropathy warnings, warfarin bleed risk, diabetes checks, and MSKCC.",
+    },
+    fr: {
+      metaTitle: "Chaga (Inonotus obliquus) : oxalates et reins",
+      metaDescription:
+        "Champignon chaga : avertissements d’oxalates et de néphropathie rénale, prudence avec warfarine ou hypoglycémiants, et données MSKCC et PubMed.",
+    },
+  },
 };
 
 export function getHerbSeoOverride(

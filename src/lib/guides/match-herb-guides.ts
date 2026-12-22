@@ -108,6 +108,19 @@ export function matchGuidesForHerb(input: GuideMatchInput): Guide[] {
   if (input.slug === "licorice-root" || input.slug === "cranberry") {
     push("herbs-and-kidney-safety");
   }
+  if (input.slug === "cranberry" || input.slug === "uva-ursi") {
+    push("urinary-tract-herbs-cranberry-d-mannose-uva-ursi-safety");
+  }
+  if (
+    input.slug === "reishi" ||
+    input.slug === "chaga" ||
+    input.slug === "lions-mane" ||
+    input.slug === "rhodiola" ||
+    input.slug === "cordyceps" ||
+    input.slug === "schisandra"
+  ) {
+    push("adaptogens-and-medicinal-mushrooms-reishi-chaga-lions-mane-safety");
+  }
   if (input.slug === "licorice-root") {
     push("herbs-and-corticosteroids-autoimmune-medications");
     push("herbs-and-heart-rhythm-digoxin-beta-blockers");

@@ -215,6 +215,10 @@ export default async function GuidesIndexPage() {
     ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
       (g) => g.slug === "iron-calcium-magnesium-herbs-absorption-spacing"
     ).map((g) => serializeGuideItem(g, "condition", locale)),
+    ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
+      (g) =>
+        g.slug === "urinary-tract-herbs-cranberry-d-mannose-uva-ursi-safety"
+    ).map((g) => serializeGuideItem(g, "condition", locale)),
     ...HERB_SAFETY_GUIDES.map((g) => serializeGuideItem(g, "herb", locale)),
     ...DRUG_CLASS_SAFETY_GUIDES.map((g) =>
       serializeGuideItem(g, "herb", locale)
@@ -226,7 +230,9 @@ export default async function GuidesIndexPage() {
       (g) =>
         g.slug === "concentrated-green-tea-egcg-and-iron-liver-safety" ||
         g.slug === "seasonal-cold-flu-herbs-echinacea-elderberry-quebec" ||
-        g.slug === "digestive-herbs-peppermint-ginger-senna-laxative-safety"
+        g.slug === "digestive-herbs-peppermint-ginger-senna-laxative-safety" ||
+        g.slug ===
+          "adaptogens-and-medicinal-mushrooms-reishi-chaga-lions-mane-safety"
     ).map((g) => serializeGuideItem(g, "herb", locale)),
   ];
 

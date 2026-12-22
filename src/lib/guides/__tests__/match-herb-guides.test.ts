@@ -322,14 +322,54 @@ describe("matchGuidesForHerb", () => {
       ])
     );
   });
+  it("matches the 2 new Quebec/Canada urinary & adaptogen/mushroom guides", () => {
+    expect(
+      matchGuidesForHerb({
+        slug: "cranberry",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toEqual(
+      expect.arrayContaining([
+        "herbs-and-kidney-safety",
+        "urinary-tract-herbs-cranberry-d-mannose-uva-ursi-safety",
+      ])
+    );
+
+    expect(
+      matchGuidesForHerb({
+        slug: "uva-ursi",
+        interactions: [],
+        sources: [],
+      }).map((g) => g.slug)
+    ).toContain("urinary-tract-herbs-cranberry-d-mannose-uva-ursi-safety");
+
+    for (const slug of [
+      "reishi",
+      "chaga",
+      "lions-mane",
+      "rhodiola",
+      "cordyceps",
+    ]) {
+      expect(
+        matchGuidesForHerb({
+          slug,
+          interactions: [],
+          sources: [],
+        }).map((g) => g.slug)
+      ).toContain(
+        "adaptogens-and-medicinal-mushrooms-reishi-chaga-lions-mane-safety"
+      );
+    }
+  });
 });
 
 describe("published guides registry", () => {
-  it("exposes 48 published bilingual guides with complete metadata, sources, and links", () => {
+  it("exposes 50 published bilingual guides with complete metadata, sources, and links", () => {
     const published = publishedGuides();
-    expect(published.length).toBe(48);
-    expect(GUIDES.length).toBe(48);
-    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(48);
+    expect(published.length).toBe(50);
+    expect(GUIDES.length).toBe(50);
+    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(50);
 
     for (const guide of published) {
       for (const locale of ["en", "fr"] as const) {
@@ -375,7 +415,7 @@ describe("published guides registry", () => {
     expect(ADVANCED_DRUG_CLASS_GUIDES).toHaveLength(5);
     expect(FOUNDATIONAL_SAFETY_GUIDES).toHaveLength(3);
     expect(ADVANCED_SAFETY_GUIDES).toHaveLength(8);
-    expect(QUEBEC_CANADA_SAFETY_GUIDES).toHaveLength(8);
+    expect(QUEBEC_CANADA_SAFETY_GUIDES).toHaveLength(10);
     for (const guide of QUEBEC_CANADA_SAFETY_GUIDES) {
       expect(guide.status).toBe("published");
       expect(guide.reviewedBy).toBe("yasser-bheekun");
