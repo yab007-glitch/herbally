@@ -259,3 +259,53 @@ describe("server Sentry abortIncoming filter", () => {
     expect(await beforeSend(realErrorEvent, {})).not.toBeNull();
   });
 });
+
+describe("browser Sentry extension noise filter", () => {
+  beforeEach(async () => {
+    vi.resetModules();
+    vi.mocked(Sentry.init).mockClear();
+    const mod = await import("./src/lib/sentry/client-deferred");
+    await mod.initSentryClient();
+  });
+
+  it("drops stackless global unhandledrejection 'invalid origin' (HERBALLY-1W) while forwarding traced errors", async () => {
+    const beforeSend = vi.mocked(Sentry.init).mock.calls[0][0]!.beforeSend!;
+    const extensionNoise = {
+      type: undefined,
+      exception: {
+        values: [
+          {
+            value: "invalid origin",
+            mechanism: {
+              type: "auto.browser.global_handlers.onunhandledrejection",
+              handled: false,
+            },
+            stacktrace: null,
+          },
+        ],
+      },
+    } as unknown as Sentry.ErrorEvent;
+    expect(await beforeSend(extensionNoise, {})).toBeNull();
+
+    const realError = {
+      type: undefined,
+      exception: {
+        values: [
+          {
+            value: "invalid origin",
+            mechanism: {
+              type: "auto.browser.global_handlers.onunhandledrejection",
+              handled: false,
+            },
+            stacktrace: {
+              frames: [
+                { function: "submitForm", filename: "app:///chunks/herb.js" },
+              ],
+            },
+          },
+        ],
+      },
+    } as unknown as Sentry.ErrorEvent;
+    expect(await beforeSend(realError, {})).not.toBeNull();
+  });
+});

@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { scrubEvent, type ScrubbableEvent } from "../scrub-event";
+import {
+  CLIENT_IGNORE_ERRORS,
+  isUnactionableClientExtensionError,
+  scrubEvent,
+  type ScrubbableEvent,
+} from "../scrub-event";
 
 describe("scrubEvent", () => {
   it("strips request secrets and redacts concrete herb paths using contexts.nextjs.router_path", () => {
@@ -55,6 +60,66 @@ describe("scrubEvent", () => {
       request: { url: "not a valid url" },
     });
     expect(badUrl?.request?.url).toBe("[redacted]");
+
+    const colonTemplate = scrubEvent({
+      transaction: "/:locale/herbs/:slug",
+      request: { url: "https://herbally.app/fr/herbs/turmeric" },
+    });
+    expect(colonTemplate?.request?.url).toBe(
+      "https://herbally.app/:locale/herbs/:slug"
+    );
+
+    const concretePathWithoutParams = scrubEvent({
+      transaction: "/herbs/turmeric",
+      request: { url: "https://herbally.app/herbs/turmeric" },
+    });
+    expect(concretePathWithoutParams?.request?.url).toBe(
+      "https://herbally.app/[redacted-path]"
+    );
+  });
+
+  it("drops stackless extension global unhandledrejection 'invalid origin' (HERBALLY-1W) while preserving traced errors", () => {
+    const stacklessEvent: ScrubbableEvent = {
+      transaction: "/:locale/herbs/:slug",
+      exception: {
+        values: [
+          {
+            value: "invalid origin",
+            mechanism: {
+              type: "auto.browser.global_handlers.onunhandledrejection",
+              handled: false,
+            },
+            stacktrace: null,
+          },
+        ],
+      },
+    };
+    expect(isUnactionableClientExtensionError(stacklessEvent)).toBe(true);
+
+    const appTracedEvent: ScrubbableEvent = {
+      exception: {
+        values: [
+          {
+            value: "invalid origin",
+            mechanism: {
+              type: "auto.browser.global_handlers.onunhandledrejection",
+              handled: false,
+            },
+            stacktrace: {
+              frames: [{ filename: "app:///chunks/herb.js", function: "fn" }],
+            },
+          },
+        ],
+      },
+    };
+    expect(isUnactionableClientExtensionError(appTracedEvent)).toBe(false);
+    expect(
+      CLIENT_IGNORE_ERRORS.some(
+        (re) =>
+          re instanceof RegExp &&
+          re.test("Invalid call to runtime.sendMessage(). Tab not found.")
+      )
+    ).toBe(true);
   });
 
   it("fails closed (returns null) if scrubbing throws", () => {

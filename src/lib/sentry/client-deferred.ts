@@ -1,4 +1,8 @@
-import { CLIENT_IGNORE_ERRORS, scrubEvent } from "./scrub-event";
+import {
+  CLIENT_IGNORE_ERRORS,
+  isUnactionableClientExtensionError,
+  scrubEvent,
+} from "./scrub-event";
 
 export type DeferredSentryModule = typeof import("./sentry-sdk-entry");
 
@@ -35,7 +39,12 @@ export async function initSentryClient(): Promise<DeferredSentryModule | null> {
         sendDefaultPii: false,
         tracesSampleRate: process.env.NODE_ENV === "development" ? 1.0 : 0.05,
         enabled: !!process.env.NEXT_PUBLIC_SENTRY_DSN,
-        beforeSend: scrubEvent,
+        beforeSend(event) {
+          if (isUnactionableClientExtensionError(event)) {
+            return null;
+          }
+          return scrubEvent(event);
+        },
         // Sampled transactions do NOT run beforeSend; scrub them with the same hook.
         beforeSendTransaction: scrubEvent,
         ignoreErrors: CLIENT_IGNORE_ERRORS,
