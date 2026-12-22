@@ -27,6 +27,7 @@ import { OPEN_DATA_DATASET_VERSION } from "@/lib/open-data/snapshot";
 import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { InteractionChecker } from "../interaction-checker";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 const StackChecker = dynamic(
   () =>
@@ -296,6 +297,21 @@ export default async function HerbDrugInteractionsPage() {
             </Link>
           </p>
         </header>
+
+        <BotanicalSpecimenStage
+          src="/media/hero-interactions-apothecary.webp"
+          alt={
+            fr
+              ? "Mise en scène d'apothicaire sur pierre naturelle : flacon ambré non étiqueté, fleurs d'Hypericum perforatum, feuille de Ginkgo biloba et mortier en grès"
+              : "Editorial apothecary scene on travertine stone with an unlabelled amber glass vessel, fresh Hypericum perforatum blossoms, Ginkgo biloba leaf, and stoneware mortar"
+          }
+          caption="Fig. IV — Hypericum perforatum & Ginkgo biloba · Apothecary Reference"
+          width={1200}
+          height={520}
+          sizes="(max-width: 768px) 100vw, 1024px"
+          aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+          className="mt-6"
+        />
 
         {/* Clear Mode Selector so first-time visitors immediately see both checking modes */}
         <nav

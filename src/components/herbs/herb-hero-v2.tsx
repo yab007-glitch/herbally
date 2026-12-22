@@ -13,6 +13,7 @@ import { PrintPageButton } from "@/components/shared/print-page-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { HerbImage } from "@/components/herbs/HerbImage";
+import { SpecimenLightbox } from "@/components/herbs/specimen-lightbox";
 import { EvidenceGrade } from "@/components/herbs/evidence-grade";
 import { ProvenanceBadge } from "@/components/herbs/provenance-badge";
 import { SuggestHerbEditTrigger } from "@/components/herbs/suggest-herb-edit-trigger";
@@ -160,14 +161,21 @@ export function HerbHeroV2({
             full width on purpose — it is the point of the card. */}
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:gap-6 sm:text-left">
           <div className="relative shrink-0">
-            <HerbImage
-              name={herb.name}
+            <SpecimenLightbox
               imageUrl={herb.image_url}
-              sizePx={112}
-              loading="eager"
-              fetchPriority="high"
-              className="size-24 rounded-2xl ring-2 ring-[var(--glass-border)] shadow-[0_8px_24px_-8px_var(--glass-glow)] sm:size-28"
-            />
+              herbName={herb.name}
+              scientificName={herb.scientific_name}
+              locale={fr ? "fr" : "en"}
+            >
+              <HerbImage
+                name={herb.name}
+                imageUrl={herb.image_url}
+                sizePx={112}
+                loading="eager"
+                fetchPriority="high"
+                className="size-24 rounded-2xl ring-2 ring-[var(--glass-border)] shadow-[0_8px_24px_-8px_var(--glass-glow)] sm:size-28"
+              />
+            </SpecimenLightbox>
             {!dangerous && (
               <button
                 type="button"
