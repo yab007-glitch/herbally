@@ -10,6 +10,7 @@ import { WebPageSchema } from "@/components/seo/webpage-schema";
 import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 import { PregnancyCheckerClient } from "@/components/herbs/pregnancy-checker-client";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 import {
   classifyBotanicalPregnancyStatus,
   type PregnancyCheckerItem,
@@ -242,6 +243,22 @@ export default async function PregnancyCheckerPage() {
           </Link>
         </p>
       </header>
+
+      <BotanicalSpecimenStage
+        src="/media/hero-pregnancy-botanicals.webp"
+        alt={
+          fr
+            ? "Nature morte botanique en lumière naturelle montrant des fleurs de Matricaria chamomilla, du rhizome frais de Zingiber officinale et des feuilles de framboisier Rubus idaeus sur lin"
+            : "Warm sunlit botanical still life of whole Matricaria chamomilla blossoms, fresh Zingiber officinale rhizome, and serrated Rubus idaeus raspberry leaves on natural linen"
+        }
+        caption="Fig. V — Matricaria chamomilla, Zingiber officinale & Rubus idaeus · Herbarium"
+        variant="herbarium"
+        width={1080}
+        height={468}
+        sizes="(max-width: 768px) 100vw, 1024px"
+        aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+        className="mb-8"
+      />
 
       <PregnancyCheckerClient locale={locale} items={items} />
 

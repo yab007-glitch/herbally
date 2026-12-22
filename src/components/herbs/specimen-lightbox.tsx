@@ -3,12 +3,14 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { X, ZoomIn } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface SpecimenLightboxProps {
   imageUrl?: string | null;
   herbName: string;
   scientificName?: string | null;
   locale?: "en" | "fr";
+  buttonClassName?: string;
   children: ReactNode;
 }
 
@@ -22,6 +24,7 @@ export function SpecimenLightbox({
   herbName,
   scientificName,
   locale = "en",
+  buttonClassName,
   children,
 }: SpecimenLightboxProps) {
   const [open, setOpen] = useState(false);
@@ -32,6 +35,7 @@ export function SpecimenLightbox({
 
   useEffect(() => {
     if (!open) return;
+    const triggerEl = triggerRef.current;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
@@ -45,7 +49,7 @@ export function SpecimenLightbox({
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
-      triggerRef.current?.focus();
+      triggerEl?.focus();
     };
   }, [open]);
 
@@ -74,7 +78,10 @@ export function SpecimenLightbox({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={openLabel}
-        className="group relative block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className={cn(
+          "group relative block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+          buttonClassName
+        )}
       >
         {children}
         <span
