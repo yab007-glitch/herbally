@@ -444,4 +444,26 @@ export const GUIDE_SEARCH_INDEX: readonly GuideSearchEntry[] = [
     keywords:
       "digestive digestif peppermint menthe poivree ibs sii reflux gerd ppi ipp ginger gingembre warfarin senna sene laxative potassium digoxin",
   },
+  {
+    slug: "urinary-tract-herbs-cranberry-d-mannose-uva-ursi-safety",
+    titleEn: "Urinary herbs: cranberry, D-mannose & uva-ursi",
+    titleFr: "Voies urinaires : canneberge, D-mannose et busserole",
+    subEn:
+      "Cochrane UTI prevention vs acute cystitis care, warfarin INR & 7-day hydroquinone limits",
+    subFr:
+      "Revue Cochrane canneberge, soins OPQ IVU aiguë, warfarine INR et limite 7 j busserole",
+    keywords:
+      "urinary tract uti ivu cystitis cystite cranberry canneberge d-mannose uva-ursi bearberry busserole warfarin inr hydroquinone oxalate opq quebec",
+  },
+  {
+    slug: "adaptogens-and-medicinal-mushrooms-reishi-chaga-lions-mane-safety",
+    titleEn: "Adaptogens & mushrooms: reishi, chaga & lion's mane",
+    titleFr: "Adaptogènes et champignons : reishi, chaga et crinière",
+    subEn:
+      "Chaga oxalate kidney nephropathy, reishi liver/bleed cautions, rhodiola & NPN doses",
+    subFr:
+      "Néphropathie oxalates chaga, reishi foie et saignements, rhodiola, hydne hérisson et NPN",
+    keywords:
+      "adaptogens adaptogenes mushrooms champignons reishi ganoderma chaga inonotus oxalate kidney nephrolithiasis lions mane hericium rhodiola cordyceps warfarin liver",
+  },
 ];

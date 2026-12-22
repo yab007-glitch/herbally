@@ -701,6 +701,66 @@ export default async function MedicationDetailPage({ params }: Props) {
         </section>
       )}
 
+      <section
+        aria-labelledby="med-clinical-hubs-heading"
+        className="no-print glass-card space-y-3 rounded-xl p-4 sm:p-5"
+      >
+        <h2
+          id="med-clinical-hubs-heading"
+          className="font-serif text-base font-medium text-foreground sm:text-lg"
+        >
+          {fr
+            ? "Outils de vérification et répertoires connexes"
+            : "Related Verification Tools & Directories"}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={addLocalePrefix("/herb-drug-interactions", locale)}
+            prefetch={false}
+            className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+          >
+            {fr ? "Vérificateur multi-médicaments" : "Multi-Drug Stack Checker"}
+          </Link>
+          <Link
+            href={addLocalePrefix("/pregnancy", locale)}
+            prefetch={false}
+            className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+          >
+            {fr
+              ? "Vérificateur grossesse et allaitement"
+              : "Pregnancy & Lactation Checker"}
+          </Link>
+          <Link
+            href={addLocalePrefix("/surgery-planner", locale)}
+            prefetch={false}
+            className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+          >
+            {fr ? "Liste préopératoire" : "Pre-Surgery Hold Planner"}
+          </Link>
+          <Link
+            href={addLocalePrefix("/npn-checker", locale)}
+            prefetch={false}
+            className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+          >
+            {fr ? "Décodeur NPN Santé Canada" : "Health Canada NPN Decoder"}
+          </Link>
+          <Link
+            href={addLocalePrefix("/guides", locale)}
+            prefetch={false}
+            className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+          >
+            {fr ? "Tous les guides de sécurité" : "All Safety Guides"}
+          </Link>
+          <Link
+            href={addLocalePrefix("/medications", locale)}
+            prefetch={false}
+            className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+          >
+            {fr ? "Répertoire des médicaments" : "All Medications Directory"}
+          </Link>
+        </div>
+      </section>
+
       <NewsletterSignup locale={fr ? "fr" : "en"} />
 
       <div className="no-print flex flex-wrap items-center gap-3">

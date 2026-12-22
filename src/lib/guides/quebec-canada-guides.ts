@@ -70,10 +70,46 @@ const EMA_FEVERFEW = {
   url: "https://www.ema.europa.eu/en/medicines/herbal/tanaceti-parthenii-herba",
 };
 
+const NCCIH_CRANBERRY = {
+  label: "NCCIH — Cranberry: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/cranberry",
+};
+
+const EMA_UVAE_URSI = {
+  label: "EMA HMPC — Uvae ursi folium (Bearberry leaf)",
+  url: "https://www.ema.europa.eu/en/medicines/herbal/uvae-ursi-folium",
+};
+
+const HC_NHPID_CRANBERRY = {
+  label: "Health Canada NHPID — Cranberry Monograph",
+  url: "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=cranberry&lang=eng",
+};
+
+const HC_NHPID_UVA_URSI = {
+  label: "Health Canada NHPID — Uva Ursi Monograph",
+  url: "https://webprod.hc-sc.gc.ca/nhpid-bdipsn/atReq?atid=uva.ursi&lang=eng",
+};
+
+const MSKCC_REISHI = {
+  label: "MSKCC About Herbs — Reishi Mushroom",
+  url: "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/reishi-mushroom",
+};
+
+const MSKCC_CHAGA = {
+  label: "MSKCC About Herbs — Chaga Mushroom",
+  url: "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/chaga-mushroom",
+};
+
+const NCCIH_RHODIOLA = {
+  label: "NCCIH — Rhodiola: Usefulness and Safety",
+  url: "https://www.nccih.nih.gov/health/rhodiola",
+};
+
 /**
- * 5 Quebec & Canadian bilingual clinical safety guides covering OPQ pharmacist
+ * 10 Quebec & Canadian bilingual clinical safety guides covering OPQ pharmacist
  * medication-reconciliation workflows, menopause/migraine botanicals, concentrated
- * EGCG catechins, and senior polypharmacy deprescribing.
+ * EGCG catechins, senior polypharmacy deprescribing, urinary-tract botanicals,
+ * and adaptogenic / medicinal mushroom safety.
  */
 export const QUEBEC_CANADA_SAFETY_GUIDES: Guide[] = [
   {
@@ -1345,6 +1381,396 @@ export const QUEBEC_CANADA_SAFETY_GUIDES: Guide[] = [
         href: "/guides/herbs-and-heart-rhythm-digoxin-beta-blockers",
         en: "Herbs, Digoxin & Heart Rhythm Guide",
         fr: "Guide plantes, digoxine et rythme cardiaque",
+      },
+      {
+        href: "/medications/warfarin",
+        en: "Warfarin & Herbal Interactions Hub",
+        fr: "Hub Warfarine et interactions",
+      },
+    ],
+  },
+  {
+    slug: "urinary-tract-herbs-cranberry-d-mannose-uva-ursi-safety",
+    status: "published",
+    updated: "2026-12-22",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-22",
+    en: {
+      title: "Urinary tract herbs: cranberry PAC, D-mannose & uva-ursi safety",
+      metaTitle: "Urinary Herbs: Cranberry, D-Mannose, Uva-Ursi",
+      metaDescription:
+        "Cochrane UTI prevention evidence for cranberry and D-mannose, Quebec OPQ acute UTI care, warfarin INR checks, and Uva-ursi 7-day hydroquinone limits.",
+      intro:
+        "Cranberry juice or proanthocyanidin (PAC) capsules, D-mannose powders, and uva-ursi (bearberry leaf) formulas are widely purchased over the counter in Quebec for urinary tract infections (UTIs). Clinical evidence sharply distinguishes mild recurrence reduction in narrow populations from treating active bacterial cystitis — where delayed antibiotic evaluation risks kidney infection (pyelonephritis) and certain extracts carry liver, oxalate, or warfarin INR cautions (PMID 37068952, 39030132, 32478963).",
+      sections: [
+        {
+          heading:
+            "Acute UTI vs. recurrent prevention — when OPQ pharmacists triage antibiotics",
+          paragraphs: [
+            "A 2023 Cochrane systematic review found cranberry products lower symptomatic, culture-verified recurrent UTIs modestly in women with recurrent cystitis, children, and susceptible post-intervention groups, while showing little benefit in older institutionalized adults or neurogenic bladder (PMID 37068952).",
+            "Neither cranberry nor D-mannose treats an acute bacterial UTI. In Quebec, community pharmacists (OPQ Loi 31 / Loi 67) can evaluate uncomplicated recurrent cystitis symptoms directly — never use NPN urinary supplements to postpone medical care when fever, flank pain, pregnancy, blood in urine, or worsening dysuria develops.",
+          ],
+        },
+        {
+          heading:
+            "Cranberry concentrated extracts, warfarin INR vigilance & oxalate stones",
+          paragraphs: [
+            "Food-level cranberry sauce rarely shifts coagulation, whereas concentrated supplements and large juice volumes have been linked in post-marketing case series and reviews to elevated INR and bleeding alongside warfarin (PMID 21364039, 32478963). Extra INR monitoring is prudent whenever starting or stopping standardized cranberry extracts.",
+            "High-dose cranberry tablets also increase urinary oxalate excretion; people with calcium-oxalate nephrolithiasis or reduced renal clearance should consult their clinician or pharmacist before chronic supplementation.",
+          ],
+        },
+        {
+          heading:
+            "D-mannose limits and strict 7-day uva-ursi hydroquinone rules",
+          paragraphs: [
+            "Clinical trial evidence for D-mannose alone remains mixed with limited large randomized efficacy (PMID 39030132), and osmotic diarrhea, bloating, or unverified glycemic impact in diabetes warrant monitoring.",
+            "Bearberry leaf (Arctostaphylos uva-ursi) relies on arbutin converted to hydroquinone in alkaline urine. Both EMA HMPC and Health Canada NHPID restrict uva-ursi to short courses (typically up to 7 days maximum without medical review) and list clear contraindications in pregnancy, breastfeeding, children, and kidney or liver disease.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_CRANBERRY,
+        EMA_UVAE_URSI,
+        HC_NHPID_CRANBERRY,
+        HC_NHPID_UVA_URSI,
+        HC_LNHPD,
+        OPQ_NOUVELLES_ACTIVITES,
+        {
+          label:
+            "PubMed — Cochrane Review: Cranberries for Preventing Urinary Tract Infections (PMID 37068952)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/37068952/",
+        },
+        {
+          label:
+            "PubMed — Warfarin & Cranberry Interaction Clinical Review (PMID 21364039)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/21364039/",
+        },
+        {
+          label:
+            "PubMed — European Urology Focus Cranberry UTI Review (PMID 39030132)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/39030132/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Can cranberry capsules or D-mannose cure an active bladder infection without antibiotics?",
+          answer:
+            "No. Evidence covers recurrence risk reduction in narrow groups, not treating an established bacterial UTI. Prompt assessment — including OPQ pharmacist cystitis evaluation in Quebec — prevents progression toward pyelonephritis.",
+        },
+        {
+          question:
+            "Should patients taking warfarin avoid cranberry supplements?",
+          answer:
+            "Avoid concentrated cranberry capsules or heavy juice regimens unless coordinated with your prescriber or pharmacist with baseline and follow-up INR checks, because case reviews link concentrated cranberry to unstable anticoagulation.",
+        },
+        {
+          question:
+            "Why do Health Canada and EMA restrict uva-ursi (bearberry leaf) duration?",
+          answer:
+            "Uva-ursi yields hydroquinone metabolites carrying cumulative hepatic, renal, and cellular toxicity concerns; regulatory monographs cap short-term adult use and exclude pregnancy, lactation, children, and renal impairment.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Voies urinaires : sécurité de la canneberge (PAC), du D-mannose et de la busserole",
+      metaTitle: "Voies urinaires : canneberge, D-mannose et busserole",
+      metaDescription:
+        "Preuves Cochrane de la canneberge et du D-mannose, évaluation IVU au Québec (OPQ), vigilance INR sous warfarine et limite de 7 jours de la busserole.",
+      intro:
+        "Capsules de canneberge standardisées en proanthocyanidines (PAC), poudres de D-mannose et feuilles de busserole (uva-ursi) abondent dans les pharmacies du Québec. Les données scientifiques distinguent clairement la prévention modeste des récidives chez des groupes ciblés du traitement d'une cystite aiguë — où retarder l'antibiotique expose à une pyélonéphrite et certains extraits demandent une vigilance pour l'INR ou les reins (PMID 37068952, 39030132, 32478963).",
+      sections: [
+        {
+          heading:
+            "Infection urinaire aiguë vs prévention : rôle clinique du pharmacien (OPQ)",
+          paragraphs: [
+            "Une revue systématique Cochrane (2023) observe une baisse modérée des infections urinaires symptomatiques récidivantes chez les femmes sujettes aux cystites, les enfants et certains patients post-intervention, sans bénéfice probant chez les aînés en hébergement ni en vessie neurogène (PMID 37068952).",
+            "Ni la canneberge ni le D-mannose ne guérissent une infection urinaire aiguë. Au Québec, la Loi 31 / Loi 67 permet au pharmacien communautaire d'évaluer certaines infections urinaires récentes ; consultez sans délai en présence de fièvre, douleur lombaire, hématurie ou grossesse.",
+          ],
+        },
+        {
+          heading:
+            "Extraits concentrés de canneberge, warfarine (INR) et calculs d'oxalate",
+          paragraphs: [
+            "Si l'usage alimentaire courant pose rarement problème, les concentrés de canneberge et jus abondants sont associés dans plusieurs séries de cas à des hausses d'INR et saignements sous warfarine (PMID 21364039, 32478963). Tout ajout ou arrêt doit motiver un suivi plus rapproché de l'INR.",
+            "Les comprimés concentrés élèvent aussi l'oxalurie : prudence chez les personnes ayant des antécédents de lithiase rénale d'oxalate de calcium.",
+          ],
+        },
+        {
+          heading:
+            "Limites du D-mannose et règle stricte des 7 jours pour la busserole",
+          paragraphs: [
+            "Les essais récents sur le D-mannose restent mitigés (PMID 39030132), et des selles molles, ballonnements ou une prudence glycémique chez le patient diabétique sont signalés.",
+            "La feuille de busserole (Arctostaphylos uva-ursi) libère de l'arbutine convertie en hydroquinone. Santé Canada (BDPSNH) et l'EMA HMPC limitent son usage adulte à une courte durée (généralement 7 jours maximum sans avis médical) et l'interdisent durant la grossesse, l'allaitement, chez l'enfant et en cas d'atteinte rénale ou hépatique.",
+          ],
+        },
+      ],
+      sources: [
+        NCCIH_CRANBERRY,
+        EMA_UVAE_URSI,
+        HC_NHPID_CRANBERRY,
+        HC_NHPID_UVA_URSI,
+        HC_LNHPD_FR,
+        OPQ_NOUVELLES_ACTIVITES,
+        {
+          label:
+            "PubMed — Revue Cochrane : Canneberge et prévention des IVU (PMID 37068952)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/37068952/",
+        },
+        {
+          label:
+            "PubMed — Revue clinique warfarine et canneberge (PMID 21364039)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/21364039/",
+        },
+        {
+          label:
+            "PubMed — Revue European Urology Focus sur la canneberge (PMID 39030132)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/39030132/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "La canneberge ou le D-mannose peuvent-ils guérir une infection urinaire en cours ?",
+          answer:
+            "Non. Ces produits visent tout au plus la prévention partielle des récidives et ne remplacent pas un antibiotique prescrit après évaluation médicale ou pharmaceutique (OPQ au Québec).",
+        },
+        {
+          question:
+            "Peut-on associer comprimés de canneberge et warfarine sans suivi ?",
+          answer:
+            "Non : plusieurs cas cliniques rapportent une élévation de l'INR avec saignements lors de cures concentrées de canneberge. Demandez conseil à votre pharmacien avant tout supplément.",
+        },
+        {
+          question:
+            "Pourquoi la busserole (uva-ursi) est-elle limitée à une courte durée ?",
+          answer:
+            "Son métabolite hydroquinone comporte des risques hépatiques et rénaux cumulatifs ; Santé Canada et l'EMA limitent la prise à quelques jours chez l'adulte sain, hors grossesse et allaitement.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/herbs/cranberry",
+        en: "Cranberry Monograph & INR Alerts",
+        fr: "Fiche Canneberge et vigilance INR",
+      },
+      {
+        href: "/herbs/uva-ursi",
+        en: "Uva-Ursi (Bearberry) Monograph",
+        fr: "Fiche Busserole (Uva-ursi)",
+      },
+      {
+        href: "/guides/herbs-and-kidney-safety",
+        en: "Herbs & Kidney Safety Guide",
+        fr: "Guide plantes et sécurité rénale",
+      },
+      {
+        href: "/medications/warfarin",
+        en: "Warfarin & Herbal Interactions Hub",
+        fr: "Hub Warfarine et interactions",
+      },
+      {
+        href: "/npn-checker",
+        en: "Verify a Health Canada NPN",
+        fr: "Vérifier un numéro NPN Santé Canada",
+      },
+    ],
+  },
+  {
+    slug: "adaptogens-and-medicinal-mushrooms-reishi-chaga-lions-mane-safety",
+    status: "published",
+    updated: "2026-12-22",
+    reviewedBy: "yasser-bheekun",
+    reviewedOn: "2026-12-22",
+    en: {
+      title:
+        "Adaptogens & medicinal mushrooms: chaga, reishi, lion’s mane & rhodiola safety",
+      metaTitle: "Adaptogens & Mushrooms: Reishi, Chaga, Lion’s Mane",
+      metaDescription:
+        "Oxalate kidney injury risks from chaga, reishi spore liver warnings, Lion’s Mane and rhodiola trial limits, warfarin checks, and Health Canada NPNs.",
+      intro:
+        "Adaptogenic coffees, mushroom powders, and cognitive blends containing chaga (Inonotus obliquus), reishi (Ganoderma lucidum), lion’s mane (Hericium erinaceus), and Rhodiola rosea have surged in popularity. Beyond small or uneven human efficacy trials, clinicians track severe preventable organ hazards — particularly chaga oxalate nephropathy, powdered reishi hepatotoxicity reports, antiplatelet overlap, and adulterated or unlabeled NPN blends (PMID 23149251, 35451393, 37790044, 40284172).",
+      sections: [
+        {
+          heading:
+            "Chaga mushroom (Inonotus obliquus): soluble oxalate kidney failure risk",
+          paragraphs: [
+            "Published clinical case reports document irreversible end-stage renal disease and acute oxalate nephropathy in patients consuming concentrated chaga mushroom powder daily (PMID 23149251, 35451393, 32419395). Chaga concentrates extraordinary levels of water-soluble oxalates that precipitate calcium oxalate crystals inside renal tubules.",
+            "MSKCC also flags theoretical antiplatelet and hypoglycemic additive risks alongside anticoagulants or diabetes medications — never consume high-dose chaga with chronic kidney disease, prior kidney stones, or warfarin.",
+          ],
+        },
+        {
+          heading:
+            "Reishi (Ganoderma): spore-powder liver alerts, chemo & bleeding checks",
+          paragraphs: [
+            "While polysaccharides from Ganoderma lucidum are studied as adjuncts in oncology settings (PMID 37790044), rare cases of severe acute hepatotoxicity have been linked to commercial powdered reishi products, alongside laboratory and pharmacovigilance cautions for thrombocytopenia, blood-thinner overlap, and immunosuppressant interference (MSKCC).",
+            "Patients on chemotherapy, immunotherapy, calcineurin inhibitors, or antiplatelets must review exact NPN extract specifications with their oncology pharmacist before use.",
+          ],
+        },
+        {
+          heading:
+            "Lion’s mane & rhodiola: modest human evidence and CNS/BP checks",
+          paragraphs: [
+            "Small 12-to-16-week adult trials reported modest mild cognitive test changes with standardized Hericium erinaceus fruiting-body powders, though a 2025 Nutrients review emphasizes small samples, heterogeneous extracts, and infrequent replication (PMID 18844328, 31413233, 40284172). Monitor for rare hypersensitivity rashes, bronchospasm, and unproven blood-sugar or antiplatelet overlap.",
+            "NCCIH notes preliminary fatigue/stress studies for Rhodiola rosea remain inconclusive; avoid unverified multi-mushroom blends that hide exact mg extract weights or lack a verified 8-digit NPN on Health Canada LNHPD.",
+          ],
+        },
+      ],
+      sources: [
+        MSKCC_CHAGA,
+        MSKCC_REISHI,
+        NCCIH_RHODIOLA,
+        LIVERTOX_HOME,
+        HC_LNHPD,
+        {
+          label:
+            "PubMed — Chaga Mushroom-Induced Oxalate Nephropathy Causing ESRD (PMID 23149251)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/23149251/",
+        },
+        {
+          label:
+            "PubMed — Chaga Oxalate Nephropathy Case Series Review (PMID 35451393)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/35451393/",
+        },
+        {
+          label: "PubMed — Ganoderma lucidum Systematic Review (PMID 37790044)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/37790044/",
+        },
+        {
+          label:
+            "PubMed — Hericium erinaceus (Lion's Mane) 2025 Review (PMID 40284172)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/40284172/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Why can daily chaga mushroom tea or powder cause kidney failure?",
+          answer:
+            "Chaga contains unusually high soluble oxalates that crystallize in renal tubules, with published biopsies confirming acute oxalate nephropathy and irreversible kidney failure after sustained heavy ingestion (PMID 23149251, 35451393).",
+        },
+        {
+          question: "Have liver injuries been linked to reishi supplements?",
+          answer:
+            "Yes. While rare overall, case reports documented acute hepatitis following switches to powdered Ganoderma lucidum preparations, prompting clinicians to verify hepatic baseline and stop promptly if dark urine or jaundice appears.",
+        },
+        {
+          question:
+            "Is there strong evidence that lion’s mane or rhodiola prevents cognitive decline?",
+          answer:
+            "Human evidence relies on small, short-duration trials using variable extracts (PMID 18844328, 31413233, 40284172) and cannot justify replacing prescribed dementia, mood, or thyroid care.",
+        },
+      ],
+    },
+    fr: {
+      title:
+        "Adaptogènes et champignons : sécurité du chaga, reishi, hydne hérisson et rhodiola",
+      metaTitle: "Adaptogènes et champignons : reishi, chaga et crinière",
+      metaDescription:
+        "Néphropathie aux oxalates du chaga, alertes hépatiques sur spores de reishi, limites de l’hydne hérisson et rhodiola, warfarine et contrôle NPN.",
+      intro:
+        "Cafés fonctionnels, poudres de champignons et mélanges nootropiques à base de chaga (Inonotus obliquus), reishi (Ganoderma lucidum), hydne hérisson / crinière de lion (Hericium erinaceus) et Rhodiola rosea connaissent un fort engouement. Au-delà d'essais humains restreints, les cliniciens surveillent des risques d'organes évitables : néphropathie aux oxalates du chaga, rares atteintes hépatiques liées aux poudres de reishi et interactions avec anticoagulants (PMID 23149251, 35451393, 37790044, 40284172).",
+      sections: [
+        {
+          heading:
+            "Chaga (Inonotus obliquus) : surcharge en oxalates et insuffisance rénale",
+          paragraphs: [
+            "Des observations cliniques documentent une néphropathie aiguë aux oxalates et une insuffisance rénale terminale chez des consommateurs quotidiens de poudre concentrée de chaga (PMID 23149251, 35451393, 32419395), en raison d'une teneur exceptionnelle en oxalates hydrosolubles.",
+            "MSKCC signale aussi des risques cumulatifs théoriques de saignement ou d'hypoglycémie : le chaga concentré doit être évité en cas de calculs rénaux, maladie rénale chronique ou prise de warfarine.",
+          ],
+        },
+        {
+          heading:
+            "Reishi (Ganoderma) : alertes hépatiques, oncologie et coagulation",
+          paragraphs: [
+            "Malgré des revues cliniques d'appoint sur les polysaccharides du reishi (PMID 37790044), de rares hépatites aiguës graves associées aux poudres de spores de Ganoderma ont été décrites, en plus de précautions avec chimiothérapie, immunosuppresseurs de greffe et antiplaquettaires ou anticoagulants (MSKCC).",
+            "Vérifiez toujours l'extrait précis et le numéro NPN avec le pharmacien traitant avant toute prise durant un protocole oncologique.",
+          ],
+        },
+        {
+          heading:
+            "Hydne hérisson (crinière de lion) et rhodiola : portée réelle et contrôle NPN",
+          paragraphs: [
+            "Quelques petits essais de 12 à 16 semaines suggèrent de modestes gains aux tests cognitifs avec des extraits d'Hericium erinaceus, mais une revue 2025 dans Nutrients souligne la petite taille des cohortes et l'absence de réplication à grande échelle (PMID 18844328, 31413233, 40284172).",
+            "Pour la rhodiola comme pour les mélanges multi-champignons, le NCCIH juge les preuves cliniques encore préliminaires : évitez les poudres opaques sans dosage par espèce et contrôlez chaque NPN sur le Décodeur Santé Canada.",
+          ],
+        },
+      ],
+      sources: [
+        MSKCC_CHAGA,
+        MSKCC_REISHI,
+        NCCIH_RHODIOLA,
+        LIVERTOX_HOME,
+        HC_LNHPD_FR,
+        {
+          label:
+            "PubMed — Néphropathie aux oxalates liée au chaga et IRC terminale (PMID 23149251)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/23149251/",
+        },
+        {
+          label:
+            "PubMed — Revue de néphropathie aiguë aux oxalates après chaga (PMID 35451393)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/35451393/",
+        },
+        {
+          label:
+            "PubMed — Revue systématique Ganoderma lucidum / reishi (PMID 37790044)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/37790044/",
+        },
+        {
+          label:
+            "PubMed — Revue 2025 Hericium erinaceus / crinière de lion (PMID 40284172)",
+          url: "https://pubmed.ncbi.nlm.nih.gov/40284172/",
+        },
+      ],
+      faqs: [
+        {
+          question:
+            "Pourquoi une consommation quotidienne élevée de chaga peut-elle abîmer les reins ?",
+          answer:
+            "Le chaga est extrêmement riche en oxalates solubles qui précipitent dans les tubules rénaux, causant parfois une néphropathie aiguë et une insuffisance rénale irréversible (PMID 23149251, 35451393).",
+        },
+        {
+          question:
+            "Des atteintes du foie ont-elles été décrites avec le reishi ?",
+          answer:
+            "Oui : bien que rares, plusieurs cas d'hépatite toxique sévère sont survenus après l'introduction de poudres de spores de Ganoderma lucidum ; arrêtez immédiatement en cas de nausées marquées, urines foncées ou ictère.",
+        },
+        {
+          question:
+            "La crinière de lion ou la rhodiola remplacent-elles un traitement cognitif ou antidépresseur ?",
+          answer:
+            "Non. Les études humaines publiées portent sur de petits échantillons de courte durée (PMID 18844328, 31413233, 40284172) et ne doivent jamais conduire à modifier une ordonnance sans avis médical.",
+        },
+      ],
+    },
+    related: [
+      {
+        href: "/herbs/chaga",
+        en: "Chaga Monograph & Oxalate Renal Alerts",
+        fr: "Fiche Chaga et alertes rénales",
+      },
+      {
+        href: "/herbs/reishi",
+        en: "Reishi Monograph & Liver / Bleed Checks",
+        fr: "Fiche Reishi et vigilance foie / saignements",
+      },
+      {
+        href: "/herbs/lions-mane",
+        en: "Lion’s Mane (Hericium) Clinical Evidence",
+        fr: "Fiche Crinière de lion (Hericium)",
+      },
+      {
+        href: "/herbs/rhodiola",
+        en: "Rhodiola Monograph & CNS Cautions",
+        fr: "Fiche Rhodiola et précautions SNC",
+      },
+      {
+        href: "/guides/herbs-and-kidney-safety",
+        en: "Herbs & Kidney Safety Guide",
+        fr: "Guide plantes et sécurité rénale",
       },
       {
         href: "/medications/warfarin",

@@ -113,10 +113,30 @@ const EXPECTED_SLUGS = [
   "boswellia",
   "lions-mane",
   "reishi",
+  "lemon-balm",
+  "nettle",
+  "cranberry",
+  "cinnamon",
+  "fenugreek",
+  "moringa",
+  "holy-basil",
+  "marshmallow-root",
+  "slippery-elm",
+  "mullein",
+  "oregano",
+  "rosemary",
+  "thyme",
+  "sage",
+  "evening-primrose",
+  "red-clover",
+  "cats-claw",
+  "bacopa",
+  "cordyceps",
+  "chaga",
 ] as const;
 
 describe("herb SEO overrides (Page-1 zero-CTR snippets)", () => {
-  it("defines bilingual overrides for all 105 target GSC breakout slugs", () => {
+  it("defines bilingual overrides for all 125 target GSC breakout slugs", () => {
     expect(Object.keys(HERB_SEO_OVERRIDES).sort()).toEqual(
       [...EXPECTED_SLUGS].sort()
     );

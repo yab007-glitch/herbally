@@ -667,6 +667,47 @@ export default async function HerbInteractionsHubPage({ params }: Props) {
               >
                 {fr ? "Tous les comparatifs" : "Compare Herbs"}
               </Link>
+              {[
+                {
+                  href: "/medications/warfarin",
+                  en: "Warfarin Hub",
+                  fr: "Hub Warfarine",
+                },
+                {
+                  href: "/medications/ssris-snris-and-maois",
+                  en: "SSRIs / SNRIs Hub",
+                  fr: "Hub ISRS / IRSN",
+                },
+                {
+                  href: "/medications/prescription-statins",
+                  en: "Statins Hub",
+                  fr: "Hub Statines",
+                },
+                {
+                  href: "/medications/antidiabetic-medications",
+                  en: "Diabetes Meds Hub",
+                  fr: "Hub Antidiabétiques",
+                },
+                {
+                  href: "/medications/levothyroxine-and-thyroid-medications",
+                  en: "Thyroid / Levothyroxine Hub",
+                  fr: "Hub Thyroïde / Lévothyroxine",
+                },
+                {
+                  href: "/medications/lithium",
+                  en: "Lithium Hub",
+                  fr: "Hub Lithium",
+                },
+              ].map((hub) => (
+                <Link
+                  key={hub.href}
+                  href={addLocalePrefix(hub.href, locale)}
+                  prefetch={false}
+                  className="glass-pill inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground hover:text-primary"
+                >
+                  {fr ? hub.fr : hub.en}
+                </Link>
+              ))}
             </div>
           </section>
         )}
