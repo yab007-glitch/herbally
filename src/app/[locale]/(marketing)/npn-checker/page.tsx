@@ -14,6 +14,7 @@ import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { ReportIssueModal } from "@/components/governance/report-issue-modal";
 import { LocalizedLink as Link } from "@/components/i18n/localized-link";
 import { ShieldCheck } from "lucide-react";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 export const revalidate = 86400;
 
@@ -164,6 +165,22 @@ export default async function NpnCheckerPage() {
             </Link>
           </div>
         </header>
+
+        <BotanicalSpecimenStage
+          src="/media/hero-npn-canadian-flora.webp"
+          alt={
+            fr
+              ? "Planche botanique présentant une fleur séchée d'Echinacea purpurea, baies de sureau noir, canneberges, flacons ambrés et poids en laiton sur papier coton"
+              : "Botanical flatlay featuring dried Echinacea purpurea flowerhead, dark elderberries, glossy cranberries, amber glass bottles, and a brass weight on cotton paper"
+          }
+          caption="Fig. VII — Echinacea purpurea, Sambucus nigra & Vaccinium macrocarpon · Boreal Folio"
+          variant="herbarium"
+          width={1200}
+          height={520}
+          sizes="(max-width: 768px) 100vw, 960px"
+          aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+          className="mt-6"
+        />
 
         <div className="mt-6 rounded-xl border border-amber-300/70 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-100">
           <p className="font-semibold">

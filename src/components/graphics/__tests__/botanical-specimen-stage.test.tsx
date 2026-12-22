@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -57,7 +59,37 @@ describe("BotanicalSpecimenStage", () => {
     expect(html).toContain('data-priority="true"');
     expect(html).toContain("botanical-breathe");
     expect(html).toContain("botanical-caustics");
+    expect(html).toContain("botanical-sunbeam");
+    expect(html).toContain("specimen-depth-card");
     expect(html).toContain("specimen-sheen");
     expect(html).toContain("Fig. I");
+  });
+
+  it("supports the herbarium archival variant and disables GPU motion under prefers-reduced-motion", () => {
+    const html = renderToStaticMarkup(
+      <BotanicalSpecimenStage
+        src="/media/hero-pregnancy-botanicals.webp"
+        alt="Archival plate showing ginger rhizome, chamomile, and raspberry leaves"
+        caption="Fig. V — Matricaria chamomilla, Zingiber officinale & Rubus idaeus"
+        variant="herbarium"
+        width={1080}
+        height={468}
+        sizes="(max-width: 768px) 100vw, 960px"
+      />
+    );
+
+    expect(html).toContain("herbarium-card");
+    expect(html).toContain('loading="lazy"');
+
+    const css = readFileSync(
+      resolve(process.cwd(), "src/app/globals.css"),
+      "utf8"
+    );
+    const reduceBlock = css.split("@media (prefers-reduced-motion: reduce)")[1];
+    expect(reduceBlock).toBeTruthy();
+    expect(reduceBlock).toContain(".botanical-breathe");
+    expect(reduceBlock).toContain(".botanical-caustics");
+    expect(reduceBlock).toContain(".botanical-sunbeam");
+    expect(reduceBlock).toContain(".specimen-depth-card");
   });
 });

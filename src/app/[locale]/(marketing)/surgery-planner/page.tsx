@@ -12,6 +12,7 @@ import { BreadcrumbListSchema } from "@/components/seo/breadcrumb-list-schema";
 import { SurgeryPlannerClient } from "@/components/interactions/surgery-planner-client";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
 import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 export const revalidate = 86400;
 
@@ -140,6 +141,22 @@ export default async function SurgeryPlannerPage() {
           </Link>
         </div>
       </header>
+
+      <BotanicalSpecimenStage
+        src="/media/hero-surgery-preop.webp"
+        alt={
+          fr
+            ? "Composition éditoriale montrant gousses d'ail, gingembre frais, racine de Panax ginseng, feuille de ginkgo biloba et linge stérile près d'instruments chirurgicaux"
+            : "Editorial botanical arrangement showing garlic bulbs, fresh ginger root, Panax ginseng, ginkgo leaf, and sterile folded linen beside surgical steel instruments"
+        }
+        caption="Fig. VI — Allium sativum, Panax ginseng & Ginkgo biloba · Perioperative Plate"
+        variant="studio"
+        width={1200}
+        height={520}
+        sizes="(max-width: 768px) 100vw, 960px"
+        aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+        className="mt-6"
+      />
 
       <div className="mt-8">
         <SurgeryPlannerClient />

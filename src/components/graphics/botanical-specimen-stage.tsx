@@ -6,6 +6,7 @@ export interface BotanicalSpecimenStageProps {
   alt: string;
   caption: string;
   badge?: string;
+  variant?: "studio" | "herbarium";
   width: number;
   height: number;
   sizes: string;
@@ -18,13 +19,14 @@ export interface BotanicalSpecimenStageProps {
 
 /**
  * Reusable zero-CLS botanical studio showcase frame with GPU-only daylight
- * breathing & caustic drift (`transform` / `opacity`) and descriptive figcaption.
+ * breathing, caustic/sunbeam drift (`transform` / `opacity`), and descriptive figcaption.
  */
 export function BotanicalSpecimenStage({
   src,
   alt,
   caption,
   badge = "HerbAlly · Herbarium",
+  variant = "studio",
   width,
   height,
   sizes,
@@ -37,7 +39,8 @@ export function BotanicalSpecimenStage({
   return (
     <figure
       className={cn(
-        "glass-panel-hero specimen-sheen overflow-hidden rounded-3xl p-2 sm:p-3",
+        "glass-panel-hero specimen-sheen specimen-depth-card overflow-hidden rounded-3xl p-2 sm:p-3",
+        variant === "herbarium" && "herbarium-card",
         className
       )}
     >
@@ -61,6 +64,10 @@ export function BotanicalSpecimenStage({
         <div
           aria-hidden="true"
           className="botanical-caustics pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="botanical-sunbeam pointer-events-none absolute inset-0"
         />
         <div
           aria-hidden="true"

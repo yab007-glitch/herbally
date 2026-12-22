@@ -21,6 +21,7 @@ import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { MedicationDirectoryClient } from "@/components/interactions/medication-directory-client";
 import { ClinicalSupportCallout } from "@/components/shared/clinical-support-callout";
 import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 export const revalidate = 86400;
 
@@ -262,6 +263,21 @@ export default async function MedicationsIndexPage() {
           </span>
         </div>
       </header>
+
+      <BotanicalSpecimenStage
+        src="/media/hero-medications-pharmacy.webp"
+        alt={
+          fr
+            ? "Photographie de studio montrant millepertuis, feuille de ginkgo biloba, rhizome de curcuma tranché, flacons d'apothicaire et mortier sur ardoise"
+            : "Overhead studio flatlay of dried St. John's wort, ginkgo leaf, sliced turmeric rhizome, glass apothecary vials, and marble mortar on dark slate"
+        }
+        caption="Fig. IV — Hypericum perforatum, Ginkgo biloba & Curcuma longa · Materia Medica"
+        variant="studio"
+        width={1200}
+        height={520}
+        sizes="(max-width: 768px) 100vw, 1024px"
+        aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+      />
 
       <dl className="glass-panel-hero grid grid-cols-1 gap-4 rounded-2xl p-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[var(--glass-border)]">
         <div className="sm:pr-5">

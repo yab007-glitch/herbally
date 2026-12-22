@@ -79,4 +79,24 @@ describe("SpecimenLightbox", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("applies custom buttonClassName to the zoom trigger when provided", () => {
+    render(
+      <SpecimenLightbox
+        imageUrl="/herbs/turmeric.jpg"
+        herbName="Turmeric"
+        scientificName="Curcuma longa"
+        locale="en"
+        buttonClassName="w-full rounded-xl"
+      >
+        <span>Thumb</span>
+      </SpecimenLightbox>
+    );
+
+    const trigger = screen.getByRole("button", {
+      name: /Enlarge verified photograph of Turmeric/i,
+    });
+    expect(trigger.className).toContain("w-full");
+    expect(trigger.className).toContain("rounded-xl");
+  });
 });

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Leaf } from "lucide-react";
+import { SpecimenLightbox } from "@/components/herbs/specimen-lightbox";
 import { HERB_PHOTOS, type HerbPhotoCredit } from "@/lib/herbs/photo-credits";
 
 /**
@@ -106,26 +107,33 @@ export function HerbPhoto({
   return (
     <figure className={className}>
       <div className="herbarium-card mx-auto w-full max-w-md overflow-hidden p-2 sm:p-2.5">
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-accent ring-1 ring-inset ring-black/6 dark:ring-white/10">
-          <Image
-            src={photo.src}
-            alt={
-              locale === "fr"
-                ? `${name} — photographie botanique`
-                : `${name} — botanical photograph`
-            }
-            fill
-            sizes="(max-width: 480px) calc(100vw - 32px), 448px"
-            preload={priority}
-            fetchPriority={priority ? "high" : undefined}
-            className="object-cover dark:brightness-[0.9] dark:contrast-[1.05]"
-            onError={() =>
-              setFailedSrcs((prev) =>
-                prev.includes(photo.src) ? prev : [...prev, photo.src]
-              )
-            }
-          />
-        </div>
+        <SpecimenLightbox
+          imageUrl={photo.src}
+          herbName={name}
+          locale={locale}
+          buttonClassName="w-full rounded-xl"
+        >
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-accent ring-1 ring-inset ring-black/6 dark:ring-white/10">
+            <Image
+              src={photo.src}
+              alt={
+                locale === "fr"
+                  ? `${name} — photographie botanique`
+                  : `${name} — botanical photograph`
+              }
+              fill
+              sizes="(max-width: 480px) calc(100vw - 32px), 448px"
+              preload={priority}
+              fetchPriority={priority ? "high" : undefined}
+              className="object-cover dark:brightness-[0.9] dark:contrast-[1.05]"
+              onError={() =>
+                setFailedSrcs((prev) =>
+                  prev.includes(photo.src) ? prev : [...prev, photo.src]
+                )
+              }
+            />
+          </div>
+        </SpecimenLightbox>
         <figcaption className="mt-2 px-1 text-[11px] leading-relaxed text-muted-foreground">
           {photo.commonsPage ? (
             <a

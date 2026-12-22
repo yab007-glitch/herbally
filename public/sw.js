@@ -1,4 +1,4 @@
-const CACHE_NAME = "herbally-public-v13";
+const CACHE_NAME = "herbally-public-v14";
 const API_CACHE = "herbally-public-api-v5";
 
 // Lightweight offline shell precache — avoids firing 13+ concurrent HTML
