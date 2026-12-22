@@ -52,7 +52,9 @@ export function BotanicalSpecimenStage({
             width={width}
             height={height}
             sizes={sizes}
-            priority={priority}
+            preload={priority}
+            fetchPriority={priority ? "high" : undefined}
+            decoding="async"
             loading={priority ? undefined : (loading ?? "lazy")}
             className={cn(
               "w-full object-cover dark:brightness-[0.86] dark:contrast-[1.06] dark:saturate-[0.96]",
@@ -68,6 +70,10 @@ export function BotanicalSpecimenStage({
         <div
           aria-hidden="true"
           className="botanical-sunbeam pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="botanical-dew-glint pointer-events-none absolute inset-0"
         />
         <div
           aria-hidden="true"

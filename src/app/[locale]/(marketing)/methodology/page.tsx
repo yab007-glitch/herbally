@@ -20,6 +20,7 @@ import { buildEditorPersonSchema } from "@/lib/seo/editor-person";
 import { getGovernanceCoverageStats } from "@/lib/governance/coverage-stats";
 import { ClinicalAdvisoryBoardCallout } from "@/components/review/clinical-advisory-board-callout";
 import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 export const revalidate = 3600;
 
@@ -113,6 +114,22 @@ export default async function MethodologyPage() {
             {t("methodologyContent.subtitle")}
           </p>
         </div>
+
+        <BotanicalSpecimenStage
+          src="/media/hero-methodology-botanical-lab.webp"
+          alt={
+            locale === "fr"
+              ? "Bureau de pharmacognosie en lumière naturelle avec herbier ouvert présentant feuilles de Ginkgo biloba, thé vert Camellia sinensis, lames de verre et loupe en laiton"
+              : "Warm morning pharmacognosy workbench featuring an open linen botanical folio with pressed Ginkgo biloba leaves, loose Camellia sinensis tea leaves, glass slides, brass magnifier, and amber vials"
+          }
+          caption="Fig. XI — Ginkgo biloba & Camellia sinensis · Pharmacognosy Folio"
+          variant="herbarium"
+          width={1200}
+          height={520}
+          sizes="(max-width: 768px) 100vw, 1024px"
+          aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+          className="mb-8"
+        />
 
         <nav
           aria-label={locale === "fr" ? "Navigation rapide" : "On this page"}

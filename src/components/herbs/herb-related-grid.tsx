@@ -57,7 +57,7 @@ export function HerbRelatedSection({
       {symptomHubs.length > 0 && (
         <section
           aria-labelledby="studied-symptoms-heading"
-          className="pt-4 no-print"
+          className="cv-auto pt-4 no-print"
         >
           <h2
             id="studied-symptoms-heading"
@@ -166,7 +166,7 @@ export function HerbRelatedSection({
       {relatedGuides.length > 0 && (
         <section
           aria-labelledby="related-guides-heading"
-          className="pt-4 no-print"
+          className="cv-auto pt-4 no-print"
         >
           <h2
             id="related-guides-heading"
@@ -206,7 +206,7 @@ export function HerbRelatedSection({
       {popularComparisons.length > 0 && (
         <section
           aria-labelledby="compare-pairs-heading"
-          className="pt-4 no-print"
+          className="cv-auto pt-4 no-print"
         >
           <h2
             id="compare-pairs-heading"
@@ -235,7 +235,7 @@ export function HerbRelatedSection({
       {relatedHerbs.length > 0 && (
         <section
           aria-labelledby="related-herbs-heading"
-          className="pt-4 no-print"
+          className="cv-auto pt-4 no-print"
         >
           <h2
             id="related-herbs-heading"

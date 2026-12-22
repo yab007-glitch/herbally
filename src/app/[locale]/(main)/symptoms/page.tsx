@@ -12,6 +12,7 @@ import { ArrowRight } from "lucide-react";
 import { FaqSectionWithSchema } from "@/components/seo/faq-accordion";
 import { SYMPTOM_SLUGS } from "@/lib/symptoms/symptom-meta";
 import { getEmptySymptomHubs } from "@/lib/symptoms/hub-coverage";
+import { BotanicalSpecimenStage } from "@/components/graphics/botanical-specimen-stage";
 
 export const revalidate = 86400;
 
@@ -119,6 +120,22 @@ export default async function SymptomsPage() {
           </p>
         </header>
         <SymptomSearchClient />
+
+        <BotanicalSpecimenStage
+          src="/media/hero-symptoms-botanical-atlas.webp"
+          alt={
+            locale === "fr"
+              ? "Planche botanique sur papier coton présentant lavande officinale, menthe poivrée, camomille allemande et mélisse fraîche en lumière naturelle"
+              : "Overhead botanical atlas arranged on handmade cotton paper featuring Lavandula angustifolia spikes, peppermint stems, Matricaria chamomilla flowers, and Melissa officinalis leaves in soft daylight"
+          }
+          caption="Fig. IX — Lavandula angustifolia, Mentha × piperita, Matricaria chamomilla & Melissa officinalis"
+          variant="herbarium"
+          width={1200}
+          height={520}
+          sizes="(max-width: 768px) 100vw, 1024px"
+          aspectClassName="aspect-[21/9] sm:aspect-[24/7]"
+          className="mt-8"
+        />
 
         {/*
         Crawlable index of the symptom hubs. The search UI below the fold is a
