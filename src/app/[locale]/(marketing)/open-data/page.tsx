@@ -16,6 +16,7 @@ import {
   EDITOR_ORCID_ID,
   EDITOR_ORCID_URL,
   OPEN_DATA_DATASET_VERSION,
+  OPEN_DATA_ZENODO_CONCEPT_DOI,
   OPEN_DATA_ZENODO_CONCEPT_DOI_URL,
   OPEN_DATA_ZENODO_DOI,
   OPEN_DATA_ZENODO_DOI_URL,
@@ -153,6 +154,10 @@ export default async function OpenDataPortalPage() {
   const snapshot = await getOpenDataSnapshot();
   const manifest = buildIntegrityManifestPayload(snapshot, baseUrl);
   const filesList = Object.values(manifest.files);
+  const clinicianSignedCount =
+    snapshot.stats.clinicianApprovedInteractions ?? 0;
+  const totalPairsCount =
+    manifest.files["/open-data/interactions.json"]?.recordCount ?? 655;
 
   const title = fr
     ? "Portail Open Data et intégrité SHA-256"
@@ -236,6 +241,42 @@ export default async function OpenDataPortalPage() {
       {
         "@type": "Dataset",
         name: fr
+          ? "Feuille de révision clinique Top-50 (CSV)"
+          : "Top-50 Clinical Review Priority Worksheet (CSV)",
+        description: fr
+          ? "Export tabulaire RFC 4180 des 50 paires contre-indiquées ou graves prioritaires en attente de signature clinique."
+          : "RFC 4180 tabular worksheet of the Top-50 prioritized contraindicated and severe interaction pairs awaiting clinical sign-off.",
+        url: `${baseUrl}/open-data/review-queue.csv`,
+        license: "https://creativecommons.org/licenses/by/4.0/",
+        version: OPEN_DATA_DATASET_VERSION,
+        dateModified: snapshot.generatedAt,
+        distribution: {
+          "@type": "DataDownload",
+          encodingFormat: "text/csv",
+          contentUrl: `${baseUrl}/open-data/review-queue.csv`,
+        },
+      },
+      {
+        "@type": "Dataset",
+        name: fr
+          ? `Offre unifiée Open Data v${OPEN_DATA_DATASET_VERSION}`
+          : `Unified Open Data Release v${OPEN_DATA_DATASET_VERSION}`,
+        description: fr
+          ? "Paquet unifié regroupant empreintes SHA-256, métadonnées Zenodo et preuve automatisée des sources."
+          : "Unified Open Data release bundle pairing SHA-256 digests, Zenodo DOI citation metadata, and verified Source Monitor output.",
+        url: `${baseUrl}/open-data/v3-16-0.json`,
+        license: "https://creativecommons.org/licenses/by/4.0/",
+        version: OPEN_DATA_DATASET_VERSION,
+        dateModified: snapshot.generatedAt,
+        distribution: {
+          "@type": "DataDownload",
+          encodingFormat: "application/json",
+          contentUrl: `${baseUrl}/open-data/v3-16-0.json`,
+        },
+      },
+      {
+        "@type": "Dataset",
+        name: fr
           ? "Spécification Frictionless Data Package"
           : "Frictionless Data Package v1",
         description: fr
@@ -257,10 +298,8 @@ export default async function OpenDataPortalPage() {
   const openDataFaqs = fr
     ? [
         {
-          question:
-            "Quelle licence s'applique aux données ouvertes de HerbAlly (v3.16.0) ?",
-          answer:
-            "Les métadonnées compilées par HerbAlly (index des plantes, paires d'interactions, quarantaine toxique, manifestes SHA-256, Croissant 1.0 et Frictionless Data Package) sont publiées sous licence CC BY 4.0 avec DOI Zenodo 10.5281/zenodo.25345309. Les monographies citées conservent la licence de leur éditeur (Santé Canada, EMA HMPC, NIH).",
+          question: `Quelle licence s'applique aux données ouvertes de HerbAlly (v${OPEN_DATA_DATASET_VERSION}) ?`,
+          answer: `Les métadonnées compilées par HerbAlly (index des plantes, paires d'interactions, quarantaine toxique, manifestes SHA-256, Croissant 1.0 et Frictionless Data Package) sont publiées sous licence CC BY 4.0 avec DOI Zenodo ${OPEN_DATA_ZENODO_DOI} (Concept DOI ${OPEN_DATA_ZENODO_CONCEPT_DOI}). Les monographies citées conservent la licence de leur éditeur (Santé Canada, EMA HMPC, NIH).`,
         },
         {
           question: "Comment vérifier l'intégrité d'un miroir téléchargé ?",
@@ -270,16 +309,13 @@ export default async function OpenDataPortalPage() {
         {
           question:
             "Les données ouvertes contiennent-elles des données patients (PII/PHI) ou des dossiers signés par clinicien ?",
-          answer:
-            "Aucune donnée personnelle ni dossier patient n'est inclus. Le nombre d'interactions validées par un clinicien indépendant est publié en temps réel (actuellement 0/655).",
+          answer: `Aucune donnée personnelle ni dossier patient n'est inclus. Le nombre d'interactions validées par un clinicien indépendant est publié en temps réel (actuellement ${clinicianSignedCount}/${totalPairsCount}).`,
         },
       ]
     : [
         {
-          question:
-            "Under what licence are HerbAlly Open Data v3.16.0 exports published?",
-          answer:
-            "HerbAlly's compiled metadata, interaction tables, toxic quarantine registry, SHA-256 manifest, Croissant 1.0 descriptor, and Frictionless Data Package are published under CC BY 4.0 (Zenodo DOI 10.5281/zenodo.25345309). Cited primary monographs keep their publisher licences (Health Canada, EMA HMPC, NIH).",
+          question: `Under what licence are HerbAlly Open Data v${OPEN_DATA_DATASET_VERSION} exports published?`,
+          answer: `HerbAlly's compiled metadata, interaction tables, toxic quarantine registry, SHA-256 manifest, Croissant 1.0 descriptor, and Frictionless Data Package are published under CC BY 4.0 (Zenodo DOI ${OPEN_DATA_ZENODO_DOI}, Concept DOI ${OPEN_DATA_ZENODO_CONCEPT_DOI}). Cited primary monographs keep their publisher licences (Health Canada, EMA HMPC, NIH).`,
         },
         {
           question:
@@ -290,8 +326,7 @@ export default async function OpenDataPortalPage() {
         {
           question:
             "Does this dataset contain personal data (PII) or pretend to carry clinician sign-off?",
-          answer:
-            "No. Exports contain zero PII/PHI and zero clinician-approval fabrications, reporting the live count of independently signed interaction pairs verbatim (currently 0/655).",
+          answer: `No. Exports contain zero PII/PHI and zero clinician-approval fabrications, reporting the live count of independently signed interaction pairs verbatim (currently ${clinicianSignedCount}/${totalPairsCount}).`,
         },
       ];
 
@@ -667,8 +702,8 @@ export default async function OpenDataPortalPage() {
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {fr
-                  ? `Curation éditoriale et maintenance : Yasser Bheekun, T.M. (OPTMQ · SCSLM, ORCID ${EDITOR_ORCID_ID}, rôle éditorial — non une validation clinique ; ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} paires signées par un clinicien agréé). Archive Zenodo : DOI ${OPEN_DATA_ZENODO_DOI}.`
-                  : `Editorial curation and maintenance: Yasser Bheekun, MLT (OPTMQ · CSMLS, ORCID ${EDITOR_ORCID_ID}, non-clinical editorial stewardship; ${snapshot.stats.clinicianApprovedInteractions}/${manifest.files["/open-data/interactions.json"]?.recordCount ?? 655} pairs signed by a licensed clinician). Zenodo archive: DOI ${OPEN_DATA_ZENODO_DOI}.`}
+                  ? `Curation éditoriale et maintenance : Yasser Bheekun, T.M. (OPTMQ · SCSLM, ORCID ${EDITOR_ORCID_ID}, rôle éditorial — non une validation clinique ; ${clinicianSignedCount}/${totalPairsCount} paires signées par un clinicien agréé). Archive Zenodo : DOI ${OPEN_DATA_ZENODO_DOI} · Concept DOI ${OPEN_DATA_ZENODO_CONCEPT_DOI}.`
+                  : `Editorial curation and maintenance: Yasser Bheekun, MLT (OPTMQ · CSMLS, ORCID ${EDITOR_ORCID_ID}, non-clinical editorial stewardship; ${clinicianSignedCount}/${totalPairsCount} pairs signed by a licensed clinician). Zenodo archive: DOI ${OPEN_DATA_ZENODO_DOI} · Concept DOI ${OPEN_DATA_ZENODO_CONCEPT_DOI}.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-xs font-medium">
@@ -679,6 +714,14 @@ export default async function OpenDataPortalPage() {
                 className="glass-pill rounded-full px-3 py-1 font-mono text-primary hover:underline"
               >
                 DOI: {OPEN_DATA_ZENODO_DOI}
+              </a>
+              <a
+                href={OPEN_DATA_ZENODO_CONCEPT_DOI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-pill rounded-full px-3 py-1 font-mono text-primary hover:underline"
+              >
+                Concept DOI: {OPEN_DATA_ZENODO_CONCEPT_DOI}
               </a>
               <a
                 href={EDITOR_ORCID_URL}
