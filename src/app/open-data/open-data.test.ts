@@ -554,39 +554,117 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     expect(safeCsv).toContain('"\'-bad-url"');
   });
 
-  it("serves MLCommons Croissant 1.0 (/open-data/croissant.json) and Frictionless Data Package (/open-data/datapackage.json) linked to Zenodo DOI", async () => {
-    const [croissantRes, dpRes] = await Promise.all([
-      getCroissantJson(),
-      getDataPackageJson(),
-    ]);
-    for (const res of [croissantRes, dpRes]) {
+  it("serves MLCommons Croissant 1.0 (/open-data/croissant.json) and Frictionless Data Package (/open-data/datapackage.json) linked to Zenodo DOI with byte-exact CSV digests", async () => {
+    const [catalogRes, schemaRes, croissantRes, dpRes, csvRes] =
+      await Promise.all([
+        getCatalogJson(),
+        getSchemaJson(),
+        getCroissantJson(),
+        getDataPackageJson(),
+        getReviewQueueCsv(
+          new Request("https://herbally.app/open-data/review-queue.csv")
+        ),
+      ]);
+    for (const res of [croissantRes, dpRes, csvRes]) {
       expect(res.status).toBe(200);
       expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
       expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
     }
+
+    const csvText = await csvRes.text();
+    const expectedCsvBytes = Buffer.byteLength(csvText, "utf8");
+    const expectedCsvSha256 = createHash("sha256")
+      .update(csvText, "utf8")
+      .digest("hex");
+    const expectedCsvRows = csvText.trimEnd().split("\n").length - 1;
+
     const croissant = JSON.parse(await croissantRes.text()) as {
       conformsTo: string;
       identifier: string;
       license: string;
-      distribution: Array<{ contentUrl: string; sha256: string }>;
+      distribution: Array<{
+        "@id": string;
+        contentUrl: string;
+        contentSize: string;
+        sha256: string;
+      }>;
+      recordSet: Array<{
+        "@id": string;
+        field?: Array<{
+          source?: { fileObject?: { "@id": string } };
+        }>;
+      }>;
     };
     expect(croissant.conformsTo).toBe("http://mlcommons.org/croissant/1.0");
     expect(croissant.identifier).toBe(OPEN_DATA_ZENODO_DOI);
     expect(croissant.license).toContain("creativecommons.org/licenses/by/4.0");
-    expect(croissant.distribution.length).toBeGreaterThanOrEqual(7);
+    expect(croissant.distribution.length).toBeGreaterThanOrEqual(8);
+
+    const distIds = new Set(croissant.distribution.map((d) => d["@id"]));
+    const croissantCsv = croissant.distribution.find((d) =>
+      d.contentUrl.endsWith("/open-data/review-queue.csv")
+    );
+    expect(croissantCsv).toBeDefined();
+    expect(croissantCsv?.sha256).toBe(expectedCsvSha256);
+    expect(croissantCsv?.contentSize).toBe(`${expectedCsvBytes} B`);
+    for (const rs of croissant.recordSet) {
+      expect(rs.field?.length).toBeGreaterThanOrEqual(2);
+      for (const f of rs.field ?? []) {
+        const refId = f.source?.fileObject?.["@id"];
+        expect(refId && distIds.has(refId)).toBe(true);
+      }
+    }
 
     const dp = JSON.parse(await dpRes.text()) as {
       profile: string;
       doi: string;
       conceptDoi: string;
       contributors: Array<{ path: string }>;
-      resources: Array<{ name: string; path: string; hash: string }>;
+      resources: Array<{
+        name: string;
+        path: string;
+        description?: string;
+        bytes: number;
+        hash: string;
+        recordCount: number | null;
+      }>;
     };
     expect(dp.profile).toBe("data-package");
     expect(dp.doi).toBe(OPEN_DATA_ZENODO_DOI);
     expect(dp.conceptDoi).toBe(OPEN_DATA_ZENODO_CONCEPT_DOI);
     expect(dp.contributors[0]?.path).toBe(EDITOR_ORCID_URL);
     expect(dp.resources.length).toBeGreaterThanOrEqual(8);
-    expect(dp.resources.some((r) => r.name === "review-queue-csv")).toBe(true);
+    for (const r of dp.resources) {
+      expect(typeof r.description).toBe("string");
+      expect((r.description ?? "").trim().length).toBeGreaterThan(15);
+    }
+    const dpCsv = dp.resources.find((r) => r.name === "review-queue-csv");
+    expect(dpCsv).toBeDefined();
+    expect(dpCsv?.bytes).toBe(expectedCsvBytes);
+    expect(dpCsv?.hash).toBe(`sha256:${expectedCsvSha256}`);
+    expect(dpCsv?.recordCount).toBe(expectedCsvRows);
+
+    const catalog = JSON.parse(await catalogRes.text()) as {
+      endpoints: Record<string, string>;
+    };
+    expect(catalog.endpoints.reviewQueueCsv).toContain(
+      "/open-data/review-queue.csv"
+    );
+    expect(catalog.endpoints.croissantJson).toContain(
+      "/open-data/croissant.json"
+    );
+    expect(catalog.endpoints.datapackageJson).toContain(
+      "/open-data/datapackage.json"
+    );
+    expect(catalog.endpoints.releaseBundleV315Json).toContain(
+      "/open-data/v3-15-0.json"
+    );
+
+    const schema = JSON.parse(await schemaRes.text()) as {
+      paths: Record<string, unknown>;
+    };
+    expect(schema.paths["/open-data/v3-15-0.json"]).toBeDefined();
+    expect(schema.paths["/open-data/croissant.json"]).toBeDefined();
+    expect(schema.paths["/open-data/datapackage.json"]).toBeDefined();
   });
 });

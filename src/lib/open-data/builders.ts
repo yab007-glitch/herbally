@@ -153,8 +153,12 @@ export function buildCatalogPayload(
       quarantineJson: `${baseUrl}/open-data/quarantine.json`,
       privacyManifestJson: `${baseUrl}/open-data/privacy-manifest.json`,
       reviewQueueJson: `${baseUrl}/open-data/review-queue.json`,
+      reviewQueueCsv: `${baseUrl}/open-data/review-queue.csv`,
       manifestJson: `${baseUrl}/open-data/manifest.json`,
       openApiSchemaJson: `${baseUrl}/open-data/schema.json`,
+      croissantJson: `${baseUrl}/open-data/croissant.json`,
+      datapackageJson: `${baseUrl}/open-data/datapackage.json`,
+      releaseBundleV315Json: `${baseUrl}/open-data/v3-15-0.json`,
       releaseBundleJson: `${baseUrl}/open-data/v3-16-0.json`,
       sourceMonitorLatestJson: `${baseUrl}/open-data/source-monitor-latest.json`,
       securityTxt: `${baseUrl}/.well-known/security.txt`,
@@ -489,6 +493,23 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
           },
         },
       },
+      "/open-data/v3-15-0.json": {
+        get: {
+          operationId: "getOpenDataReleaseV315",
+          summary:
+            "Compatibility Release v3.15.0 bundle alias serving live v3.16.0 verification digests and citation metadata",
+          responses: {
+            "200": {
+              description: "CORS-enabled Open Data compatibility bundle",
+              content: {
+                "application/json": {
+                  schema: { type: "object" },
+                },
+              },
+            },
+          },
+        },
+      },
       "/open-data/v3-16-0.json": {
         get: {
           operationId: "getOpenDataReleaseV316",
@@ -784,8 +805,10 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
             datasetVersion: { type: "string" },
             snapshotId: { type: "string" },
             generatedAt: { type: "string", format: "date-time" },
+            httpCachePolicy: { type: "object" },
             editorialContact: { type: "string", format: "email" },
             license: { type: "string" },
+            citation: { type: "object" },
             countsAvailable: { type: "boolean" },
             counts: {
               type: "object",
@@ -824,6 +847,8 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
             datasetVersion: { type: "string" },
             snapshotId: { type: "string" },
             generatedAt: { type: "string", format: "date-time" },
+            license: { type: "string" },
+            httpCachePolicy: { type: "object" },
             algorithm: { type: "string", enum: ["sha256"] },
             files: { type: "object" },
           },
@@ -1452,6 +1477,22 @@ export function buildCroissantPayload(
   snapshot: OpenDataAtomicSnapshot,
   baseUrl: string
 ) {
+  const { activePairs, medications, quarantinedBotanicals } = snapshot;
+  const interactionsCount =
+    activePairs.length > 0
+      ? activePairs.length
+      : snapshot.stats.totalInteractions;
+  const clinicianSignedCount =
+    activePairs.length > 0
+      ? activePairs.filter(
+          (p) => p.clinicalActionStatus === "clinician_approved"
+        ).length
+      : (snapshot.stats.clinicianApprovedInteractions ?? 0);
+  const medicationsCount =
+    medications.length > 0
+      ? medications.length
+      : snapshot.stats.totalMedications;
+
   const manifest = buildIntegrityManifestPayload(snapshot, baseUrl);
   const distribution = Object.values(manifest.files).map((entry) => ({
     "@type": "cr:FileObject",
@@ -1463,14 +1504,20 @@ export function buildCroissantPayload(
     sha256: entry.sha256,
   }));
 
+  const reviewQueueCsv = buildReviewQueueCsv(snapshot, baseUrl, 50);
+  const reviewQueueCsvBytes = Buffer.byteLength(reviewQueueCsv, "utf8");
+  const reviewQueueCsvSha256 = createHash("sha256")
+    .update(reviewQueueCsv, "utf8")
+    .digest("hex");
+
   distribution.push({
     "@type": "cr:FileObject",
     "@id": `${baseUrl}/open-data/review-queue.csv`,
     name: "review-queue.csv",
     contentUrl: `${baseUrl}/open-data/review-queue.csv`,
     encodingFormat: "text/csv",
-    contentSize: "dynamic",
-    sha256: manifest.files["/open-data/review-queue.json"]?.sha256 ?? "",
+    contentSize: `${reviewQueueCsvBytes} B`,
+    sha256: reviewQueueCsvSha256,
   });
 
   return {
@@ -1511,7 +1558,7 @@ export function buildCroissantPayload(
     conformsTo: "http://mlcommons.org/croissant/1.0",
     isLiveDataset: true,
     name: "HerbAlly Open Botanical Safety & Herb-Drug Interaction Reference",
-    alternateName: "HerbAlly Open Data v3.16.0",
+    alternateName: `HerbAlly Open Data v${OPEN_DATA_DATASET_VERSION}`,
     description:
       "Bilingual (English/French-Canada) educational botanical monograph and herb–drug interaction dataset with primary citations, toxic quarantine registry, zero PII, and transparent clinician sign-off status.",
     url: `${baseUrl}/open-data`,
@@ -1553,61 +1600,276 @@ export function buildCroissantPayload(
         "@type": "cr:RecordSet",
         "@id": "interactions",
         name: "herb_drug_interactions",
-        description: `Curated active herb-drug interactions (${snapshot.activePairs.length || 655} pairs, ${snapshot.stats.clinicianApprovedInteractions ?? 0} clinician-signed).`,
+        description: `Curated active herb-drug interactions (${interactionsCount} pairs, ${clinicianSignedCount} clinician-signed).`,
+        field: [
+          {
+            "@type": "cr:Field",
+            "@id": "interactions/id",
+            name: "id",
+            description: "Stable interaction pair UUID",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/interactions.json` },
+              extract: { jsonPath: "$.interactions[*].id" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "interactions/herbSlug",
+            name: "herbSlug",
+            description: "Canonical botanical slug",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/interactions.json` },
+              extract: { jsonPath: "$.interactions[*].herbSlug" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "interactions/drugSlug",
+            name: "drugSlug",
+            description: "Canonical medication or drug-class slug",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/interactions.json` },
+              extract: { jsonPath: "$.interactions[*].drugSlug" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "interactions/severity",
+            name: "severity",
+            description: "Interaction severity grade",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/interactions.json` },
+              extract: { jsonPath: "$.interactions[*].severity" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "interactions/evidenceTier",
+            name: "evidenceTier",
+            description: "Primary evidence study hierarchy tier",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/interactions.json` },
+              extract: { jsonPath: "$.interactions[*].evidenceTier" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "interactions/clinicalActionStatus",
+            name: "clinicalActionStatus",
+            description: "Governance review & clinical sign-off status",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/interactions.json` },
+              extract: { jsonPath: "$.interactions[*].clinicalActionStatus" },
+            },
+          },
+        ],
       },
       {
         "@type": "cr:RecordSet",
         "@id": "medications",
         name: "medication_hubs",
-        description: `Reverse-lookup prescription drugs and therapeutic classes (${snapshot.medications.length || 183} entries).`,
+        description: `Reverse-lookup prescription drugs and therapeutic classes (${medicationsCount} entries).`,
+        field: [
+          {
+            "@type": "cr:Field",
+            "@id": "medications/drugSlug",
+            name: "drugSlug",
+            description: "Canonical medication or therapeutic class slug",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/medications.json` },
+              extract: { jsonPath: "$.medications[*].drugSlug" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "medications/drugName",
+            name: "drugName",
+            description: "Medication or drug class display label",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/medications.json` },
+              extract: { jsonPath: "$.medications[*].drugName" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "medications/highestSeverity",
+            name: "highestSeverity",
+            description:
+              "Highest severity interaction documented for medication",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/medications.json` },
+              extract: { jsonPath: "$.medications[*].highestSeverity" },
+            },
+          },
+        ],
       },
       {
         "@type": "cr:RecordSet",
         "@id": "quarantine",
         name: "quarantined_toxic_botanicals",
-        description: `Permanently quarantined toxic plants (${snapshot.quarantinedBotanicals.length} botanicals).`,
+        description: `Permanently quarantined toxic plants (${quarantinedBotanicals.length} botanicals).`,
+        field: [
+          {
+            "@type": "cr:Field",
+            "@id": "quarantine/slug",
+            name: "slug",
+            description: "Quarantined toxic botanical slug",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/quarantine.json` },
+              extract: { jsonPath: "$.botanicals[*].slug" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "quarantine/scientificName",
+            name: "scientificName",
+            description: "Linnaean binomial species name",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/quarantine.json` },
+              extract: { jsonPath: "$.botanicals[*].scientificName" },
+            },
+          },
+        ],
+      },
+      {
+        "@type": "cr:RecordSet",
+        "@id": "review_queue",
+        name: "priority_review_queue_csv",
+        description: `Top-50 prioritized contraindicated & severe unreviewed pairs CSV (${reviewQueueCsv.trimEnd().split("\n").length - 1} rows).`,
+        field: [
+          {
+            "@type": "cr:Field",
+            "@id": "review_queue/rank",
+            name: "rank",
+            description: "Priority order rank (1..50)",
+            dataType: "sc:Integer",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/review-queue.csv` },
+              extract: { column: "rank" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "review_queue/id",
+            name: "id",
+            description: "Interaction UUID",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/review-queue.csv` },
+              extract: { column: "id" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "review_queue/herb_slug",
+            name: "herb_slug",
+            description: "Canonical botanical slug",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/review-queue.csv` },
+              extract: { column: "herb_slug" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "review_queue/drug_slug",
+            name: "drug_slug",
+            description: "Canonical medication or class slug",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/review-queue.csv` },
+              extract: { column: "drug_slug" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "review_queue/severity",
+            name: "severity",
+            description: "Severity classification",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/review-queue.csv` },
+              extract: { column: "severity" },
+            },
+          },
+        ],
       },
     ],
   };
 }
+
+const FRICTIONLESS_RESOURCE_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  catalog:
+    "Master Open Data catalog with live herb/interaction counts, evidence hierarchy, source licences, and public endpoints.",
+  medications:
+    "Reverse-lookup registry of documented medications and therapeutic classes mapped to herb interaction counts and highest severity.",
+  interactions:
+    "All curated active herb-drug interaction pairs with severity, mechanisms, evidence tiers, primary citations, and clinician sign-off status.",
+  quarantine:
+    "Permanently quarantined toxic botanicals withheld from dosing tools, with Poison Control emergency contacts.",
+  "privacy-manifest":
+    "Quebec Law 25 / PIPEDA cookie inventory, 30-day retention schedules, and sub-processor disclosure manifest.",
+  "review-queue":
+    "Prioritized unreviewed contraindicated and severe interaction queue awaiting licensed PharmD/RPh/MD sign-off.",
+  schema:
+    "OpenAPI 3.1.0 machine-readable specification for all public HerbAlly Open Data and clinical lookup endpoints.",
+};
 
 export function buildFrictionlessDataPackagePayload(
   snapshot: OpenDataAtomicSnapshot,
   baseUrl: string
 ) {
   const manifest = buildIntegrityManifestPayload(snapshot, baseUrl);
-  const resources = Object.values(manifest.files).map((entry) => ({
-    name: entry.path.replace(/^\/open-data\//, "").replace(/\.json$/, ""),
-    path: `${baseUrl}${entry.path}`,
-    profile: "data-resource",
-    format: "json",
-    mediatype: "application/json",
-    encoding: "utf-8",
-    bytes: entry.bytes,
-    hash: `sha256:${entry.sha256}`,
-    recordCount: entry.recordCount,
-  }));
+  const resources = Object.values(manifest.files).map((entry) => {
+    const resourceName = entry.path
+      .replace(/^\/open-data\//, "")
+      .replace(/\.json$/, "");
+    return {
+      name: resourceName,
+      path: `${baseUrl}${entry.path}`,
+      description:
+        FRICTIONLESS_RESOURCE_DESCRIPTIONS[resourceName] ??
+        `HerbAlly Open Data resource (${resourceName}).`,
+      profile: "data-resource",
+      format: "json",
+      mediatype: "application/json",
+      encoding: "utf-8",
+      bytes: entry.bytes,
+      hash: `sha256:${entry.sha256}`,
+      recordCount: entry.recordCount,
+    };
+  });
+
+  const reviewQueuePayload = buildReviewQueuePayload(snapshot, baseUrl);
+  const reviewQueueCsv = buildReviewQueueCsv(snapshot, baseUrl, 50);
+  const reviewQueueCsvBytes = Buffer.byteLength(reviewQueueCsv, "utf8");
+  const reviewQueueCsvSha256 = createHash("sha256")
+    .update(reviewQueueCsv, "utf8")
+    .digest("hex");
 
   resources.push({
     name: "review-queue-csv",
     path: `${baseUrl}/open-data/review-queue.csv`,
+    description:
+      "Top-50 unreviewed contraindicated & severe herb-drug interaction pairs formatted as RFC 4180 CSV with formula-injection protection.",
     profile: "tabular-data-resource",
     format: "csv",
     mediatype: "text/csv",
     encoding: "utf-8",
-    bytes: Buffer.byteLength(
-      buildReviewQueueCsv(snapshot, baseUrl, 50),
-      "utf8"
-    ),
-    hash: `sha256:${createHash("sha256")
-      .update(buildReviewQueueCsv(snapshot, baseUrl, 50), "utf8")
-      .digest("hex")}`,
-    recordCount: Math.min(
-      50,
-      snapshot.activePairs.filter(
-        (p) => p.severity === "contraindicated" || p.severity === "severe"
-      ).length
-    ),
+    bytes: reviewQueueCsvBytes,
+    hash: `sha256:${reviewQueueCsvSha256}`,
+    recordCount: Math.min(50, reviewQueuePayload.priorityQueue.length),
   });
 
   return {

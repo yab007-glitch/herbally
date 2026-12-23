@@ -30,6 +30,21 @@
       "scheme": "url"
     },
     {
+      "identifier": "https://herbally.app/open-data/croissant.json",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://herbally.app/open-data/datapackage.json",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://herbally.app/open-data/manifest.json",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
       "identifier": "https://github.com/yab007-glitch/herbally",
       "relation": "isDerivedFrom",
       "scheme": "url"
