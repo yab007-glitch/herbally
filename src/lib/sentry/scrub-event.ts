@@ -89,6 +89,64 @@ export function isUnactionableClientExtensionError(
   });
 }
 
+const OVERSIZED_BODY_RE =
+  /^Body exceeded \d+(?:\.\d+)?\s*(?:MB|KB|B) limit\.?$/i;
+
+function targetsNotFoundRoute(event: ScrubbableEvent): boolean {
+  if (
+    typeof event.transaction === "string" &&
+    event.transaction.includes("/_not-found")
+  ) {
+    return true;
+  }
+  const nextjs = event.contexts?.nextjs as Record<string, unknown> | undefined;
+  if (
+    typeof nextjs?.router_path === "string" &&
+    nextjs.router_path.startsWith("/_not-found")
+  ) {
+    return true;
+  }
+  if (
+    typeof nextjs?.request_path === "string" &&
+    /^\/(?:[a-z]{2}\/)?_not-found(?:\/|$)/.test(nextjs.request_path)
+  ) {
+    return true;
+  }
+  const rawUrl = event.request?.url;
+  if (typeof rawUrl === "string") {
+    try {
+      const pathname = rawUrl.startsWith("http")
+        ? new URL(rawUrl).pathname
+        : rawUrl;
+      if (/\/_not-found(?:\/page)?\/?$/.test(pathname)) {
+        return true;
+      }
+    } catch {
+      // Ignore unparseable request URLs.
+    }
+  }
+  return false;
+}
+
+/**
+ * True when an automated vulnerability/form scanner POSTs an oversized payload
+ * (> 1 MB) to `/_not-found/page`, triggering Next.js `Body exceeded 1 MB limit.`
+ * (HERBALLY-1V). Genuine application or API routes hitting body-size limits are
+ * preserved for investigation.
+ */
+export function isNotFoundOversizedBodyScannerError(
+  event: ScrubbableEvent
+): boolean {
+  const values = event.exception?.values;
+  if (!Array.isArray(values)) return false;
+  const isOversizedBody = values.some(
+    (ex) =>
+      typeof ex?.value === "string" && OVERSIZED_BODY_RE.test(ex.value.trim())
+  );
+  if (!isOversizedBody) return false;
+  return targetsNotFoundRoute(event);
+}
+
 export const CLIENT_IGNORE_ERRORS: (string | RegExp)[] = [
   // Unactionable rejections injected by embedded Chromium (CEF/.NET) clients
   // and browser extensions — e.g.

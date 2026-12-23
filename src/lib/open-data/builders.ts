@@ -260,6 +260,7 @@ export function buildInteractionsPayload(
       evidenceLevel: p.evidenceLevel,
       evidenceTier: p.evidenceTier ?? "unknown",
       extrapolationScope: p.extrapolationScope ?? "unverified",
+      evidenceConsistency: p.evidenceConsistency ?? "unassessed",
       mechanism: p.mechanism,
       description: p.description,
       source: p.source,
@@ -900,7 +901,35 @@ export function buildOpenApiSchemaPayload(baseUrl: string) {
             totalPairs: { type: "integer" },
             clinicianSignedPairs: { type: "integer" },
             legacyUnreviewedPairs: { type: "integer" },
-            interactions: { type: "array", items: { type: "object" } },
+            interactions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  id: { type: "string" },
+                  herbSlug: { type: "string" },
+                  drugSlug: { type: "string" },
+                  severity: {
+                    type: "string",
+                    enum: ["mild", "moderate", "severe", "contraindicated"],
+                  },
+                  evidenceTier: { type: "string" },
+                  extrapolationScope: { type: "string" },
+                  evidenceConsistency: {
+                    type: "string",
+                    enum: [
+                      "consistent",
+                      "mixed_or_conflicting",
+                      "negative_clinical_study",
+                      "single_report_only",
+                      "unassessed",
+                    ],
+                  },
+                  clinicalActionStatus: { type: "string" },
+                  clinicianSigned: { type: "boolean" },
+                },
+              },
+            },
           },
         },
         QuarantineDataset: {
@@ -1655,6 +1684,18 @@ export function buildCroissantPayload(
             source: {
               fileObject: { "@id": `${baseUrl}/open-data/interactions.json` },
               extract: { jsonPath: "$.interactions[*].evidenceTier" },
+            },
+          },
+          {
+            "@type": "cr:Field",
+            "@id": "interactions/evidenceConsistency",
+            name: "evidenceConsistency",
+            description:
+              "Cross-study consistency rating (consistent, mixed_or_conflicting, negative_clinical_study, single_report_only, unassessed)",
+            dataType: "sc:Text",
+            source: {
+              fileObject: { "@id": `${baseUrl}/open-data/interactions.json` },
+              extract: { jsonPath: "$.interactions[*].evidenceConsistency" },
             },
           },
           {

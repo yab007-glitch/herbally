@@ -27,6 +27,13 @@ export type ExtrapolationScope =
   | "theoretical_only"
   | "unverified";
 
+export type EvidenceConsistency =
+  | "consistent"
+  | "mixed_or_conflicting"
+  | "negative_clinical_study"
+  | "single_report_only"
+  | "unassessed";
+
 export type PublicationStatus =
   | "legacy_unreviewed"
   | "draft"

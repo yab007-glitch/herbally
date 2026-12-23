@@ -31,11 +31,55 @@ const FR_SOURCE_NAMES: Readonly<Record<string, string>> = {
   "US Dispensatory 1894": "Dispensaire américain (1894)",
   "Fernie's Herbal Simples 1897": "Herbal Simples de Fernie (1897)",
   "Primary literature": "Littérature primaire",
+  "Health Canada Warning": "Avertissement de Santé Canada",
+  "US FDA": "FDA américaine",
+  "FDA Drug Safety Communication": "Avis de sécurité de la FDA",
+  "FDA Epidiolex Label": "Notice FDA Epidiolex",
 };
 
 const FR_SOURCE_NAMES_LOWER: ReadonlyMap<string, string> = new Map(
   Object.entries(FR_SOURCE_NAMES).map(([k, v]) => [k.toLowerCase(), v])
 );
+
+const FR_AGENCY_PREFIX_REPLACEMENTS: ReadonlyArray<readonly [RegExp, string]> =
+  [
+    [
+      /^European Medicines Agency \(HMPC\)(\s*[—–\-:]\s*)/i,
+      "Agence européenne des médicaments (EMA HMPC)$1",
+    ],
+    [
+      /^European Medicines Agency(\s*[—–\-:]\s*)/i,
+      "Agence européenne des médicaments$1",
+    ],
+    [/^Health Canada LNHPD(\s*[—–\-:]\s*)/i, "Santé Canada (BDPSNH)$1"],
+    [/^Health Canada NHP(\s*[—–\-:]\s*)/i, "Santé Canada (Monographies PSN)$1"],
+    [/^Health Canada(\s*[—–\-:]\s*)/i, "Santé Canada$1"],
+    [/^WHO Monographs(\s*[—–\-:]\s*)/i, "Monographies de l'OMS$1"],
+    [/^Primary literature(\s*[—–\-:]\s*)/i, "Littérature primaire$1"],
+  ];
+
+function localizeSourceSegmentFr(segment: string): string {
+  const exact =
+    FR_SOURCE_NAMES[segment] ??
+    FR_SOURCE_NAMES_LOWER.get(segment.toLowerCase());
+  if (exact) return exact;
+
+  let next = segment;
+  for (const [pattern, replacement] of FR_AGENCY_PREFIX_REPLACEMENTS) {
+    if (pattern.test(next)) {
+      next = next.replace(pattern, replacement);
+      break;
+    }
+  }
+  next = next.replace(
+    /\bHealth Canada Warning\b/gi,
+    "Avertissement de Santé Canada"
+  );
+  next = next.replace(/\bHealth Canada\b/g, "Santé Canada");
+  next = next.replace(/\bUS FDA\b/g, "FDA américaine");
+  next = next.replace(/\sMonograph$/i, " (monographie)");
+  return next;
+}
 
 /**
  * Localize a canonical agency/source name for display. Returns the original
@@ -48,11 +92,20 @@ export function localizeSourceName(
   if (typeof name !== "string") return "";
   const trimmed = name.trim();
   if (!trimmed || locale !== "fr") return trimmed;
-  return (
+
+  const exact =
     FR_SOURCE_NAMES[trimmed] ??
-    FR_SOURCE_NAMES_LOWER.get(trimmed.toLowerCase()) ??
-    trimmed
-  );
+    FR_SOURCE_NAMES_LOWER.get(trimmed.toLowerCase());
+  if (exact) return exact;
+
+  if (trimmed.includes(" / ")) {
+    return trimmed
+      .split(" / ")
+      .map((part) => localizeSourceSegmentFr(part.trim()))
+      .join(" / ");
+  }
+
+  return localizeSourceSegmentFr(trimmed);
 }
 
 /**

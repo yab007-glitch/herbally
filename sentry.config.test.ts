@@ -258,6 +258,30 @@ describe("server Sentry abortIncoming filter", () => {
     } as unknown as Sentry.ErrorEvent;
     expect(await beforeSend(realErrorEvent, {})).not.toBeNull();
   });
+
+  it("drops POST /_not-found/page 'Body exceeded 1 MB limit.' scanner noise (HERBALLY-1V) while preserving /api/herbalist errors", async () => {
+    const beforeSend = vi.mocked(Sentry.init).mock.calls[0][0]!.beforeSend!;
+    const scannerEvent = {
+      type: undefined,
+      transaction: "POST /_not-found/page",
+      request: { url: "https://herbally.app/_not-found/page", method: "POST" },
+      exception: {
+        values: [{ value: "Body exceeded 1 MB limit." }],
+      },
+    } as unknown as Sentry.ErrorEvent;
+    expect(await beforeSend(scannerEvent, {})).toBeNull();
+
+    const apiEvent = {
+      type: undefined,
+      transaction: "POST /api/herbalist",
+      request: { url: "https://herbally.app/api/herbalist", method: "POST" },
+      contexts: { nextjs: { router_path: "/api/herbalist" } },
+      exception: {
+        values: [{ value: "Body exceeded 1 MB limit." }],
+      },
+    } as unknown as Sentry.ErrorEvent;
+    expect(await beforeSend(apiEvent, {})).not.toBeNull();
+  });
 });
 
 describe("browser Sentry extension noise filter", () => {

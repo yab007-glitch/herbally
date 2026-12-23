@@ -44,6 +44,33 @@ describe("localizeSourceName", () => {
     );
   });
 
+  it("localizes slash-joined and prefixed agency labels without breaking unknown strings", () => {
+    expect(localizeSourceName("NCCIH / EMA HMPC / Health Canada", "fr")).toBe(
+      "NCCIH / EMA HMPC / Santé Canada"
+    );
+    expect(
+      localizeSourceName(
+        "European Medicines Agency (HMPC) — Valerianae radix",
+        "fr"
+      )
+    ).toBe("Agence européenne des médicaments (EMA HMPC) — Valerianae radix");
+    expect(
+      localizeSourceName(
+        "MSK About Herbs — Dong Quai / Health Canada Warning",
+        "fr"
+      )
+    ).toBe("MSK About Herbs — Dong Quai / Avertissement de Santé Canada");
+    expect(localizeSourceName("FDA Drug Safety Communication", "fr")).toBe(
+      "Avis de sécurité de la FDA"
+    );
+    expect(
+      localizeSourceName(
+        "EMA HMPC — Echinaceae angustifoliae radix Monograph",
+        "fr"
+      )
+    ).toBe("EMA HMPC — Echinaceae angustifoliae radix (monographie)");
+  });
+
   it("returns empty string safely for undefined, null, blank, or non-string inputs", () => {
     for (const bad of [
       undefined,

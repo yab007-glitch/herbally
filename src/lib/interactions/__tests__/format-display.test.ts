@@ -93,6 +93,37 @@ describe("formatCitationLabel", () => {
     ).toBe("PubMed PMID:32478963");
   });
 
+  it("localizes canonical regulatory agency names when rendering French citations", () => {
+    expect(
+      formatCitationLabel(
+        "Health Canada",
+        "https://www.canada.ca/en/health-canada.html",
+        "fr"
+      )
+    ).toBe("Santé Canada");
+    expect(
+      formatCitationLabel(
+        "European Medicines Agency (HMPC)",
+        "https://www.ema.europa.eu/",
+        "fr"
+      )
+    ).toBe("Agence européenne des médicaments (EMA HMPC)");
+    expect(
+      formatCitationLabel(
+        "NCCIH / EMA HMPC / Health Canada",
+        "https://www.nccih.nih.gov/",
+        "fr"
+      )
+    ).toBe("NCCIH / EMA HMPC / Santé Canada");
+    expect(
+      formatCitationLabel(
+        "Health Canada",
+        "https://www.canada.ca/en/health-canada.html",
+        "en"
+      )
+    ).toBe("Health Canada");
+  });
+
   it("falls back cleanly when source is missing", () => {
     expect(
       formatCitationLabel(null, "https://pubmed.ncbi.nlm.nih.gov/32478963/")

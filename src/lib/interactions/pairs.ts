@@ -6,7 +6,11 @@ import {
   InteractionUrlCollisionError,
 } from "./errors";
 import { drugSlug, EDITORIAL_PAIR_CANONICAL_DRUG } from "./pair-url";
-import type { EvidenceTier, ExtrapolationScope } from "./evidence";
+import type {
+  EvidenceConsistency,
+  EvidenceTier,
+  ExtrapolationScope,
+} from "./evidence";
 
 export type InteractionSeverity =
   "mild" | "moderate" | "severe" | "contraindicated";
@@ -37,6 +41,7 @@ export interface InteractionPair {
   clinicalActionStatus?: string;
   evidenceTier?: EvidenceTier;
   extrapolationScope?: ExtrapolationScope;
+  evidenceConsistency?: EvidenceConsistency;
   pairSpecificClinicalAction?: string | null;
   clinicalReviewerId?: string | null;
 }
@@ -58,6 +63,7 @@ interface PairRow {
   clinical_action_status?: string | null;
   evidence_tier?: string | null;
   extrapolation_scope?: string | null;
+  evidence_consistency?: string | null;
   pair_specific_clinical_action?: string | null;
   clinical_reviewer_id?: string | null;
   herbs: {
@@ -159,6 +165,8 @@ function toPair(row: PairRow, locale: string = "en"): InteractionPair | null {
     evidenceTier: (row.evidence_tier as EvidenceTier | null) ?? "unknown",
     extrapolationScope:
       (row.extrapolation_scope as ExtrapolationScope | null) ?? "unverified",
+    evidenceConsistency:
+      (row.evidence_consistency as EvidenceConsistency | null) ?? "unassessed",
     pairSpecificClinicalAction: row.pair_specific_clinical_action ?? null,
     clinicalReviewerId: row.clinical_reviewer_id ?? null,
   };
@@ -171,7 +179,7 @@ const PAIR_SELECT_PUBLIC =
   "id,drug_name,severity,description,mechanism,evidence_level,source,source_url,evidence_note,updated_at,translations,herbs!inner(slug,name,scientific_name,is_published,name_fr)";
 
 const PAIR_SELECT_GOVERNED =
-  "id,drug_name,severity,description,mechanism,evidence_level,source,source_url,evidence_note,updated_at,translations,publication_status,verified_at,clinical_action_status,evidence_tier,extrapolation_scope,pair_specific_clinical_action,clinical_reviewer_id,herbs!inner(slug,name,scientific_name,is_published,name_fr)";
+  "id,drug_name,severity,description,mechanism,evidence_level,source,source_url,evidence_note,updated_at,translations,publication_status,verified_at,clinical_action_status,evidence_tier,extrapolation_scope,evidence_consistency,pair_specific_clinical_action,clinical_reviewer_id,herbs!inner(slug,name,scientific_name,is_published,name_fr)";
 
 function isMissingSchemaColumnError(
   error: {
