@@ -1,5 +1,6 @@
 import {
   CLIENT_IGNORE_ERRORS,
+  isCorruptedBomFlightParseError,
   isUnactionableClientExtensionError,
   scrubEvent,
 } from "./scrub-event";
@@ -40,7 +41,10 @@ export async function initSentryClient(): Promise<DeferredSentryModule | null> {
         tracesSampleRate: process.env.NODE_ENV === "development" ? 1.0 : 0.05,
         enabled: !!process.env.NEXT_PUBLIC_SENTRY_DSN,
         beforeSend(event) {
-          if (isUnactionableClientExtensionError(event)) {
+          if (
+            isUnactionableClientExtensionError(event) ||
+            isCorruptedBomFlightParseError(event)
+          ) {
             return null;
           }
           return scrubEvent(event);

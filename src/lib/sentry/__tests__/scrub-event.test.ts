@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   CLIENT_IGNORE_ERRORS,
+  isCorruptedBomFlightParseError,
   isNotFoundOversizedBodyScannerError,
   isUnactionableClientExtensionError,
   scrubEvent,
@@ -154,6 +155,142 @@ describe("scrubEvent", () => {
         request: { url: "https://herbally.app/api/herbalist" },
         contexts: { nextjs: { router_path: "/api/herbalist" } },
         exception: { values: [{ value: "Body exceeded 1 MB limit." }] },
+      })
+    ).toBe(false);
+  });
+
+  it("drops corrupted BOM React Flight SyntaxError events (HERBALLY-1X) while sparing HTML errors and app frames", () => {
+    expect(
+      isCorruptedBomFlightParseError({
+        transaction: "/:locale/herbs/:slug",
+        exception: {
+          values: [
+            {
+              type: "SyntaxError",
+              value: "JSON Parse error: Unrecognized token '\uFEFF'",
+              stacktrace: {
+                frames: [
+                  {
+                    filename: "[native code]",
+                    function: "promiseResolveThenableJob",
+                  },
+                  {
+                    filename: "app:///_next/static/chunks/0ryd9-g1onx9i.js",
+                    function: "e_",
+                  },
+                  { filename: "[native code]", function: "parse" },
+                ],
+              },
+            },
+          ],
+        },
+      })
+    ).toBe(true);
+
+    expect(
+      isCorruptedBomFlightParseError({
+        exception: {
+          values: [
+            {
+              type: "SyntaxError",
+              value:
+                "Unexpected token '\uFEFF', \"\uFEFF...\" is not valid JSON",
+              stacktrace: {
+                frames: [
+                  {
+                    filename:
+                      "node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+                    function: "parseModel",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      })
+    ).toBe(true);
+
+    expect(
+      isCorruptedBomFlightParseError({
+        exception: {
+          values: [
+            {
+              type: "SyntaxError",
+              value: "JSON Parse error: Unrecognized token '<'",
+              stacktrace: {
+                frames: [
+                  {
+                    filename: "app:///_next/static/chunks/0ryd9-g1onx9i.js",
+                    function: "e_",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      })
+    ).toBe(false);
+
+    expect(
+      isCorruptedBomFlightParseError({
+        exception: {
+          values: [
+            {
+              type: "SyntaxError",
+              value: "JSON Parse error: Unexpected EOF",
+              stacktrace: {
+                frames: [
+                  {
+                    filename: "app:///_next/static/chunks/0ryd9-g1onx9i.js",
+                    function: "e_",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      })
+    ).toBe(false);
+
+    expect(
+      isCorruptedBomFlightParseError({
+        exception: {
+          values: [
+            {
+              type: "TypeError",
+              value: "JSON Parse error: Unrecognized token '\uFEFF'",
+              stacktrace: {
+                frames: [
+                  {
+                    filename: "app:///_next/static/chunks/0ryd9-g1onx9i.js",
+                    function: "e_",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      })
+    ).toBe(false);
+
+    expect(
+      isCorruptedBomFlightParseError({
+        exception: {
+          values: [
+            {
+              type: "SyntaxError",
+              value: "JSON Parse error: Unrecognized token '\uFEFF'",
+              stacktrace: {
+                frames: [
+                  {
+                    filename: "src/components/interactions/stack-checker.tsx",
+                    function: "loadSaved",
+                  },
+                ],
+              },
+            },
+          ],
+        },
       })
     ).toBe(false);
   });
