@@ -24,6 +24,7 @@ export type ScrubbableEvent = {
   transaction?: string;
   exception?: {
     values?: Array<{
+      type?: string;
       value?: string;
       mechanism?: {
         type?: string;
@@ -145,6 +146,52 @@ export function isNotFoundOversizedBodyScannerError(
   );
   if (!isOversizedBody) return false;
   return targetsNotFoundRoute(event);
+}
+
+const BOM_JSON_PARSE_RE =
+  /^(?:JSON Parse error: Unrecognized token '\uFEFF'|Unexpected token '?\uFEFF'?(?:,.*is not valid JSON| in JSON at position \d+))$/;
+
+function isFlightOrNativeFrame(frame?: { filename?: string }): boolean {
+  const filename = frame?.filename;
+  if (!filename || filename === "[native code]" || filename === "<anonymous>") {
+    return true;
+  }
+  return (
+    /\/_next\/static\/chunks\//.test(filename) ||
+    /react-server-dom-(?:turbopack|webpack)/.test(filename)
+  );
+}
+
+/**
+ * True when an external proxy, extension, or transport layer prepends a UTF-8
+ * BOM (`\uFEFF`) onto an outlined React Flight chunk, causing WebKit/JSC
+ * `JSON.parse()` in Next.js runtime chunks (`HERBALLY-1X`, issue 7913408879)
+ * to fail before any application code executes. HTML error pages (`'<'`),
+ * truncated streams, and errors containing application source frames remain
+ * reported.
+ */
+export function isCorruptedBomFlightParseError(
+  event: ScrubbableEvent
+): boolean {
+  const values = event.exception?.values;
+  if (!Array.isArray(values)) return false;
+  return values.some((ex) => {
+    if (ex?.type && ex.type !== "SyntaxError") {
+      return false;
+    }
+    if (
+      typeof ex?.value !== "string" ||
+      !BOM_JSON_PARSE_RE.test(ex.value.trim())
+    ) {
+      return false;
+    }
+    const frames = ex.stacktrace?.frames;
+    return (
+      !Array.isArray(frames) ||
+      frames.length === 0 ||
+      frames.every((f) => isFlightOrNativeFrame(f))
+    );
+  });
 }
 
 export const CLIENT_IGNORE_ERRORS: (string | RegExp)[] = [

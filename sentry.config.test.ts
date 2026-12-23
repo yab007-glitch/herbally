@@ -332,4 +332,61 @@ describe("browser Sentry extension noise filter", () => {
     } as unknown as Sentry.ErrorEvent;
     expect(await beforeSend(realError, {})).not.toBeNull();
   });
+
+  it("drops WebKit BOM Flight parse noise (HERBALLY-1X) while forwarding HTML parse errors", async () => {
+    const beforeSend = vi.mocked(Sentry.init).mock.calls[0][0]!.beforeSend!;
+    const bomFlightNoise = {
+      type: undefined,
+      transaction: "/:locale/herbs/:slug",
+      request: { url: "https://herbally.app/herbs/turmeric" },
+      exception: {
+        values: [
+          {
+            type: "SyntaxError",
+            value: "JSON Parse error: Unrecognized token '\uFEFF'",
+            mechanism: { type: "generic", handled: true },
+            stacktrace: {
+              frames: [
+                {
+                  filename: "[native code]",
+                  function: "promiseResolveThenableJob",
+                },
+                {
+                  filename: "app:///_next/static/chunks/0ryd9-g1onx9i.js",
+                  function: "e_",
+                },
+                { filename: "[native code]", function: "parse" },
+              ],
+            },
+          },
+        ],
+      },
+    } as unknown as Sentry.ErrorEvent;
+    expect(await beforeSend(bomFlightNoise, {})).toBeNull();
+
+    const htmlParseError = {
+      type: undefined,
+      transaction: "/:locale/herbs/:slug",
+      request: { url: "https://herbally.app/herbs/turmeric" },
+      exception: {
+        values: [
+          {
+            type: "SyntaxError",
+            value: "JSON Parse error: Unrecognized token '<'",
+            mechanism: { type: "generic", handled: true },
+            stacktrace: {
+              frames: [
+                {
+                  filename: "app:///_next/static/chunks/0ryd9-g1onx9i.js",
+                  function: "e_",
+                },
+                { filename: "[native code]", function: "parse" },
+              ],
+            },
+          },
+        ],
+      },
+    } as unknown as Sentry.ErrorEvent;
+    expect(await beforeSend(htmlParseError, {})).not.toBeNull();
+  });
 });
