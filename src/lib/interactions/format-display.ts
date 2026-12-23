@@ -1,3 +1,4 @@
+import { localizeSourceName } from "@/lib/i18n/localize-source";
 import type { InteractionSeverity } from "./pairs";
 
 /**
@@ -74,7 +75,7 @@ export function formatCitationLabel(
     }
   }
 
-  return trimmed;
+  return localizeSourceName(trimmed, locale) || trimmed;
 }
 
 function normalizeTokens(value: string): string[] {

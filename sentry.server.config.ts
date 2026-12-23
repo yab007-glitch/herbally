@@ -1,12 +1,16 @@
 import * as Sentry from "@sentry/nextjs";
 import {
   isAbortedHttpIncoming,
+  isNotFoundOversizedBodyScannerError,
   scrubEvent,
   type ScrubbableEvent,
 } from "./src/lib/sentry/scrub-event";
 
 function beforeSendServer<T extends ScrubbableEvent>(event: T): T | null {
-  if (isAbortedHttpIncoming(event)) {
+  if (
+    isAbortedHttpIncoming(event) ||
+    isNotFoundOversizedBodyScannerError(event)
+  ) {
     return null;
   }
   return scrubEvent(event);

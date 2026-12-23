@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   CLIENT_IGNORE_ERRORS,
+  isNotFoundOversizedBodyScannerError,
   isUnactionableClientExtensionError,
   scrubEvent,
   type ScrubbableEvent,
@@ -129,5 +130,31 @@ describe("scrubEvent", () => {
       },
     } as unknown as ScrubbableEvent;
     expect(scrubEvent(poisoned)).toBeNull();
+  });
+
+  it("identifies POST /_not-found/page oversized body scanner probes (HERBALLY-1V) while sparing real routes", () => {
+    expect(
+      isNotFoundOversizedBodyScannerError({
+        transaction: "POST /_not-found/page",
+        request: { url: "https://herbally.app/_not-found/page" },
+        exception: { values: [{ value: "Body exceeded 1 MB limit." }] },
+      })
+    ).toBe(true);
+
+    expect(
+      isNotFoundOversizedBodyScannerError({
+        contexts: { nextjs: { router_path: "/_not-found/page" } },
+        exception: { values: [{ value: "Body exceeded 1 MB limit." }] },
+      })
+    ).toBe(true);
+
+    expect(
+      isNotFoundOversizedBodyScannerError({
+        transaction: "POST /api/herbalist",
+        request: { url: "https://herbally.app/api/herbalist" },
+        contexts: { nextjs: { router_path: "/api/herbalist" } },
+        exception: { values: [{ value: "Body exceeded 1 MB limit." }] },
+      })
+    ).toBe(false);
   });
 });

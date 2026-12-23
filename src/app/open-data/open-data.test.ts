@@ -276,6 +276,22 @@ describe("A3/A4: Atomic Open Botanical Safety Data Suite, SHA-256 Manifest & Ope
     expect(ix.interactions.every((p) => p.clinicianSigned === false)).toBe(
       true
     );
+    const validConsistencies = new Set([
+      "consistent",
+      "mixed_or_conflicting",
+      "negative_clinical_study",
+      "single_report_only",
+      "unassessed",
+    ]);
+    expect(
+      ix.interactions.every((p) => {
+        const consistency = (p as { evidenceConsistency?: string })
+          .evidenceConsistency;
+        return (
+          typeof consistency === "string" && validConsistencies.has(consistency)
+        );
+      })
+    ).toBe(true);
     expect(privacyManifest.subprocessors.length).toBeGreaterThanOrEqual(10);
     expect(privacyManifest.guarantees.zeroThirdPartyAdTrackers).toBe(true);
     expect(reviewQueue.advisoryBoard.seatsFilled).toBe(0);
