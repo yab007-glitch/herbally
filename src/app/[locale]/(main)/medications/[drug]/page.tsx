@@ -33,6 +33,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { NewsletterSignup } from "@/components/marketing/newsletter-signup";
 import { findCollisionsForDrug } from "@/lib/interactions/drug-matching-unified";
 import { getMedicationHubGuidance } from "@/lib/interactions/medication-hub-content";
+import { getMedicationSeoOverride } from "@/lib/interactions/medication-seo";
 import {
   getCollisionWarningBanner,
   isIndexableInteractionRecord,
@@ -134,31 +135,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const baseUrl = siteUrl();
   const path = `/medications/${med.drugSlug}`;
-  const title = fitTitle(
-    fr
-      ? [
-          `${med.drugName} et plantes médicinales : ${med.totalInteractions} interactions`,
-          `${med.drugName} : interactions avec les plantes`,
-          `${med.drugName} — Plantes à éviter`,
-        ]
-      : [
-          `${med.drugName}: ${med.totalInteractions} Herb & Supplement Interactions`,
-          `${med.drugName} Herb & Supplement Interactions`,
-          `${med.drugName} — Herbs to Avoid`,
-        ]
-  );
+  const seoOverride = getMedicationSeoOverride(med.drugSlug, fr ? "fr" : "en");
+  const title = seoOverride
+    ? fitTitle([seoOverride.metaTitle])
+    : fitTitle(
+        fr
+          ? [
+              `${med.drugName} et plantes médicinales : ${med.totalInteractions} interactions`,
+              `${med.drugName} : interactions avec les plantes`,
+              `${med.drugName} — Plantes à éviter`,
+            ]
+          : [
+              `${med.drugName}: ${med.totalInteractions} Herb & Supplement Interactions`,
+              `${med.drugName} Herb & Supplement Interactions`,
+              `${med.drugName} — Herbs to Avoid`,
+            ]
+      );
 
   const herbPreview = med.sampleHerbs
     .slice(0, 3)
     .map((h) => h.name)
     .join(", ");
 
-  const description = truncateDescription(
-    fr
-      ? `${med.totalInteractions} plante${med.totalInteractions > 1 ? "s" : ""} interagissant avec ${med.drugName} (${herbPreview}). Gravité, mécanisme et sources citées.`
-      : `${med.totalInteractions} herb${med.totalInteractions === 1 ? "" : "s"} and supplement${med.totalInteractions === 1 ? "" : "s"} with recorded interaction signals for ${med.drugName} (including ${herbPreview}). Severity, mechanisms & citations.`,
-    155
-  );
+  const description = seoOverride
+    ? seoOverride.metaDescription
+    : truncateDescription(
+        fr
+          ? `${med.totalInteractions} plante${med.totalInteractions > 1 ? "s" : ""} interagissant avec ${med.drugName} (${herbPreview}). Gravité, mécanisme et sources citées.`
+          : `${med.totalInteractions} herb${med.totalInteractions === 1 ? "" : "s"} and supplement${med.totalInteractions === 1 ? "" : "s"} with recorded interaction signals for ${med.drugName} (including ${herbPreview}). Severity, mechanisms & citations.`,
+        155
+      );
 
   const canonicalUrl =
     med.hasFr && fr ? `${baseUrl}/fr${path}` : `${baseUrl}${path}`;

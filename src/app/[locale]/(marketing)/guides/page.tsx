@@ -201,7 +201,8 @@ export default async function GuidesIndexPage() {
     ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
       (g) =>
         g.slug === "quebec-npn-and-pharmacist-consultations" ||
-        g.slug === "polypharmacy-seniors-herbs-and-deprescribing-quebec"
+        g.slug === "polypharmacy-seniors-herbs-and-deprescribing-quebec" ||
+        g.slug === "biotin-horsetail-lab-test-interference-safety"
     ).map((g) => serializeGuideItem(g, "safety", locale)),
     ...CONDITION_GUIDES.map((g) => serializeGuideItem(g, "condition", locale)),
     ...LIVER_DETOX_SAFETY_GUIDES.map((g) =>
@@ -217,7 +218,8 @@ export default async function GuidesIndexPage() {
     ).map((g) => serializeGuideItem(g, "condition", locale)),
     ...QUEBEC_CANADA_SAFETY_GUIDES.filter(
       (g) =>
-        g.slug === "urinary-tract-herbs-cranberry-d-mannose-uva-ursi-safety"
+        g.slug === "urinary-tract-herbs-cranberry-d-mannose-uva-ursi-safety" ||
+        g.slug === "prostate-bph-herbs-saw-palmetto-nettle-pygeum-safety"
     ).map((g) => serializeGuideItem(g, "condition", locale)),
     ...HERB_SAFETY_GUIDES.map((g) => serializeGuideItem(g, "herb", locale)),
     ...DRUG_CLASS_SAFETY_GUIDES.map((g) =>
@@ -232,7 +234,8 @@ export default async function GuidesIndexPage() {
         g.slug === "seasonal-cold-flu-herbs-echinacea-elderberry-quebec" ||
         g.slug === "digestive-herbs-peppermint-ginger-senna-laxative-safety" ||
         g.slug ===
-          "adaptogens-and-medicinal-mushrooms-reishi-chaga-lions-mane-safety"
+          "adaptogens-and-medicinal-mushrooms-reishi-chaga-lions-mane-safety" ||
+        g.slug === "joint-arthritis-herbs-boswellia-devils-claw-turmeric-safety"
     ).map((g) => serializeGuideItem(g, "herb", locale)),
   ];
 

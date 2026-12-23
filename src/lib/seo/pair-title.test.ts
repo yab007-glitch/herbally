@@ -44,6 +44,16 @@ describe("pairTitle", () => {
     expect(rendered(title).length).toBeLessThanOrEqual(60);
   });
 
+  it("drops long French parenthetical lists before dropping : interaction", () => {
+    const title = pairTitle(
+      "Gingembre",
+      "Warfarine (Coumadin, acénocoumarol)",
+      true
+    );
+    expect(title).toBe("Gingembre et Warfarine : interaction");
+    expect(rendered(title).length).toBeLessThanOrEqual(60);
+  });
+
   it("budgets for the template suffix, not the bare 60", () => {
     expect(TITLE_MAX).toBe(60 - TITLE_SUFFIX.length);
     expect(pairTitle("A", "B", false).length).toBeLessThanOrEqual(TITLE_MAX);

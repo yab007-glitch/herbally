@@ -1642,6 +1642,266 @@ export const HERB_SEO_OVERRIDES: Record<
         "Champignon chaga : avertissements d’oxalates et de néphropathie rénale, prudence avec warfarine ou hypoglycémiants, et données MSKCC et PubMed.",
     },
   },
+
+  chicory: {
+    en: {
+      metaTitle: "Chicory (Cichorium intybus): Uses, Inulin & Allergies",
+      metaDescription:
+        "Chicory root (Cichorium intybus) monograph: inulin prebiotic digestive uses, Asteraceae/ragweed allergy cautions, bile duct warnings & PubMed data.",
+    },
+    fr: {
+      metaTitle: "Chicorée (Cichorium intybus) : usages, inuline et risques",
+      metaDescription:
+        "Racine de chicorée (Cichorium intybus) : usages digestifs et inuline, allergie croisée aux Astéracées, prudence biliaire ou grossesse et PubMed.",
+    },
+  },
+
+  "stillingia-root": {
+    en: {
+      metaTitle: "Stillingia Root (Stillingia sylvatica): Toxic Warning",
+      metaDescription:
+        "Danger warning: Stillingia root contains caustic phorbol diterpene esters and is permanently quarantined as unsafe toxicity; never ingest internally.",
+    },
+    fr: {
+      metaTitle: "Racine de Stillingia : plante toxique dangereuse",
+      metaDescription:
+        "Alerte toxicité : la racine de Stillingia (Stillingia sylvatica) contient des esters caustiques toxiques ; plante dangereuse interdite en usage humain.",
+    },
+  },
+
+  "iberis-amara-herb": {
+    en: {
+      metaTitle: "Bitter Candytuft (Iberis amara): Uses & Safety",
+      metaDescription:
+        "Iberis amara (bitter candytuft) monograph: GI motility research, historical cardiac references, human dosing evidence gaps, and pregnancy cautions.",
+    },
+    fr: {
+      metaTitle: "Iberis amara (ibéride amère) : usages et sécurité",
+      metaDescription:
+        "Ibéride amère (Iberis amara) : recherches sur la motilité digestive, références historiques, limites des essais cliniques et prudence en grossesse.",
+    },
+  },
+
+  "liriope-spicata": {
+    en: {
+      metaTitle: "Liriope spicata (Maidong): Evidence & Safety",
+      metaDescription:
+        "Liriope spicata (creeping lilyturf / maidong) monograph: traditional tuberous root uses, saponin & polysaccharide research, and pregnancy cautions.",
+    },
+    fr: {
+      metaTitle: "Liriope en épi (Maidong) : usages et précautions",
+      metaDescription:
+        "Liriope spicata (maidong) : usages traditionnels des tubercules, données sur saponines et polysaccharides, limites humaines et précautions d’emploi.",
+    },
+  },
+
+  "waltheria-indica": {
+    en: {
+      metaTitle: "Waltheria indica (Uhaloa): Traditional Uses & Safety",
+      metaDescription:
+        "Waltheria indica (uhaloa / sleepy morning): tropical traditional uses, anti-inflammatory preclinical studies, missing clinical trials, and safety notes.",
+    },
+    fr: {
+      metaTitle: "Waltheria indica (uhaloa) : usages et précautions",
+      metaDescription:
+        "Waltheria indica (uhaloa) : usages traditionnels tropicaux, études précliniques, absence d’essais humains et précautions de sécurité citées.",
+    },
+  },
+
+  "lippia-multiflora": {
+    en: {
+      metaTitle: "Lippia multiflora (Gambian Tea): Uses & Safety",
+      metaDescription:
+        "Lippia multiflora (Gambian tea bush): West African herbal infusion uses, preclinical terpene studies, human evidence limits, and pregnancy cautions.",
+    },
+    fr: {
+      metaTitle: "Lippia multiflora : usages traditionnels et sécurité",
+      metaDescription:
+        "Lippia multiflora (thé de Gambie) : usages traditionnels en infusion, profil aromatique, manque d’essais cliniques chez l’humain et précautions.",
+    },
+  },
+
+  "detarium-microcarpum": {
+    en: {
+      metaTitle: "Detarium microcarpum (Tallow Tree): Uses & Safety",
+      metaDescription:
+        "Detarium microcarpum (sweet detar): fruit nutrition vs traditional bark and root extracts, preclinical research, human evidence gaps & cautions.",
+    },
+    fr: {
+      metaTitle: "Detarium microcarpum : usages traditionnels et sécurité",
+      metaDescription:
+        "Detarium microcarpum : pulpe alimentaire vs extraits traditionnels d’écorce, études précliniques, manque de données humaines et précautions d’emploi.",
+    },
+  },
+
+  "bridelia-ferruginea": {
+    en: {
+      metaTitle: "Bridelia ferruginea: Traditional Uses & Safety",
+      metaDescription:
+        "Bridelia ferruginea monograph: West African bark uses, preclinical glucose and antimicrobial data, lack of clinical trials, and pregnancy cautions.",
+    },
+    fr: {
+      metaTitle: "Bridelia ferruginea : usages, études et sécurité",
+      metaDescription:
+        "Bridelia ferruginea : usages traditionnels ouest-africains, données précliniques, absence d’essais cliniques et précautions pendant la grossesse.",
+    },
+  },
+
+  "artemisia-californica": {
+    en: {
+      metaTitle: "California Sagebrush (Artemisia): Uses & Cautions",
+      metaDescription:
+        "Artemisia californica (California sagebrush): traditional topical aroma uses, volatile terpene ketones, internal toxicity risks, and allergy cautions.",
+    },
+    fr: {
+      metaTitle: "Armoise de Californie : usages et précautions",
+      metaDescription:
+        "Artemisia californica : usages externes traditionnels, cétones terpéniques volatiles, prudence contre l’ingestion concentrée, allergie et grossesse.",
+    },
+  },
+
+  "crateva-nurvala": {
+    en: {
+      metaTitle: "Crateva nurvala (Varuna): Urinary Uses & Safety",
+      metaDescription:
+        "Crateva nurvala (Varuna) monograph: Ayurvedic urinary & stone-support tradition, triterpenoid research, clinical trial limits, and renal cautions.",
+    },
+    fr: {
+      metaTitle: "Crateva nurvala (Varuna) : voies urinaires et sécurité",
+      metaDescription:
+        "Crateva nurvala (Varuna) : usages ayurvédiques urinaires, études sur les triterpènes, données cliniques limitées et vigilance rénale ou grossesse.",
+    },
+  },
+
+  "securidaca-longipedunculata": {
+    en: {
+      metaTitle: "Securidaca longipedunculata: Uses & Toxic Cautions",
+      metaDescription:
+        "Securidaca longipedunculata (violet tree): methyl salicylate root chemistry, high saponin toxicity risks, and contraindications in pregnancy.",
+    },
+    fr: {
+      metaTitle: "Securidaca longipedunculata : usages et toxicité",
+      metaDescription:
+        "Securidaca longipedunculata : présence de salicylate de méthyle et de saponines, risques toxiques des extraits concentrés et éviction en grossesse.",
+    },
+  },
+
+  "devils-claw": {
+    en: {
+      metaTitle: "Devil’s Claw: Joint Uses, Warfarin & Ulcer Risks",
+      metaDescription:
+        "Devil’s claw (Harpagophytum procumbens) monograph: EMA HMPC joint pain review, peptic ulcer/gallstone bans, warfarin/NSAID interactions, PubMed.",
+    },
+    fr: {
+      metaTitle: "Griffe du diable : arthrose, warfarine et estomac",
+      metaDescription:
+        "Griffe du diable (Harpagophytum procumbens) : monographie EMA, contre-indication ulcère gastrique ou calculs biliaires, interactions warfarine.",
+    },
+  },
+
+  pygeum: {
+    en: {
+      metaTitle: "Pygeum (Prunus africana): Prostate LUTS & Safety",
+      metaDescription:
+        "Pygeum (Prunus africana) bark monograph: EMA HMPC urinary symptoms data, GI upset Cautions, urology screening before self-use & CITES sustainability.",
+    },
+    fr: {
+      metaTitle: "Prunier d’Afrique (Pygeum) : prostate et sécurité",
+      metaDescription:
+        "Écorce de Prunus africana (pygeum) : données EMA HMPC sur les troubles urinaires, effets digestifs, bilan urologique préalable et sources citées.",
+    },
+  },
+
+  "horsetail-equisetum": {
+    en: {
+      metaTitle: "Horsetail (Equisetum): Thiaminase, Lithium & EMA",
+      metaDescription:
+        "Horsetail (Equisetum arvense): EMA diuretic monograph, lithium toxicity & potassium depletion warnings, thiaminase B1 risk, and renal limits.",
+    },
+    fr: {
+      metaTitle: "Prêle (Equisetum arvense) : lithium, reins et EMA",
+      metaDescription:
+        "Prêle des champs (Equisetum arvense) : monographie EMA, risque de toxicité du lithium ou hypokaliémie, thiaminase B1 et limites rénales citées.",
+    },
+  },
+
+  "uva-ursi": {
+    en: {
+      metaTitle: "Uva Ursi (Bearberry): 7-Day Limit & Lithium Risk",
+      metaDescription:
+        "Uva ursi (Arctostaphylos uva-ursi): EMA 7-day hydroquinone limit for uncomplicated mild UTI symptoms, kidney/liver/pregnancy bans & lithium alerts.",
+    },
+    fr: {
+      metaTitle: "Busserole (raisin d’ours) : limite 7 j et lithium",
+      metaDescription:
+        "Busserole (Arctostaphylos uva-ursi) : monographie EMA limitant l’usage à 7 jours (hydroquinone), risques rénaux ou hépatiques, grossesse et lithium.",
+    },
+  },
+
+  "white-willow": {
+    en: {
+      metaTitle: "White Willow Bark: Salicin, Warfarin & NSAID Risks",
+      metaDescription:
+        "White willow bark (Salix alba): salicin salicylate pharmacology, ASA/NSAID allergy & Reye’s cautions, warfarin/methotrexate interactions & EMA.",
+    },
+    fr: {
+      metaTitle: "Saule blanc (Salix alba) : salicine et warfarine",
+      metaDescription:
+        "Écorce de saule blanc (Salix alba) : dérivés salicylés, allergie à l’aspirine ou AINS, interactions warfarine et méthotrexate, monographie EMA.",
+    },
+  },
+
+  meadowsweet: {
+    en: {
+      metaTitle: "Meadowsweet (Filipendula): Salicylate & Bleeds",
+      metaDescription:
+        "Meadowsweet (Filipendula ulmaria): natural salicylate cautions in ASA sensitivity, asthma, ulcer history, warfarin & methotrexate interactions.",
+    },
+    fr: {
+      metaTitle: "Reine-des-prés : salicylates, AINS et saignements",
+      metaDescription:
+        "Reine-des-prés (Filipendula ulmaria) : vigilance salicylés (asthme, allergie aspirine, ulcère), interactions warfarine ou méthotrexate, EMA HMPC.",
+    },
+  },
+
+  skullcap: {
+    en: {
+      metaTitle: "Skullcap (Scutellaria): Sedatives & Purity Risk",
+      metaDescription:
+        "American skullcap (Scutellaria lateriflora): CNS sedative/benzodiazepine cautions, LiverTox germander-adulteration alerts & sparse trial evidence.",
+    },
+    fr: {
+      metaTitle: "Scutellaire : somnolence, sédatifs et pureté",
+      metaDescription:
+        "Scutellaire latériflore (Scutellaria lateriflora) : vigilance avec sédatifs et benzodiazépines, alertes de falsification hépatotoxique LiverTox.",
+    },
+  },
+
+  hops: {
+    en: {
+      metaTitle: "Hops (Humulus lupulus): Sedation & Estrogen Data",
+      metaDescription:
+        "Hops (Humulus lupulus): EMA traditional sleep monograph, CNS sedative interactions, 8-prenylnaringenin phytoestrogen notes & allergy cautions.",
+    },
+    fr: {
+      metaTitle: "Houblon (Humulus lupulus) : sédation et précautions",
+      metaDescription:
+        "Houblon (Humulus lupulus) : monographie EMA pour le sommeil, prudence avec dépresseurs du SNC, phytoœstrogènes et limites en grossesse ou cancer.",
+    },
+  },
+
+  "turkey-tail": {
+    en: {
+      metaTitle: "Turkey Tail (Trametes): Immunity & Drug Cautions",
+      metaDescription:
+        "Turkey tail mushroom (Trametes versicolor / PSK): MSKCC immunology evidence, immunosuppressant, warfarin & diabetes cautions, oncology guidance.",
+    },
+    fr: {
+      metaTitle: "Queue de dinde (Trametes) : immunité et prudence",
+      metaDescription:
+        "Trametes versicolor (queue de dinde / yun zhi) : données MSKCC sur les polysaccharides PSK, prudence immunosuppresseurs, warfarine et diabète.",
+    },
+  },
 };
 
 export function getHerbSeoOverride(

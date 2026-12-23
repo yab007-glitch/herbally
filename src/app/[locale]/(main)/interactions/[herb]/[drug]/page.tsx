@@ -1438,6 +1438,26 @@ export default async function InteractionPairPage({ params }: Props) {
                 : "Health Canada NPN Decoder",
             },
             {
+              href: "/medications",
+              label: fr
+                ? "Répertoire des médicaments"
+                : "Medications Directory",
+            },
+            {
+              href: "/pregnancy",
+              label: fr ? "Grossesse et allaitement" : "Pregnancy & Lactation",
+            },
+            {
+              href: "/surgery-planner",
+              label: fr
+                ? "Planificateur préopératoire"
+                : "Pre-Surgery Hold Planner",
+            },
+            {
+              href: "/compare",
+              label: fr ? "Comparateur de plantes" : "Compare Herbs",
+            },
+            {
               href: "/guides",
               label: fr ? "Guides de sécurité" : "Safety Guides",
             },
